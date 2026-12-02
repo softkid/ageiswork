@@ -771,3 +771,20 @@ td:first-child { min-width: 98px; }
   .home-card .work-actions button { min-height: 36px; }
   .add-grid { grid-template-columns: 1fr; }
 }
+
+/* V3.0 F3 — AI 제안 cards */
+.sugg-section > header h2 { display: flex; align-items: center; gap: 6px; }
+.sugg-card { display: grid; gap: 6px; margin-top: 10px; padding: 11px 12px; background: #221F27; border: 1px solid #4A3F55; border-radius: var(--radius); }
+.sugg-card > header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+.sugg-kind { color: #C9B3F0; font-size: .76rem; font-weight: 700; letter-spacing: .04em; }
+.sugg-origin { color: var(--muted); font-size: .72rem; }
+.sugg-origin.ai { color: #C9B3F0; }
+.sugg-title { font-size: .96rem; }
+.sugg-card > .meta { margin: 0; }
+.sugg-items { display: grid; gap: 4px; margin: 2px 0 0; padding: 0; list-style: none; }
+.sugg-items li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: .88rem; }
+.sugg-draft { margin: 0; padding: 8px 10px; color: var(--body-text); background: #1C1A1F; border-radius: var(--control-radius); white-space: pre-wrap; font-size: .86rem; }
+.sugg-evidence-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.sugg-evidence { min-height: 26px; padding: 2px 8px; color: var(--accent); }
+.sugg-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+@media (max-width: 520px) { .sugg-actions .flex { display: none; } }

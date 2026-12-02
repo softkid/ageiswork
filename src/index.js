@@ -8,6 +8,7 @@ import * as workspace from './rpc/workspace.js';
 import * as scrum from './rpc/scrum.js';
 import * as finance from './rpc/finance.js';
 import * as ai from './rpc/ai.js';
+import * as suggestions from './rpc/suggestions.js';
 
 const RPC = {
   gs_snapshot: workspace.gs_snapshot,
@@ -21,6 +22,7 @@ const RPC = {
   gs_workspace_setup: workspace.gs_workspace_setup,
   gs_record_link_task: records.gs_record_link_task,
   gs_ai_assist: ai.gs_ai_assist,
+  gs_suggestions: suggestions.gs_suggestions,
   gs_save_record: records.gs_save_record,
   gs_record: records.gs_record,
   gs_archive_record: records.gs_archive_record,
@@ -60,14 +62,17 @@ const rpcError = (error) => {
   return json({ code: 'XX000', message: '서버에서 요청을 처리하지 못했어요. 잠시 후 다시 시도해 주세요.', details: null, hint: null }, 500);
 };
 
-async function handleRpc(request, env, name) {
+async function handleRpc(request, env, name, execution) {
   const fn = RPC[name];
   if (!fn) return json({ code: 'PGRST202', message: `함수 ${name}을(를) 찾을 수 없어요.`, details: null, hint: null }, 404);
   if (request.method !== 'POST') return json({ code: 'PGRST', message: 'POST만 지원해요.' }, 405);
   try {
     const args = await request.json().catch(() => ({}));
     const ctx = await loadContext(env, await currentUser(request, env));
+    // Background work (AI suggestions) continues after the response is sent.
+    ctx.waitUntil = (promise) => execution?.waitUntil ? execution.waitUntil(promise) : promise;
     const result = await fn(ctx, args || {});
+    if (name === 'gs_save_record' && result?.kind === '회의록') ctx.waitUntil(suggestions.suggestForMeeting(ctx, result));
     return json(result === undefined ? null : result);
   } catch (error) {
     return rpcError(error);
@@ -166,7 +171,7 @@ const SECURITY_HEADERS = {
 };
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, execution) {
     const url = new URL(request.url);
     const path = url.pathname;
     if (request.method === 'OPTIONS' && /^\/(auth|rest|storage)\/v1\//.test(path)) return new Response(null, { status: 204, headers: CORS });
@@ -179,7 +184,7 @@ export default {
         return json({ code: 500, error_code: 'unexpected_failure', msg: error.message, message: error.message }, 500);
       }
     }
-    if (path.startsWith('/rest/v1/rpc/')) return handleRpc(request, env, path.slice('/rest/v1/rpc/'.length));
+    if (path.startsWith('/rest/v1/rpc/')) return handleRpc(request, env, path.slice('/rest/v1/rpc/'.length), execution);
     if (path.startsWith('/rest/v1/')) return json({ code: 'PGRST', message: '직접 테이블 접근은 지원하지 않아요. RPC를 사용해 주세요.' }, 404);
     if (path.startsWith('/storage/v1/')) return handleStorage(request, env, path.slice('/storage/v1/'.length));
     if (path === '/healthz') return json({ ok: true });
@@ -193,5 +198,6 @@ export default {
 
   async scheduled(_event, env) {
     await cleanupAuth(env);
+    await suggestions.cleanupSuggestions(env);
   }
 };

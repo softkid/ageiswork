@@ -68,6 +68,8 @@ GitHub Actions로 배포하려면 저장소 Secrets에 `CLOUDFLARE_API_TOKEN`, `
 - **Workers AI**: `"ai": { "binding": "AI" }`. Raon 키가 없거나 Raon이 실패·한도 초과일 때 자동으로 이어서 처리합니다.
 - `vars.AI_PROVIDER`: `auto`(기본) / `raon` / `workers`. 모델은 `RAON_MODEL`, `AI_MODEL`로 바꿀 수 있습니다.
 
+**AI 제안함 (V2.4)**: 규칙(기한 초과, 24시간 정체)과 AI(회의 후속 업무, 주간 요약 초안)가 `ai_suggestions`에 *제안*을 쌓고, 사람이 적용 · 고쳐서 적용 · 넘기기를 고릅니다. 적용은 적용한 사람의 권한으로, 일반 수정과 같은 검증·이력을 거칩니다. 회의 후속 업무는 회의록 저장 직후 백그라운드(`waitUntil`)에서 만들고, AI가 항목을 못 찾으면 "후속 조치" 목록 줄(`- 할 일`, `- [ ] 할 일`, `이름: 할 일`, `@이름`)을 읽어 초안을 만듭니다. 관리자는 프로젝트 설정에서 제안 종류를 켜고 끕니다.
+
 AI 보조 버튼은 둘 중 하나라도 연결되어 있으면 나타나고, 팀원당 시간당 30회로 제한됩니다. AI는 초안만 만들고 저장은 사용자가 확인한 뒤에 합니다. 로컬 `wrangler dev`에서도 AI 바인딩은 원격 Workers AI를 호출하므로 요금이 발생할 수 있어요.
 
 ### 메일(선택)
@@ -127,8 +129,9 @@ src/
   rpc/workspace.js  스냅샷, 팀원/파트, 설정, 마일스톤, 가입 승인, 전체 백업
   rpc/scrum.js      데일리 스크럼, 안건/이슈, 운영 설정, 이력
   rpc/finance.js    예산·지급 회차·구매 신청/승인/정산·증빙·구독·회계 권한
+  rpc/suggestions.js  AI 제안함 (규칙·AI 제안 생성, 적용 엔진)
   rpc/ai.js         AI 보조 (KRAFTON Raon → Workers AI 대비: 회의 후속 업무 제안, 주간 요약 초안)
-migrations/0001_init.sql, 0002_v2_setup.sql (설정·근거 정책), 0003_google_login.sql (Google 계정 연결)
+migrations/0001_init.sql, 0002_v2_setup.sql (설정·근거 정책), 0003_google_login.sql (Google 계정 연결), 0004_ai_suggestions.sql (AI 제안함)
 web/src/            UI 소스 (빌드: npm run build)
 scripts/build-web.mjs  web/src → public/app.js 빌드·검사
 public/             정적 자산 (app.js는 빌드 결과물)

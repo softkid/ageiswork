@@ -698,8 +698,15 @@ function editSettings() {
   const settings = state.data.settings;
   modal(
     "프로젝트 설정",
-    field("프로젝트 이름", input("title", settings.title, 'required maxlength="80"'), true) + field("팀 이름", input("brand", settings.brand, 'required maxlength="60"'), true) + field("완료·확정 근거 정책", select("evidence_policy", evidencePolicies, settings.evidence_policy || "strict"), true) + field("일반 팀원의 주요 결정 확정 허용", check("members_confirm_decisions", settings.members_confirm_decisions), true),
-    (values) => rpc("gs_save_settings", { input: { ...values, members_confirm_decisions: values.members_confirm_decisions === "on" } })
+    field("프로젝트 이름", input("title", settings.title, 'required maxlength="80"'), true) + field("팀 이름", input("brand", settings.brand, 'required maxlength="60"'), true) + field("완료·확정 근거 정책", select("evidence_policy", evidencePolicies, settings.evidence_policy || "strict"), true) + field("일반 팀원의 주요 결정 확정 허용", check("members_confirm_decisions", settings.members_confirm_decisions), true) + `<fieldset class="wide setup-policy"><legend>AI 제안 종류 (팀 전체)</legend>${Object.entries(suggestionKindNames).map(([kind, name]) => `<label class="radio"><input type="checkbox" name="sk_${kind}" ${suggestionState.kinds.includes(kind) ? "checked" : ""}> ${esc(name)}</label>`).join("")}<p class="meta">끈 종류는 아무에게도 제안되지 않아요. 회의 후속 업무·주간 요약 초안은 AI(KRAFTON Raon · Workers AI)를 사용해요.</p></fieldset>`,
+    async (values) => {
+      await rpc("gs_save_settings", { input: { ...values, members_confirm_decisions: values.members_confirm_decisions === "on" } });
+      const kinds = Object.keys(suggestionKindNames).filter((kind) => values["sk_" + kind] === "on");
+      await rpc("gs_suggestions", { input: { action: "settings", kinds } });
+      suggestionState.kinds = kinds;
+      loadSuggestions(true);
+      return {};
+    }
   );
 }
 function showEditorError(message) {
