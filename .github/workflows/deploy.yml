@@ -12,6 +12,8 @@ jobs:
         with:
           node-version: 22
       - run: npm ci
+      - name: Frontend build is up to date
+        run: npm run check:build
       - name: Release check (version · changelog · APP_VERSION)
         run: npm run check:release
       - name: Apply D1 migrations

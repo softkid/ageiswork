@@ -6,13 +6,16 @@
     "dev": "wrangler dev",
     "db:migrate:local": "wrangler d1 migrations apply ageiswork --local",
     "db:migrate:remote": "wrangler d1 migrations apply ageiswork --remote",
-    "deploy": "node tests/release-check.mjs && wrangler deploy",
+    "deploy": "node scripts/build-web.mjs && node tests/release-check.mjs && wrangler deploy",
     "test:e2e": "node tests/e2e.mjs",
-    "check:release": "node tests/release-check.mjs"
+    "check:release": "node tests/release-check.mjs",
+    "build": "node scripts/build-web.mjs",
+    "check:build": "node scripts/build-web.mjs --check"
   },
   "license": "UNLICENSED",
   "devDependencies": {
-    "@supabase/supabase-js": "^2.120.0",
+    "@supabase/supabase-js": "2.119.2",
+    "esbuild": "0.25.10",
     "wrangler": "^4.170.0"
   },
   "private": true,
