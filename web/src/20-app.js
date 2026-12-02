@@ -9,7 +9,7 @@ var range = (week) => `${dateLabel(week)} \u2013 ${dateLabel(shift(week, 6)).sli
 var find = (items, id) => items.find((item) => id === item.id);
 var groupName = (items, id, fallback = "미지정") => find(items, id)?.name || fallback;
 var screens = [
-  ["mine", "내 업무", "주간 운영"],
+  ["home", "홈 \xB7 내 업무", "주간 운영"],
   ["summary", "주간 현황"],
   ["parts", "파트별 보드"],
   ["people", "팀원별 업무"],
@@ -141,12 +141,15 @@ function updateToday() {
   label.textContent = dateLabel(date);
 }
 function updateMenu() {
-  $("nav").innerHTML = screens.map(([id, title, group]) => {
-    const heading = group ? `<div class="nav-title" aria-label="${group}">${navGroups[group]}</div>` : "";
+  const member = shellMode() === "member";
+  $("nav").innerHTML = (member ? memberNav() : screens).map(([id, title, group]) => {
+    const heading = group ? `<div class="nav-title" aria-label="${group}">${navGroups[group] || group}</div>` : "";
     return heading + `<a class="nav-link" data-go="${id}" href="#${id}" ${state.screen === id ? 'aria-current="page"' : ""}>
       <span class="nav-icon" aria-hidden="true">${icon(id)}</span>${title}</a>`;
-  }).join("");
-  $("crumb").textContent = screens.find(([id]) => id === state.screen)[1];
+  }).join("") + shellSwitch();
+  renderTabbar(member);
+  $("workspace").classList.toggle("member-shell", member);
+  $("crumb").textContent = screenTitle(state.screen);
   if ($("week").value !== state.week) $("week").value = state.week;
   const end = shift(state.week, 6);
   const offset = state.week.slice(0, 4) === end.slice(0, 4) ? 5 : 0;
@@ -154,14 +157,16 @@ function updateMenu() {
   if ($("weekRange").textContent !== period) $("weekRange").textContent = period;
   updateToday();
   const financeScreen = state.screen === "finance";
-  $("new").hidden = financeScreen || ["daily", "news"].includes(state.screen);
+  const personal = memberScreenIds.includes(state.screen);
+  $("new").hidden = financeScreen || personal || ["daily", "news"].includes(state.screen);
   $("financeAction").hidden = !financeScreen || !finance.ready() || state.loading;
   $("financeAction").innerHTML = $("financeAction").hidden ? "" : finance.toolbar();
-  $("weekPicker").hidden = financeScreen;
+  $("weekPicker").hidden = financeScreen || personal;
+  document.querySelector('[data-roadmap="open"]').hidden = member;
   $("new").disabled = !state.data || state.loading;
   $("new").textContent = ["summary", "mine"].includes(state.screen) ? "\uFF0B 태스크 추가" : state.screen === "sources" ? "\uFF0B 회의록 추가" : "\uFF0B 기록 추가";
 }
-var usesScrum = () => ["summary", "daily", "sources", "archive"].includes(state.screen);
+var usesScrum = () => ["home", "summary", "daily", "sources", "archive"].includes(state.screen);
 async function refresh(showLoading = false, forceRender = false) {
   const request = ++state.request;
   if (showLoading) {
@@ -470,6 +475,10 @@ function render() {
   }
   renderReleaseBar();
   const views = {
+    home: homeView,
+    add: addView,
+    inbox: inboxView,
+    me: meView,
     mine: myWork,
     news: newsView,
     summary: () => summary(current, old),
@@ -709,8 +718,9 @@ async function exportBackup() {
 }
 function readHash() {
   const id = location.hash.slice(1);
-  if (screens.some(([screen]) => screen === id)) return id;
-  return "mine";
+  if (id === "mine") return "home";
+  if (screens.some(([screen]) => screen === id) || memberScreenIds.includes(id)) return id;
+  return "home";
 }
 function go(screen, filters = {}) {
   state.screen = screen;

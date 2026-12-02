@@ -9,6 +9,11 @@
   <title>팀 워크스페이스</title>
   <link href="./style.css" rel="stylesheet">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="워크스페이스">
   <script type="module" src="./app.js"></script>
 </head>
 <body>
@@ -59,6 +64,7 @@
       <div id="notice" class="sr-only" role="status"></div>
       <div id="toast" class="toast" aria-hidden="true" hidden></div>
     </main>
+    <nav id="tabbar" class="tabbar" aria-label="하단 메뉴" hidden></nav>
   </div>
   <dialog id="roadmap" aria-labelledby="roadmapTitle">
     <header class="dialog-heading">
