@@ -1,0 +1,21 @@
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Release check (version · changelog · APP_VERSION)
+        run: node tests/release-check.mjs
+      - name: Syntax check
+        run: |
+          node --check public/app.js
+          for f in src/*.js src/rpc/*.js; do node --check "$f"; done

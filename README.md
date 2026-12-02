@@ -58,6 +58,18 @@ GitHub Actions로 배포하려면 저장소 Secrets에 `CLOUDFLARE_API_TOKEN`, `
 
 - 설정하지 않으면: 가입 즉시 이메일 인증된 것으로 처리되고(관리자 승인은 그대로 필요), 비밀번호 재설정 메일은 비활성화됩니다.
 
+## 릴리스 절차 (업데이트 알림)
+
+버전을 올릴 때마다 앱 상단에 **New vX.Y.Z** 알림이 뜨고, **업데이트 소식** 화면에 변경 이력과 로드맵이 보입니다.
+
+1. `package.json`의 `version`을 올립니다. (예: 2.1.0 → 2.2.0)
+2. `public/app.js`의 `APP_VERSION`을 같은 값으로 바꿉니다.
+3. `public/changelog.json`의 `releases` 맨 앞에 항목(`version`, `date`, `title`, `notes`)을 추가하고, 필요하면 `roadmap`(진행 중·예정·완료)을 갱신합니다.
+4. `npm run check:release`로 세 값이 맞는지 확인합니다. `npm run deploy`와 GitHub Actions(Checks·Deploy)도 이 검사를 먼저 실행합니다.
+
+- 팀원이 알림을 닫으면 다음 버전까지 다시 뜨지 않아요(브라우저별 저장).
+- 앱을 연 채로 새 버전이 배포되면 5분 안에 "새 버전이 배포됐어요 · 새로고침" 알림으로 바뀝니다.
+
 ## 계정·권한 흐름
 
 1. 팀원이 이메일로 가입 → "팀원 승인 대기" 화면
@@ -88,6 +100,8 @@ src/
 migrations/0001_init.sql, 0002_v2_setup.sql (설정 완료 시점, 근거 정책)
 public/             UI
 tests/e2e.mjs       supabase-js로 전체 흐름 검증
+tests/release-check.mjs  버전·변경 이력·APP_VERSION 일치 검사
+public/changelog.json    변경 이력과 로드맵 (업데이트 알림 데이터)
 docs/PRD-v2.md      V2 요구사항
 docs/legacy/        원본 Supabase 스키마 초안과 DB 설계 문서 (참고용)
 ```
