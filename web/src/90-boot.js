@@ -66,3 +66,13 @@ setInterval(() => {
   if (signedIn && !document.hidden) updateToday();
   if (signedIn && safeToSync()) refresh();
 }, 2e4);
+// Installable app (PWA) + offline notice (docs/PRD-v3.md F2).
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {
+  }));
+}
+window.addEventListener("offline", () => flash("오프라인 상태예요. 연결되면 다시 불러올게요."));
+window.addEventListener("online", () => {
+  flash("다시 연결됐어요.");
+  if (signedIn && safeToSync()) refresh();
+});
