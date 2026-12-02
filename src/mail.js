@@ -1,0 +1,16 @@
+// Optional transactional mail via Resend (https://resend.com).
+// Without RESEND_API_KEY + MAIL_FROM, sign-ups are auto-confirmed and
+// password-reset mail is disabled (managers still approve every new member).
+export async function sendMail(env, to, subject, text) {
+  if (!env.RESEND_API_KEY || !env.MAIL_FROM) return false;
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
+    body: JSON.stringify({ from: env.MAIL_FROM, to: [to], subject, text })
+  });
+  if (!res.ok) {
+    console.error('mail failed', res.status, await res.text().catch(() => ''));
+    throw new Error('메일을 보내지 못했어요. 잠시 후 다시 시도해 주세요.');
+  }
+  return true;
+}

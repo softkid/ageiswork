@@ -1,0 +1,42 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ageiswork",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+
+  // UI (static). API paths are always handled by the Worker first.
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/auth/*", "/rest/*", "/storage/*", "/healthz"]
+  },
+
+  // D1: create with `npx wrangler d1 create ageiswork-db` and paste the id below.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "ageiswork-db",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+
+  // R2: create with `npx wrangler r2 bucket create ageiswork-receipts`
+  "r2_buckets": [
+    { "binding": "RECEIPTS", "bucket_name": "ageiswork-receipts" }
+  ],
+
+  // Daily cleanup of expired tokens / login throttling rows (UTC)
+  "triggers": { "crons": ["17 18 * * *"] },
+
+  "vars": {
+    // Optional: only this e-mail may claim the owner seat on first sign-up.
+    "OWNER_EMAIL": "",
+    // Optional: sender for confirmation / reset mail (requires RESEND_API_KEY secret)
+    "MAIL_FROM": ""
+  }
+  // Secrets (wrangler secret put …): JWT_SECRET (required, 32+ chars), RESEND_API_KEY (optional)
+}

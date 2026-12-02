@@ -1,0 +1,98 @@
+# ageiswork — Gentle Six 협업 워크스페이스 (Cloudflare Workers + D1 + R2)
+
+주간 운영·태스크·회의록·데일리 스크럼·예산/회계(구매 승인·증빙·정산)를 한곳에서 관리하는 팀 협업 플랫폼입니다.
+기존 Gentle Six 프런트엔드를 그대로 사용하고, Supabase 백엔드를 **Cloudflare Workers + D1 + R2**로 옮겼습니다.
+
+| 구성 | 역할 |
+|---|---|
+| **Workers** (`src/`) | 인증(GoTrue 호환), RPC 32종(PostgREST 호환), 영수증 업로드/다운로드, 정적 UI 서빙 |
+| **D1** (`migrations/`) | 계정·팀원·파트·업무 기록·마일스톤·스크럼·회계 데이터 |
+| **R2** (`RECEIPTS`) | 구매 증빙 파일(PNG/JPG/PDF, 파일당 10 MiB, 비공개) |
+| **Static Assets** (`public/`) | 기존 UI (index.html / style.css / app.js) |
+
+프런트엔드의 supabase-js 클라이언트가 같은 오리진의 `/auth/v1/*`, `/rest/v1/rpc/*`, `/storage/v1/*`를 호출하고, Worker가 이를 D1/R2로 처리합니다.
+그래서 UI 번들은 접속 주소 설정 외에는 거의 수정하지 않았습니다(아래 "프런트엔드 변경 사항" 참고).
+
+## 빠른 시작 (로컬)
+
+```bash
+npm install
+echo "JWT_SECRET=$(openssl rand -hex 32)" > .dev.vars
+npm run db:migrate:local
+npm run dev            # http://127.0.0.1:8787
+```
+
+처음 가입한 계정이 **소유자(owner)** 가 됩니다. (`OWNER_EMAIL`을 지정하면 그 이메일만 소유자가 될 수 있어요.)
+
+E2E 테스트(서버 실행 중):
+
+```bash
+npm run test:e2e
+```
+
+## Cloudflare 배포
+
+```bash
+npx wrangler login
+npx wrangler d1 create ageiswork-db          # 출력된 database_id를 wrangler.jsonc에 붙여넣기
+npx wrangler r2 bucket create ageiswork-receipts
+npx wrangler secret put JWT_SECRET           # 32자 이상 랜덤 문자열 (openssl rand -hex 32)
+npm run db:migrate:remote
+npm run deploy
+```
+
+배포 직후 **바로 본인 계정으로 가입**해 소유자 자리를 차지하세요. 공개 URL이므로 `wrangler.jsonc`의 `OWNER_EMAIL`을 먼저 지정해 두는 것을 권장합니다.
+
+GitHub Actions로 배포하려면 저장소 Secrets에 `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`를 등록하고 Actions 탭에서 **Deploy to Cloudflare**를 수동 실행하세요.
+
+### 메일(선택)
+
+`RESEND_API_KEY`(secret)와 `MAIL_FROM`(vars)을 설정하면 가입 확인 메일·비밀번호 재설정 메일을 [Resend](https://resend.com)로 보냅니다.
+
+- 설정하지 않으면: 가입 즉시 이메일 인증된 것으로 처리되고(관리자 승인은 그대로 필요), 비밀번호 재설정 메일은 비활성화됩니다.
+
+## 계정·권한 흐름
+
+1. 팀원이 이메일로 가입 → "팀원 승인 대기" 화면
+2. 관리자가 **팀·파트 설정 → 팀원 추가**로 비활성 팀원 자리를 만들고, **가입 승인**에서 계정을 그 자리에 연결
+   - 또는 팀원 자리에 가입 이메일을 미리 입력하고 "계정 활성화"를 켜 두면 가입 시 자동 연결
+3. 권한: 소유자 / 공동 관리자 / 팀원, 회계 담당자는 별도 지정(회계 권한)
+
+## 주요 설계
+
+- **낙관적 잠금**: 모든 수정은 `version`을 비교하고, D1 batch(트랜잭션) 안의 가드 문으로 충돌 시 전체를 롤백합니다. (`src/lib.js`의 `guard`)
+- **감사 이력**: 업무 기록·마일스톤·스크럼·회계 이벤트마다 변경 전/후를 기록합니다.
+- **영수증**: `reserve → R2 업로드 → commit` 3단계. commit 시 R2 객체의 크기와 파일 시그니처(PNG/JPEG/PDF)를 검사합니다. 열람은 관리자·회계 담당·해당 구매의 신청자/구매자/사용자만 가능합니다.
+- **인증**: PBKDF2(SHA-256, 100k) 비밀번호, HS256 JWT(1시간) + 회전되는 refresh token(30일), 로그인 시도 제한(15분 10회).
+- **단일 워크스페이스**: 한 배포 = 한 팀. 여러 팀이면 Worker/D1을 팀별로 하나씩 배포하세요.
+
+## 디렉터리
+
+```
+src/
+  index.js          라우터 (auth / rpc / storage / assets) + 보안 헤더
+  auth.js           /auth/v1 (signup, token, user, recover, verify, logout)
+  context.js        로그인 사용자 → 팀원/권한 해석
+  rpc/records.js    업무 기록, 이력, 요약→태스크 연결, 회의록 후속 태스크, 일괄 등록/수정
+  rpc/workspace.js  스냅샷, 팀원/파트, 설정, 마일스톤, 가입 승인, 전체 백업
+  rpc/scrum.js      데일리 스크럼, 안건/이슈, 운영 설정, 이력
+  rpc/finance.js    예산·지급 회차·구매 신청/승인/정산·증빙·구독·회계 권한
+migrations/0001_init.sql
+public/             UI
+tests/e2e.mjs       supabase-js로 전체 흐름 검증
+docs/legacy/        원본 Supabase 스키마 초안과 DB 설계 문서 (참고용)
+```
+
+## 프런트엔드 변경 사항 (`public/`)
+
+- `app.js`: 접속 주소를 `location.origin`으로 변경(Supabase 프로젝트 URL·키 제거)
+- `app.js`: 예산 배정 설정 화면에 **총 지원 예정액** 입력란 추가(원본에는 입력 UI가 없었음)
+- `app.js`, `style.css`: 번들에 없던 브랜드 이미지 경로를 `brand/g6.png`로 대체
+
+`app.js`는 빌드된 번들이므로 원본 소스 저장소가 있다면 같은 변경을 소스에 반영한 뒤 다시 빌드하는 것을 권장합니다.
+
+## 알려진 제한
+
+- 스냅샷 RPC는 전체 기록을 읽어 반환합니다(원본 앱과 동일한 방식). 팀 규모의 데이터에는 충분하지만, 기록이 수만 건 이상으로 늘면 기간별 조회로 나누는 것이 좋습니다.
+- 메일을 설정하지 않으면 비밀번호 재설정은 불가능합니다.
+- 원본 앱의 로컬 데모 로그인(`fixture`) 모드는 지원하지 않습니다.
