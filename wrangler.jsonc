@@ -5,6 +5,8 @@
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat"],
   "observability": { "enabled": true },
+  // Keep variables set in the dashboard (e.g. OWNER_EMAIL) when deploying from this config.
+  "keep_vars": true,
 
   // Production hostname (Cloudflare custom domain; the zone must be on this account)
   "routes": [
@@ -41,12 +43,12 @@
   "triggers": { "crons": ["17 18 * * *"] },
 
   "vars": {
-    // Optional: only this e-mail may claim the owner seat on first sign-up.
-    "OWNER_EMAIL": "",
     // Optional: sender for confirmation / reset mail (requires RESEND_API_KEY secret)
     "MAIL_FROM": "",
     // Workers AI text model used by the AI assist RPC
     "AI_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
   }
-  // Secrets (wrangler secret put …): JWT_SECRET (required, 32+ chars), RESEND_API_KEY (optional)
+  // Secrets (wrangler secret put …): JWT_SECRET (required, 32+ chars), RESEND_API_KEY (optional),
+  // OWNER_EMAIL (recommended: only this e-mail may claim the owner seat on first sign-up).
+  // Set it as a secret or a dashboard variable (kept by keep_vars) so the address is not committed.
 }

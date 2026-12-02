@@ -44,7 +44,7 @@ npm run deploy
 
 현재 설정: 사용자 도메인 `ageiswork.hahaogames.com` (`routes`), D1 `ageiswork`, R2 `ageiswork`, Workers AI 바인딩 `AI`.
 
-배포 직후 **바로 본인 계정으로 가입**해 소유자 자리를 차지하세요. 공개 URL이므로 `wrangler.jsonc`의 `OWNER_EMAIL`을 먼저 지정해 두는 것을 권장합니다.
+배포 직후 **바로 본인 계정으로 가입**해 소유자 자리를 차지하세요. 공개 URL이므로 배포 전에 `npx wrangler secret put OWNER_EMAIL`로 소유자 이메일을 먼저 지정해 두는 것을 권장합니다(저장소에 이메일이 남지 않도록 시크릿으로 둡니다).
 
 GitHub Actions로 배포하려면 저장소 Secrets에 `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`를 등록하고 Actions 탭에서 **Deploy to Cloudflare**를 수동 실행하세요.
 
