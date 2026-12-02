@@ -64,7 +64,7 @@ GitHub Actions로 배포하려면 저장소 Secrets에 `CLOUDFLARE_API_TOKEN`, `
 
 ### AI 보조: KRAFTON Raon + Workers AI(선택)
 
-- **KRAFTON Raon**: [Raon 콘솔](https://raon-console.krafton.ai/api-keys)에서 API 키를 만들어 `RAON_API_KEY` 시크릿으로 등록하면 Raon(`raon-1-mini`, OpenAI 호환 `https://raon-api.krafton.ai/v1`)을 먼저 사용합니다. 현재 Raon API는 한시적 무료이고 사용자별 한도가 있습니다.
+- **KRAFTON Raon**: [Raon 콘솔](https://raon-console.krafton.ai/api-keys)에서 API 키를 만들어 `RAON_API_KEY`(또는 `RAON_API`) 시크릿으로 등록하면 Raon(`raon-1-mini`, OpenAI 호환 `https://raon-api.krafton.ai/v1`)을 먼저 사용합니다. 현재 Raon API는 한시적 무료이고 사용자별 한도가 있습니다.
 - **Workers AI**: `"ai": { "binding": "AI" }`. Raon 키가 없거나 Raon이 실패·한도 초과일 때 자동으로 이어서 처리합니다.
 - `vars.AI_PROVIDER`: `auto`(기본) / `raon` / `workers`. 모델은 `RAON_MODEL`, `AI_MODEL`로 바꿀 수 있습니다.
 

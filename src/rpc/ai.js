@@ -1,5 +1,5 @@
 // AI assist (docs/PRD-v2.md F9). Providers:
-//   - KRAFTON Raon (hosted, OpenAI-compatible): used when RAON_API_KEY is set.
+//   - KRAFTON Raon (hosted, OpenAI-compatible): used when RAON_API_KEY (or RAON_API) is set.
 //   - Cloudflare Workers AI (env.AI binding): default, and fallback when Raon fails.
 // AI_PROVIDER = "auto" (default) | "raon" | "workers" pins the choice.
 // Suggestions only: nothing is saved here — the UI shows drafts the user confirms.
@@ -14,7 +14,9 @@ const OPEN = (r) => !r.deletedAt && !['완료', '취소'].includes(r.status);
 const norm = (s) => String(s || '').replace(/\s+/g, ' ').trim().toLocaleLowerCase();
 
 const workersReady = (env) => Boolean(env.AI && typeof env.AI.run === 'function');
-const raonReady = (env) => Boolean(env.RAON_API_KEY);
+// Accept RAON_API as an alias of RAON_API_KEY (the name used in the dashboard).
+const raonKey = (env) => env.RAON_API_KEY || env.RAON_API || '';
+const raonReady = (env) => Boolean(raonKey(env));
 // Ordered providers to try for this deployment.
 export function providers(env) {
   const pin = String(env.AI_PROVIDER || 'auto').toLowerCase();
@@ -58,7 +60,7 @@ async function askWorkers(env, messages, schema, maxTokens) {
 async function askRaon(env, messages, schema, maxTokens) {
   const res = await fetch(`${env.RAON_BASE_URL || RAON_BASE}/chat/completions`, {
     method: 'POST',
-    headers: { authorization: `Bearer ${env.RAON_API_KEY}`, 'content-type': 'application/json' },
+    headers: { authorization: `Bearer ${raonKey(env)}`, 'content-type': 'application/json' },
     body: JSON.stringify({
       model: env.RAON_MODEL || RAON_MODEL,
       messages,
