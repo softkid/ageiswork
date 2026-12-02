@@ -22,7 +22,7 @@
         <span><strong id="projectTitle">워크스페이스</strong><small id="projectBrand"></small></span>
       </a>
       <nav id="nav"></nav>
-      <div class="privacy"><span></span> 비공개 워크스페이스</div><div id="viewer" class="viewer"></div><button id="signOut" class="small ghost" type="button">로그아웃</button>
+      <div class="privacy"><span></span> 비공개 워크스페이스 <a id="appVersion" class="app-version" href="#news" data-go="news" title="업데이트 소식"></a></div><div id="viewer" class="viewer"></div><button id="signOut" class="small ghost" type="button">로그아웃</button>
     </aside>
     <main id="main">
       <header class="top">
@@ -54,6 +54,7 @@
           <button type="button" id="new" class="primary" disabled><span aria-hidden="true">＋</span> 기록 추가</button>
         </div>
       </header>
+      <div id="releaseBar" class="release-bar" role="status" hidden></div>
       <div id="view" aria-busy="true"><div class="loading">공유 기록을 불러오는 중이에요.</div></div>
       <div id="notice" class="sr-only" role="status"></div>
       <div id="toast" class="toast" aria-hidden="true" hidden></div>

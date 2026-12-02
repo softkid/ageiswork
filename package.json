@@ -1,13 +1,14 @@
 {
   "name": "ageiswork",
-  "version": "1.0.0",
+  "version": "2.1.0",
   "description": "Gentle Six 협업 워크스페이스 — Cloudflare Workers + D1 + R2",
   "scripts": {
     "dev": "wrangler dev",
     "db:migrate:local": "wrangler d1 migrations apply ageiswork --local",
     "db:migrate:remote": "wrangler d1 migrations apply ageiswork --remote",
-    "deploy": "wrangler deploy",
-    "test:e2e": "node tests/e2e.mjs"
+    "deploy": "node tests/release-check.mjs && wrangler deploy",
+    "test:e2e": "node tests/e2e.mjs",
+    "check:release": "node tests/release-check.mjs"
   },
   "license": "UNLICENSED",
   "devDependencies": {
