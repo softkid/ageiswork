@@ -9,7 +9,9 @@ var memberTabs = [
   ["inbox", "알림"],
   ["me", "나"]
 ];
-var memberScreenIds = memberTabs.map(([id]) => id);
+var memberScreenIds = [...memberTabs.map(([id]) => id), "team"];
+// Leads get an extra tab with their parts (docs/PRD-v3.md F5).
+var myTabs = () => leadParts().length ? [...memberTabs.slice(0, 3), ["team", "내 파트"], memberTabs[3]] : memberTabs;
 // Read-only-ish team screens members can still open from 나 (and from the desktop rail).
 var teamScreens = [
   ["summary", "주간 현황"],
@@ -34,11 +36,11 @@ function shellMode() {
 }
 function setShell(mode) {
   setPref("shell", mode);
-  go(mode === "member" ? "home" : "summary");
+  go(mode === "member" ? "home" : "pulse");
   flash(mode === "member" ? "내 업무 모드로 바꿨어요." : "관리자 모드로 바꿨어요.");
 }
-var memberNav = () => [...memberTabs.map(([id, title]) => [id, title]), ...teamScreens.map(([id, title], i2) => [id, title, i2 === 0 ? "TEAM" : void 0])];
-var screenTitle = (id) => (memberTabs.find(([key]) => key === id) || screens.find(([key]) => key === id) || teamScreens.find(([key]) => key === id) || [id, "워크스페이스"])[1];
+var memberNav = () => [...myTabs().map(([id, title]) => [id, title]), ...teamScreens.map(([id, title], i2) => [id, title, i2 === 0 ? "TEAM" : void 0])];
+var screenTitle = (id) => (myTabs().find(([key]) => key === id) || memberTabs.find(([key]) => key === id) || screens.find(([key]) => key === id) || teamScreens.find(([key]) => key === id) || [id, "워크스페이스"])[1];
 function shellSwitch() {
   if (!state.data?.viewer || !isManager()) return "";
   const member = shellMode() === "member";
@@ -50,7 +52,8 @@ function renderTabbar(member) {
   bar.hidden = !show;
   if (!show) return;
   const unread = inboxItems().filter((item) => item.at > getPref("inboxSeen", "")).length;
-  bar.innerHTML = memberTabs.map(([id, title]) => `<a href="#${id}" data-go="${id}" class="tab" ${state.screen === id ? 'aria-current="page"' : ""}>
+  bar.style.setProperty("--tabs", myTabs().length);
+  bar.innerHTML = myTabs().map(([id, title]) => `<a href="#${id}" data-go="${id}" class="tab" ${state.screen === id ? 'aria-current="page"' : ""}>
     <span aria-hidden="true">${icon(id)}</span><span>${esc(title)}</span>${id === "inbox" && unread ? `<b class="tab-badge" aria-label="새 알림 ${unread}건">${unread > 9 ? "9+" : unread}</b>` : ""}</a>`).join("");
 }
 

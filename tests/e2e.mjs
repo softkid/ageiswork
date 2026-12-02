@@ -186,6 +186,34 @@ step('V2 link existing task to meeting (source, conflict, duplicate, permission)
   step('V3 AI suggestions: propose → apply (permission, conflict, history) / dismiss / expire / mute / manager settings');
 }
 
+// V3 · part leads + DRI (PRD v3 F5)
+{
+  const snapNow = await rpc(owner, 'gs_snapshot', { week_start: week });
+  const [leadPart, otherPart] = snapNow.parts.map((p) => p.id);
+  const bobRow = snapNow.people.find((p) => p.id === slot.id);
+  await rejects(rpc(bob, 'gs_save_directory', { input: { kind: 'people', id: slot.id, version: bobRow.version, name: bobRow.name, lead_parts: [leadPart] } }), '42501');
+  await rpc(owner, 'gs_save_directory', { input: { kind: 'people', id: slot.id, version: bobRow.version, name: bobRow.name, email: bobRow.email, position: bobRow.position, active: true, operations: [], development: [], lead_parts: [leadPart, 'not-a-part'] } });
+  const bobView = await rpc(bob, 'gs_snapshot', { week_start: week });
+  assert.deepEqual(bobView.viewer.lead_parts, [leadPart], 'unknown part ids are dropped');
+  const decide = (title, p) => rpc(owner, 'gs_save_record', { input: { kind: '주요 결정', title, week, part: p, status: '미확정', version: 0 } });
+  const mine = await decide(`리드 파트 결정 ${tag}`, leadPart);
+  const theirs = await decide(`다른 파트 결정 ${tag}`, otherPart);
+  const confirmed = await rpc(bob, 'gs_save_record', { input: { ...mine, status: '확정', evidence: '파트 회의 합의', dri: slot.id, version: mine.version } });
+  assert.equal(confirmed.status, '확정');
+  assert.equal(confirmed.dri, slot.id);
+  await rejects(rpc(bob, 'gs_save_record', { input: { ...theirs, status: '확정', evidence: 'x', version: theirs.version } }), '42501');
+  const ownerTask = await rpc(owner, 'gs_save_record', { input: { kind: '태스크', title: `리드가 고칠 일 ${tag}`, week, part: leadPart, status: '미확정', version: 0 } });
+  const leadEdit = await rpc(bob, 'gs_save_record', { input: { ...ownerTask, priority: '높음', person: slot.id, version: ownerTask.version } });
+  assert.equal(leadEdit.priority, '높음');
+  const elsewhere = await rpc(owner, 'gs_save_record', { input: { kind: '태스크', title: `리드 밖의 일 ${tag}`, week, part: otherPart, status: '미확정', version: 0 } });
+  await rejects(rpc(bob, 'gs_save_record', { input: { ...elsewhere, priority: '높음', version: elsewhere.version } }), '42501');
+  const after = await rpc(owner, 'gs_snapshot', { week_start: week });
+  const bobAfter = after.people.find((p) => p.id === slot.id);
+  await rpc(owner, 'gs_save_directory', { input: { kind: 'people', id: slot.id, version: bobAfter.version, name: bobAfter.name, email: bobAfter.email, position: bobAfter.position, active: true, operations: [], development: [] } });
+  assert.deepEqual((await rpc(bob, 'gs_snapshot', { week_start: week })).viewer.lead_parts, [leadPart], 'omitting lead_parts keeps them');
+  step('V3 leads: set by managers only, edit/confirm within led parts, denied elsewhere, DRI saved');
+}
+
 // V2 · Workers AI assist (PRD F9) — only when explicitly enabled, it calls the real model
 if (process.env.AI_E2E === '1') {
   const rich = await rpc(owner, 'gs_save_record', { input: { kind: '회의록', title: '스프린트 계획 회의', date: week, week, version: 0, status: '미확정', meeting: {

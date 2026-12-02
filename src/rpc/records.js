@@ -96,7 +96,9 @@ export async function lookups(db) {
 }
 
 export const assigned = (item, id) => item.person === id || (item.coowners || []).includes(id);
-export const canEdit = (ctx, item) => ctx.manager || item.createdBy === ctx.me || (item.kind === TASK && assigned(item, ctx.me));
+// Part leads (V3 F5) can edit records that belong to the parts they lead.
+export const leads = (ctx, item) => Boolean(item?.part) && (ctx.leadParts || []).includes(item.part);
+export const canEdit = (ctx, item) => ctx.manager || item.createdBy === ctx.me || (item.kind === TASK && assigned(item, ctx.me)) || leads(ctx, item);
 
 // Validate client input into a stored body. `prior` is the existing item when editing.
 export function cleanRecord(ctx, input, prior, refs) {
@@ -116,6 +118,7 @@ export function cleanRecord(ctx, input, prior, refs) {
     workType: oneOf(input.workType || (input.category && input.category !== '개발' ? '운영' : '개발'), ['개발', '운영'], '업무 유형'),
     part: input.part && look.parts.has(input.part) ? input.part : '',
     person: input.person && look.people.has(input.person) ? input.person : '',
+    dri: input.dri && look.people.has(input.dri) ? input.dri : '',
     date: optDate(input.date, '기록일') || '',
     start: optDate(input.start, '시작일') || '',
     due: optDate(input.due, '완료일') || '',
@@ -155,8 +158,11 @@ export function cleanRecord(ctx, input, prior, refs) {
   return { kind, week, body };
 }
 
-async function confirmGuard(ctx, kind, status, prior) {
+async function confirmGuard(ctx, kind, status, prior, part) {
   if (kind !== '주요 결정' || status !== '확정' || prior?.status === '확정' || ctx.manager) return;
+  const lead = ctx.leadParts || [];
+  // Part leads confirm decisions in their part (and cannot pull one in from another part to confirm it).
+  if (part && lead.includes(part) && (!prior?.part || lead.includes(prior.part))) return;
   const ws = await first(ctx.db, 'SELECT members_confirm_decisions FROM workspace WHERE id = ?', 'main');
   if (!ws.members_confirm_decisions) denied('주요 결정 확정은 관리자만 할 수 있어요.');
 }
@@ -180,7 +186,7 @@ export async function prepareSave(ctx, input, refs, extra = {}) {
   }
   const { kind, week, body } = cleanRecord(ctx, input, prior, refs);
   Object.assign(body, extra.body || {});
-  await confirmGuard(ctx, kind, body.status, prior);
+  await confirmGuard(ctx, kind, body.status, prior, body.part);
   if (prior) {
     const version = prior.version + 1;
     const item = { ...body, id: prior.id, kind, week, series: prior.series, version, createdBy: prior.createdBy, createdAt: prior.createdAt, updatedBy: ctx.me, updatedAt: now };
