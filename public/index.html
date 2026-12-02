@@ -5,21 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#191719">
-  <meta name="description" content="신사의 끝에서 프로젝트의 주간 운영, 팀 업무와 회의 기록을 한곳에서 관리합니다.">
-  <title>Gentle Six | Studio Workspace</title>
+  <meta name="description" content="프로젝트의 주간 운영, 팀 업무와 회의 기록을 한곳에서 관리하는 팀 워크스페이스입니다.">
+  <title>팀 워크스페이스</title>
   <link href="./style.css" rel="stylesheet">
-  <link rel="icon" type="image/png" href="/brand/g6.png">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <script type="module" src="./app.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">본문으로 이동</a>
-  <div class="boot" id="boot" role="status"><span class="logo-mark" role="img" aria-label="Gentle Six"></span><span class="meta">워크스페이스를 불러오는 중이에요.</span></div>
+  <div class="boot" id="boot" role="status"><span class="logo-mark" aria-hidden="true"></span><span class="meta">워크스페이스를 불러오는 중이에요.</span></div>
   <section id="authView" hidden></section>
   <div class="layout" id="workspace" hidden>
     <aside class="rail" aria-label="사이트 메뉴">
-      <a class="brand" href="#summary" aria-label="신사의 끝에서 주간 현황">
-        <span class="emblem" aria-hidden="true"></span>
-        <span><strong id="projectTitle">신사의 끝에서</strong><small id="projectBrand">GENTLE SIX</small></span>
+      <a class="brand" href="#mine" aria-label="내 업무로 이동">
+        <span class="emblem" id="brandMark" aria-hidden="true">W</span>
+        <span><strong id="projectTitle">워크스페이스</strong><small id="projectBrand"></small></span>
       </a>
       <nav id="nav"></nav>
       <div class="privacy"><span></span> 비공개 워크스페이스</div><div id="viewer" class="viewer"></div><button id="signOut" class="small ghost" type="button">로그아웃</button>
@@ -56,6 +56,7 @@
       </header>
       <div id="view" aria-busy="true"><div class="loading">공유 기록을 불러오는 중이에요.</div></div>
       <div id="notice" class="sr-only" role="status"></div>
+      <div id="toast" class="toast" aria-hidden="true" hidden></div>
     </main>
   </div>
   <dialog id="roadmap" aria-labelledby="roadmapTitle">

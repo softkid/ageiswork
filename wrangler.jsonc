@@ -6,6 +6,11 @@
   "compatibility_flags": ["nodejs_compat"],
   "observability": { "enabled": true },
 
+  // Production hostname (Cloudflare custom domain; the zone must be on this account)
+  "routes": [
+    { "pattern": "ageiswork.hahaogames.com", "custom_domain": true }
+  ],
+
   // UI (static). API paths are always handled by the Worker first.
   "assets": {
     "directory": "./public",
@@ -14,20 +19,23 @@
     "run_worker_first": ["/auth/*", "/rest/*", "/storage/*", "/healthz"]
   },
 
-  // D1: create with `npx wrangler d1 create ageiswork-db` and paste the id below.
+  // D1 (`npx wrangler d1 create ageiswork`)
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "ageiswork-db",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_name": "ageiswork",
+      "database_id": "8068860a-8297-4351-93e5-c5b72446cf82",
       "migrations_dir": "migrations"
     }
   ],
 
-  // R2: create with `npx wrangler r2 bucket create ageiswork-receipts`
+  // R2 receipts (`npx wrangler r2 bucket create ageiswork`)
   "r2_buckets": [
-    { "binding": "RECEIPTS", "bucket_name": "ageiswork-receipts" }
+    { "binding": "RECEIPTS", "bucket_name": "ageiswork" }
   ],
+
+  // Workers AI — AI assist features (docs/PRD-v2.md F9)
+  "ai": { "binding": "AI" },
 
   // Daily cleanup of expired tokens / login throttling rows (UTC)
   "triggers": { "crons": ["17 18 * * *"] },
@@ -36,7 +44,9 @@
     // Optional: only this e-mail may claim the owner seat on first sign-up.
     "OWNER_EMAIL": "",
     // Optional: sender for confirmation / reset mail (requires RESEND_API_KEY secret)
-    "MAIL_FROM": ""
+    "MAIL_FROM": "",
+    // Workers AI text model used by the AI assist RPC
+    "AI_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
   }
   // Secrets (wrangler secret put …): JWT_SECRET (required, 32+ chars), RESEND_API_KEY (optional)
 }

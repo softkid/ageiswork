@@ -60,11 +60,18 @@ button.small { min-height: 32px; padding: 5px 9px; font-size: .8125rem; }
 .brand strong, .brand small { display: block; }
 .brand strong { font: 700 1.02rem/1.38 var(--serif); letter-spacing: -.012em; }
 .brand small { margin-top: 4px; color: var(--accent); font: 650 .68rem/1.5 system-ui, sans-serif; letter-spacing: .14em; }
-.emblem, .logo-mark { display: block; background: var(--logo) center / contain no-repeat; }
-.emblem { --logo: url("/brand/g6.png"); flex: 0 0 39px; width: 39px; height: 42px; }
-.logo-mark { --logo: url("/brand/g6.png"); width: 112px; height: 90px; }
-@supports (mask: url("") center / contain no-repeat) {
-  .emblem, .logo-mark { background: var(--accent); mask: var(--logo) center / contain no-repeat; }
+/* Brand-neutral marks: a monogram from the team name (set at runtime) and a generic logo. */
+.emblem, .logo-mark {
+  display: grid; place-items: center; flex: 0 0 auto;
+  color: var(--on-brand); background: var(--brand); border: 1px solid #98565E; border-radius: 10px;
+}
+.emblem { width: 38px; height: 38px; font: 700 1.1rem/1 var(--serif); }
+.logo-mark { width: 64px; height: 64px; border-radius: 16px; }
+.logo-mark::before {
+  content: ""; width: 30px; height: 22px;
+  background: linear-gradient(var(--on-brand) 0 0) top / 100% 3px no-repeat,
+    linear-gradient(var(--on-brand) 0 0) center / 100% 3px no-repeat,
+    linear-gradient(var(--on-brand) 0 0) bottom left / 64% 3px no-repeat;
 }
 .nav-title {
   margin: 16px 9px 7px; color: var(--muted); font-size: .7rem; font-weight: 650;
@@ -400,7 +407,7 @@ td:first-child { min-width: 98px; }
   body.settlement-print { color-scheme: light; color: #000; background: #fff; }
   body.settlement-print > :not(#settlementPrint) { display: none !important; }
   .print-only { display: block; color: #000; }
-  .print-only img { width: 100px; }
+  .print-only .print-brand { margin: 0; font-weight: 700; letter-spacing: .04em; }
   .print-only :is(th,td) { border-color: #aaa; background: transparent; color: #000; }
   .print-only tr { break-inside: avoid; }
 }
@@ -544,4 +551,111 @@ td:first-child { min-width: 98px; }
   .scrum-nav .flex, .scrum-phase-toolbar .flex { display: none; }
   .scrum-month button { min-height: 48px; }
   .scrum-card header { align-items: start; }
+}
+
+/* ───────── V2 (docs/PRD-v2.md) ───────── */
+.toast {
+  position: fixed; z-index: 20; right: 18px; bottom: 18px; max-width: min(420px, calc(100vw - 32px));
+  padding: 10px 14px; color: var(--text); background: var(--raised); border: 1px solid #66414B;
+  border-left: 3px solid var(--accent); border-radius: var(--control-radius); box-shadow: 0 8px 24px #0008; font-size: .875rem;
+}
+.inline-check { display: inline-flex; align-items: center; gap: 6px; color: var(--body-text); font-size: .84rem; cursor: pointer; }
+.inline-check input { width: auto; min-height: 0; }
+
+/* Setup wizard */
+.setup-mode .rail nav, .setup-mode .top .actions, .setup-mode .privacy { display: none !important; }
+.setup-form { display: grid; gap: 14px; max-width: 880px; }
+.setup-form .panel + .panel { margin-top: 0; }
+.setup-step .fields { padding: 10px 0 0; }
+.setup-step > .meta { margin: 4px 0 10px; }
+.setup-step label.wide { display: grid; gap: 4px; margin-top: 10px; color: var(--body-text); font-size: .84rem; font-weight: 600; }
+.setup-step textarea { width: 100%; }
+.step-no {
+  display: inline-grid; place-items: center; width: 26px; height: 26px; margin-right: 9px;
+  color: var(--on-brand); background: var(--brand); border-radius: 50%; font: 700 .85rem/1 system-ui, sans-serif;
+}
+[data-setup-template][aria-pressed="true"], .view-switch [aria-pressed="true"] { color: var(--on-brand); background: var(--brand); border-color: #98565E; }
+.setup-members { display: grid; gap: 8px; margin-bottom: 8px; }
+.setup-member { display: grid; grid-template-columns: 1fr 1.4fr 1fr; gap: 8px; }
+.setup-member input { width: 100%; min-width: 0; }
+.setup-policy { display: grid; gap: 6px; margin: 4px 0 12px; padding: 10px 12px; border: 1px solid var(--muted-line); border-radius: var(--control-radius); }
+.setup-policy legend { padding: 0 4px; color: var(--body-text); font-size: .84rem; font-weight: 600; }
+.setup-policy .radio { display: flex; align-items: center; gap: 8px; font-size: .9rem; cursor: pointer; }
+.setup-policy input { width: auto; min-height: 0; }
+.setup-form .error { margin: 0; }
+.setup-submit { justify-content: flex-end; }
+
+/* Quick add */
+.quick-add { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; margin: 0 0 4px; }
+.quick-add .quick-title { flex: 1 1 320px; display: flex; }
+.quick-add .quick-title input { width: 100%; min-height: 42px; font-size: 1rem; border-color: #66414B; }
+.quick-add select { max-width: 180px; }
+.quick-add button { min-height: 42px; }
+.quick-help { margin: 0 0 14px; }
+
+/* My work */
+.my-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.my-stats .stat { cursor: default; }
+.my-work { display: grid; gap: 14px; }
+.my-work .panel + .panel { margin-top: 0; }
+.my-section.urgent { border-color: #7A4650; }
+.my-section h2 .count { margin-left: 4px; color: var(--accent); font-variant-numeric: tabular-nums; }
+.my-section > .meta { margin: 2px 0 6px; }
+.record-guide { margin-top: 14px; }
+.record-guide summary { cursor: pointer; font-weight: 700; }
+.record-guide dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 12px 0 2px; font-size: .9rem; }
+.record-guide dt { color: var(--text); font-weight: 650; }
+.record-guide dd { margin: 0; color: var(--body-text); }
+
+/* Compact work rows */
+.work-list { display: grid; margin: 0; padding: 0; list-style: none; }
+.work-row {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 10px;
+  padding: 7px 2px; border-top: 1px solid var(--muted-line);
+}
+.work-row:first-child { border-top: 0; }
+.work-main { display: grid; min-width: 0; }
+.work-title {
+  min-height: 0; padding: 0; overflow: hidden; color: var(--text); background: none; border: 0;
+  font-weight: 650; text-align: left; text-overflow: ellipsis; white-space: nowrap;
+}
+.work-title:hover { color: var(--accent); background: none; text-decoration: underline; }
+.work-main .meta { overflow: hidden; font-size: .78rem; text-overflow: ellipsis; white-space: nowrap; }
+.work-actions { display: flex; gap: 2px; }
+.work-actions button { min-height: 28px; padding: 3px 7px; }
+
+/* Board controls */
+.view-switch { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--muted-line); border-radius: var(--control-radius); background: #221E23; }
+.view-switch button { border-color: transparent; background: transparent; }
+.board-count { margin: 6px 0 10px; }
+.board-hidden-note { margin-top: 10px; }
+.kanban { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(260px, 1fr); gap: 10px; overflow-x: auto; padding-bottom: 8px; }
+.kanban-col { min-width: 0; padding: 10px; background: var(--surface); border: 1px solid var(--muted-line); border-radius: var(--radius); }
+.kanban-col header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.kanban-col .work-row { grid-template-columns: minmax(0, 1fr) auto; }
+.kanban-col .work-row > .chip:first-child { display: none; }
+.kanban-col .work-row .work-actions { grid-column: 1 / -1; }
+.kanban-empty { margin: 6px 0; }
+
+/* Evidence + AI */
+.evidence-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.evidence-chips .meta { margin-right: 4px; }
+.evidence-hint { margin: 0; padding: 8px 10px; color: #F3D4A6; border: 1px solid #6B5638; border-radius: var(--control-radius); background: #2E2820; }
+.link-existing-hint { gap: 8px; }
+.ai-suggestion { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 13px; margin: 0; padding: 10px 12px; border: 1px solid var(--muted-line); border-radius: var(--control-radius); }
+.ai-suggestion legend { padding: 0 4px; }
+.ai-suggestion .wide { grid-column: 1 / -1; }
+
+@media (max-width: 720px) {
+  .work-row { grid-template-columns: auto minmax(0, 1fr); }
+  .work-row > :nth-child(n+3) { grid-column: 2; }
+  .setup-member { grid-template-columns: 1fr 1fr; }
+  .setup-member input[name="m_email"] { grid-column: 1 / -1; order: 3; }
+  .record-guide dl { grid-template-columns: 1fr; }
+  .record-guide dd { margin-bottom: 6px; }
+}
+@media (max-width: 520px) {
+  .my-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .quick-add select, .quick-add input[type="date"] { flex: 1 1 40%; max-width: none; }
+  .ai-suggestion { grid-template-columns: 1fr; }
 }
