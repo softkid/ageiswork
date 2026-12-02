@@ -76,6 +76,19 @@ AI 보조 버튼은 둘 중 하나라도 연결되어 있으면 나타나고, �
 
 - 설정하지 않으면: 가입 즉시 이메일 인증된 것으로 처리되고(관리자 승인은 그대로 필요), 비밀번호 재설정 메일은 비활성화됩니다.
 
+## 프런트엔드 개발 (web/src → public/app.js)
+
+UI 소스는 `web/src/*.js`에 있고, `public/app.js`는 빌드 결과물입니다. **`public/app.js`를 직접 고치지 마세요.**
+
+```bash
+npm run build          # web/src → public/app.js (esbuild, supabase-js 2.119.2 포함)
+npm run check:build    # public/app.js가 소스와 일치하는지 확인 (CI에서도 실행)
+```
+
+- 파일은 이름 순서(`00-config` … `24-boot`)대로 하나로 합쳐지고, 원래 번들처럼 **한 스코프를 공유**합니다. 다른 파일의 함수·변수를 그대로 쓸 수 있습니다. V3 작업에서 파일별 ES 모듈(import/export)로 하나씩 옮길 예정입니다.
+- `15-fflate.vendor.js`는 ZIP 내보내기에 쓰는 [fflate](https://github.com/101arrowz/fflate)(MIT)의 일부를 그대로 옮긴 것입니다.
+- 소스를 바꾸면 `npm run build` 후 `public/app.js`도 함께 커밋하세요. Cloudflare 자동 배포는 커밋된 `public/app.js`를 그대로 씁니다.
+
 ## 릴리스 절차 (업데이트 알림)
 
 버전을 올릴 때마다 앱 상단에 **New vX.Y.Z** 알림이 뜨고, **업데이트 소식** 화면에 변경 이력과 로드맵이 보입니다.
@@ -116,7 +129,9 @@ src/
   rpc/finance.js    예산·지급 회차·구매 신청/승인/정산·증빙·구독·회계 권한
   rpc/ai.js         AI 보조 (KRAFTON Raon → Workers AI 대비: 회의 후속 업무 제안, 주간 요약 초안)
 migrations/0001_init.sql, 0002_v2_setup.sql (설정·근거 정책), 0003_google_login.sql (Google 계정 연결)
-public/             UI
+web/src/            UI 소스 (빌드: npm run build)
+scripts/build-web.mjs  web/src → public/app.js 빌드·검사
+public/             정적 자산 (app.js는 빌드 결과물)
 tests/e2e.mjs       supabase-js로 전체 흐름 검증
 tests/release-check.mjs  버전·변경 이력·APP_VERSION 일치 검사
 public/changelog.json    변경 이력과 로드맵 (업데이트 알림 데이터)
@@ -130,7 +145,7 @@ docs/legacy/        원본 Supabase 스키마 초안과 DB 설계 문서 (참고
 - `app.js`: 예산 배정 설정 화면에 **총 지원 예정액** 입력란 추가(원본에는 입력 UI가 없었음)
 - V2: 예제 브랜드(프로젝트명·팀명·로고)를 제거하고 팀 이름 모노그램을 사용. 번들의 한글 문자열을 이스케이프 없이 읽을 수 있게 풀었습니다.
 
-`app.js`는 빌드된 번들이므로 원본 소스 저장소가 있다면 같은 변경을 소스에 반영한 뒤 다시 빌드하는 것을 권장합니다.
+V3 준비 단계에서 번들의 앱 코드를 `web/src`로 되살리고 esbuild 빌드로 바꿨습니다. (위 "프런트엔드 개발" 참고)
 
 ## 알려진 제한
 

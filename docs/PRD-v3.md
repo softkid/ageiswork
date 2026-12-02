@@ -179,7 +179,7 @@ V2에서 기록 부담은 줄었지만, 구조는 여전히 **모두가 같은 �
 
 ## 8. 적용 계획 — 지금 코드에 어떻게 넣을까
 
-**단계 0. 프런트엔드 기반 정리 (먼저, 1~2주)**
+**단계 0. 프런트엔드 기반 정리 — 완료** (`web/src` 17개 파일 + `scripts/build-web.mjs`, 한 스코프 공유 방식. 파일별 ES 모듈 전환은 V3.0 작업 중 화면을 손볼 때 함께 진행)
 지금 `public/app.js`는 원본 소스 없이 빌드된 2.4만 줄 번들을 직접 고치고 있습니다. V3는 셸을 둘로 나누는 큰 UI 변경이라, 이 상태로는 속도와 품질을 지키기 어렵습니다.
 - 번들의 앱 영역(약 3,500줄)을 `web/` 아래 ES 모듈로 되돌리고(shared, connection, scrum, meetings, finance, project, workspace-tools, app, v2, releases), esbuild로 `public/app.js`를 빌드합니다. supabase-js는 npm 의존성으로 다시 묶습니다.
 - 동작 변화는 없게 하고, 기존 E2E와 브라우저 점검으로 확인합니다.
