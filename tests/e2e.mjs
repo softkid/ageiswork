@@ -151,7 +151,8 @@ if (process.env.AI_E2E === '1') {
   console.log('   AI suggestions:', sug.tasks.map((t) => `${t.title}${t.person ? ' @' + t.person.slice(0, 4) : ''}${t.existing_task_id ? ' (기존)' : ''}`).join(' | '));
   const brief = await rpc(owner, 'gs_ai_assist', { input: { action: 'weekly_brief', week } });
   assert.ok(brief.note.length > 0);
-  step(`V2 Workers AI assist (${sug.tasks.length} suggestions, brief ${brief.note.length} chars)`);
+  assert.match(sug.model, /^(KRAFTON Raon|Workers AI) · /);
+  step(`V2 AI assist via ${sug.model} (${sug.tasks.length} suggestions, brief ${brief.note.length} chars)`);
 }
 await rejects(rpc(owner, 'gs_ai_assist', { input: { action: 'nope' } }), '22023');
 
@@ -280,5 +281,24 @@ assert.ifError(upd.error);
 const relog = await client().auth.signInWithPassword({ email: bobEmail, password: 'new-bob-password-1' });
 assert.ifError(relog.error);
 step('refresh token + password change');
+
+// Google sign-in endpoints (the full Google round trip needs real OAuth credentials)
+const settingsRes = await (await fetch(`${BASE}/auth/v1/settings`)).json();
+assert.equal(typeof settingsRes.external.google, 'boolean');
+const authz = await fetch(`${BASE}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(BASE + '/')}`, { redirect: 'manual' });
+const authzTo = authz.headers.get('location') || '';
+if (settingsRes.external.google) {
+  assert.equal(authz.status, 302);
+  assert.ok(authzTo.startsWith('https://accounts.google.com/'), authzTo);
+  assert.match(authz.headers.get('set-cookie') || '', /aw_oauth=.+HttpOnly/);
+} else {
+  assert.ok(authzTo.includes('#error=') && authzTo.startsWith(BASE + '/'), authzTo);
+}
+const evil = await fetch(`${BASE}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent('https://evil.example/')}`, { redirect: 'manual' });
+assert.ok((evil.headers.get('location') || '').startsWith(BASE + '/'), 'redirect_to must stay on this origin');
+const forged = await fetch(`${BASE}/auth/v1/callback?state=forged.state&code=x`, { redirect: 'manual' });
+assert.equal(forged.status, 303);
+assert.ok((forged.headers.get('location') || '').includes('error=access_denied'));
+step(`Google sign-in endpoints (configured: ${settingsRes.external.google}) — safe redirects, forged state rejected`);
 
 console.log('\nAll e2e checks passed.');

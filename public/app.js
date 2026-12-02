@@ -21020,6 +21020,32 @@ async function rpc(name, args = {}) {
   return data;
 }
 var recovery = false;
+var authMode = "";
+var authProviders = { google: false };
+// Error returned by the Google sign-in redirect (#error_description=...), shown once on the login card.
+var oauthError = (() => {
+  try {
+    const params = new URLSearchParams(location.hash.slice(1));
+    const message = params.get("error_description");
+    if (message) history.replaceState(null, "", location.pathname + location.search);
+    return message || "";
+  } catch {
+    return "";
+  }
+})();
+var takeOauthError = () => {
+  const message = oauthError;
+  oauthError = "";
+  return message;
+};
+fetch("/auth/v1/settings", { cache: "no-store" }).then((response) => response.ok ? response.json() : null).then((settings) => {
+  const google = Boolean(settings?.external?.google);
+  if (google === authProviders.google) return;
+  authProviders.google = google;
+  const view = document.getElementById("authView");
+  if (!view.hidden && (authMode === "login" || authMode === "signup")) showAuth(authMode, document.getElementById("authNotice")?.textContent || "");
+}).catch(() => {
+});
 function showAuth(mode = "login", notice = "") {
   const v = document.getElementById("authView");
   document.getElementById("boot").hidden = true;
@@ -21032,7 +21058,22 @@ function showAuth(mode = "login", notice = "") {
   const password = '<label>비밀번호<input name="password" type="password" required minlength="12" maxlength="128" autocomplete="' + (mode === "login" ? "current-password" : "new-password") + '"></label>';
   const primaryLabel = { login: "로그인", signup: "가입 이메일 보내기", reset: "재설정 이메일 보내기", change: "비밀번호 저장" };
   v.innerHTML = '<div class="auth-card panel"><span class="logo-mark auth-logo" aria-hidden="true"></span><p class="section-code">TEAM WORKSPACE</p><h1>' + titles[mode] + '</h1><p class="meta">' + info[mode] + "</p>" + (mode === "pending" ? '<div class="row"><button type="button" data-auth="retry">승인 다시 확인</button><button type="button" data-auth="logout">로그아웃</button></div>' : '<form id="authForm">' + (mode === "change" ? "" : email) + (mode === "reset" ? "" : password) + (mode === "signup" || mode === "change" ? '<p class="meta">12자 이상 입력해 주세요.</p>' : "") + '<button class="primary">' + primaryLabel[mode] + '</button></form><div class="row auth-links">' + (mode === "login" ? '<button class="small ghost" data-auth="signup">이메일로 가입</button><button class="small ghost" data-auth="reset">비밀번호 재설정</button>' : '<button class="small ghost" data-auth="login">로그인 화면</button>') + "</div>") + (config.fixture && mode === "login" ? '<div class="row"><button data-demo="owner">로컬 소유자</button><button data-demo="member">로컬 팀원</button><button data-demo="viewer">로컬 다른 팀원</button><button data-demo="outsider">로컬 미승인</button></div>' : "") + '<p id="authNotice" role="status" class="meta"></p></div>';
-  document.getElementById("authNotice").textContent = notice;
+  document.getElementById("authNotice").textContent = notice || (mode === "login" ? takeOauthError() : "");
+  authMode = mode;
+  if (authProviders.google && (mode === "login" || mode === "signup")) {
+    const card = v.querySelector(".auth-card");
+    const form2 = document.getElementById("authForm");
+    const links = v.querySelector(".auth-links");
+    const google = document.createElement("div");
+    google.className = "auth-google";
+    google.innerHTML = '<button type="button" class="google-button" data-auth="google"><svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.96v2.33A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.97 10.72a5.4 5.4 0 0 1 0-3.44V4.95H.96a9 9 0 0 0 0 8.1l3.01-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58A9 9 0 0 0 .96 4.95l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58z"/></svg><span>Google로 계속하기</span></button><p class="meta">처음이라면 Google 계정으로 바로 가입돼요. 초대받은 이메일이면 팀에 자동으로 연결돼요.</p>';
+    card.insertBefore(google, form2);
+    const fallback = document.createElement("details");
+    fallback.className = "auth-email";
+    fallback.innerHTML = `<summary>${mode === "signup" ? "이메일로 가입" : "이메일로 로그인"}</summary>`;
+    card.insertBefore(fallback, form2);
+    fallback.append(form2, links);
+  }
   v.onclick = async (event) => {
     const control = event.target.closest("button");
     if (config.fixture && control?.dataset.demo) {
@@ -21042,6 +21083,15 @@ function showAuth(mode = "login", notice = "") {
     }
     const next = control?.dataset.auth;
     if (!next) return;
+    if (next === "google") {
+      control.disabled = true;
+      const { error } = await auth.signInWithOAuth({ provider: "google", options: { redirectTo: redirect() } });
+      if (error) {
+        control.disabled = false;
+        document.getElementById("authNotice").textContent = error.message;
+      }
+      return;
+    }
     if (next === "retry") return location.reload();
     if (next === "logout" || recovery && next === "login") await auth.signOut({ scope: "local" });
     showAuth(next === "logout" ? "login" : next);
@@ -23708,7 +23758,7 @@ function summary(items, old) {
   }).join("");
   const parts = state.data.parts.map(({ id, name }) => `<button type="button" class="small" data-part="${esc(id)}"><strong>${esc(name)}</strong><span>${tasks.filter((x2) => x2.part === id).length}건</span></button>`).join("");
   return hero("이번 주 운영 현황", "회의에서 확인할 작업, 결정과 다음 주 우선순위를 한곳에 모았습니다.", true) + projectUI.summary() + scrumUI.overview() + `<div class="stats">${stats}</div><p class="meta stat-caption">선택한 주의 개발\xB7운영 태스크만 집계해요.</p>` + grid(
-    panel("이번 주 요약", '<p class="meta">주요 목표\xB7공지\xB7회의 결정 사항을 공유해요. 실행이 필요한 항목은 태스크로 연결할 수 있어요.</p>' + itemList(byKind(items, "주간 요약"), "요약을 추가해 회의에서 공유할 내용을 정리해 주세요."), (aiOn() ? button("AI 초안", 'data-ai-brief="1" title="Workers AI로 이번 주 기록을 요약한 초안을 만들어요"', "small ghost") : "") + add("주간 요약", "", "요약 추가")),
+    panel("이번 주 요약", '<p class="meta">주요 목표\xB7공지\xB7회의 결정 사항을 공유해요. 실행이 필요한 항목은 태스크로 연결할 수 있어요.</p>' + itemList(byKind(items, "주간 요약"), "요약을 추가해 회의에서 공유할 내용을 정리해 주세요."), (aiOn() ? button("AI 초안", 'data-ai-brief="1" title="AI(KRAFTON Raon · Workers AI)로 이번 주 기록을 요약한 초안을 만들어요"', "small ghost") : "") + add("주간 요약", "", "요약 추가")),
     panel("파트별 현황", `<div class="part-list">${parts}</div>`, open("parts", "파트 보드")),
     panel("주요 결정 사항", itemList(byKind(items, "주요 결정")), add("주요 결정")),
     panel("미해결 이슈", itemList(issues), open("issues")),
@@ -24736,7 +24786,7 @@ async function submitSetup(form) {
 }
 // public/releases.js — "New vX.Y.Z" banner + news / roadmap page (data: /changelog.json).
 // Keep APP_VERSION equal to package.json "version" and changelog.json releases[0] (npm run check:release).
-var APP_VERSION = "2.1.0";
+var APP_VERSION = "2.2.0";
 var releaseState = { data: null, loadedAt: 0, loading: false };
 var latestRelease = () => releaseState.data?.releases?.[0];
 function compareVersions(a, b) {
@@ -24811,7 +24861,7 @@ var aiOn = () => Boolean(state.data?.settings?.ai_enabled);
 async function aiMeetingTasks(id) {
   const meeting = lookupRecord(id);
   if (!meeting || !canEdit(meeting) || saving) return;
-  modal("AI 후속 업무 제안", '<p class="wide meta" role="status">Workers AI가 회의록을 읽고 후속 업무를 찾는 중이에요…</p>');
+  modal("AI 후속 업무 제안", '<p class="wide meta" role="status">AI가 회의록을 읽고 후속 업무를 찾는 중이에요…</p>');
   let result;
   try {
     result = await rpc("gs_ai_assist", { input: { action: "meeting_tasks", record_id: id } });
@@ -24858,7 +24908,7 @@ async function aiMeetingTasks(id) {
 async function aiWeeklyBrief(control) {
   if (control.disabled) return;
   control.disabled = true;
-  flash("Workers AI가 이번 주 기록을 정리하는 중이에요…");
+  flash("AI가 이번 주 기록을 정리하는 중이에요…");
   try {
     const draft = await rpc("gs_ai_assist", { input: { action: "weekly_brief", week: state.week } });
     edit({ kind: "주간 요약", title: draft.title, note: draft.note, week: draft.week });
