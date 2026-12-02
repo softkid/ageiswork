@@ -24136,8 +24136,15 @@ function editSettings() {
   const settings = state.data.settings;
   modal(
     "프로젝트 설정",
-    field("프로젝트 이름", input("title", settings.title, 'required maxlength="80"'), true) + field("팀 이름", input("brand", settings.brand, 'required maxlength="60"'), true) + field("완료·확정 근거 정책", select("evidence_policy", evidencePolicies, settings.evidence_policy || "strict"), true) + field("일반 팀원의 주요 결정 확정 허용", check("members_confirm_decisions", settings.members_confirm_decisions), true),
-    (values) => rpc("gs_save_settings", { input: { ...values, members_confirm_decisions: values.members_confirm_decisions === "on" } })
+    field("프로젝트 이름", input("title", settings.title, 'required maxlength="80"'), true) + field("팀 이름", input("brand", settings.brand, 'required maxlength="60"'), true) + field("완료·확정 근거 정책", select("evidence_policy", evidencePolicies, settings.evidence_policy || "strict"), true) + field("일반 팀원의 주요 결정 확정 허용", check("members_confirm_decisions", settings.members_confirm_decisions), true) + `<fieldset class="wide setup-policy"><legend>AI 제안 종류 (팀 전체)</legend>${Object.entries(suggestionKindNames).map(([kind, name]) => `<label class="radio"><input type="checkbox" name="sk_${kind}" ${suggestionState.kinds.includes(kind) ? "checked" : ""}> ${esc(name)}</label>`).join("")}<p class="meta">끈 종류는 아무에게도 제안되지 않아요. 회의 후속 업무·주간 요약 초안은 AI(KRAFTON Raon · Workers AI)를 사용해요.</p></fieldset>`,
+    async (values) => {
+      await rpc("gs_save_settings", { input: { ...values, members_confirm_decisions: values.members_confirm_decisions === "on" } });
+      const kinds2 = Object.keys(suggestionKindNames).filter((kind) => values["sk_" + kind] === "on");
+      await rpc("gs_suggestions", { input: { action: "settings", kinds: kinds2 } });
+      suggestionState.kinds = kinds2;
+      loadSuggestions(true);
+      return {};
+    }
   );
 }
 function showEditorError(message) {
@@ -24771,7 +24778,7 @@ async function submitSetup(form) {
     submit.disabled = false;
   }
 }
-var APP_VERSION = "2.3.0";
+var APP_VERSION = "2.4.0";
 var releaseState = { data: null, loadedAt: 0, loading: false };
 var latestRelease = () => releaseState.data?.releases?.[0];
 function compareVersions(a, b) {
@@ -24861,7 +24868,7 @@ async function aiMeetingTasks(id) {
   const week = monday(recordDate(meeting) || today());
   modal(
     "AI 후속 업무 제안",
-    '<p class="meta wide">AI가 회의록에서 찾은 초안이에요. 확인하고 고친 뒤 저장해 주세요. 이미 있는 태스크와 같은 항목은 새로 만들지 않고 연결만 해요.</p>' + rows.map((row, i2) => `<fieldset class="wide ai-suggestion"><legend><label class="inline-check"><input type="checkbox" name="pick" value="${i2}" checked> ${row.existing_task_id ? "기존 태스크에 연결" : "새 태스크로 만들기"}</label></legend>${field("제목", input("title" + i2, row.title, `maxlength="160" ${row.existing_task_id ? "readonly" : ""}`), true)}${row.existing_task_id ? "" : field("담당자", select("person" + i2, state.data.people, row.person, "미지정")) + field("마감일", input("due" + i2, row.due, 'type="date"')) + field("내용", area("note" + i2, row.note, 12e3), true)}</fieldset>`).join("") + `<p class="meta wide">AI 초안 · ${esc(result.model)}</p>`,
+    '<p class="meta wide">AI가 회의록에서 찾은 초안이에요. 확인하고 고친 뒤 저장해 주세요. 이미 있는 태스크와 같은 항목은 새로 만들지 않고 연결만 해요.</p>' + rows.map((row, i2) => `<fieldset class="wide ai-suggestion"><legend><label class="inline-check"><input type="checkbox" name="pick" value="${i2}" checked> ${row.existing_task_id ? "기존 태스크에 연결" : "새 태스크로 만들기"}</label></legend>${field("제목", input("title" + i2, row.title, `maxlength="160" ${row.existing_task_id ? "readonly" : ""}`), true)}${row.existing_task_id ? "" : field("담당자", select("person" + i2, state.data.people, row.person, "미지정")) + field("마감일", input("due" + i2, row.due, 'type="date"')) + field("내용", area("note" + i2, row.note, 12e3), true)}</fieldset>`).join("") + `<p class="meta wide">${result.model ? "AI 초안 · " + esc(result.model) : "AI가 항목을 찾지 못해 회의록 후속 조치 목록에서 가져왔어요."}</p>`,
     async (values, form) => {
       const picks = form.getAll("pick").map(Number);
       if (!picks.length) throw Error("저장할 항목을 하나 이상 선택해 주세요.");
@@ -25025,6 +25032,7 @@ function homeView() {
     <div class="advice" role="note"><span class="advice-mark" aria-hidden="true">✦</span><p>${esc(advice.text)}</p>${advice.action}</div></section>
     ${section("지금 할 일", todoList, `<span class="meta">${todo.length}건</span>`)}
     ${requests.length ? section("나에게 온 요청", workList(requests.slice(0, 5), "", { quick: false }), `<span class="meta">${requests.length}건</span>`) : ""}
+    ${suggestionsSection()}
     ${section("오늘의 체크인", checkinBody)}
     ${section("빠른 등록", quickAddForm())}`;
 }
@@ -25081,6 +25089,7 @@ function meView() {
   const links = teamScreens.map(([id, title]) => `<li><a href="#${id}" data-go="${id}"><span aria-hidden="true">${icon(id)}</span>${esc(title)}</a></li>`).join("");
   return `<section class="home-hero me-hero"><span class="me-mark" aria-hidden="true">${esc(monogram(viewer.name))}</span><div><h1>${esc(viewer.name)}</h1><p class="meta">${esc([person.position, roleName[viewer.role], person.email].filter(Boolean).join(" · "))}</p></div></section>
     ${isManager() ? `<section class="home-card"><header><h2>화면 모드</h2></header><p class="meta">관리자 모드에서는 전체 운영 메뉴를, 내 업무 모드에서는 내 일만 간단히 봐요.</p>${shellSwitch()}</section>` : ""}
+    ${mutedSuggestionsCard()}
     <section class="home-card"><header><h2>팀 화면</h2></header><ul class="me-links">${links}</ul></section>
     <section class="home-card"><header><h2>앱</h2></header><p class="meta">버전 v${esc(APP_VERSION)} · 휴대폰에서는 브라우저 메뉴의 "홈 화면에 추가"로 앱처럼 쓸 수 있어요.</p>
       <div class="row">${button("업데이트 소식", 'data-go="news"', "small")}${button("로그아웃", 'id="signOutMe"', "small ghost")}</div></section>`;
@@ -25095,6 +25104,143 @@ document.addEventListener("click", async (event) => {
     render();
   }
 });
+var suggestionKindNames = { stalled: "정체 감지", overdue: "기한 초과", meeting_tasks: "회의 후속 업무", weekly_brief: "주간 요약 초안" };
+var suggestionState = { items: [], kinds: Object.keys(suggestionKindNames), muted: [], loadedAt: 0, loading: false, error: "" };
+async function loadSuggestions(force = false) {
+  if (!state.data?.settings?.setup_done || suggestionState.loading) return;
+  if (!force && Date.now() - suggestionState.loadedAt < 6e4) return;
+  suggestionState.loading = true;
+  try {
+    const next = await rpc("gs_suggestions", { input: { action: "list" } });
+    const changed = JSON.stringify(next.items) !== JSON.stringify(suggestionState.items);
+    Object.assign(suggestionState, { items: next.items, kinds: next.kinds, muted: next.muted, loadedAt: Date.now(), error: "" });
+    if (changed && ["home", "summary"].includes(state.screen) && !$("editor").open && !document.activeElement?.closest("#view input,#view textarea,#view select")) render();
+  } catch (error) {
+    suggestionState.error = error.message;
+  } finally {
+    suggestionState.loading = false;
+  }
+}
+var findSuggestion = (id) => suggestionState.items.find((item) => item.id === id);
+function suggestionPreview(s) {
+  if (s.kind === "meeting_tasks") {
+    return `<ul class="sugg-items">${s.payload.items.map((item) => `<li>${item.existing_task_id ? badge("기존 연결", "active") : badge("새 태스크")}<span>${esc(item.title)}</span><span class="meta">${esc([item.person ? nameOf(item.person) : "", item.due ? "마감 " + dateLabel(item.due) : ""].filter(Boolean).join(" · "))}</span></li>`).join("")}</ul>`;
+  }
+  if (s.kind === "weekly_brief") return `<p class="sugg-draft">${esc(String(s.payload.note || "").slice(0, 220))}${String(s.payload.note || "").length > 220 ? "…" : ""}</p>`;
+  return "";
+}
+function suggestionCard(s) {
+  const options2 = (s.payload.options || []).map((option, i2) => button(option.label, `data-sugg-apply="${esc(s.id)}" data-option="${esc(option.id)}"`, i2 === 0 ? "small primary" : "small"));
+  const editable = ["meeting_tasks", "weekly_brief"].includes(s.kind) || (s.payload.options || []).some((option) => option.id === "issue");
+  const evidence = (s.evidence || []).map((item) => button(item.label, `data-view-source="${esc(item.id)}"`, "small ghost sugg-evidence"));
+  const origin = s.model ? `<span class="sugg-origin ai" title="AI가 만든 초안이에요">AI · ${esc(s.model)}</span>` : '<span class="sugg-origin">규칙 기반</span>';
+  return `<article class="sugg-card" data-kind="${esc(s.kind)}">
+    <header><span class="sugg-kind">${esc(suggestionKindNames[s.kind] || s.kind)}</span>${origin}</header>
+    <strong class="sugg-title">${esc(s.title)}</strong>
+    ${s.body ? `<p class="meta">${esc(s.body)}</p>` : ""}${suggestionPreview(s)}
+    ${evidence.length ? `<div class="sugg-evidence-row"><span class="meta">근거</span>${evidence.join("")}</div>` : ""}
+    <div class="sugg-actions">${options2.join("")}${editable ? button("고쳐서 적용", `data-sugg-edit="${esc(s.id)}"`, "small") : ""}
+      <span class="flex"></span>${button("넘기기", `data-sugg-dismiss="${esc(s.id)}"`, "small ghost")}${button("이런 제안 그만", `data-sugg-mute="${esc(s.kind)}"`, "small ghost")}</div>
+  </article>`;
+}
+function suggestionsSection() {
+  queueMicrotask(() => loadSuggestions());
+  const items = suggestionState.items;
+  if (!items.length) return "";
+  return `<section class="home-card sugg-section"><header><h2><span class="advice-mark" aria-hidden="true">✦</span> AI 제안</h2><span class="meta">${items.length}건 · 적용 전에는 아무것도 바뀌지 않아요</span></header>${items.map(suggestionCard).join("")}</section>`;
+}
+async function applySuggestion(s, option, edits) {
+  const result = await rpc("gs_suggestions", { input: { action: "apply", id: s.id, version: s.version, option, edits } });
+  suggestionState.items = suggestionState.items.filter((item) => item.id !== s.id);
+  const count = (result.result?.created?.length || 0) + (result.result?.updated?.length || 0) + (result.result?.linked?.length || 0);
+  flash(count ? `제안을 적용했어요 (${count}건 반영).` : "제안을 적용했어요.");
+  return result;
+}
+function editSuggestion(s) {
+  if (s.kind === "meeting_tasks") {
+    modal(
+      "회의 후속 업무 · 고쳐서 적용",
+      `<p class="meta wide">적용할 항목만 체크하고 제목·담당·마감을 고쳐 주세요. 기존 태스크와 같은 항목은 연결만 해요.</p>` + s.payload.items.map((item, i2) => `<fieldset class="wide ai-suggestion"><legend><label class="inline-check"><input type="checkbox" name="inc${i2}" checked> ${item.existing_task_id ? "기존 태스크에 연결" : "새 태스크"}</label></legend>${field("제목", input("title" + i2, item.title, `maxlength="160" ${item.existing_task_id ? "readonly" : ""}`), true)}${item.existing_task_id ? "" : field("담당자", select("person" + i2, state.data.people, item.person, "미지정")) + field("마감일", input("due" + i2, item.due, 'type="date"')) + field("내용", area("note" + i2, item.note, 12e3), true)}</fieldset>`).join("") + (s.model ? `<p class="meta wide">AI 초안 · ${esc(s.model)}</p>` : ""),
+      async (values) => {
+        const items = s.payload.items.map((item, i2) => ({ include: values["inc" + i2] === "on", title: values["title" + i2], note: values["note" + i2], person: values["person" + i2], due: values["due" + i2] }));
+        await applySuggestion(s, "apply", { items });
+        return {};
+      },
+      "선택 항목 적용"
+    );
+    return;
+  }
+  if (s.kind === "weekly_brief") {
+    modal("주간 요약 초안 · 고쳐서 저장", field("제목", input("title", s.payload.title, 'required maxlength="160"'), true) + field("내용", area("note", s.payload.note, 12e3), true) + `<p class="meta wide">AI 초안 · ${esc(s.model)}</p>`, async (values) => {
+      await applySuggestion(s, "apply", { title: values.title, note: values.note });
+      return { week: s.payload.week };
+    }, "주간 요약으로 저장");
+    return;
+  }
+  const issue = (s.payload.options || []).find((option) => option.id === "issue")?.ops?.[0]?.record;
+  if (!issue) return;
+  modal("이슈로 올리기 · 고쳐서 적용", field("이슈 제목", input("title", issue.title, 'required maxlength="160"'), true) + field("내용 · 막힌 점과 필요한 도움", area("note", issue.note, 12e3), true), async (values) => {
+    await applySuggestion(s, "issue", { title: values.title, note: values.note });
+    return {};
+  }, "이슈 올리기");
+}
+document.addEventListener("click", async (event) => {
+  const control = event.target.closest("button");
+  if (!control || !state.data) return;
+  const d = control.dataset;
+  if (d.suggApply) {
+    const s = findSuggestion(d.suggApply);
+    if (!s || saving) return;
+    control.disabled = true;
+    try {
+      await applySuggestion(s, d.option);
+      await refresh(false, true);
+      loadSuggestions(true);
+    } catch (error) {
+      modal("제안을 적용하지 못했어요", `<p class="wide">${esc(error.message)}</p>`);
+      loadSuggestions(true);
+    } finally {
+      control.disabled = false;
+    }
+  }
+  if (d.suggEdit) {
+    const s = findSuggestion(d.suggEdit);
+    if (s) editSuggestion(s);
+  }
+  if (d.suggDismiss) {
+    const s = findSuggestion(d.suggDismiss);
+    if (!s) return;
+    try {
+      await rpc("gs_suggestions", { input: { action: "dismiss", id: s.id, version: s.version } });
+      suggestionState.items = suggestionState.items.filter((item) => item.id !== s.id);
+      flash("제안을 넘겼어요. 같은 상황으로는 다시 제안하지 않아요.");
+      render();
+    } catch (error) {
+      modal("제안을 넘기지 못했어요", `<p class="wide">${esc(error.message)}</p>`);
+    }
+  }
+  if (d.suggMute) {
+    if (!window.confirm(`'${suggestionKindNames[d.suggMute]}' 제안을 더 이상 보지 않을까요? 나 탭에서 다시 켤 수 있어요.`)) return;
+    try {
+      const result = await rpc("gs_suggestions", { input: { action: "mute", kind: d.suggMute } });
+      suggestionState.muted = result.muted;
+      suggestionState.items = suggestionState.items.filter((item) => item.kind !== d.suggMute);
+      render();
+    } catch (error) {
+      modal("설정을 바꾸지 못했어요", `<p class="wide">${esc(error.message)}</p>`);
+    }
+  }
+  if (d.suggUnmute) {
+    const result = await rpc("gs_suggestions", { input: { action: "unmute", kind: d.suggUnmute } });
+    suggestionState.muted = result.muted;
+    await loadSuggestions(true);
+    render();
+  }
+});
+function mutedSuggestionsCard() {
+  if (!suggestionState.muted.length) return "";
+  return `<section class="home-card"><header><h2>숨긴 AI 제안</h2></header><div class="row">${suggestionState.muted.map((kind) => button(`${suggestionKindNames[kind] || kind} 다시 보기`, `data-sugg-unmute="${esc(kind)}"`, "small")).join("")}</div></section>`;
+}
 function resetProjectSession() {
   state.project = null;
   state.projectError = "";

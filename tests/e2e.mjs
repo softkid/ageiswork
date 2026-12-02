@@ -139,6 +139,53 @@ assert.equal((await rpc(owner, 'gs_record', { record_id: loose.id })).source, me
 await rejects(rpc(bob, 'gs_record_link_task', { input: { record_id: meeting.id, version: meetingNow.version, task_id: task.id } }), '42501');
 step('V2 link existing task to meeting (source, conflict, duplicate, permission)');
 
+// V3 · AI suggestions inbox (PRD v3 F3): rule-based overdue suggestions → apply / dismiss / mute / settings
+{
+  const seoulToday = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date());
+  const dayOffset = (n) => new Date(Date.parse(seoulToday + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+  const lateTask = (title) => rpc(owner, 'gs_save_record', { input: { kind: '태스크', title, week, status: '진행 중', person: slot.id, due: dayOffset(-2), version: 0 } });
+  const t1 = await lateTask(`기한 지난 일 ${tag}`);
+  let list = await rpc(bob, 'gs_suggestions', { input: { action: 'list' } });
+  let s1 = list.items.find((s) => s.kind === 'overdue' && s.target_id === t1.id);
+  assert.ok(s1, 'overdue suggestion proposed for the assignee');
+  assert.deepEqual(s1.payload.options.map((o) => o.id), ['due3', 'due7']);
+  assert.equal((await rpc(owner, 'gs_suggestions', { input: { action: 'list' } })).items.some((s) => s.id === s1.id), false, 'not shown to others');
+  await rejects(rpc(owner, 'gs_suggestions', { input: { action: 'apply', id: s1.id, version: s1.version, option: 'due3' } }), '42501');
+  await rejects(rpc(bob, 'gs_suggestions', { input: { action: 'apply', id: s1.id, version: s1.version + 1, option: 'due3' } }), '40001');
+  const applied = await rpc(bob, 'gs_suggestions', { input: { action: 'apply', id: s1.id, version: s1.version, option: 'due3' } });
+  assert.equal(applied.status, 'applied');
+  assert.equal((await rpc(owner, 'gs_record', { record_id: t1.id })).due, dayOffset(3));
+  await rejects(rpc(bob, 'gs_suggestions', { input: { action: 'apply', id: s1.id, version: s1.version + 1, option: 'due3' } }), '55000');
+  const hist = await rpc(owner, 'gs_record', { record_id: t1.id });
+  assert.equal(hist.history[0].actor, slot.id, 'applied as the member, with normal history');
+
+  const t2 = await lateTask(`넘길 일 ${tag}`);
+  list = await rpc(bob, 'gs_suggestions', { input: { action: 'list' } });
+  const s2 = list.items.find((s) => s.target_id === t2.id);
+  await rpc(bob, 'gs_suggestions', { input: { action: 'dismiss', id: s2.id, version: s2.version } });
+  list = await rpc(bob, 'gs_suggestions', { input: { action: 'list' } });
+  assert.equal(list.items.some((s) => s.target_id === t2.id), false, 'dismissed suggestion does not come back');
+
+  const t3 = await lateTask(`바뀔 일 ${tag}`);
+  list = await rpc(bob, 'gs_suggestions', { input: { action: 'list' } });
+  const s3 = list.items.find((s) => s.target_id === t3.id);
+  await rpc(owner, 'gs_save_record', { input: { ...t3, status: '보류', version: t3.version } });
+  await rejects(rpc(bob, 'gs_suggestions', { input: { action: 'apply', id: s3.id, version: s3.version, option: 'due7' } }), '40001');
+  list = await rpc(bob, 'gs_suggestions', { input: { action: 'list' } });
+  assert.equal(list.items.some((s) => s.id === s3.id), false, 'stale suggestion expired');
+
+  await rpc(bob, 'gs_suggestions', { input: { action: 'mute', kind: 'overdue' } });
+  const t4 = await lateTask(`음소거 확인 ${tag}`);
+  assert.equal((await rpc(bob, 'gs_suggestions', { input: { action: 'list' } })).items.some((s) => s.target_id === t4.id), false, 'muted kind hidden');
+  await rpc(bob, 'gs_suggestions', { input: { action: 'unmute', kind: 'overdue' } });
+  assert.ok((await rpc(bob, 'gs_suggestions', { input: { action: 'list' } })).items.some((s) => s.target_id === t4.id));
+  await rejects(rpc(bob, 'gs_suggestions', { input: { action: 'settings', kinds: [] } }), '42501');
+  await rpc(owner, 'gs_suggestions', { input: { action: 'settings', kinds: ['stalled', 'meeting_tasks', 'weekly_brief'] } });
+  assert.equal((await rpc(bob, 'gs_suggestions', { input: { action: 'list' } })).items.some((s) => s.kind === 'overdue'), false, 'kind switched off by manager');
+  await rpc(owner, 'gs_suggestions', { input: { action: 'settings', kinds: ['stalled', 'overdue', 'meeting_tasks', 'weekly_brief'] } });
+  step('V3 AI suggestions: propose → apply (permission, conflict, history) / dismiss / expire / mute / manager settings');
+}
+
 // V2 · Workers AI assist (PRD F9) — only when explicitly enabled, it calls the real model
 if (process.env.AI_E2E === '1') {
   const rich = await rpc(owner, 'gs_save_record', { input: { kind: '회의록', title: '스프린트 계획 회의', date: week, week, version: 0, status: '미확정', meeting: {
@@ -152,6 +199,19 @@ if (process.env.AI_E2E === '1') {
   const brief = await rpc(owner, 'gs_ai_assist', { input: { action: 'weekly_brief', week } });
   assert.ok(brief.note.length > 0);
   assert.match(sug.model, /^(KRAFTON Raon|Workers AI) · /);
+  // Saving the meeting proposed follow-ups in the background → edit (drop one) and apply.
+  let msug;
+  for (let i = 0; i < 30 && !msug; i++) {
+    msug = (await rpc(owner, 'gs_suggestions', { input: { action: 'list' } })).items.find((s) => s.kind === 'meeting_tasks' && s.target_id === rich.id);
+    if (!msug) await new Promise((r) => setTimeout(r, 2000));
+  }
+  assert.ok(msug, 'meeting_tasks suggestion generated after saving the meeting');
+  const keep = msug.payload.items.map((item, i) => ({ include: i === 0 || Boolean(item.existing_task_id) }));
+  const done2 = await rpc(owner, 'gs_suggestions', { input: { action: 'apply', id: msug.id, version: msug.version, edits: { items: keep } } });
+  assert.equal(done2.status, 'edited');
+  const created = done2.result.created[0] && await rpc(owner, 'gs_record', { record_id: done2.result.created[0] });
+  if (created) assert.equal(created.source, rich.id);
+  console.log('   meeting suggestion:', msug.model, '·', msug.payload.items.length, 'items →', JSON.stringify(done2.result));
   step(`V2 AI assist via ${sug.model} (${sug.tasks.length} suggestions, brief ${brief.note.length} chars)`);
 }
 await rejects(rpc(owner, 'gs_ai_assist', { input: { action: 'nope' } }), '22023');

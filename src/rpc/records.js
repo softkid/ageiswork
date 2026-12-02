@@ -161,7 +161,7 @@ async function confirmGuard(ctx, kind, status, prior) {
   if (!ws.members_confirm_decisions) denied('주요 결정 확정은 관리자만 할 수 있어요.');
 }
 
-const historyStmt = (db, recordId, action, actor, before) =>
+export const historyStmt = (db, recordId, action, actor, before) =>
   stmt(db, 'INSERT INTO record_history (record_id, action, actor, happened_at, before_payload) VALUES (?,?,?,?,?)',
     recordId, action, actor, nowIso(), before ? JSON.stringify(before) : null);
 
@@ -217,7 +217,7 @@ export async function prepareSave(ctx, input, refs, extra = {}) {
   };
 }
 
-async function refsFor(ctx) {
+export async function refsFor(ctx) {
   const [records, look] = await Promise.all([loadRecords(ctx.db), lookups(ctx.db)]);
   return { records, look };
 }
@@ -307,25 +307,30 @@ export async function gs_meeting_task_create(ctx, { input = {} }) {
 
 // Link an existing task to a record (meeting, summary, issue …) instead of creating a
 // duplicate task (PRD F4). The task gets the record as its source when it has none.
-export async function gs_record_link_task(ctx, { input = {} }) {
-  const refs = await refsFor(ctx);
-  const record = refs.records.find((r) => r.id === input.record_id && !r.deletedAt);
-  if (!record || record.kind === TASK) notFound('연결할 기록을 찾을 수 없어요.');
+// Statements that link existing tasks to a record (meeting, summary, issue …) in one guarded
+// update; each task without a source adopts the record as its source. Used by
+// gs_record_link_task and by applying AI suggestions.
+export function prepareLink(ctx, refs, record, taskIds) {
+  if (!record || record.deletedAt || record.kind === TASK) notFound('연결할 기록을 찾을 수 없어요.');
   if (!canEdit(ctx, record)) denied('이 기록을 수정할 권한이 없어요.');
-  if (Number(input.version) !== record.version) conflict();
-  const task = refs.records.find((r) => r.id === input.task_id && r.kind === TASK && !r.deletedAt);
-  if (!task) notFound('연결할 태스크를 찾을 수 없어요.');
   const related = record.relatedTasks || [];
-  if (related.includes(task.id)) fail('이미 연결된 태스크예요.', '23505');
+  const tasks = taskIds.map((id) => {
+    const task = refs.records.find((r) => r.id === id && r.kind === TASK && !r.deletedAt);
+    if (!task) notFound('연결할 태스크를 찾을 수 없어요.');
+    return task;
+  });
+  if (!tasks.length || tasks.some((t) => related.includes(t.id))) fail('이미 연결된 태스크예요.', '23505');
   const now = nowIso();
   const statements = [
     guard(ctx.db, 'records', record.id, record.version),
     stmt(ctx.db, 'UPDATE records SET data = ?, version = version + 1, updated_by = ?, updated_at = ? WHERE id = ? AND version = ?',
-      JSON.stringify({ ...bodyOf(record), relatedTasks: [...related, task.id] }), ctx.me, now, record.id, record.version),
+      JSON.stringify({ ...bodyOf(record), relatedTasks: [...related, ...tasks.map((t) => t.id)] }), ctx.me, now, record.id, record.version),
     historyStmt(ctx.db, record.id, 'link', ctx.me, bodyOf(record))
   ];
-  const adoptSource = !task.source && canEdit(ctx, task);
-  if (adoptSource) {
+  const adopted = [];
+  for (const task of tasks) {
+    if (task.source || !canEdit(ctx, task)) continue;
+    adopted.push(task.id);
     statements.push(
       guard(ctx.db, 'records', task.id, task.version),
       stmt(ctx.db, 'UPDATE records SET data = ?, version = version + 1, updated_by = ?, updated_at = ? WHERE id = ? AND version = ?',
@@ -333,8 +338,18 @@ export async function gs_record_link_task(ctx, { input = {} }) {
       historyStmt(ctx.db, task.id, 'link', ctx.me, bodyOf(task))
     );
   }
+  return { statements, adopted };
+}
+
+export async function gs_record_link_task(ctx, { input = {} }) {
+  const refs = await refsFor(ctx);
+  const record = refs.records.find((r) => r.id === input.record_id && !r.deletedAt);
+  if (!record || record.kind === TASK) notFound('연결할 기록을 찾을 수 없어요.');
+  if (!canEdit(ctx, record)) denied('이 기록을 수정할 권한이 없어요.');
+  if (Number(input.version) !== record.version) conflict();
+  const { statements, adopted } = prepareLink(ctx, refs, record, [input.task_id]);
   await commit(ctx, statements);
-  return { record_id: record.id, task_id: task.id, source_set: adoptSource };
+  return { record_id: record.id, task_id: input.task_id, source_set: adopted.length > 0 };
 }
 
 export async function gs_task_batch(ctx, { input = {} }) {

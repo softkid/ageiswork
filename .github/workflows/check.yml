@@ -18,6 +18,8 @@ jobs:
         run: npm run check:build
       - name: Release check (version · changelog · APP_VERSION)
         run: node tests/release-check.mjs
+      - name: Unit tests
+        run: npm run test:unit
       - name: Syntax check
         run: |
           node --check public/app.js
