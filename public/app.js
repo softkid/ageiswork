@@ -2,19 +2,32 @@
 var define_PUBLIC_CONFIG_default = { url: location.origin, key: "ageiswork-public", fixture: false };
 
 // public/shared.mjs
-var task = "\uD0DC\uC2A4\uD06C";
-var priorityKind = "\uB2E4\uC74C \uC8FC \uC6B0\uC120\uC21C\uC704";
-var sourceKinds = ["\uD68C\uC758\uB85D", "\uC624\uC804 \uC2A4\uD06C\uB7FC", "\uC800\uB141 \uC2A4\uD06C\uB7FC", "\uD0DC\uC2A4\uD06C \uAE30\uB85D"];
-var kinds = [task, "\uC8FC\uC694 \uACB0\uC815", "\uBBF8\uD574\uACB0 \uC774\uC288", "\uD611\uC5C5 \uD655\uC778", priorityKind, ...sourceKinds, "\uC8FC\uAC04 \uC694\uC57D"];
-var statuses = ["\uBBF8\uD655\uC815", "\uD655\uC815", "\uC9C4\uD589 \uC911", "\uC644\uB8CC", "\uC9C0\uC5F0", "\uBCF4\uB958"];
-var priorities = ["\uBBF8\uC9C0\uC815", "\uAE34\uAE09", "\uB192\uC74C", "\uBCF4\uD1B5", "\uB0AE\uC74C"];
-var categories = ["\uAC1C\uBC1C", "\uD68C\uC758 \uC900\uBE44", "\uBB38\uC11C\uD654", "\uAC80\uC218", "\uC5D0\uC14B\xB7\uC790\uB8CC \uC815\uB9AC", "\uAE30\uD0C0 \uC6B4\uC601", "\uC77C\uC815\xB7\uC9C4\uD589 \uAD00\uB9AC", "\uC608\uC0B0\xB7\uAD6C\uB9E4", "Git\xB7\uBE0C\uB79C\uCE58", "QA\xB7\uD611\uC5C5 \uD655\uC778", "\uAE30\uC220 \uAC80\uC218"];
-var defaultParts = ["\uAE30\uD68D", "\uB808\uBCA8", "\uD504\uB85C\uADF8\uB798\uBC0D", "\uC0AC\uC6B4\uB4DC", "UI", "\uC560\uB2C8", "\uC544\uD2B8", "\uC6B4\uC601"].map((name, i2) => ({ id: `p${i2}`, name, version: 0 }));
-var labels = { title: "\uC81C\uBAA9", kind: "\uAE30\uB85D \uC720\uD615", status: "\uC0C1\uD0DC", priority: "\uC6B0\uC120\uC21C\uC704", part: "\uD30C\uD2B8", person: "\uB2F4\uB2F9", category: "\uC5C5\uBB34 \uBD84\uB958", due: "\uAE30\uD55C", date: "\uAE30\uB85D\uC77C", note: "\uB0B4\uC6A9", evidence: "\uADFC\uAC70 \uBA54\uBAA8", link: "\uADFC\uAC70 \uB9C1\uD06C", source: "\uC5F0\uACB0 \uAE30\uB85D", week: "\uAE30\uC900 \uC8FC", name: "\uC774\uB984", role: "\uC5ED\uD560" };
+var task = "태스크";
+var priorityKind = "다음 주 우선순위";
+var sourceKinds = ["회의록", "오전 스크럼", "저녁 스크럼", "태스크 기록"];
+var kinds = [task, "주요 결정", "미해결 이슈", "협업 확인", priorityKind, ...sourceKinds, "주간 요약"];
+var statuses = ["미확정", "확정", "진행 중", "완료", "지연", "보류"];
+var priorities = ["미지정", "긴급", "높음", "보통", "낮음"];
+var categories = ["개발", "회의 준비", "문서화", "검수", "에셋\xB7자료 정리", "기타 운영", "일정\xB7진행 관리", "예산\xB7구매", "Git\xB7브랜치", "QA\xB7협업 확인", "기술 검수"];
+var defaultParts = ["기획", "레벨", "프로그래밍", "사운드", "UI", "애니", "아트", "운영"].map((name, i2) => ({ id: `p${i2}`, name, version: 0 }));
+var labels = { title: "제목", kind: "기록 유형", status: "상태", priority: "우선순위", part: "파트", person: "담당", category: "업무 분류", due: "기한", date: "기록일", note: "내용", evidence: "근거 메모", link: "근거 링크", source: "연결 기록", week: "기준 주", name: "이름", role: "역할" };
 var shift = (date, days) => new Date(Date.parse(`${date}T12:00:00Z`) + days * 864e5).toISOString().slice(0, 10);
 var monday = (date) => shift(date, -(((/* @__PURE__ */ new Date(`${date}T12:00:00Z`)).getUTCDay() + 6) % 7));
 var isDate = (value) => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value)) && shift(value, 0) === value;
-var needsEvidence = (item) => ["\uD655\uC815", "\uC644\uB8CC"].includes(item.status) && !sourceKinds.includes(item.kind);
+var reviewCategories = ["검수", "기술 검수", "QA·협업 확인"];
+var evidencePolicies = [
+  { id: "important", name: "중요 항목만 — 주요 결정 확정, 검수·QA 태스크 완료" },
+  { id: "strict", name: "엄격 — 모든 확정·완료에 근거 필요" },
+  { id: "off", name: "사용 안 함 — 근거는 선택 입력" }
+];
+function needsEvidence(item, policy = "strict") {
+  if (!["확정", "완료"].includes(item.status) || sourceKinds.includes(item.kind) || policy === "off") return false;
+  if (policy === "important") {
+    if (item.kind === "주요 결정") return item.status === "확정";
+    return item.kind === task && item.status === "완료" && reviewCategories.includes(item.category);
+  }
+  return true;
+}
 var seoulCalendar = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Seoul" });
 var seoulDate = (value = /* @__PURE__ */ new Date()) => seoulCalendar.format(new Date(value));
 
@@ -21000,7 +21013,7 @@ var redirect = () => new URL(location.pathname, location.origin).href;
 async function rpc(name, args = {}) {
   const { data, error } = await client.rpc(name, args);
   if (error) {
-    const failure = new Error(error.message || "\uC5F0\uACB0\uC744 \uD655\uC778\uD574 \uC8FC\uC138\uC694.");
+    const failure = new Error(error.message || "연결을 확인해 주세요.");
     failure.code = error.code;
     throw failure;
   }
@@ -21013,12 +21026,12 @@ function showAuth(mode = "login", notice = "") {
   v.hidden = false;
   document.getElementById("workspace").hidden = true;
   recovery = mode === "change";
-  const titles = { login: "\uD300\uC6D0 \uB85C\uADF8\uC778", signup: "\uD300\uC6D0 \uAC00\uC785", reset: "\uBE44\uBC00\uBC88\uD638 \uC7AC\uC124\uC815", change: "\uC0C8 \uBE44\uBC00\uBC88\uD638 \uC124\uC815", pending: "\uD300\uC6D0 \uC2B9\uC778 \uB300\uAE30" };
-  const info = { login: "\uD65C\uC131\uD654\uB41C \uD300\uC6D0 \uACC4\uC815\uC73C\uB85C \uC811\uC18D\uD558\uC138\uC694.", signup: "\uAC00\uC785 \uD655\uC778 \uC774\uBA54\uC77C\uC744 \uC5F4\uC5B4 \uC8FC\uC138\uC694. \uD300 \uAD00\uB9AC\uC790\uAC00 \uC2B9\uC778\uD558\uBA74 \uC811\uC18D\uD560 \uC218 \uC788\uC5B4\uC694.", reset: "\uAC00\uC785\uD55C \uC8FC\uC18C\uB85C \uC7AC\uC124\uC815 \uB9C1\uD06C\uB97C \uBCF4\uB0C5\uB2C8\uB2E4.", change: "\uC0C8 \uBE44\uBC00\uBC88\uD638\uB97C \uC785\uB825\uD574 \uC8FC\uC138\uC694.", pending: "\uD300 \uAD00\uB9AC\uC790\uC5D0\uAC8C \uACC4\uC815 \uC2B9\uC778 \uC5EC\uBD80\uB97C \uD655\uC778\uD574 \uC8FC\uC138\uC694." };
-  const email = '<label>\uC774\uBA54\uC77C<input name="email" type="email" required maxlength="254" autocomplete="email"></label>';
-  const password = '<label>\uBE44\uBC00\uBC88\uD638<input name="password" type="password" required minlength="12" maxlength="128" autocomplete="' + (mode === "login" ? "current-password" : "new-password") + '"></label>';
-  const primaryLabel = { login: "\uB85C\uADF8\uC778", signup: "\uAC00\uC785 \uC774\uBA54\uC77C \uBCF4\uB0B4\uAE30", reset: "\uC7AC\uC124\uC815 \uC774\uBA54\uC77C \uBCF4\uB0B4\uAE30", change: "\uBE44\uBC00\uBC88\uD638 \uC800\uC7A5" };
-  v.innerHTML = '<div class="auth-card panel"><span class="logo-mark auth-logo" role="img" aria-label="Gentle Six"></span><h1>' + titles[mode] + '</h1><p class="meta">' + info[mode] + "</p>" + (mode === "pending" ? '<div class="row"><button type="button" data-auth="retry">\uC2B9\uC778 \uB2E4\uC2DC \uD655\uC778</button><button type="button" data-auth="logout">\uB85C\uADF8\uC544\uC6C3</button></div>' : '<form id="authForm">' + (mode === "change" ? "" : email) + (mode === "reset" ? "" : password) + (mode === "signup" || mode === "change" ? '<p class="meta">12\uC790 \uC774\uC0C1 \uC785\uB825\uD574 \uC8FC\uC138\uC694.</p>' : "") + '<button class="primary">' + primaryLabel[mode] + '</button></form><div class="row auth-links">' + (mode === "login" ? '<button class="small ghost" data-auth="signup">\uC774\uBA54\uC77C\uB85C \uAC00\uC785</button><button class="small ghost" data-auth="reset">\uBE44\uBC00\uBC88\uD638 \uC7AC\uC124\uC815</button>' : '<button class="small ghost" data-auth="login">\uB85C\uADF8\uC778 \uD654\uBA74</button>') + "</div>") + (config.fixture && mode === "login" ? '<div class="row"><button data-demo="owner">\uB85C\uCEEC \uC18C\uC720\uC790</button><button data-demo="member">\uB85C\uCEEC \uD300\uC6D0</button><button data-demo="viewer">\uB85C\uCEEC \uB2E4\uB978 \uD300\uC6D0</button><button data-demo="outsider">\uB85C\uCEEC \uBBF8\uC2B9\uC778</button></div>' : "") + '<p id="authNotice" role="status" class="meta"></p></div>';
+  const titles = { login: "팀원 로그인", signup: "팀원 가입", reset: "비밀번호 재설정", change: "새 비밀번호 설정", pending: "팀원 승인 대기" };
+  const info = { login: "활성화된 팀원 계정으로 접속하세요.", signup: "가입 확인 이메일을 열어 주세요. 팀 관리자가 승인하면 접속할 수 있어요.", reset: "가입한 주소로 재설정 링크를 보냅니다.", change: "새 비밀번호를 입력해 주세요.", pending: "팀 관리자에게 계정 승인 여부를 확인해 주세요." };
+  const email = '<label>이메일<input name="email" type="email" required maxlength="254" autocomplete="email"></label>';
+  const password = '<label>비밀번호<input name="password" type="password" required minlength="12" maxlength="128" autocomplete="' + (mode === "login" ? "current-password" : "new-password") + '"></label>';
+  const primaryLabel = { login: "로그인", signup: "가입 이메일 보내기", reset: "재설정 이메일 보내기", change: "비밀번호 저장" };
+  v.innerHTML = '<div class="auth-card panel"><span class="logo-mark auth-logo" aria-hidden="true"></span><p class="section-code">TEAM WORKSPACE</p><h1>' + titles[mode] + '</h1><p class="meta">' + info[mode] + "</p>" + (mode === "pending" ? '<div class="row"><button type="button" data-auth="retry">승인 다시 확인</button><button type="button" data-auth="logout">로그아웃</button></div>' : '<form id="authForm">' + (mode === "change" ? "" : email) + (mode === "reset" ? "" : password) + (mode === "signup" || mode === "change" ? '<p class="meta">12자 이상 입력해 주세요.</p>' : "") + '<button class="primary">' + primaryLabel[mode] + '</button></form><div class="row auth-links">' + (mode === "login" ? '<button class="small ghost" data-auth="signup">이메일로 가입</button><button class="small ghost" data-auth="reset">비밀번호 재설정</button>' : '<button class="small ghost" data-auth="login">로그인 화면</button>') + "</div>") + (config.fixture && mode === "login" ? '<div class="row"><button data-demo="owner">로컬 소유자</button><button data-demo="member">로컬 팀원</button><button data-demo="viewer">로컬 다른 팀원</button><button data-demo="outsider">로컬 미승인</button></div>' : "") + '<p id="authNotice" role="status" class="meta"></p></div>';
   document.getElementById("authNotice").textContent = notice;
   v.onclick = async (event) => {
     const control = event.target.closest("button");
@@ -21047,14 +21060,14 @@ function showAuth(mode = "login", notice = "") {
       if (result.error) throw result.error;
       if (mode === "change") {
         await auth.signOut({ scope: "local" });
-        showAuth("login", "\uBE44\uBC00\uBC88\uD638\uB97C \uBCC0\uACBD\uD588\uC5B4\uC694. \uB2E4\uC2DC \uB85C\uADF8\uC778\uD574 \uC8FC\uC138\uC694.");
+        showAuth("login", "비밀번호를 변경했어요. 다시 로그인해 주세요.");
       } else if (mode === "signup" && !result.data?.session) {
-        noticeEl.textContent = "\uC774\uBA54\uC77C\uC5D0\uC11C \uAC00\uC785 \uD655\uC778 \uB9C1\uD06C\uB97C \uC5F4\uC5B4 \uC8FC\uC138\uC694.";
+        noticeEl.textContent = "이메일에서 가입 확인 링크를 열어 주세요.";
       } else if (mode === "reset") {
-        noticeEl.textContent = "\uAC00\uC785\uD55C \uC8FC\uC18C\uC758 \uBA54\uC77C\uD568\uC5D0\uC11C \uC7AC\uC124\uC815 \uB9C1\uD06C\uB97C \uD655\uC778\uD574 \uC8FC\uC138\uC694.";
+        noticeEl.textContent = "가입한 주소의 메일함에서 재설정 링크를 확인해 주세요.";
       }
     } catch (error) {
-      noticeEl.textContent = error.message || "\uC785\uB825\uACFC \uC5F0\uACB0 \uC0C1\uD0DC\uB97C \uD655\uC778\uD55C \uB4A4 \uB2E4\uC2DC \uC2DC\uB3C4\uD574 \uC8FC\uC138\uC694.";
+      noticeEl.textContent = error.message || "입력과 연결 상태를 확인한 뒤 다시 시도해 주세요.";
     } finally {
       btn.disabled = false;
     }
@@ -21063,9 +21076,9 @@ function showAuth(mode = "login", notice = "") {
 var recovering = () => recovery;
 
 // public/scrum-model.mjs
-var phases = { morning: "\uC624\uC804 \uC2A4\uD06C\uB7FC", evening: "\uC624\uD6C4 \uC2A4\uD06C\uB7FC" };
-var outcomes = { unrated: "\uBBF8\uD3C9\uAC00", met: "\uB2EC\uC131", partial: "\uBD80\uBD84 \uB2EC\uC131", missed: "\uBBF8\uB2EC\uC131" };
-var statusLabels = { draft: "\uC791\uC131 \uC911", submitted: "\uC791\uC131 \uC644\uB8CC" };
+var phases = { morning: "오전 스크럼", evening: "오후 스크럼" };
+var outcomes = { unrated: "미평가", met: "달성", partial: "부분 달성", missed: "미달성" };
+var statusLabels = { draft: "작성 중", submitted: "작성 완료" };
 var countsFor = (rows, phase) => rows.filter((row) => row.phase === phase && row.status === "submitted").length;
 function rosterFor(people, rows) {
   const members = new Set(rows.map((row) => row.member_id));
@@ -21102,8 +21115,8 @@ var phaseIcon = {
   morning: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="10" cy="10" r="3.4"/><path d="M10 1v3m0 12v3M1 10h3m12 0h3M3.5 3.5l2 2m9 9 2 2m0-13-2 2m-9 9-2 2"/></svg>',
   evening: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" aria-hidden="true"><path d="M17.6 12.6A8 8 0 0 1 7.4 2.4a8 8 0 1 0 10.2 10.2Z"/></svg>'
 };
-var nextText = { morning: "\uC624\uB298\uC758 \uD559\uC2B5 \uBAA9\uD45C\uB97C \uC791\uC131\uD558\uACE0 \uD300\uC6D0\uB4E4\uACFC \uACF5\uC720\uD569\uB2C8\uB2E4.", evening: "\uC624\uB298 \uB2EC\uC131\uD55C \uBAA9\uD45C, \uB2EC\uC131\uD558\uC9C0 \uBABB\uD55C \uBAA9\uD45C\uC640 \uC774\uC720\uB97C \uC791\uC131\uD558\uBA70 \uC624\uB298 \uD558\uB8E8\uB97C \uB3CC\uC544\uBCF4\uACE0 \uB0B4\uC77C\uC758 \uBAA9\uD45C\uB3C4 \uD568\uAED8 \uC791\uC131\uD574\uBD05\uB2C8\uB2E4." };
-var topicLabels = { agenda: "\uB17C\uC758\uD560 \uB0B4\uC6A9", issue: "\uACF5\uC720\uD560 \uC774\uC288" };
+var nextText = { morning: "오늘의 학습 목표를 작성하고 팀원들과 공유합니다.", evening: "오늘 달성한 목표, 달성하지 못한 목표와 이유를 작성하며 오늘 하루를 돌아보고 내일의 목표도 함께 작성해봅니다." };
+var topicLabels = { agenda: "논의할 내용", issue: "공유할 이슈" };
 var statusTone = { draft: "wait", submitted: "good" };
 var outcomeTone = { met: "good", partial: "wait", missed: "late", unrated: "draft" };
 var blankGoal = () => ({ id: crypto.randomUUID(), text: "", schedule: "", taskId: "", checklist: [] });
@@ -21126,142 +21139,142 @@ function initScrum(ui) {
   const action = (label, mode, value = "", style = "small") => button2(label, `data-scrum="${mode}" data-scrum-id="${esc2(value)}"`, style);
   const isMember = (id) => state2().data.viewer.manager || state2().data.viewer.id === id;
   const partNames = (person) => [.../* @__PURE__ */ new Set([...person.development || [], ...person.operations || []])];
-  const roleText = (person) => partNames(person).join(" \xB7 ") || person.position || "\uD30C\uD2B8 \uBBF8\uC9C0\uC815";
+  const roleText = (person) => partNames(person).join(" \xB7 ") || person.position || "파트 미지정";
   const allTaskRefs = () => state2().data.taskRefs;
-  const taskTitle = (id) => allTaskRefs().find((item) => item.id === id)?.title || "\uBCF4\uAD00\uB410\uAC70\uB098 \uC870\uD68C\uD560 \uC218 \uC5C6\uB294 \uD0DC\uC2A4\uD06C";
+  const taskTitle = (id) => allTaskRefs().find((item) => item.id === id)?.title || "보관됐거나 조회할 수 없는 태스크";
   const taskLink = (id) => id ? button2(taskTitle(id), `data-view-source="${esc2(id)}"`, "small ghost") : "";
-  const relatedMeetings = (id) => (state2().project?.records || []).filter((item) => item.kind === "\uD68C\uC758\uB85D" && item.meeting?.sharedIds.includes(id));
+  const relatedMeetings = (id) => (state2().project?.records || []).filter((item) => item.kind === "회의록" && item.meeting?.sharedIds.includes(id));
   const countLabel = (rows, kind, roster) => `${countsFor(rows, kind)} / ${roster.length}`;
   function overview() {
     if (!data()) return "";
     const rows = dayRows(today2());
     const roster = rosterFor(teams(), rows);
     const shared2 = dayShared(today2());
-    return `<section class="panel scrum-overview" aria-label="\uC624\uB298\uC758 \uC2A4\uD06C\uB7FC"><div class="section-title"><h2>\uC624\uB298\uC758 \uC2A4\uD06C\uB7FC</h2>${button2("\uB370\uC77C\uB9AC \uC2A4\uD06C\uB7FC \uBC14\uB85C\uAC00\uAE30", 'data-go="daily" data-scrum-today="true"')}</div>
+    return `<section class="panel scrum-overview" aria-label="오늘의 스크럼"><div class="section-title"><h2>오늘의 스크럼</h2>${button2("데일리 스크럼 바로가기", 'data-go="daily" data-scrum-today="true"')}</div>
       <div class="scrum-summary-line"><span>${dateText(today2())} \xB7 KST</span>
-      <span>${phaseIcon.morning} \uC624\uC804 <strong>${countLabel(rows, "morning", roster)}</strong></span>
-      <span>${phaseIcon.evening} \uC624\uD6C4 <strong>${countLabel(rows, "evening", roster)}</strong></span>
-      <span>\uB17C\uC758 \uC608\uC815 <strong>${shared2.filter((item) => item.kind === "agenda" && !item.resolved).length}\uAC74</strong></span>
-      <span>\uACF5\uC720 \uC774\uC288 <strong>${shared2.filter((item) => item.kind === "issue").length}\uAC74</strong></span></div></section>`;
+      <span>${phaseIcon.morning} 오전 <strong>${countLabel(rows, "morning", roster)}</strong></span>
+      <span>${phaseIcon.evening} 오후 <strong>${countLabel(rows, "evening", roster)}</strong></span>
+      <span>논의 예정 <strong>${shared2.filter((item) => item.kind === "agenda" && !item.resolved).length}건</strong></span>
+      <span>공유 이슈 <strong>${shared2.filter((item) => item.kind === "issue").length}건</strong></span></div></section>`;
   }
   function goalView(goals) {
     return goals?.length ? `<ol class="scrum-goal-list">${goals.map((goal) => `<li><strong>${esc2(goal.text)}</strong>
-      ${goal.schedule ? `<span class="meta">\uC608\uC0C1 \uC77C\uC815 \xB7 ${esc2(goal.schedule)}</span>` : ""}${taskLink(goal.taskId)}
-      ${goal.checklist?.length ? `<ul>${goal.checklist.map((item) => `<li>${item.done ? "\u2713" : "\u25A1"} ${esc2(item.text)}</li>`).join("")}</ul>` : ""}</li>`).join("")}</ol>` : empty2("\uB4F1\uB85D\uB41C \uBAA9\uD45C\uAC00 \uC5C6\uC5B4\uC694.");
+      ${goal.schedule ? `<span class="meta">예상 일정 \xB7 ${esc2(goal.schedule)}</span>` : ""}${taskLink(goal.taskId)}
+      ${goal.checklist?.length ? `<ul>${goal.checklist.map((item) => `<li>${item.done ? "\u2713" : "\u25A1"} ${esc2(item.text)}</li>`).join("")}</ul>` : ""}</li>`).join("")}</ol>` : empty2("등록된 목표가 없어요.");
   }
   function entry(person, kind, record = getRecord(person.id, kind), searchResult = false) {
     const current = record?.content || {};
     const key = record?.id || `${day()}|${person.id}|${kind}`;
-    const summary2 = kind === "morning" ? (current.goals || []).slice(0, 2).map((goal) => goal.text).join(" \xB7 ") : current.results?.length ? `\uD3C9\uAC00 ${current.results.filter((result) => result.outcome !== "unrated").length}\uAC74 \xB7 \uB2E4\uC74C \uBAA9\uD45C ${(current.next || []).length}\uAC74` : current.additional || "";
+    const summary2 = kind === "morning" ? (current.goals || []).slice(0, 2).map((goal) => goal.text).join(" \xB7 ") : current.results?.length ? `평가 ${current.results.filter((result) => result.outcome !== "unrated").length}건 \xB7 다음 목표 ${(current.next || []).length}건` : current.additional || "";
     const resultDetail = (current.results || []).map((result) => `<li>${badge2(outcomes[result.outcome], outcomeTone[result.outcome])}
       <strong>${esc2(result.text)}</strong>${result.note ? `<p class="task-note">${esc2(result.note)}</p>` : ""}${taskLink(result.taskId)}</li>`).join("");
     const identity = record?.profile || person;
-    const detail = kind === "morning" ? goalView(current.goals) : `<h4>\uC624\uC804 \uBAA9\uD45C \uD3C9\uAC00</h4>${resultDetail ? `<ul class="scrum-goal-list">${resultDetail}</ul>` : empty2("\uD3C9\uAC00\uD560 \uC624\uC804 \uBAA9\uD45C\uAC00 \uC5C6\uC5B4\uC694.")}
-       ${current.additional ? `<h4>\uCD94\uAC00 \uC218\uD589 \uC5C5\uBB34</h4><p class="task-note">${esc2(current.additional)}</p>` : ""}
-       ${current.issues ? `<h4>\uACF5\uC720\uD560 \uC774\uC288</h4><p class="task-note">${esc2(current.issues)}</p>` : ""}<h4>\uB0B4\uC77C\uC758 \uBAA9\uD45C</h4>${goalView(current.next)}`;
-    const actions = searchResult ? action("\uB0A0\uC9DC \uC5F4\uAE30", "day", record.day) : isMember(person.id) && (record || person.active) ? action(record ? "\uC218\uC815" : "\uC791\uC131\uD558\uAE30", "edit", person.id + "|" + kind, person.id === state2().data.viewer.id ? "small primary" : "small") : "";
+    const detail = kind === "morning" ? goalView(current.goals) : `<h4>오전 목표 평가</h4>${resultDetail ? `<ul class="scrum-goal-list">${resultDetail}</ul>` : empty2("평가할 오전 목표가 없어요.")}
+       ${current.additional ? `<h4>추가 수행 업무</h4><p class="task-note">${esc2(current.additional)}</p>` : ""}
+       ${current.issues ? `<h4>공유할 이슈</h4><p class="task-note">${esc2(current.issues)}</p>` : ""}<h4>내일의 목표</h4>${goalView(current.next)}`;
+    const actions = searchResult ? action("날짜 열기", "day", record.day) : isMember(person.id) && (record || person.active) ? action(record ? "수정" : "작성하기", "edit", person.id + "|" + kind, person.id === state2().data.viewer.id ? "small primary" : "small") : "";
     return `<article class="item scrum-card" ${person.id === state2().data.viewer.id ? "data-scrum-mine" : ""}>
       <header><div><h3>${esc2(identity.name)}</h3><p class="meta">${esc2(roleText(identity))}${searchResult ? " \xB7 " + dateText(record.day) + " \xB7 " + phases[kind] : ""}</p></div>
-      ${badge2(statusLabels[record?.status] || "\uBBF8\uC791\uC131", statusTone[record?.status] || "draft")}</header>
-      <p class="scrum-preview">${esc2(summary2) || "\uACF5\uC720\uB41C \uBAA9\uD45C\uAC00 \uC5C6\uC5B4\uC694."}</p>
-      ${record ? `<details data-scrum-expand="${esc2(key)}" ${expanded.has(key) ? "open" : ""}><summary>\uC0C1\uC138 \uAE30\uB85D</summary>${detail}
-        <footer class="meta">\uC791\uC131 ${esc2(timeOf2(record.created_at))} \xB7 \uC218\uC815 ${esc2(nameOf2(record.updated_by))} ${esc2(timeOf2(record.updated_at))}</footer></details>` : ""}
-      <div class="row scrum-card-actions">${actions}${record && (state2().data.viewer.manager || record.created_by === state2().data.viewer.id) ? action("\uC774\uB825", "history", "daily|" + record.id, "small ghost") : ""}</div></article>`;
+      ${badge2(statusLabels[record?.status] || "미작성", statusTone[record?.status] || "draft")}</header>
+      <p class="scrum-preview">${esc2(summary2) || "공유된 목표가 없어요."}</p>
+      ${record ? `<details data-scrum-expand="${esc2(key)}" ${expanded.has(key) ? "open" : ""}><summary>상세 기록</summary>${detail}
+        <footer class="meta">작성 ${esc2(timeOf2(record.created_at))} \xB7 수정 ${esc2(nameOf2(record.updated_by))} ${esc2(timeOf2(record.updated_at))}</footer></details>` : ""}
+      <div class="row scrum-card-actions">${actions}${record && (state2().data.viewer.manager || record.created_by === state2().data.viewer.id) ? action("이력", "history", "daily|" + record.id, "small ghost") : ""}</div></article>`;
   }
   function phasePanel(kind, rows, roster) {
     return `<section class="panel scrum-phase" id="scrum-${kind}"><div class="section-title"><h2>${phaseIcon[kind]}${phases[kind]}</h2>
-      ${action("\uB0B4 \uCE74\uB4DC", "mine", kind, "small ghost")}</div><p class="meta">${timeRange(kind)} KST \xB7 ${nextText[kind]}</p>
+      ${action("내 카드", "mine", kind, "small ghost")}</div><p class="meta">${timeRange(kind)} KST \xB7 ${nextText[kind]}</p>
       <div class="scrum-team-grid">${roster.map((person) => entry(person, kind, rows.find((row) => row.member_id === person.id && row.phase === kind))).join("")}</div></section>`;
   }
   function sharedPanel(kind) {
     const list = dayShared().filter((item) => item.kind === kind);
     return panel2(topicLabels[kind], list.map((item) => `<article class="item scrum-shared"><div class="row"><strong>${esc2(item.title)}</strong>
-      ${badge2(item.resolved ? kind === "agenda" ? "\uB17C\uC758 \uC644\uB8CC" : "\uD574\uACB0" : kind === "agenda" ? "\uB17C\uC758 \uC608\uC815" : "\uACF5\uC720 \uC911", item.resolved ? "good" : "wait")}</div>
+      ${badge2(item.resolved ? kind === "agenda" ? "논의 완료" : "해결" : kind === "agenda" ? "논의 예정" : "공유 중", item.resolved ? "good" : "wait")}</div>
       <p class="meta">${esc2(nameOf2(item.created_by))} \xB7 ${esc2(timeOf2(item.created_at))}</p>
       ${item.note ? `<p class="task-note">${esc2(item.note)}</p>` : ""}<div class="row">
-      ${item.url ? `<a href="${esc2(item.url)}" target="_blank" rel="noopener noreferrer">\uCC38\uACE0 \uB9C1\uD06C</a>` : ""}${taskLink(item.task_id)}
+      ${item.url ? `<a href="${esc2(item.url)}" target="_blank" rel="noopener noreferrer">참고 링크</a>` : ""}${taskLink(item.task_id)}
       ${relatedMeetings(item.id).map((meeting) => button2(meeting.title, `data-view-source="${esc2(meeting.id)}"`, "small ghost")).join("")}
-      </div><div class="row scrum-card-actions">${button2("\uD68C\uC758\uB85D\uC5D0 \uC5F0\uACB0", `data-meeting-shared="${esc2(item.id)}"`, "small ghost")}
-      ${isMember(item.created_by) ? action("\uC218\uC815", "shared", item.id) + action("\uBCF4\uAD00", "archive", item.id, "small ghost") : ""}</div></article>`).join("") || empty2("\uB4F1\uB85D\uB41C \uD56D\uBAA9\uC774 \uC5C6\uC5B4\uC694."), action("\uFF0B \uCD94\uAC00", "shared", kind));
+      </div><div class="row scrum-card-actions">${button2("회의록에 연결", `data-meeting-shared="${esc2(item.id)}"`, "small ghost")}
+      ${isMember(item.created_by) ? action("수정", "shared", item.id) + action("보관", "archive", item.id, "small ghost") : ""}</div></article>`).join("") || empty2("등록된 항목이 없어요."), action("\uFF0B 추가", "shared", kind));
   }
   function recordsPage() {
     const shown = monthOf();
     const calendar = monthGrid(shown);
-    const filter2 = (key, label, choices2) => `<label>${label}${select2(key, choices2, filters[key] || "", "\uC804\uCCB4")}</label>`;
+    const filter2 = (key, label, choices2) => `<label>${label}${select2(key, choices2, filters[key] || "", "전체")}</label>`;
     const attrs = 'type="date"';
     const options2 = (values) => Object.entries(values).map(([id, name]) => ({ id, name }));
     const parts = [.../* @__PURE__ */ new Set([...teams().flatMap(partNames), ...data().records.flatMap((row) => partNames(row.profile))])].sort((a, b) => a.localeCompare(b, "ko"));
     const q = (filters.q || "").trim().toLocaleLowerCase();
     const rows = data().records.filter((record) => (!filters.from || record.day >= filters.from) && (!filters.to || record.day <= filters.to) && (!filters.member || record.member_id === filters.member) && (!filters.part || partNames(record.profile).includes(filters.part)) && (!filters.phase || record.phase === filters.phase) && (!filters.status || record.status === filters.status) && (!filters.outcome || record.content.results?.some((item) => item.outcome === filters.outcome)) && (!filters.task || [...record.content.goals || [], ...record.content.next || [], ...record.content.results || []].some((item) => item.taskId === filters.task)) && (!q || JSON.stringify(record.content).toLocaleLowerCase().includes(q)));
-    return `<div class="scrum-record-layout"><section class="panel scrum-calendar"><div class="section-title"><h2>${esc2(shown.replace("-", "."))} \uCE98\uB9B0\uB354</h2>
-      <div class="row">${action("\uC774\uC804 \uB2EC", "month", "-1")}${action("\uB2E4\uC74C \uB2EC", "month", "1")}${action("\uC624\uB298", "monthToday")}</div></div>
-      <div class="scrum-month">${["\uC6D4", "\uD654", "\uC218", "\uBAA9", "\uAE08", "\uD1A0", "\uC77C"].map((label) => `<span class="meta">${label}</span>`).join("")}
+    return `<div class="scrum-record-layout"><section class="panel scrum-calendar"><div class="section-title"><h2>${esc2(shown.replace("-", "."))} 캘린더</h2>
+      <div class="row">${action("이전 달", "month", "-1")}${action("다음 달", "month", "1")}${action("오늘", "monthToday")}</div></div>
+      <div class="scrum-month">${["월", "화", "수", "목", "금", "토", "일"].map((label) => `<span class="meta">${label}</span>`).join("")}
       ${calendar.map((date) => {
       const items = dayRows(date);
       const roster = rosterFor(teams(), items);
-      const status = (kind) => items.some((row) => row.phase === kind) ? `<small class="${countsFor(items, kind) === roster.length ? "scrum-all-done" : ""}">${kind === "morning" ? "\uC624\uC804" : "\uC624\uD6C4"} ${countLabel(items, kind, roster)}</small>` : "";
+      const status = (kind) => items.some((row) => row.phase === kind) ? `<small class="${countsFor(items, kind) === roster.length ? "scrum-all-done" : ""}">${kind === "morning" ? "오전" : "오후"} ${countLabel(items, kind, roster)}</small>` : "";
       return `<button type="button" class="${date.startsWith(shown) ? "" : "outside-month"}" data-scrum="day" data-scrum-id="${date}" aria-pressed="${date === day()}"
           ${date === today2() ? 'aria-current="date"' : ""}><strong>${Number(date.slice(-2))}</strong>${status("morning")}${status("evening")}</button>`;
     }).join("")}</div></section>
-      <section class="panel"><div class="section-title"><h2>\uB204\uC801 \uC2A4\uD06C\uB7FC \uAE30\uB85D</h2><span class="meta">${rows.length}\uAC74</span></div>
+      <section class="panel"><div class="section-title"><h2>누적 스크럼 기록</h2><span class="meta">${rows.length}건</span></div>
       <form id="scrumSearch" class="scrum-filter">
-        ${field2("\uC2DC\uC791\uC77C", input2("from", filters.from, attrs))}${field2("\uC885\uB8CC\uC77C", input2("to", filters.to, attrs))}
-        ${filter2("member", "\uD300\uC6D0", teams())}${filter2("part", "\uD30C\uD2B8", parts)}
-        ${filter2("phase", "\uC624\uC804\xB7\uC624\uD6C4", options2(phases))}${filter2("status", "\uC791\uC131 \uC0C1\uD0DC", options2(statusLabels))}
-        ${filter2("outcome", "\uBAA9\uD45C \uB2EC\uC131", options2(outcomes))}${filter2("task", "\uAD00\uB828 \uD0DC\uC2A4\uD06C", allTaskRefs().map((task2) => ({ id: task2.id, name: task2.title })))}
-        ${field2("\uD0A4\uC6CC\uB4DC", input2("q", filters.q, 'type="search" placeholder="\uBAA9\uD45C\xB7\uD68C\uACE0\xB7\uC774\uC288"'))}
-        <div class="row"><button class="small primary">\uAC80\uC0C9</button>${action("\uCD08\uAE30\uD654", "clear")}</div></form>
-      ${rows.length ? `<div class="scrum-team-grid scrum-result-grid">${rows.map((record) => entry(teams().find((person) => person.id === record.member_id) || record.profile, record.phase, record, true)).join("")}</div>` : empty2("\uC870\uAC74\uC5D0 \uB9DE\uB294 \uC791\uC131 \uAE30\uB85D\uC774 \uC5C6\uC5B4\uC694.")}</section></div>`;
+        ${field2("시작일", input2("from", filters.from, attrs))}${field2("종료일", input2("to", filters.to, attrs))}
+        ${filter2("member", "팀원", teams())}${filter2("part", "파트", parts)}
+        ${filter2("phase", "오전\xB7오후", options2(phases))}${filter2("status", "작성 상태", options2(statusLabels))}
+        ${filter2("outcome", "목표 달성", options2(outcomes))}${filter2("task", "관련 태스크", allTaskRefs().map((task2) => ({ id: task2.id, name: task2.title })))}
+        ${field2("키워드", input2("q", filters.q, 'type="search" placeholder="목표\xB7회고\xB7이슈"'))}
+        <div class="row"><button class="small primary">검색</button>${action("초기화", "clear")}</div></form>
+      ${rows.length ? `<div class="scrum-team-grid scrum-result-grid">${rows.map((record) => entry(teams().find((person) => person.id === record.member_id) || record.profile, record.phase, record, true)).join("")}</div>` : empty2("조건에 맞는 작성 기록이 없어요.")}</section></div>`;
   }
   function view(legacy) {
-    const header = `<section class="hero"><div class="section-code">DAILY SCRUM</div><h1>\uB370\uC77C\uB9AC \uC2A4\uD06C\uB7FC</h1>
-      <p>\uB9E4\uC77C\uC758 \uBAA9\uD45C\uC640 \uC9C4\uD589 \uC0C1\uD669\uC744 \uAE30\uB85D\uD569\uB2C8\uB2E4.</p><div class="toolbar scrum-nav">
-        <label>\uC2A4\uD06C\uB7FC \uB0A0\uC9DC (KST) <input id="scrumDate" type="date" value="${day()}"></label>
-        ${action("\uC804\uB0A0", "shift", "-1")}${action("\uB2E4\uC74C \uB0A0", "shift", "1")}${action("\uC624\uB298 \uC774\uB3D9", "day", today2())}
-        <span class="flex"></span>${action("\uC77C\uBCC4 \uC2A4\uD06C\uB7FC", "tab", "day", page === "day" ? "small primary" : "small")}
-        ${action("\uCE98\uB9B0\uB354\xB7\uAE30\uB85D \uAC80\uC0C9", "tab", "records", page === "records" ? "small primary" : "small")}
-        ${action("\uAE30\uC874 \uC2A4\uD06C\uB7FC", "tab", "legacy", page === "legacy" ? "small primary" : "small")}</div></section>`;
+    const header = `<section class="hero"><div class="section-code">DAILY SCRUM</div><h1>데일리 스크럼</h1>
+      <p>매일의 목표와 진행 상황을 기록합니다.</p><div class="toolbar scrum-nav">
+        <label>스크럼 날짜 (KST) <input id="scrumDate" type="date" value="${day()}"></label>
+        ${action("전날", "shift", "-1")}${action("다음 날", "shift", "1")}${action("오늘 이동", "day", today2())}
+        <span class="flex"></span>${action("일별 스크럼", "tab", "day", page === "day" ? "small primary" : "small")}
+        ${action("캘린더\xB7기록 검색", "tab", "records", page === "records" ? "small primary" : "small")}
+        ${action("기존 스크럼", "tab", "legacy", page === "legacy" ? "small primary" : "small")}</div></section>`;
     if (page === "legacy") return header + legacy();
-    if (!data()) return header + empty2(state2().scrumError || "\uB370\uC77C\uB9AC \uC2A4\uD06C\uB7FC\uC744 \uBD88\uB7EC\uC624\uB294 \uC911\uC774\uC5D0\uC694.");
+    if (!data()) return header + empty2(state2().scrumError || "데일리 스크럼을 불러오는 중이에요.");
     if (page === "records") return header + recordsPage();
     const rows = dayRows();
     const roster = rosterFor(teams(), rows);
     const personFilter = state2().filters.scrumPerson;
     const visible = personFilter ? roster.filter((person) => person.id === personFilter) : roster;
-    return header + `<details class="panel scrum-guidance" id="scrumGuidance" ${guidance ? "open" : ""}><summary>\uC2A4\uD06C\uB7FC \uC6B4\uC601 \uC548\uB0B4</summary>
-      <p class="task-note">${esc2(data().settings.guidance)}</p>${state2().data.viewer.manager ? action("\uC6B4\uC601 \uC548\uB0B4\xB7\uC2DC\uAC04 \uC218\uC815", "settings") : ""}</details>
+    return header + `<details class="panel scrum-guidance" id="scrumGuidance" ${guidance ? "open" : ""}><summary>스크럼 운영 안내</summary>
+      <p class="task-note">${esc2(data().settings.guidance)}</p>${state2().data.viewer.manager ? action("운영 안내\xB7시간 수정", "settings") : ""}</details>
       <div class="scrum-metrics">${Object.keys(phases).map((kind) => `<article class="panel"><div>${phaseIcon[kind]} <strong>${phases[kind]}</strong></div>
-      <span class="meta">${timeRange(kind)} KST</span><strong>${countLabel(rows, kind, roster)} \uC791\uC131 \uC644\uB8CC</strong>
-      ${roster.length ? `<progress max="${roster.length}" value="${countsFor(rows, kind)}" aria-label="${phases[kind]} \uC791\uC131 \uC644\uB8CC"></progress>` : ""}</article>`).join("")}</div>
+      <span class="meta">${timeRange(kind)} KST</span><strong>${countLabel(rows, kind, roster)} 작성 완료</strong>
+      ${roster.length ? `<progress max="${roster.length}" value="${countsFor(rows, kind)}" aria-label="${phases[kind]} 작성 완료"></progress>` : ""}</article>`).join("")}</div>
       <div class="grid scrum-shared-grid">${sharedPanel("agenda")}${sharedPanel("issue")}</div>
-      <div class="toolbar scrum-phase-toolbar">${[["all", "\uC624\uC804\xB7\uC624\uD6C4 \uBAA8\uB450"], ...Object.entries(phases)].map(([id, title]) => action(title, "phase", id, phase === id ? "small primary" : "small")).join("")}
-      <span class="flex"></span>${action("\uC0C1\uC138 \uBAA8\uB450 \uD3BC\uCE58\uAE30", "expand", "yes", "small ghost")}${action("\uC0C1\uC138 \uBAA8\uB450 \uC811\uAE30", "expand", "no", "small ghost")}</div>
-      ${personFilter ? empty2(nameOf2(personFilter) + "\uC758 \uC2A4\uD06C\uB7FC") + action("\uBAA8\uB4E0 \uD300\uC6D0 \uBCF4\uAE30", "clearPerson") : ""}
+      <div class="toolbar scrum-phase-toolbar">${[["all", "오전\xB7오후 모두"], ...Object.entries(phases)].map(([id, title]) => action(title, "phase", id, phase === id ? "small primary" : "small")).join("")}
+      <span class="flex"></span>${action("상세 모두 펼치기", "expand", "yes", "small ghost")}${action("상세 모두 접기", "expand", "no", "small ghost")}</div>
+      ${personFilter ? empty2(nameOf2(personFilter) + "의 스크럼") + action("모든 팀원 보기", "clearPerson") : ""}
       ${Object.keys(phases).filter((kind) => phase === "all" || kind === phase).map((kind) => phasePanel(kind, rows, visible)).join("")}`;
   }
   function taskChoices(member, retained) {
     const picked = tasks().filter((item) => item.person === member || item.coowners?.includes(member)).map((item) => {
-      const part = state2().data.parts.find((p) => p.id === item.part)?.name || "\uD30C\uD2B8 \uBBF8\uC9C0\uC815";
+      const part = state2().data.parts.find((p) => p.id === item.part)?.name || "파트 미지정";
       const milestone = state2().project.milestones.find((m) => m.id === item.milestoneId);
-      return { id: item.id, name: [item.title, part, item.status, item.due || "\uAE30\uD55C \uBBF8\uC815", milestone ? milestone.round_no + "\uCC28 \xB7 " + milestone.title : "\uB9C8\uC77C\uC2A4\uD1A4 \uBBF8\uC9C0\uC815"].join(" \xB7 ") };
+      return { id: item.id, name: [item.title, part, item.status, item.due || "기한 미정", milestone ? milestone.round_no + "차 \xB7 " + milestone.title : "마일스톤 미지정"].join(" \xB7 ") };
     });
-    if (retained && !picked.some((item) => item.id === retained)) picked.push({ id: retained, name: taskTitle(retained) + " \xB7 \uAE30\uC874 \uC5F0\uACB0" });
+    if (retained && !picked.some((item) => item.id === retained)) picked.push({ id: retained, name: taskTitle(retained) + " \xB7 기존 연결" });
     return picked;
   }
   function goalEditor(container, member, goals) {
     const draw = () => {
       container.innerHTML = goals.map((goal, index) => `<article class="item scrum-edit-goal" data-goal-index="${index}">
-      <div class="row"><strong>\uBAA9\uD45C ${index + 1}</strong><span class="flex"></span>
-        ${index ? button2("\uC704\uB85C", 'data-goal-operation="up"', "small ghost") : ""}${index < goals.length - 1 ? button2("\uC544\uB798\uB85C", 'data-goal-operation="down"', "small ghost") : ""}
-        ${button2("\uBAA9\uD45C \uC0AD\uC81C", 'data-goal-operation="remove"', "small ghost")}</div>
-      ${field2("\uBAA9\uD45C \uB0B4\uC6A9", input2("goalText", goal.text, 'maxlength="400" required'))}
-      ${field2("\uC608\uC0C1 \uC77C\uC815", input2("goalSchedule", goal.schedule, 'maxlength="400"'))}
-      ${field2("\uAD00\uB828 \uD0DC\uC2A4\uD06C", select2("goalTask", taskChoices(member, goal.taskId), goal.taskId, "\uC5F0\uACB0 \uC5C6\uC74C"))}
+      <div class="row"><strong>목표 ${index + 1}</strong><span class="flex"></span>
+        ${index ? button2("위로", 'data-goal-operation="up"', "small ghost") : ""}${index < goals.length - 1 ? button2("아래로", 'data-goal-operation="down"', "small ghost") : ""}
+        ${button2("목표 삭제", 'data-goal-operation="remove"', "small ghost")}</div>
+      ${field2("목표 내용", input2("goalText", goal.text, 'maxlength="400" required'))}
+      ${field2("예상 일정", input2("goalSchedule", goal.schedule, 'maxlength="400"'))}
+      ${field2("관련 태스크", select2("goalTask", taskChoices(member, goal.taskId), goal.taskId, "연결 없음"))}
       <div class="goal-checks">${goal.checklist.map((item, i2) => `<div class="goal-check" data-check-index="${i2}">
-        <input aria-label="\uCCB4\uD06C\uB9AC\uC2A4\uD2B8 \uC644\uB8CC" type="checkbox" name="goalCheckDone" ${item.done ? "checked" : ""}>
-        ${input2("goalCheckText", item.text, 'aria-label="\uCCB4\uD06C\uB9AC\uC2A4\uD2B8 \uB0B4\uC6A9" maxlength="240" required')}
-        ${button2("\uC0AD\uC81C", 'data-goal-operation="remove-check"', "small ghost")}</div>`).join("")}
-        ${goal.checklist.length < 20 ? button2("\uFF0B \uCCB4\uD06C\uB9AC\uC2A4\uD2B8", 'data-goal-operation="add-check"', "small ghost") : ""}</div></article>`).join("") + (goals.length < 30 ? button2("\uFF0B \uBAA9\uD45C \uCD94\uAC00", 'data-goal-operation="add"') : "");
+        <input aria-label="체크리스트 완료" type="checkbox" name="goalCheckDone" ${item.done ? "checked" : ""}>
+        ${input2("goalCheckText", item.text, 'aria-label="체크리스트 내용" maxlength="240" required')}
+        ${button2("삭제", 'data-goal-operation="remove-check"', "small ghost")}</div>`).join("")}
+        ${goal.checklist.length < 20 ? button2("\uFF0B 체크리스트", 'data-goal-operation="add-check"', "small ghost") : ""}</div></article>`).join("") + (goals.length < 30 ? button2("\uFF0B 목표 추가", 'data-goal-operation="add"') : "");
     };
     function sync() {
       for (const row of container.querySelectorAll("[data-goal-index]")) {
@@ -21308,21 +21321,21 @@ function initScrum(ui) {
     const goals = structuredClone((morningMode ? current.goals : current.next) || []);
     const results = mergeResults(morning?.content.goals || [], current.results || []);
     const past = data().records.filter((row) => row.member_id === member && row.phase === "evening" && row.day < onDay && row.content.next.length);
-    const imports = morningMode && past.length ? `<div class="wide scrum-import row">${field2("\uC774\uC804 \uC624\uD6C4 \uAE30\uB85D", select2(
+    const imports = morningMode && past.length ? `<div class="wide scrum-import row">${field2("이전 오후 기록", select2(
       "previousDay",
-      past.map((row) => ({ id: row.id, name: dateText(row.day) + " \uC624\uD6C4" })),
+      past.map((row) => ({ id: row.id, name: dateText(row.day) + " 오후" })),
       past[0].id
-    ))}${button2("\uB0B4\uC77C \uBAA9\uD45C \uAC00\uC838\uC624\uAE30", 'id="scrumImport"')}</div>` : "";
-    const evaluation = morningMode ? "" : `<section class="wide scrum-evaluation"><h3>\uC624\uC804 \uBAA9\uD45C \uD3C9\uAC00</h3>
+    ))}${button2("내일 목표 가져오기", 'id="scrumImport"')}</div>` : "";
+    const evaluation = morningMode ? "" : `<section class="wide scrum-evaluation"><h3>오전 목표 평가</h3>
       ${results.length ? results.map((result, i2) => `<article class="item"><strong>${esc2(result.text)}</strong>
-        ${result.removed ? '<span class="meta"> \xB7 \uC774\uC804 \uC624\uC804 \uBAA9\uD45C</span>' : ""}${result.taskId ? `<span class="scrum-readonly-task">${esc2(taskTitle(result.taskId))}</span>` : ""}
-        ${field2("\uB2EC\uC131 \uC0C1\uD0DC", select2("result" + i2, Object.entries(outcomes).map(([id, name]) => ({ id, name })), result.outcome))}
-        ${field2("\uC9C4\uD589 \uB0B4\uC6A9 \uBC0F \uC774\uC720", area2("resultNote" + i2, result.note, 1200))}</article>`).join("") : empty2("\uC624\uC804 \uBAA9\uD45C\uAC00 \uC5C6\uC5B4\uB3C4 \uC624\uD6C4 \uAE30\uB85D\uC744 \uC791\uC131\uD560 \uC218 \uC788\uC5B4\uC694.")}</section>` + field2("\uCD94\uAC00 \uC218\uD589 \uC5C5\uBB34", area2("additional", current.additional, 4e3), true) + field2("\uACF5\uC720\uD560 \uC774\uC288", area2("issues", current.issues, 4e3), true);
+        ${result.removed ? '<span class="meta"> \xB7 이전 오전 목표</span>' : ""}${result.taskId ? `<span class="scrum-readonly-task">${esc2(taskTitle(result.taskId))}</span>` : ""}
+        ${field2("달성 상태", select2("result" + i2, Object.entries(outcomes).map(([id, name]) => ({ id, name })), result.outcome))}
+        ${field2("진행 내용 및 이유", area2("resultNote" + i2, result.note, 1200))}</article>`).join("") : empty2("오전 목표가 없어도 오후 기록을 작성할 수 있어요.")}</section>` + field2("추가 수행 업무", area2("additional", current.additional, 4e3), true) + field2("공유할 이슈", area2("issues", current.issues, 4e3), true);
     let editor;
     modal2(
-      phases[kind] + " \uC791\uC131",
-      `<p class="meta wide">${esc2(nameOf2(member))} \xB7 ${dateText(onDay)} KST \xB7 ${timeRange(kind)}</p>` + imports + evaluation + `<section class="wide scrum-edit-goals"><h3>${morningMode ? "\uC624\uB298\uC758 \uBAA9\uD45C" : "\uB0B4\uC77C\uC758 \uBAA9\uD45C"}</h3><div id="scrumGoals"></div></section>
-       <p class="wide meta" id="scrumImportNote" role="status"></p><div class="wide"><button type="submit" name="intent" value="draft" class="small">\uC784\uC2DC \uC800\uC7A5</button></div>`,
+      phases[kind] + " 작성",
+      `<p class="meta wide">${esc2(nameOf2(member))} \xB7 ${dateText(onDay)} KST \xB7 ${timeRange(kind)}</p>` + imports + evaluation + `<section class="wide scrum-edit-goals"><h3>${morningMode ? "오늘의 목표" : "내일의 목표"}</h3><div id="scrumGoals"></div></section>
+       <p class="wide meta" id="scrumImportNote" role="status"></p><div class="wide"><button type="submit" name="intent" value="draft" class="small">임시 저장</button></div>`,
       async (values) => {
         const clean = editor.sync();
         const content = morningMode ? { goals: clean } : {
@@ -21341,7 +21354,7 @@ function initScrum(ui) {
         } });
         return {};
       },
-      "\uC791\uC131 \uC644\uB8CC"
+      "작성 완료"
     );
     editor = goalEditor(document.getElementById("scrumGoals"), member, goals);
     const importButton = document.getElementById("scrumImport");
@@ -21351,7 +21364,7 @@ function initScrum(ui) {
       const additions = importGoals(goals, chosen, () => crypto.randomUUID()).slice(0, 30 - goals.length);
       goals.push(...additions);
       editor.draw();
-      document.getElementById("scrumImportNote").textContent = additions.length ? additions.length + "\uAC1C \uBAA9\uD45C\uB97C \uAC00\uC838\uC654\uC5B4\uC694. \uC218\uC815 \uD6C4 \uC800\uC7A5\uD574 \uC8FC\uC138\uC694." : "\uC774\uBBF8 \uAC00\uC838\uC654\uAC70\uB098 \uB354 \uCD94\uAC00\uD560 \uC218 \uC788\uB294 \uBAA9\uD45C\uAC00 \uC5C6\uC5B4\uC694.";
+      document.getElementById("scrumImportNote").textContent = additions.length ? additions.length + "개 목표를 가져왔어요. 수정 후 저장해 주세요." : "이미 가져왔거나 더 추가할 수 있는 목표가 없어요.";
     };
   }
   function shared(value) {
@@ -21363,31 +21376,31 @@ function initScrum(ui) {
     if (prior?.task_id && !choices2.some((task2) => task2.id === prior.task_id)) choices2.push({ id: prior.task_id, name: taskTitle(prior.task_id) });
     modal2(
       topicLabels[kind],
-      field2("\uC81C\uBAA9", input2("title", prior?.title, 'maxlength="160" required'), true) + field2("\uB0B4\uC6A9", area2("note", prior?.note, 4e3), true) + field2("\uCC38\uACE0 \uB9C1\uD06C", input2("url", prior?.url, 'type="url" maxlength="1000"'), true) + field2("\uAD00\uB828 \uD0DC\uC2A4\uD06C", select2("task_id", choices2, prior?.task_id, "\uC5C6\uC74C"), true) + field2(kind === "agenda" ? "\uB17C\uC758 \uC644\uB8CC" : "\uC774\uC288 \uD574\uACB0", select2("resolved", [{ id: "false", name: "\uC544\uC9C1 \uC9C4\uD589 \uC911" }, { id: "true", name: "\uC644\uB8CC" }], String(prior?.resolved || false))),
+      field2("제목", input2("title", prior?.title, 'maxlength="160" required'), true) + field2("내용", area2("note", prior?.note, 4e3), true) + field2("참고 링크", input2("url", prior?.url, 'type="url" maxlength="1000"'), true) + field2("관련 태스크", select2("task_id", choices2, prior?.task_id, "없음"), true) + field2(kind === "agenda" ? "논의 완료" : "이슈 해결", select2("resolved", [{ id: "false", name: "아직 진행 중" }, { id: "true", name: "완료" }], String(prior?.resolved || false))),
       (values) => rpc2("gs_scrum_shared_save", { input: { ...values, id, version: prior?.version || 0, day: onDay, kind, action: "save" } })
     );
   }
   function settings() {
     const cfg = data().settings;
     modal2(
-      "\uC2A4\uD06C\uB7FC \uC6B4\uC601 \uC124\uC815",
-      field2("\uC6B4\uC601 \uC548\uB0B4", area2("guidance", cfg.guidance, 4e3), true) + [["morning_start", "\uC624\uC804 \uC2DC\uC791"], ["morning_end", "\uC624\uC804 \uC885\uB8CC"], ["evening_start", "\uC624\uD6C4 \uC2DC\uC791"], ["evening_end", "\uC624\uD6C4 \uC885\uB8CC"]].map(([key, label]) => field2(label, input2(key, cfg[key].slice(0, 5), 'type="time" required'))).join(""),
+      "스크럼 운영 설정",
+      field2("운영 안내", area2("guidance", cfg.guidance, 4e3), true) + [["morning_start", "오전 시작"], ["morning_end", "오전 종료"], ["evening_start", "오후 시작"], ["evening_end", "오후 종료"]].map(([key, label]) => field2(label, input2(key, cfg[key].slice(0, 5), 'type="time" required'))).join(""),
       (values) => rpc2("gs_scrum_settings_save", { input: { ...values, version: cfg.version } })
     );
   }
   async function history2(value) {
     const [record_topic, record_entity] = value.split("|");
     const entries = await rpc2("gs_scrum_history", { record_topic, record_entity });
-    modal2("\uC2A4\uD06C\uB7FC \uBCC0\uACBD \uC774\uB825", `<div class="wide history-content">${entries.map((item) => `<details class="item"><summary>${esc2(nameOf2(item.actor))} \xB7 ${esc2(timeOf2(item.changed_at))} \xB7 v${item.version}</summary>
-      <h4>\uBCC0\uACBD \uC804</h4><pre>${esc2(JSON.stringify(item.before?.content || item.before, null, 2) || "")}</pre>
-      <h4>\uBCC0\uACBD \uD6C4</h4><pre>${esc2(JSON.stringify(item.after?.content || item.after, null, 2))}</pre></details>`).join("") || empty2("\uAE30\uB85D\uB41C \uBCC0\uACBD\uC774 \uC5C6\uC5B4\uC694.")}</div>`);
+    modal2("스크럼 변경 이력", `<div class="wide history-content">${entries.map((item) => `<details class="item"><summary>${esc2(nameOf2(item.actor))} \xB7 ${esc2(timeOf2(item.changed_at))} \xB7 v${item.version}</summary>
+      <h4>변경 전</h4><pre>${esc2(JSON.stringify(item.before?.content || item.before, null, 2) || "")}</pre>
+      <h4>변경 후</h4><pre>${esc2(JSON.stringify(item.after?.content || item.after, null, 2))}</pre></details>`).join("") || empty2("기록된 변경이 없어요.")}</div>`);
   }
   function archivePanel() {
     const rows = data()?.archived || [];
     if (!rows.length) return "";
-    return panel2("\uC2A4\uD06C\uB7FC \uC548\uAC74\xB7\uC774\uC288", rows.map((item) => `<article class="item row"><strong>${esc2(item.title)}</strong>
+    return panel2("스크럼 안건\xB7이슈", rows.map((item) => `<article class="item row"><strong>${esc2(item.title)}</strong>
       <span class="meta">${dateText(item.day)} \xB7 ${esc2(nameOf2(item.created_by))}</span><span class="flex"></span>
-      ${action("\uBCF5\uC6D0", "restore", item.id)}${action("\uC774\uB825", "history", "shared|" + item.id, "small ghost")}</article>`).join(""));
+      ${action("복원", "restore", item.id)}${action("이력", "history", "shared|" + item.id, "small ghost")}</article>`).join(""));
   }
   function act(mode, value) {
     if (mode === "day" && isDate(value)) {
@@ -21444,10 +21457,10 @@ function initScrum(ui) {
       const item = (mode === "archive" ? data().shared : data().archived).find((row) => row.id === value);
       if (!item) return;
       modal2(
-        mode === "archive" ? "\uACF5\uC720 \uD56D\uBAA9 \uBCF4\uAD00" : "\uACF5\uC720 \uD56D\uBAA9 \uBCF5\uC6D0",
+        mode === "archive" ? "공유 항목 보관" : "공유 항목 복원",
         `<p class="wide">${esc2(item.title)} \xB7 ${esc2(item.day)}</p>`,
         () => rpc2("gs_scrum_shared_save", { input: { id: item.id, version: item.version, action: mode } }),
-        mode === "archive" ? "\uBCF4\uAD00" : "\uBCF5\uC6D0"
+        mode === "archive" ? "보관" : "복원"
       );
     }
   }
@@ -21462,7 +21475,7 @@ function initScrum(ui) {
   function search(form) {
     const next = Object.fromEntries(new FormData(form));
     if (next.from && next.to && next.from > next.to) {
-      modal2("\uC870\uD68C \uB0A0\uC9DC \uD655\uC778", empty2("\uC885\uB8CC\uC77C\uC744 \uC2DC\uC791\uC77C \uC774\uD6C4\uB85C \uC120\uD0DD\uD574 \uC8FC\uC138\uC694."));
+      modal2("조회 날짜 확인", empty2("종료일을 시작일 이후로 선택해 주세요."));
       return;
     }
     filters = next;
@@ -21481,20 +21494,20 @@ function initScrum(ui) {
 }
 
 // public/project-model.mjs
-var validTask = (item) => item.kind === "\uD0DC\uC2A4\uD06C" && !item.deletedAt && item.status !== "\uCDE8\uC18C";
-var taskType = (item) => item.workType || (item.category && item.category !== "\uAC1C\uBC1C" ? "\uC6B4\uC601" : "\uAC1C\uBC1C");
+var validTask = (item) => item.kind === "태스크" && !item.deletedAt && item.status !== "취소";
+var taskType = (item) => item.workType || (item.category && item.category !== "개발" ? "운영" : "개발");
 function deadline(due, current, status) {
-  if (status === "\uC644\uB8CC" || status === "\uCDE8\uC18C") return { label: status, tone: status === "\uC644\uB8CC" ? "good" : "draft", days: null };
-  if (!isDate(due)) return { label: "\uAE30\uD55C \uBBF8\uC815", tone: "draft", days: null };
+  if (status === "완료" || status === "취소") return { label: status, tone: status === "완료" ? "good" : "draft", days: null };
+  if (!isDate(due)) return { label: "기한 미정", tone: "draft", days: null };
   const days = (Date.parse(due) - Date.parse(current)) / 864e5;
-  if (days < 0) return { label: `D+${-days} \xB7 \uAE30\uD55C \uCD08\uACFC`, tone: "late", days };
+  if (days < 0) return { label: `D+${-days} \xB7 기한 초과`, tone: "late", days };
   if (days === 0) return { label: "D-DAY", tone: "late", days };
-  if (days <= 3) return { label: `D-${days} \xB7 \uB9C8\uAC10 \uC784\uBC15`, tone: "wait", days };
+  if (days <= 3) return { label: `D-${days} \xB7 마감 임박`, tone: "wait", days };
   return { label: `D-${days}`, tone: "", days };
 }
 function progress(items) {
   const tasks = items.filter(validTask);
-  const done = tasks.filter((item) => item.status === "\uC644\uB8CC").length;
+  const done = tasks.filter((item) => item.status === "완료").length;
   return { total: tasks.length, done, percent: tasks.length ? Math.round(100 * done / tasks.length) : null };
 }
 function nextMilestone(milestones, current) {
@@ -21504,11 +21517,11 @@ function nextMilestone(milestones, current) {
 function scopedTasks(scope, projectTasks, weeklyTasks) {
   if (scope === "week") return weeklyTasks;
   if (scope === "unassigned") return projectTasks.filter((item) => !item.week);
-  if (scope === "unfinished") return projectTasks.filter((item) => validTask(item) && item.status !== "\uC644\uB8CC");
+  if (scope === "unfinished") return projectTasks.filter((item) => validTask(item) && item.status !== "완료");
   return projectTasks;
 }
 function matchesDeadline(item, filter2, current) {
-  if (!validTask(item) || item.status === "\uC644\uB8CC") return false;
+  if (!validTask(item) || item.status === "완료") return false;
   const { days } = deadline(item.due, current, item.status);
   if (filter2 === "unset") return days === null;
   if (days === null) return false;
@@ -21524,9 +21537,9 @@ function recordDate(item) {
 }
 
 // public/meetings.js
-var types = { regular: "\uC815\uAE30", planning: "\uAE30\uD68D", technical: "\uAE30\uC220", urgent: "\uAE34\uAE09", other: "\uAE30\uD0C0" };
+var types = { regular: "정기", planning: "기획", technical: "기술", urgent: "긴급", other: "기타" };
 var typeOptions = Object.entries(types).map(([id, name]) => ({ id, name }));
-var sections = [["agenda", "\uB17C\uC758 \uC548\uAC74"], ["decisions", "\uACB0\uC815 \uC0AC\uD56D"], ["pending", "\uBBF8\uACB0 \uC0AC\uD56D"], ["followup", "\uD6C4\uC18D \uC5C5\uBB34"]];
+var sections = [["agenda", "논의 안건"], ["decisions", "결정 사항"], ["pending", "미결 사항"], ["followup", "후속 업무"]];
 function initMeetings(ui) {
   const {
     esc: esc2,
@@ -21555,11 +21568,11 @@ function initMeetings(ui) {
     searchControls: searchControls2
   } = ui;
   const state2 = () => getState();
-  const active = () => state2().project?.records.filter((item) => item.kind === "\uD68C\uC758\uB85D") || [];
+  const active = () => state2().project?.records.filter((item) => item.kind === "회의록") || [];
   const archiveIds = () => state2().project?.archived || [];
   const scrumItems = () => [...state2().scrumData?.shared || [], ...state2().scrumData?.archived || []];
-  const taskName = (id) => state2().data.taskRefs.find((task2) => task2.id === id)?.title || archiveIds().find((task2) => task2.id === id)?.title || "\uC774\uC804 \uC5F0\uACB0 \uD0DC\uC2A4\uD06C";
-  const sharedName = (id) => scrumItems().find((row) => row.id === id)?.title || "\uBCF4\uAD00\uB41C \uC2A4\uD06C\uB7FC \uD56D\uBAA9";
+  const taskName = (id) => state2().data.taskRefs.find((task2) => task2.id === id)?.title || archiveIds().find((task2) => task2.id === id)?.title || "이전 연결 태스크";
+  const sharedName = (id) => scrumItems().find((row) => row.id === id)?.title || "보관된 스크럼 항목";
   const followups = (id) => (state2().project?.tasks || []).filter((task2) => task2.source === id);
   const linkButton = (id, label, readOnly) => readOnly ? badge2(label) : button2(label, `data-view-source="${esc2(id)}"`, "small ghost");
   const dateInput = 'type="date"';
@@ -21568,35 +21581,35 @@ function initMeetings(ui) {
     const linked = followups(item.id).filter((task2) => !item.relatedTasks?.includes(task2.id));
     return (meeting ? `<div class="meeting-details">
       <p class="meta">${badge2(types[meeting.type])} ${esc2(recordDate(item))} ${esc2(meeting.time)} KST
-      ${meeting.attendees.length ? " \xB7 \uCC38\uC11D " + esc2(meeting.attendees.map(nameOf2).join(", ")) : ""}</p>
-      ${meeting.agenda ? `<h4>\uB17C\uC758 \uC548\uAC74</h4><p class="task-note">${esc2(meeting.agenda)}</p>` : ""}
-      ${item.note ? `<h4>\uB17C\uC758 \uB0B4\uC6A9</h4><p class="task-note">${esc2(item.note)}</p>` : ""}
+      ${meeting.attendees.length ? " \xB7 참석 " + esc2(meeting.attendees.map(nameOf2).join(", ")) : ""}</p>
+      ${meeting.agenda ? `<h4>논의 안건</h4><p class="task-note">${esc2(meeting.agenda)}</p>` : ""}
+      ${item.note ? `<h4>논의 내용</h4><p class="task-note">${esc2(item.note)}</p>` : ""}
       ${sections.slice(1).map(([key, label]) => meeting[key] ? `<h4>${label}</h4><p class="task-note">${esc2(meeting[key])}</p>` : "").join("")}
-      ${meeting.sharedIds.length ? `<p class="meta">\uC2A4\uD06C\uB7FC \uC5F0\uACB0 \xB7 ${meeting.sharedIds.map((id) => esc2(sharedName(id))).join(" \xB7 ")}</p>` : ""}</div>` : item.note ? `<p class="task-note">${esc2(item.note)}</p>` : "") + (linked.length ? `<div class="row"><span class="meta">\uC0DD\uC131\uD55C \uD6C4\uC18D \uC5C5\uBB34</span>${linked.map((task2) => linkButton(task2.id, task2.title, readOnly)).join("")}</div>` : "");
+      ${meeting.sharedIds.length ? `<p class="meta">스크럼 연결 \xB7 ${meeting.sharedIds.map((id) => esc2(sharedName(id))).join(" \xB7 ")}</p>` : ""}</div>` : item.note ? `<p class="task-note">${esc2(item.note)}</p>` : "") + (linked.length ? `<div class="row"><span class="meta">생성한 후속 업무</span>${linked.map((task2) => linkButton(task2.id, task2.title, readOnly)).join("")}</div>` : "");
   }
   function edit2(item = {}, fromShared) {
     const data = state2().data;
     const profile = item.meeting || {};
     const ids = [.../* @__PURE__ */ new Set([...profile.sharedIds || [], ...fromShared ? [fromShared.id] : []])];
-    const choices2 = scrumItems().filter((row) => !row.deleted_at || ids.includes(row.id)).map((row) => ({ id: row.id, name: `${row.day} \xB7 ${row.kind === "issue" ? "\uACF5\uC720 \uC774\uC288" : "\uB17C\uC758 \uC548\uAC74"} \xB7 ${row.title}` }));
+    const choices2 = scrumItems().filter((row) => !row.deleted_at || ids.includes(row.id)).map((row) => ({ id: row.id, name: `${row.day} \xB7 ${row.kind === "issue" ? "공유 이슈" : "논의 안건"} \xB7 ${row.title}` }));
     const taskOptions = [.../* @__PURE__ */ new Set([...data.taskRefs.map((task2) => task2.id), ...item.relatedTasks || []])].map((id) => ({ id, name: taskName(id) }));
     modal2(
-      item.id ? "\uD68C\uC758\uB85D \uC218\uC815" : "\uD68C\uC758\uB85D \uCD94\uAC00",
-      field2("\uD68C\uC758 \uC81C\uBAA9 *", input2("title", item.title, 'required maxlength="160"'), true) + field2("\uD68C\uC758 \uC720\uD615", select2("type", typeOptions, profile.type || "regular")) + field2("\uD68C\uC758 \uB0A0\uC9DC (KST) *", input2("date", item.date || item.week || fromShared?.day || today2(), dateInput + " required")) + field2("\uD68C\uC758 \uC2DC\uAC04 (KST) *", input2("time", profile.time, 'type="time" required')) + field2("\uCC38\uC11D\uC790 \xB7 \uC120\uD0DD", multiple2("attendees", data.people, profile.attendees || [])) + field2("\uB17C\uC758 \uC548\uAC74", area2("agenda", profile.agenda || fromShared?.title, 4e3), true) + field2("\uB17C\uC758 \uB0B4\uC6A9", area2("note", item.note, 12e3), true) + sections.slice(1).map(([key, label]) => field2(label, area2(key, profile[key], 4e3), true)).join("") + `<details class="wide record-options" ${fromShared ? "open" : ""}><summary>\uD0DC\uC2A4\uD06C\xB7\uC2A4\uD06C\uB7FC\xB7\uCC38\uACE0 \uC790\uB8CC \uC5F0\uACB0</summary><div class="record-options-grid">
-        ${field2("\uAE30\uC874 \uD0DC\uC2A4\uD06C", multiple2("relatedTasks", taskOptions, item.relatedTasks))}
-        ${field2("\uC2A4\uD06C\uB7FC \uC548\uAC74 \uBC0F \uC774\uC288", multiple2("sharedIds", choices2, ids))}
-        <p class="meta wide">\uC5EC\uB7EC \uD56D\uBAA9\uC740 Ctrl \uB610\uB294 \u2318 \uD0A4\uB85C \uC120\uD0DD\uD560 \uC218 \uC788\uC5B4\uC694.</p>
-        ${field2("\uCC38\uACE0 \uC790\uB8CC \uB9C1\uD06C", input2("link", item.link, 'type="url" maxlength="1000"'), true)}
-        ${field2("\uCC38\uACE0 \uC790\uB8CC \uBA54\uBAA8", input2("evidence", item.evidence, 'maxlength="500"'), true)}
-      </div></details>` + (item.id ? `<div class="wide">${button2("\uBCF4\uAD00\uD568\uC73C\uB85C \uC774\uB3D9", 'id="meetingArchive"', "small ghost")}</div>` : ""),
+      item.id ? "회의록 수정" : "회의록 추가",
+      field2("회의 제목 *", input2("title", item.title, 'required maxlength="160"'), true) + field2("회의 유형", select2("type", typeOptions, profile.type || "regular")) + field2("회의 날짜 (KST) *", input2("date", item.date || item.week || fromShared?.day || today2(), dateInput + " required")) + field2("회의 시간 (KST) *", input2("time", profile.time, 'type="time" required')) + field2("참석자 \xB7 선택", multiple2("attendees", data.people, profile.attendees || [])) + field2("논의 안건", area2("agenda", profile.agenda || fromShared?.title, 4e3), true) + field2("논의 내용", area2("note", item.note, 12e3), true) + sections.slice(1).map(([key, label]) => field2(label, area2(key, profile[key], 4e3), true)).join("") + `<details class="wide record-options" ${fromShared ? "open" : ""}><summary>태스크\xB7스크럼\xB7참고 자료 연결</summary><div class="record-options-grid">
+        ${field2("기존 태스크", multiple2("relatedTasks", taskOptions, item.relatedTasks))}
+        ${field2("스크럼 안건 및 이슈", multiple2("sharedIds", choices2, ids))}
+        <p class="meta wide">여러 항목은 Ctrl 또는 \u2318 키로 선택할 수 있어요.</p>
+        ${field2("참고 자료 링크", input2("link", item.link, 'type="url" maxlength="1000"'), true)}
+        ${field2("참고 자료 메모", input2("evidence", item.evidence, 'maxlength="500"'), true)}
+      </div></details>` + (item.id ? `<div class="wide">${button2("보관함으로 이동", 'id="meetingArchive"', "small ghost")}</div>` : ""),
       (values, form) => rpc2("gs_save_record", { input: {
         ...item,
-        kind: "\uD68C\uC758\uB85D",
+        kind: "회의록",
         version: item.version || 0,
-        category: item.category || "\uD68C\uC758 \uC900\uBE44",
-        workType: item.workType || "\uC6B4\uC601",
-        priority: item.priority || "\uBBF8\uC9C0\uC815",
-        status: item.status || "\uBBF8\uD655\uC815",
+        category: item.category || "회의 준비",
+        workType: item.workType || "운영",
+        priority: item.priority || "미지정",
+        status: item.status || "미확정",
         week: monday(values.date),
         title: values.title,
         date: values.date,
@@ -21618,10 +21631,10 @@ function initMeetings(ui) {
     );
     const archive2 = document.getElementById("meetingArchive");
     if (archive2) archive2.onclick = () => modal2(
-      "\uD68C\uC758\uB85D \uBCF4\uAD00",
-      `<p class="wide">${esc2(item.title)}\uC744(\uB97C) \uBCF4\uAD00\uD568\uC73C\uB85C \uC62E\uAE38\uAE4C\uC694?</p>`,
+      "회의록 보관",
+      `<p class="wide">${esc2(item.title)}을(를) 보관함으로 옮길까요?</p>`,
       () => rpc2("gs_archive_record", { record_id: item.id, expected: item.version, restore: false }),
-      "\uBCF4\uAD00"
+      "보관"
     );
   }
   function followup(id) {
@@ -21629,15 +21642,15 @@ function initMeetings(ui) {
     if (!meeting || !canEdit2(meeting)) return;
     const day = recordDate(meeting) || today2();
     modal2(
-      "\uD68C\uC758\uB85D\uC5D0\uC11C \uD6C4\uC18D \uD0DC\uC2A4\uD06C \uB9CC\uB4E4\uAE30",
-      `<p class="meta wide">\uC6D0\uBCF8 \uD68C\uC758\uB85D \xB7 ${esc2(meeting.title)}</p>` + field2("\uD0DC\uC2A4\uD06C \uC81C\uBAA9 *", input2("title", "", 'required maxlength="160"'), true) + field2("\uB0B4\uC6A9", area2("note", meeting.meeting?.followup, 12e3), true) + field2("\uB2F4\uB2F9\uC790", select2("person", state2().data.people, "", "\uBBF8\uC9C0\uC815")) + field2("\uD30C\uD2B8", select2("part", state2().data.parts, "", "\uBBF8\uC9C0\uC815")) + field2("\uC8FC\uAC04 \uBC30\uC815", input2("week", monday(day), dateInput)) + field2("\uB9C8\uAC10\uC77C", input2("due", "", dateInput)) + field2("\uC6B0\uC120\uC21C\uC704", select2("priority", priorities2, "\uBBF8\uC9C0\uC815")) + field2("\uBAA9\uD45C \uB9C8\uC77C\uC2A4\uD1A4", select2("milestoneId", milestoneOptions(), "", "\uBBF8\uC9C0\uC815")) + field2("\uC5C5\uBB34 \uC720\uD615", select2("workType", ["\uAC1C\uBC1C", "\uC6B4\uC601"], "\uC6B4\uC601")),
+      "회의록에서 후속 태스크 만들기",
+      `<p class="meta wide">원본 회의록 \xB7 ${esc2(meeting.title)}</p><div class="wide row link-existing-hint"><span class="meta">이미 있는 업무라면 새로 만들지 말고 연결해 주세요.</span>${button2("기존 태스크 연결", `data-link-existing="${esc2(meeting.id)}"`, "small")}${state2().data.settings.ai_enabled ? button2("AI로 후속 업무 찾기", `data-ai-meeting="${esc2(meeting.id)}"`, "small") : ""}</div>` + field2("태스크 제목 *", input2("title", "", 'required maxlength="160"'), true) + field2("내용", area2("note", meeting.meeting?.followup, 12e3), true) + field2("담당자", select2("person", state2().data.people, "", "미지정")) + field2("파트", select2("part", state2().data.parts, "", "미지정")) + field2("주간 배정", input2("week", monday(day), dateInput)) + field2("마감일", input2("due", "", dateInput)) + field2("우선순위", select2("priority", priorities2, "미지정")) + field2("목표 마일스톤", select2("milestoneId", milestoneOptions(), "", "미지정")) + field2("업무 유형", select2("workType", ["개발", "운영"], "운영")),
       (values) => rpc2("gs_meeting_task_create", { input: { meeting_id: id, task: {
         ...values,
         week: values.week ? monday(values.week) : null,
-        category: values.workType === "\uC6B4\uC601" ? "\uAE30\uD0C0 \uC6B4\uC601" : "\uAC1C\uBC1C",
-        status: "\uBBF8\uD655\uC815"
+        category: values.workType === "운영" ? "기타 운영" : "개발",
+        status: "미확정"
       } } }),
-      "\uD0DC\uC2A4\uD06C \uB9CC\uB4E4\uAE30"
+      "태스크 만들기"
     );
   }
   function linkShared(id) {
@@ -21645,13 +21658,13 @@ function initMeetings(ui) {
     if (!shared) return;
     const meetings = active().filter(canEdit2);
     modal2(
-      "\uC2A4\uD06C\uB7FC \uC548\uAC74\xB7\uC774\uC288 \uC5F0\uACB0",
-      `<p class="wide">${esc2(shared.title)}</p><div class="wide">${button2("\uC0C8 \uD68C\uC758\uB85D\uC5D0 \uAC00\uC838\uC624\uAE30", 'id="meetingFromScrum"', "small primary")}</div>` + (meetings.length ? field2("\uAE30\uC874 \uD68C\uC758\uB85D", select2("existing", meetings.map((item) => ({ id: item.id, name: item.title })), "", "\uC120\uD0DD").replace("<select ", "<select required "), true) : ""),
+      "스크럼 안건\xB7이슈 연결",
+      `<p class="wide">${esc2(shared.title)}</p><div class="wide">${button2("새 회의록에 가져오기", 'id="meetingFromScrum"', "small primary")}</div>` + (meetings.length ? field2("기존 회의록", select2("existing", meetings.map((item) => ({ id: item.id, name: item.title })), "", "선택").replace("<select ", "<select required "), true) : ""),
       meetings.length ? (values) => {
         edit2(meetings.find((item) => item.id === values.existing), shared);
         return null;
       } : void 0,
-      "\uD68C\uC758\uB85D \uC5F4\uAE30"
+      "회의록 열기"
     );
     document.getElementById("meetingFromScrum").onclick = () => edit2({}, shared);
   }
@@ -21664,15 +21677,15 @@ function initMeetings(ui) {
       const day = recordDate(item);
       return (!f.author || item.createdBy === f.author) && (!f.attendee || item.meeting?.attendees.includes(f.attendee)) && (!f.meetingType || (f.meetingType === "legacy" ? !item.meeting : item.meeting?.type === f.meetingType)) && (scope !== "period" || (!f.from || day && day >= f.from) && (!f.to || day && day <= f.to)) && (!q || [item.title, item.note, item.evidence, ...sections.map(([key]) => item.meeting?.[key])].filter(Boolean).join(" ").toLocaleLowerCase().includes(q));
     };
-    const rows = (scope === "week" ? current.filter((item) => item.kind === "\uD68C\uC758\uB85D") : active()).filter(allowed);
-    const evidence = (scope === "week" ? current : state2().project?.records || []).filter((item) => item.kind === "\uD0DC\uC2A4\uD06C \uAE30\uB85D" && allowed(item));
-    return hero2("\uD68C\uC758\uB85D", "\uB17C\uC758 \uB0B4\uC6A9\uACFC \uACB0\uC815 \uC0AC\uD56D\uC744 \uB204\uC801\uD558\uACE0 \uD6C4\uC18D \uC5C5\uBB34\uB97C \uC5F0\uACB0\uD569\uB2C8\uB2E4.", false, "PROJECT MEETINGS") + `<form id="filterForm" class="toolbar record-query">
-      ${filter2("scope", "\uD68C\uC758\uB85D \uC870\uD68C \uBC94\uC704", [{ id: "all", name: "\uC804\uCCB4 \uAE30\uAC04" }, { id: "week", name: "\uC120\uD0DD \uC8FC\uAC04" }, { id: "period", name: "\uAE30\uAC04 \uC9C0\uC815" }], scope)}
-      ${scope === "period" ? textFilter2("from", "\uC2DC\uC791\uC77C") + textFilter2("to", "\uC885\uB8CC\uC77C") : ""}
-      ${filter2("meetingType", "\uC804\uCCB4 \uD68C\uC758 \uC720\uD615", [...typeOptions, { id: "legacy", name: "\uAE30\uC874 \uD68C\uC758\uB85D" }])}
-      ${filter2("author", "\uC804\uCCB4 \uC791\uC131\uC790", state2().data.people)}${filter2("attendee", "\uC804\uCCB4 \uCC38\uC11D\uC790", state2().data.people)}
-      ${filter2("sort", "\uC815\uB82C", [{ id: "newest", name: "\uCD5C\uC2E0\uC21C" }, { id: "oldest", name: "\uC624\uB798\uB41C\uC21C" }], sort)}
-      ${searchControls2("\uC81C\uBAA9\xB7\uBCF8\uBB38 \uAC80\uC0C9")}</form>` + (scope !== "week" && state2().projectError ? empty2(state2().projectError) : "") + (scope === "period" && f.from && f.to && f.from > f.to ? empty2("\uC885\uB8CC\uC77C\uC744 \uC2DC\uC791\uC77C \uC774\uD6C4\uB85C \uC120\uD0DD\uD574 \uC8FC\uC138\uC694.") : panel2("\uB204\uC801 \uD68C\uC758\uB85D", itemList2(rows, "\uC870\uAC74\uC5D0 \uB9DE\uB294 \uD68C\uC758\uB85D\uC774 \uC5C6\uC5B4\uC694.", sort)) + panel2("\uD0DC\uC2A4\uD06C \uAE30\uB85D", itemList2(evidence, "\uC870\uD68C\uD560 \uD0DC\uC2A4\uD06C \uAE30\uB85D\uC774 \uC5C6\uC5B4\uC694.", sort), button2("\uFF0B \uD0DC\uC2A4\uD06C \uAE30\uB85D \uCD94\uAC00", 'data-add="\uD0DC\uC2A4\uD06C \uAE30\uB85D"')));
+    const rows = (scope === "week" ? current.filter((item) => item.kind === "회의록") : active()).filter(allowed);
+    const evidence = (scope === "week" ? current : state2().project?.records || []).filter((item) => item.kind === "태스크 기록" && allowed(item));
+    return hero2("회의록", "논의 내용과 결정 사항을 누적하고 후속 업무를 연결합니다.", false, "PROJECT MEETINGS") + `<form id="filterForm" class="toolbar record-query">
+      ${filter2("scope", "회의록 조회 범위", [{ id: "all", name: "전체 기간" }, { id: "week", name: "선택 주간" }, { id: "period", name: "기간 지정" }], scope)}
+      ${scope === "period" ? textFilter2("from", "시작일") + textFilter2("to", "종료일") : ""}
+      ${filter2("meetingType", "전체 회의 유형", [...typeOptions, { id: "legacy", name: "기존 회의록" }])}
+      ${filter2("author", "전체 작성자", state2().data.people)}${filter2("attendee", "전체 참석자", state2().data.people)}
+      ${filter2("sort", "정렬", [{ id: "newest", name: "최신순" }, { id: "oldest", name: "오래된순" }], sort)}
+      ${searchControls2("제목\xB7본문 검색")}</form>` + (scope !== "week" && state2().projectError ? empty2(state2().projectError) : "") + (scope === "period" && f.from && f.to && f.from > f.to ? empty2("종료일을 시작일 이후로 선택해 주세요.") : panel2("누적 회의록", itemList2(rows, "조건에 맞는 회의록이 없어요.", sort)) + panel2("태스크 기록", itemList2(evidence, "조회할 태스크 기록이 없어요.", sort), button2("\uFF0B 태스크 기록 추가", 'data-add="태스크 기록"')));
   }
   return { view, details, edit: edit2, followup, linkShared };
 }
@@ -22117,19 +22130,19 @@ var Zip = /* @__PURE__ */ (function() {
 
 // public/finance-model.mjs
 var financeStatus = {
-  pending: "\uC2B9\uC778 \uB300\uAE30",
-  on_hold: "\uBCF4\uB958",
-  approved: "\uC2B9\uC778 \uC644\uB8CC",
-  rejected: "\uBC18\uB824",
-  purchased: "\uAD6C\uB9E4 \uC644\uB8CC",
-  awaiting: "\uC99D\uBE59 \uC81C\uCD9C \uB300\uAE30",
-  review: "\uC99D\uBE59 \uAC80\uC218 \uC911",
-  revise: "\uC99D\uBE59 \uBCF4\uC644 \uC694\uCCAD",
-  settled: "\uC815\uC0B0 \uC644\uB8CC",
-  cancelled: "\uC2E0\uCCAD \uCDE8\uC18C",
-  refunded: "\uD658\uBD88 \uCC98\uB9AC"
+  pending: "승인 대기",
+  on_hold: "보류",
+  approved: "승인 완료",
+  rejected: "반려",
+  purchased: "구매 완료",
+  awaiting: "증빙 제출 대기",
+  review: "증빙 검수 중",
+  revise: "증빙 보완 요청",
+  settled: "정산 완료",
+  cancelled: "신청 취소",
+  refunded: "환불 처리"
 };
-var financeCategories = { asset: "\uC5D0\uC14B", ai: "AI \uC11C\uBE44\uC2A4", software: "\uC18C\uD504\uD2B8\uC6E8\uC5B4", course: "\uAC15\uC758", other: "\uAE30\uD0C0" };
+var financeCategories = { asset: "에셋", ai: "AI 서비스", software: "소프트웨어", course: "강의", other: "기타" };
 function purchaseAmounts(purchase) {
   if (purchase.retired_kind === "deleted") return { spent: 0, reserved: 0, pending: 0, settled: 0, unsettled: 0 };
   const waiting = ["pending", "on_hold"].includes(purchase.status);
@@ -22149,11 +22162,11 @@ function summarizeFinance(purchases, total) {
   return { ...totals, available: total - totals.spent - totals.reserved, rate: total > 0 ? totals.spent / total * 100 : 0 };
 }
 var budgetCategories = {
-  game_assets: "\uAC8C\uC784 \uC5D0\uC14B",
-  production_tools: "AI \uBC0F \uC81C\uC791 \uB3C4\uAD6C",
-  learning: "\uAE30\uC220 \uD559\uC2B5 \uC790\uB8CC",
-  testing_operations: "\uD14C\uC2A4\uD2B8 \uBC0F \uC6B4\uC601",
-  reserve: "\uC608\uBE44\uBE44"
+  game_assets: "게임 에셋",
+  production_tools: "AI 및 제작 도구",
+  learning: "기술 학습 자료",
+  testing_operations: "테스트 및 운영",
+  reserve: "예비비"
 };
 function summarizeFunding(purchases, pool) {
   const totals = summarizeFinance(purchases, pool.total);
@@ -22170,19 +22183,19 @@ function summarizeFunding(purchases, pool) {
 
 // public/finance.js
 var tabs = {
-  overview: "Overview",
-  requests: "Expense Requests",
-  receipts: "Receipts",
-  assets: "Assets",
-  subscriptions: "Subscriptions",
-  settlement: "Settlement"
+  overview: "개요",
+  requests: "지출 요청",
+  receipts: "증빙",
+  assets: "자산",
+  subscriptions: "구독",
+  settlement: "정산"
 };
-var teamFund = "\uD300 \uACF5\uC6A9 \uC608\uC0B0";
-var roundStatus = { scheduled: "\uC9C0\uAE09 \uC608\uC815", paid: "\uC9C0\uAE09 \uC644\uB8CC" };
-var subscriptionState = { active: "\uC774\uC6A9 \uC911", paused: "\uC77C\uC2DC \uC911\uC9C0", ended: "\uC774\uC6A9 \uC885\uB8CC" };
+var teamFund = "팀 공용 예산";
+var roundStatus = { scheduled: "지급 예정", paid: "지급 완료" };
+var subscriptionState = { active: "이용 중", paused: "일시 중지", ended: "이용 종료" };
 var reviewable = /* @__PURE__ */ new Set(["pending", "on_hold"]);
 var plannedStatus = (status) => reviewable.has(status) || status === "approved";
-var expenseCategories = { ...financeCategories, reserve: "\uC608\uBE44\uBE44" };
+var expenseCategories = { ...financeCategories, reserve: "예비비" };
 var statusTone2 = {
   pending: "draft",
   on_hold: "wait",
@@ -22196,33 +22209,33 @@ var statusTone2 = {
   refunded: "wait"
 };
 var purchaseActions = {
-  pending: [["approve", "\uC2B9\uC778"], ["hold", "\uBCF4\uB958"], ["reject", "\uBC18\uB824"], ["cancel", "\uC2E0\uCCAD \uCDE8\uC18C"]],
-  on_hold: [["approve", "\uC2B9\uC778"], ["reject", "\uBC18\uB824"], ["cancel", "\uC2E0\uCCAD \uCDE8\uC18C"]],
-  approved: [["purchase", "\uAD6C\uB9E4 \uC644\uB8CC \uB4F1\uB85D"], ["cancel", "\uC2E0\uCCAD \uCDE8\uC18C"]],
-  purchased: [["await", "\uC99D\uBE59 \uB300\uAE30\uB85C \uC774\uB3D9"], ["submit", "\uC99D\uBE59 \uC81C\uCD9C"], ["refund", "\uD658\uBD88 \uB4F1\uB85D"]],
-  awaiting: [["submit", "\uC99D\uBE59 \uC81C\uCD9C"], ["refund", "\uD658\uBD88 \uB4F1\uB85D"]],
-  review: [["revise", "\uBCF4\uC644 \uC694\uCCAD"], ["settle", "\uC815\uC0B0 \uC644\uB8CC"], ["refund", "\uD658\uBD88 \uB4F1\uB85D"]],
-  revise: [["submit", "\uBCF4\uC644 \uC790\uB8CC \uC7AC\uC81C\uCD9C"], ["refund", "\uD658\uBD88 \uB4F1\uB85D"]],
-  settled: [["refund", "\uD658\uBD88 \uB4F1\uB85D"]],
-  refunded: [["refund", "\uCD94\uAC00 \uD658\uBD88 \uB4F1\uB85D"]]
+  pending: [["approve", "승인"], ["hold", "보류"], ["reject", "반려"], ["cancel", "신청 취소"]],
+  on_hold: [["approve", "승인"], ["reject", "반려"], ["cancel", "신청 취소"]],
+  approved: [["purchase", "구매 완료 등록"], ["cancel", "신청 취소"]],
+  purchased: [["await", "증빙 대기로 이동"], ["submit", "증빙 제출"], ["refund", "환불 등록"]],
+  awaiting: [["submit", "증빙 제출"], ["refund", "환불 등록"]],
+  review: [["revise", "보완 요청"], ["settle", "정산 완료"], ["refund", "환불 등록"]],
+  revise: [["submit", "보완 자료 재제출"], ["refund", "환불 등록"]],
+  settled: [["refund", "환불 등록"]],
+  refunded: [["refund", "추가 환불 등록"]]
 };
 var managedActions = /* @__PURE__ */ new Set(["approve", "hold", "reject", "revise", "settle", "refund"]);
 var number = new Intl.NumberFormat("ko-KR");
-var money = (value) => value == null ? "\u2014" : number.format(value) + "\uC6D0";
+var money = (value) => value == null ? "\u2014" : number.format(value) + "원";
 var choices = (dictionary) => Object.entries(dictionary).map(([id, name]) => ({ id, name }));
 var canUpload = (purchase, manager) => !purchase.retired_kind && (["purchased", "awaiting", "revise"].includes(purchase.status) || manager && ["review", "settled"].includes(purchase.status));
 var recordActions = {
-  delete: "\uB17C\uB9AC \uC0AD\uC81C",
-  archive: "\uBCF4\uAD00",
-  restore: "\uBCF5\uC6D0",
-  purge: "\uC601\uAD6C \uC0AD\uC81C",
-  undo_approval: "\uC2B9\uC778 \uCDE8\uC18C",
-  undo_settlement: "\uC815\uC0B0 \uCDE8\uC18C",
-  correct_payment: "\uACB0\uC81C \uC815\uC815"
+  delete: "논리 삭제",
+  archive: "보관",
+  restore: "복원",
+  purge: "영구 삭제",
+  undo_approval: "승인 취소",
+  undo_settlement: "정산 취소",
+  correct_payment: "결제 정정"
 };
-var auditLabels = { ...recordActions, receipt_remove: "\uC99D\uBE59 \uC0AD\uC81C", receipt_reopen: "\uC99D\uBE59 \uC7AC\uAC80\uC218" };
-var receiptFormats = "PNG, JPG, JPEG, PDF \xB7 \uD30C\uC77C\uB2F9 10 MiB \xB7 \uAD6C\uB9E4 \uAC74\uB2F9 \uCD5C\uB300 30\uAC1C";
-var filenamePart = (value) => String(value || "").replace(/[<>:"/\\|?*\x00-\x1f]/gu, "_").trim().slice(0, 70) || "\uBBF8\uAE30\uB85D";
+var auditLabels = { ...recordActions, receipt_remove: "증빙 삭제", receipt_reopen: "증빙 재검수" };
+var receiptFormats = "PNG, JPG, JPEG, PDF \xB7 파일당 10 MiB \xB7 구매 건당 최대 30개";
+var filenamePart = (value) => String(value || "").replace(/[<>:"/\\|?*\x00-\x1f]/gu, "_").trim().slice(0, 70) || "미기록";
 var shortDate = (value) => value ? seoulDate(value) : "";
 function download(blob, name) {
   const url = URL.createObjectURL(blob);
@@ -22234,7 +22247,7 @@ function download(blob, name) {
 }
 async function fileData(receipt) {
   const { data, error } = await receiptStorage.download(receipt.storage_path);
-  if (error) throw new Error("\uC99D\uBE59 \uB2E4\uC6B4\uB85C\uB4DC\uC5D0 \uC2E4\uD328\uD588\uC5B4\uC694. \uAD8C\uD55C\uACFC \uC5F0\uACB0\uC744 \uD655\uC778\uD574 \uC8FC\uC138\uC694.");
+  if (error) throw new Error("증빙 다운로드에 실패했어요. 권한과 연결을 확인해 주세요.");
   return data;
 }
 async function makeZip(entries, name) {
@@ -22262,24 +22275,24 @@ function initFinance(ui) {
   let data = null, activeTab = "overview", criteria = {}, error = "", request = 0;
   const selectedExpenses = /* @__PURE__ */ new Map();
   const financeButton = (label, action, id = "", style = "small") => button2(label, `data-finance="${action}" data-fid="${esc2(id)}"`, style);
-  const name = (id) => getWorkspace()?.people.find((person) => person.id === id)?.name || "\uBBF8\uC9C0\uC815";
-  const part = (id) => getWorkspace()?.parts.find((entry) => entry.id === id)?.name || "\uBBF8\uC9C0\uC815";
-  const productLink = (url) => url && /^https?:\/\//i.test(url) ? `<a href="${esc2(url)}" target="_blank" rel="noopener noreferrer">\uAD6C\uB9E4 \uB9C1\uD06C</a>` : "\u2014";
+  const name = (id) => getWorkspace()?.people.find((person) => person.id === id)?.name || "미지정";
+  const part = (id) => getWorkspace()?.parts.find((entry) => entry.id === id)?.name || "미지정";
+  const productLink = (url) => url && /^https?:\/\//i.test(url) ? `<a href="${esc2(url)}" target="_blank" rel="noopener noreferrer">구매 링크</a>` : "\u2014";
   const member = () => getWorkspace()?.viewer.id;
   const participants = () => getWorkspace().people.filter((person) => person.active);
   const simpleInput = (key, value, attrs) => input2(key, value, attrs);
   const wonInput = (key, value = "", min = 1) => simpleInput(key, value, `type="number" min="${min}" max="1000000000" step="1" required`);
   const dateInput = (key, value = "", required = false) => simpleInput(key, value, `type="date" ${required ? "required" : ""}`);
-  const status = (p) => badge2(financeStatus[p.status], statusTone2[p.status]) + (p.retired_kind === "archived" ? badge2("\uBCF4\uAD00") : "");
+  const status = (p) => badge2(financeStatus[p.status], statusTone2[p.status]) + (p.retired_kind === "archived" ? badge2("보관") : "");
   const own = (p) => data.manager || [p.applicant, p.purchaser].includes(member());
   const managesRequest = (p) => data.manager || p.applicant === member();
   const budgetName = (p) => budgetCategories[p.budget_category];
   const purchaseFor = (id) => data.retired?.find((p) => p.id === id) || data.purchases.find((p) => p.id === id);
   const receiptsFor = (id) => data.receipts.filter((r) => r.purchase_id === id);
-  const rowTable = (head2, rows) => rows.length ? `<div class="table-wrap"><table class="finance-items"><thead><tr>${head2.map((cell) => `<th scope="col">${esc2(cell)}</th>`).join("")}</tr></thead><tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${cell}</td>`).join("")}</tr>`).join("")}</tbody></table></div>` : empty2("\uD45C\uC2DC\uD560 \uB0B4\uC5ED\uC774 \uC5C6\uC5B4\uC694.");
+  const rowTable = (head2, rows) => rows.length ? `<div class="table-wrap"><table class="finance-items"><thead><tr>${head2.map((cell) => `<th scope="col">${esc2(cell)}</th>`).join("")}</tr></thead><tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${cell}</td>`).join("")}</tr>`).join("")}</tbody></table></div>` : empty2("표시할 내역이 없어요.");
   const moneyText = (value) => `<span class="money">${esc2(money(value))}</span>`;
   const purchaseName = (p) => `<strong>${esc2(p.title)}</strong><span class="meta">${esc2([p.vendor, financeCategories[p.category]].filter(Boolean).join(" \xB7 "))}</span>`;
-  const detailsButton = (p) => financeButton("\uC0C1\uC138", "detail", p.id, "small ghost");
+  const detailsButton = (p) => financeButton("상세", "detail", p.id, "small ghost");
   const commonRows = (items) => items.map((p) => [
     purchaseName(p),
     esc2(name(p.purchaser)),
@@ -22288,18 +22301,18 @@ function initFinance(ui) {
     status(p),
     detailsButton(p)
   ]);
-  const requestTable = (items) => rowTable(["\uAD6C\uB9E4 \uD56D\uBAA9", "\uAD6C\uB9E4 \uB2F4\uB2F9", "\uC608\uC0C1 \uACB0\uC81C", "\uC2E4\uC81C \uC9C0\uCD9C", "\uC0C1\uD0DC", "\uAE30\uB85D"], commonRows(items));
+  const requestTable = (items) => rowTable(["구매 항목", "구매 담당", "예상 결제", "실제 지출", "상태", "기록"], commonRows(items));
   function stats() {
     const t = summarizeFunding(data.purchases, data.pool);
     const cards = [
-      ["planned", "\uCD1D \uC9C0\uC6D0 \uC608\uC815\uC561", t.planned],
-      ["paid", "\uB204\uC801 \uC9C0\uAE09\uC561", t.paid],
-      ["unpaid", "\uBBF8\uC9C0\uAE09 \uC608\uC815\uC561", t.unpaid],
-      ["available", "\uD604\uC7AC \uAC00\uC6A9 \uC608\uC0B0", t.available],
-      ["spent", "\uC2E4\uC81C \uC9C0\uCD9C\uC561", t.spent],
-      ["reserved", "\uC2B9\uC778\uB41C \uAD6C\uB9E4 \uC608\uC815\uC561", t.reserved],
-      ["pending", "\uC2B9\uC778 \uB300\uAE30 \uC2E0\uCCAD\uC561", t.pending],
-      ["projectRemaining", "\uC804\uCCB4 \uD504\uB85C\uC81D\uD2B8 \uC794\uC5EC \uC608\uC0B0", t.projectRemaining]
+      ["planned", "총 지원 예정액", t.planned],
+      ["paid", "누적 지급액", t.paid],
+      ["unpaid", "미지급 예정액", t.unpaid],
+      ["available", "현재 가용 예산", t.available],
+      ["spent", "실제 지출액", t.spent],
+      ["reserved", "승인된 구매 예정액", t.reserved],
+      ["pending", "승인 대기 신청액", t.pending],
+      ["projectRemaining", "전체 프로젝트 잔여 예산", t.projectRemaining]
     ];
     return `<div class="stats finance-stats">${cards.map(([key, label, value]) => `<div class="stat" data-balance="${key}">
       <span class="stat-label">${label}</span><strong>${moneyText(value)}</strong></div>`).join("")}</div>`;
@@ -22317,45 +22330,45 @@ function initFinance(ui) {
     const received = [...rounds].filter((round) => round.status === "paid").sort((a, b) => a.received_on.localeCompare(b.received_on) || a.round_no - b.round_no);
     const paidTo = new Map(received.map((round) => [round.id, cumulativePaid += round.amount]));
     const roundRows = rounds.map((round) => [
-      esc2(round.round_no + "\uCC28"),
-      esc2(round.scheduled_on || "\uBBF8\uC815"),
+      esc2(round.round_no + "차"),
+      esc2(round.scheduled_on || "미정"),
       esc2(round.received_on || "\u2014"),
       moneyText(round.amount),
       moneyText(paidTo.get(round.id)),
       badge2(roundStatus[round.status], round.status === "paid" ? "good" : "wait"),
-      ...data.manager ? [financeButton("\uC218\uC815", "round-edit", round.id)] : []
+      ...data.manager ? [financeButton("수정", "round-edit", round.id)] : []
     ]);
     const through = shift(today2(), data.settings.reminder_days);
-    const reminders = data.subscriptions.filter((s) => s.state === "active").flatMap((s) => [["\uB2E4\uC74C \uACB0\uC81C", s.next_date], ["\uC885\uB8CC", s.end_date]].filter(([, date]) => date && date <= through).map(([label, date]) => [esc2(s.title), esc2(label), esc2(date), date < today2() ? "\uD655\uC778 \uD544\uC694" : "\uC608\uC815"]));
+    const reminders = data.subscriptions.filter((s) => s.state === "active").flatMap((s) => [["다음 결제", s.next_date], ["종료", s.end_date]].filter(([, date]) => date && date <= through).map(([label, date]) => [esc2(s.title), esc2(label), esc2(date), date < today2() ? "확인 필요" : "예정"]));
     return panel2(
-      "\uC9C0\uC6D0\uAE08 \uC9C0\uAE09 \uD68C\uCC28",
-      rowTable(["\uD68C\uCC28", "\uC608\uC815\uC77C", "\uC2E4\uC81C \uC9C0\uAE09\uC77C", "\uC9C0\uAE09\uC561", "\uB204\uC801 \uC9C0\uAE09\uC561", "\uC0C1\uD0DC", ...data.manager ? ["\uAD00\uB9AC"] : []], roundRows) + `<p class="meta">\uB9C8\uC9C0\uB9C9 \uC9C0\uAE09 \uD68C\uCC28\uAE4C\uC9C0 \uD569\uC0B0\uD55C \uD604\uC7AC \uAC00\uC6A9\uC561 ${moneyText(summarizeFunding(data.purchases, data.pool).available)} \xB7 \uBBF8\uC0AC\uC6A9\uC561\uC740 \uB2E4\uC74C \uD68C\uCC28\uB85C \uC774\uC6D4\uB429\uB2C8\uB2E4.${unscheduled ? ` \xB7 \uD68C\uCC28 \uBBF8\uD3B8\uC131 ${moneyText(unscheduled)}` : ""}</p>`,
-      data.manager ? financeButton("\uFF0B \uC9C0\uAE09 \uD68C\uCC28 \uCD94\uAC00", "round-new") : ""
+      "지원금 지급 회차",
+      rowTable(["회차", "예정일", "실제 지급일", "지급액", "누적 지급액", "상태", ...data.manager ? ["관리"] : []], roundRows) + `<p class="meta">마지막 지급 회차까지 합산한 현재 가용액 ${moneyText(summarizeFunding(data.purchases, data.pool).available)} \xB7 미사용액은 다음 회차로 이월됩니다.${unscheduled ? ` \xB7 회차 미편성 ${moneyText(unscheduled)}` : ""}</p>`,
+      data.manager ? financeButton("\uFF0B 지급 회차 추가", "round-new") : ""
     ) + panel2(
-      "\uD504\uB85C\uC81D\uD2B8 \uCE74\uD14C\uACE0\uB9AC\uBCC4 \uC608\uC0B0",
-      rowTable(["\uC608\uC0B0 \uCE74\uD14C\uACE0\uB9AC", "\uBC30\uC815\uC561", "\uC2E4\uC81C \uC9C0\uCD9C", "\uC2B9\uC778\uB41C \uAD6C\uB9E4 \uC608\uC815", "\uBC30\uC815 \uC794\uC5EC"], rows) + `<p class="meta">\uBBF8\uBC30\uC815 ${moneyText(unallocated)} \xB7 \uBC30\uC815 \uC794\uC5EC\uB294 \uD504\uB85C\uC81D\uD2B8 \uC804\uCCB4 \uBC30\uC815\uC561\uC5D0\uC11C \uC2E4\uC81C \uC9C0\uCD9C\uACFC \uBBF8\uC9D1\uD589 \uC2B9\uC778\uC561\uC744 \uCC28\uAC10\uD55C \uAE08\uC561\uC785\uB2C8\uB2E4.</p>
-        ${data.settings.policy ? `<div class="item"><strong>\uD300 \uC815\uC0B0 \uAE30\uC900</strong><p>${esc2(data.settings.policy)}</p></div>` : ""}`,
-      data.manager ? financeButton("\uC608\uC0B0 \uBC30\uC815\xB7\uC815\uC0B0 \uC124\uC815", "budget") + (data.admin ? financeButton("\uD68C\uACC4 \uAD8C\uD55C", "role") : "") : ""
-    ) + panel2("\uB2E4\uAC00\uC624\uB294 \uAD6C\uB3C5 \uC77C\uC815", rowTable(["\uC11C\uBE44\uC2A4", "\uC77C\uC815", "\uB0A0\uC9DC", "\uD655\uC778"], reminders)) + panel2("\uCC98\uB9AC \uB300\uAE30", requestTable(data.purchases.filter((p) => !p.retired_kind && ["pending", "on_hold", "awaiting", "review", "revise", "purchased"].includes(p.status)).slice(0, 8))) + panel2("\uCD5C\uADFC \uAD6C\uB9E4 \uAE30\uB85D", requestTable(data.purchases.filter((p) => !p.retired_kind).slice(0, 8)));
+      "프로젝트 카테고리별 예산",
+      rowTable(["예산 카테고리", "배정액", "실제 지출", "승인된 구매 예정", "배정 잔여"], rows) + `<p class="meta">미배정 ${moneyText(unallocated)} \xB7 배정 잔여는 프로젝트 전체 배정액에서 실제 지출과 미집행 승인액을 차감한 금액입니다.</p>
+        ${data.settings.policy ? `<div class="item"><strong>팀 정산 기준</strong><p>${esc2(data.settings.policy)}</p></div>` : ""}`,
+      data.manager ? financeButton("예산 배정\xB7정산 설정", "budget") + (data.admin ? financeButton("회계 권한", "role") : "") : ""
+    ) + panel2("다가오는 구독 일정", rowTable(["서비스", "일정", "날짜", "확인"], reminders)) + panel2("처리 대기", requestTable(data.purchases.filter((p) => !p.retired_kind && ["pending", "on_hold", "awaiting", "review", "revise", "purchased"].includes(p.status)).slice(0, 8))) + panel2("최근 구매 기록", requestTable(data.purchases.filter((p) => !p.retired_kind).slice(0, 8)));
   }
   function filterForm(items) {
-    const filterSelect = (key, label, catalog) => field2(label, select2(key, catalog, criteria[key], "\uC804\uCCB4"));
-    return `<form id="financeFilter" class="toolbar">${field2("\uAC80\uC0C9", simpleInput("q", criteria.q, 'type="search" placeholder="\uC774\uB984\xB7\uAD6C\uB9E4\uCC98"'))}
-      ${items.includes("member") ? filterSelect("member", "\uD300\uC6D0", getWorkspace().people) : ""}
-      ${items.includes("applicant") ? filterSelect("applicant", "\uC2E0\uCCAD\uC790", getWorkspace().people) : ""}
-      ${items.includes("purchaser") ? filterSelect("purchaser", "\uAD6C\uB9E4\uC790", getWorkspace().people) : ""}
-      ${items.includes("category") ? filterSelect("category", "\uAD6C\uB9E4 \uBD84\uB958", choices(financeCategories)) : ""}
-      ${items.includes("budget") ? filterSelect("budget_category", "\uC608\uC0B0 \uCE74\uD14C\uACE0\uB9AC", choices(budgetCategories)) : ""}
-      ${items.includes("month") ? field2("\uC6D4 (\uAD6C\uB9E4\uC77C\xB7\uC2E0\uCCAD\uC77C)", simpleInput("month", criteria.month, 'type="month"')) : ""}
-      ${items.includes("expenseStatus") ? field2("\uC2B9\uC778 \uC0C1\uD0DC", select2("status", [
-      { id: "planning", name: "\uAD6C\uB9E4 \uC608\uC815 \uC804\uCCB4" },
-      { id: "all", name: "\uC804\uCCB4 \uC0C1\uD0DC" },
+    const filterSelect = (key, label, catalog) => field2(label, select2(key, catalog, criteria[key], "전체"));
+    return `<form id="financeFilter" class="toolbar">${field2("검색", simpleInput("q", criteria.q, 'type="search" placeholder="이름\xB7구매처"'))}
+      ${items.includes("member") ? filterSelect("member", "팀원", getWorkspace().people) : ""}
+      ${items.includes("applicant") ? filterSelect("applicant", "신청자", getWorkspace().people) : ""}
+      ${items.includes("purchaser") ? filterSelect("purchaser", "구매자", getWorkspace().people) : ""}
+      ${items.includes("category") ? filterSelect("category", "구매 분류", choices(financeCategories)) : ""}
+      ${items.includes("budget") ? filterSelect("budget_category", "예산 카테고리", choices(budgetCategories)) : ""}
+      ${items.includes("month") ? field2("월 (구매일\xB7신청일)", simpleInput("month", criteria.month, 'type="month"')) : ""}
+      ${items.includes("expenseStatus") ? field2("승인 상태", select2("status", [
+      { id: "planning", name: "구매 예정 전체" },
+      { id: "all", name: "전체 상태" },
       ...choices(financeStatus)
     ], criteria.status || "planning")) : ""}
-      ${items.includes("status") ? filterSelect("status", "\uC0C1\uD0DC", choices(financeStatus)) : ""}
-      ${items.includes("settlement") ? filterSelect("settlement", "\uC815\uC0B0 \uC0C1\uD0DC", [{ id: "unsettled", name: "\uBBF8\uC815\uC0B0" }, { id: "settled", name: "\uC815\uC0B0 \uC644\uB8CC" }]) : ""}
-      ${items.includes("period") ? field2("\uC2DC\uC791\uC77C", dateInput("from", criteria.from)) + field2("\uC885\uB8CC\uC77C", dateInput("to", criteria.to)) : ""}
-      <button class="small">\uAC80\uC0C9</button>${financeButton("\uCD08\uAE30\uD654", "clear", "", "small ghost")}</form>`;
+      ${items.includes("status") ? filterSelect("status", "상태", choices(financeStatus)) : ""}
+      ${items.includes("settlement") ? filterSelect("settlement", "정산 상태", [{ id: "unsettled", name: "미정산" }, { id: "settled", name: "정산 완료" }]) : ""}
+      ${items.includes("period") ? field2("시작일", dateInput("from", criteria.from)) + field2("종료일", dateInput("to", criteria.to)) : ""}
+      <button class="small">검색</button>${financeButton("초기화", "clear", "", "small ghost")}</form>`;
   }
   function filtered() {
     const query = (criteria.q || "").toLocaleLowerCase();
@@ -22369,7 +22382,7 @@ function initFinance(ui) {
     const control = document.getElementById("bulkExpenseApproval");
     if (!control) return;
     control.disabled = !selectedExpenses.size;
-    control.textContent = selectedExpenses.size ? "\uC120\uD0DD " + selectedExpenses.size + "\uAC74 \uC2B9\uC778" : "\uC120\uD0DD \uC2B9\uC778";
+    control.textContent = selectedExpenses.size ? "선택 " + selectedExpenses.size + "건 승인" : "선택 승인";
   }
   document.addEventListener("change", (event) => {
     const picker = event.target.closest("input[data-expense-select]");
@@ -22386,56 +22399,56 @@ function initFinance(ui) {
     const approved = counted.reduce((sum, p) => sum + (p.approved_at ? p.estimate : 0), 0);
     const rows = items.map((p) => [
       ...data.manager ? [reviewable.has(p.status) ? `<input type="checkbox" data-expense-select="${esc2(p.id)}" data-version="${p.version}"
-        aria-label="${esc2(p.title)} \uC2B9\uC778 \uC120\uD0DD" ${selectedExpenses.has(p.id) ? "checked" : ""}>` : "\u2014"] : [],
+        aria-label="${esc2(p.title)} 승인 선택" ${selectedExpenses.has(p.id) ? "checked" : ""}>` : "\u2014"] : [],
       `<strong>${esc2(p.title)}</strong><span class="meta">${esc2(shortDate(p.created_at))}</span>`,
       `${esc2(name(p.applicant))}<span class="meta">${esc2(part(p.part_id))}</span>`,
-      esc2(p.budget_category === "reserve" ? "\uC608\uBE44\uBE44" : financeCategories[p.category]),
+      esc2(p.budget_category === "reserve" ? "예비비" : financeCategories[p.category]),
       moneyText(p.estimate),
       productLink(p.url),
       `<span class="expense-purpose">${esc2(p.purpose)}</span>`,
       status(p),
-      detailsButton(p) + (managesRequest(p) && reviewable.has(p.status) ? financeButton("\uC218\uC815", "edit-request", p.id) : "")
+      detailsButton(p) + (managesRequest(p) && reviewable.has(p.status) ? financeButton("수정", "edit-request", p.id) : "")
     ]);
     const count = selectedExpenses.size;
     const approval = data.manager ? button2(
-      count ? "\uC120\uD0DD " + count + "\uAC74 \uC2B9\uC778" : "\uC120\uD0DD \uC2B9\uC778",
+      count ? "선택 " + count + "건 승인" : "선택 승인",
       `id="bulkExpenseApproval" data-finance="bulk" ${count ? "" : "disabled"}`,
       "small primary"
     ) : "";
-    const table = rowTable([...data.manager ? ["\uC120\uD0DD"] : [], "\uC5D0\uC14B / \uC11C\uBE44\uC2A4", "\uC2E0\uCCAD\uC790\xB7\uD30C\uD2B8", "\uCE74\uD14C\uACE0\uB9AC", "\uC608\uC0C1 \uBE44\uC6A9", "\uAD6C\uB9E4 \uB9C1\uD06C", "\uC0AC\uC6A9 \uBAA9\uC801", "\uC2B9\uC778 \uC0C1\uD0DC", "\uAD00\uB9AC"], rows);
+    const table = rowTable([...data.manager ? ["선택"] : [], "에셋 / 서비스", "신청자\xB7파트", "카테고리", "예상 비용", "구매 링크", "사용 목적", "승인 상태", "관리"], rows);
     return filterForm(["applicant", "category", "budget", "expenseStatus", "month"]) + panel2(
-      "\uD300 \uAD6C\uB9E4 \uC608\uC815 \uBAA9\uB85D",
-      `<div class="expense-sums"><div><span>\uC2E0\uCCAD \uAE08\uC561 \uD569\uACC4</span><strong>${moneyText(total)}</strong></div>
-        <div><span>\uC2B9\uC778 \uAE08\uC561 \uD569\uACC4</span><strong>${moneyText(approved)}</strong></div></div>
+      "팀 구매 예정 목록",
+      `<div class="expense-sums"><div><span>신청 금액 합계</span><strong>${moneyText(total)}</strong></div>
+        <div><span>승인 금액 합계</span><strong>${moneyText(approved)}</strong></div></div>
         <div class="expense-table${data.manager ? " with-selection" : ""}">${table}</div>`,
-      approval + financeButton("\uAD6C\uB9E4 \uC644\uB8CC \uAC74 \uC0AC\uD6C4 \uB4F1\uB85D", "retrospective")
+      approval + financeButton("구매 완료 건 사후 등록", "retrospective")
     );
   }
   function receipts() {
     const items = filtered().filter((p) => p.approved_at && p.actual != null && (own(p) || receiptsFor(p.id).length));
-    return filterForm(["status"]) + panel2("\uAD6C\uB9E4 \uAC74\uBCC4 \uC601\uC218\uC99D \uBC0F \uC99D\uBE59", rowTable(
-      ["\uAD6C\uB9E4 \uD56D\uBAA9", "\uC2E4\uC81C \uC9C0\uCD9C", "\uC0C1\uD0DC", "\uC5F4\uB78C \uAC00\uB2A5\uD55C \uC99D\uBE59", "\uC791\uC5C5"],
+    return filterForm(["status"]) + panel2("구매 건별 영수증 및 증빙", rowTable(
+      ["구매 항목", "실제 지출", "상태", "열람 가능한 증빙", "작업"],
       items.map((p) => [
         purchaseName(p),
         moneyText(p.actual - p.refund),
         status(p),
-        esc2(receiptsFor(p.id).length + "\uAC1C"),
-        detailsButton(p) + (own(p) && canUpload(p, data.manager) ? financeButton("\uC99D\uBE59 \uCD94\uAC00", "upload", p.id) : "")
+        esc2(receiptsFor(p.id).length + "개"),
+        detailsButton(p) + (own(p) && canUpload(p, data.manager) ? financeButton("증빙 추가", "upload", p.id) : "")
       ])
     ));
   }
   function assets() {
     const items = filtered().filter((p) => p.category === "asset" && p.actual != null && p.approved_at);
-    return filterForm([]) + panel2("\uC5D0\uC14B \uAD6C\uB9E4 \uB300\uC7A5", rowTable(
-      ["\uC5D0\uC14B", "\uAD6C\uB9E4\uC77C\xB7\uAE08\uC561", "\uAD6C\uB9E4\xB7\uC0AC\uC6A9 \uB2F4\uB2F9", "\uD65C\uC6A9 \uD30C\uD2B8", "\uB77C\uC774\uC120\uC2A4", "\uD504\uB85C\uC81D\uD2B8 \uC801\uC6A9", "\uC5F0\uACB0"],
+    return filterForm([]) + panel2("에셋 구매 대장", rowTable(
+      ["에셋", "구매일\xB7금액", "구매\xB7사용 담당", "활용 파트", "라이선스", "프로젝트 적용", "연결"],
       items.map((p) => [
         purchaseName(p),
         esc2(p.purchased_on) + "<br>" + moneyText(p.actual - p.refund),
         esc2(name(p.purchaser)) + " \xB7 " + esc2(name(p.assignee)),
         esc2(part(p.part_id)),
-        esc2(p.license || "\uBBF8\uAE30\uB85D"),
-        p.applied ? "\uC801\uC6A9 \uC644\uB8CC" : "\uBBF8\uC801\uC6A9",
-        detailsButton(p) + (data.manager ? financeButton("\uB300\uC7A5 \uC218\uC815", "asset", p.id) : "")
+        esc2(p.license || "미기록"),
+        p.applied ? "적용 완료" : "미적용",
+        detailsButton(p) + (data.manager ? financeButton("대장 수정", "asset", p.id) : "")
       ])
     ));
   }
@@ -22446,23 +22459,23 @@ function initFinance(ui) {
       return panel2(
         s.title,
         `<p class="meta">${esc2(s.plan)} \xB7 ${esc2(subscriptionState[s.state])} \xB7 ${moneyText(s.amount)}</p>
-        <p>${esc2(s.purpose)}</p><p class="meta">\uC774\uC6A9 ${esc2(name(s.assignee))} \xB7 \uACB0\uC81C ${esc2(name(s.purchaser))}
-        \xB7 ${esc2(s.start_date)} ~ ${esc2(s.end_date || "\uBBF8\uC815")} \xB7 \uB2E4\uC74C \uACB0\uC81C ${esc2(s.next_date || "\uBBF8\uC815")} \xB7 \uC790\uB3D9 \uAC31\uC2E0 ${s.auto_renew ? "\uC0AC\uC6A9" : "\uBBF8\uC0AC\uC6A9"}</p>
+        <p>${esc2(s.purpose)}</p><p class="meta">이용 ${esc2(name(s.assignee))} \xB7 결제 ${esc2(name(s.purchaser))}
+        \xB7 ${esc2(s.start_date)} ~ ${esc2(s.end_date || "미정")} \xB7 다음 결제 ${esc2(s.next_date || "미정")} \xB7 자동 갱신 ${s.auto_renew ? "사용" : "미사용"}</p>
         ${s.notes ? `<div class="item"><p>${esc2(s.notes)}</p></div>` : ""}
-        ${rowTable(["\uACB0\uC81C \uD68C\uCC28", "\uAD6C\uB9E4 \uD56D\uBAA9", "\uC2E4\uC81C \uC9C0\uCD9C", "\uC0C1\uD0DC", "\uC99D\uBE59"], cycles.map((p) => [
+        ${rowTable(["결제 회차", "구매 항목", "실제 지출", "상태", "증빙"], cycles.map((p) => [
           esc2(p.subscription_cycle),
           purchaseName(p),
           moneyText(purchaseAmounts(p).spent),
           status(p),
           detailsButton(p)
         ]))}`,
-        (data.manager ? financeButton("\uAD6C\uB3C5 \uC218\uC815", "subscription", s.id) : "") + (s.state === "active" && (data.manager || [s.purchaser, s.assignee].includes(member())) && seed ? financeButton("\uACB0\uC81C \uD68C\uCC28 \uC2E0\uCCAD", "cycle", s.id) : "")
+        (data.manager ? financeButton("구독 수정", "subscription", s.id) : "") + (s.state === "active" && (data.manager || [s.purchaser, s.assignee].includes(member())) && seed ? financeButton("결제 회차 신청", "cycle", s.id) : "")
       );
     });
     const single = data.purchases.filter((p) => p.category === "ai" && !p.subscription_id);
-    return subList.join("") + panel2("\uC77C\uD68C\uC131 AI \uAD6C\uB9E4", rowTable(
-      ["\uAD6C\uB9E4 \uD56D\uBAA9", "\uC2E4\uC81C \uC9C0\uCD9C", "\uC0C1\uD0DC", "\uC791\uC5C5"],
-      single.map((p) => [purchaseName(p), moneyText(purchaseAmounts(p).spent), status(p), detailsButton(p) + (data.manager && p.approved_at && !["cancelled", "rejected", "refunded"].includes(p.status) ? financeButton("\uAD6C\uB3C5\uC73C\uB85C \uAD00\uB9AC", "subscription-new", p.id) : "")])
+    return subList.join("") + panel2("일회성 AI 구매", rowTable(
+      ["구매 항목", "실제 지출", "상태", "작업"],
+      single.map((p) => [purchaseName(p), moneyText(purchaseAmounts(p).spent), status(p), detailsButton(p) + (data.manager && p.approved_at && !["cancelled", "rejected", "refunded"].includes(p.status) ? financeButton("구독으로 관리", "subscription-new", p.id) : "")])
     ));
   }
   function settlement() {
@@ -22473,8 +22486,8 @@ function initFinance(ui) {
       const total = summarizeFinance(items.filter((p) => p.purchaser === id), data.pool.total);
       return [esc2(name(id)), moneyText(total.spent), moneyText(total.settled), moneyText(total.unsettled)];
     });
-    const controls = data.manager ? `<div class="row">${financeButton("CSV \uB2E4\uC6B4\uB85C\uB4DC", "csv")}${financeButton("\uC99D\uBE59 ZIP \uB2E4\uC6B4\uB85C\uB4DC", "zip")}${financeButton("\uC815\uC0B0 \uC694\uC57D \uC778\uC1C4\xB7PDF", "print")}</div>` : "";
-    return filterForm(["purchaser", "category", "budget", "settlement", "month", "period"]) + panel2("\uAD6C\uB9E4\uC790\uBCC4 \uC9C0\uCD9C\xB7\uC815\uC0B0", rowTable(["\uAD6C\uB9E4\uC790", "\uC2E4\uC81C \uC9C0\uCD9C", "\uC815\uC0B0 \uC644\uB8CC", "\uBBF8\uC815\uC0B0"], rows)) + panel2("\uC815\uC0B0 \uB0B4\uC5ED", `<p class="meta">${items.length}\uAC74 \xB7 \uC2E4\uC81C \uC9C0\uCD9C ${moneyText(sum.spent)} \xB7 \uC815\uC0B0 \uC644\uB8CC ${moneyText(sum.settled)} \xB7 \uBBF8\uC815\uC0B0 ${moneyText(sum.unsettled)}</p>` + rowTable(["\uAD6C\uB9E4 \uD56D\uBAA9", "\uAD6C\uB9E4\uC77C", "\uAD6C\uB9E4\uC790", "\uC608\uC0B0 \uCE74\uD14C\uACE0\uB9AC", "\uC2E4\uC81C \uC9C0\uCD9C", "\uC815\uC0B0 \uC0C1\uD0DC", "\uC99D\uBE59"], items.map((p) => [
+    const controls = data.manager ? `<div class="row">${financeButton("CSV 다운로드", "csv")}${financeButton("증빙 ZIP 다운로드", "zip")}${financeButton("정산 요약 인쇄\xB7PDF", "print")}</div>` : "";
+    return filterForm(["purchaser", "category", "budget", "settlement", "month", "period"]) + panel2("구매자별 지출\xB7정산", rowTable(["구매자", "실제 지출", "정산 완료", "미정산"], rows)) + panel2("정산 내역", `<p class="meta">${items.length}건 \xB7 실제 지출 ${moneyText(sum.spent)} \xB7 정산 완료 ${moneyText(sum.settled)} \xB7 미정산 ${moneyText(sum.unsettled)}</p>` + rowTable(["구매 항목", "구매일", "구매자", "예산 카테고리", "실제 지출", "정산 상태", "증빙"], items.map((p) => [
       purchaseName(p),
       esc2(p.purchased_on || "\u2014"),
       esc2(name(p.purchaser)),
@@ -22485,17 +22498,17 @@ function initFinance(ui) {
     ])), controls);
   }
   function view() {
-    if (!data) return panel2("\uC608\uC0B0\xB7\uD68C\uACC4 \uAD00\uB9AC", empty2(error || "\uD68C\uACC4 \uAE30\uB85D\uC744 \uBD88\uB7EC\uC624\uB294 \uC911\uC774\uC5D0\uC694."), error ? financeButton("\uB2E4\uC2DC \uC2DC\uB3C4", "refresh") : "");
+    if (!data) return panel2("예산\xB7회계 관리", empty2(error || "회계 기록을 불러오는 중이에요."), error ? financeButton("다시 시도", "refresh") : "");
     const views = { overview, requests, receipts, assets, subscriptions, settlement, retired };
-    return `<section class="hero"><div class="section-code">FINANCE / BUDGET CONTROL</div><h1>\uC608\uC0B0\xB7\uD68C\uACC4 \uAD00\uB9AC</h1><p>${teamFund} \xB7 \uAD6C\uB9E4 \uC2E0\uCCAD\uBD80\uD130 \uC99D\uBE59 \uC81C\uCD9C\uACFC \uC815\uC0B0\uAE4C\uC9C0 \uAD00\uB9AC\uD569\uB2C8\uB2E4.</p></section>
-      ${stats()}<p class="meta finance-balance-note">\uD604\uC7AC \uAC00\uC6A9 \uC608\uC0B0\uC740 \uB204\uC801 \uC9C0\uAE09\uC561\uC5D0\uC11C, \uC804\uCCB4 \uD504\uB85C\uC81D\uD2B8 \uC794\uC5EC \uC608\uC0B0\uC740 \uCD1D \uC9C0\uC6D0 \uC608\uC815\uC561\uC5D0\uC11C \uC2E4\uC81C \uC9C0\uCD9C\uACFC \uBBF8\uC9D1\uD589 \uC2B9\uC778\uC561\uC744 \uBE80 \uAE08\uC561\uC785\uB2C8\uB2E4. \uC2B9\uC778 \uB300\uAE30 \uC2E0\uCCAD\uC561\uC5D0\uB294 \uBCF4\uB958 \uAC74\uC774 \uD3EC\uD568\uB429\uB2C8\uB2E4.</p><nav class="finance-tabs" aria-label="\uD68C\uACC4 \uBA54\uB274">${Object.entries(data.manager && data.retired ? { ...tabs, retired: "\uC0AD\uC81C\xB7\uBCF4\uAD00" } : tabs).map(([id, label]) => button2(label, `data-finance="tab" data-fid="${id}" aria-pressed="${id === activeTab}"`)).join("")}</nav>${views[activeTab]()}`;
+    return `<section class="hero"><div class="section-code">FINANCE / BUDGET CONTROL</div><h1>예산\xB7회계 관리</h1><p>${teamFund} \xB7 구매 신청부터 증빙 제출과 정산까지 관리합니다.</p></section>
+      ${stats()}<p class="meta finance-balance-note">현재 가용 예산은 누적 지급액에서, 전체 프로젝트 잔여 예산은 총 지원 예정액에서 실제 지출과 미집행 승인액을 뺀 금액입니다. 승인 대기 신청액에는 보류 건이 포함됩니다.</p><nav class="finance-tabs" aria-label="회계 메뉴">${Object.entries(data.manager && data.retired ? { ...tabs, retired: "삭제\xB7보관" } : tabs).map(([id, label]) => button2(label, `data-finance="tab" data-fid="${id}" aria-pressed="${id === activeTab}"`)).join("")}</nav>${views[activeTab]()}`;
   }
   async function load(force = false) {
     const id = ++request;
     try {
       const next = await rpc2("gs_finance_snapshot");
       if (id !== request) return;
-      if (!next?.pool) throw Error("\uD300 \uACF5\uC6A9 \uC608\uC0B0\uC744 \uD45C\uC2DC\uD558\uB824\uBA74 \uC9C0\uC6D0\uAE08 \uD68C\uCC28 \uB9C8\uC774\uADF8\uB808\uC774\uC158\uC744 \uBA3C\uC800 \uC801\uC6A9\uD574 \uC8FC\uC138\uC694.");
+      if (!next?.pool) throw Error("팀 공용 예산을 표시하려면 지원금 회차 마이그레이션을 먼저 적용해 주세요.");
       if (force || JSON.stringify(next) !== JSON.stringify(data)) {
         data = next;
         error = "";
@@ -22533,8 +22546,8 @@ function initFinance(ui) {
     const category = p?.budget_category === "reserve" ? "reserve" : p?.category || "asset";
     const id = p?.id || crypto.randomUUID();
     modal2(
-      p ? "\uC9C0\uCD9C \uC2E0\uCCAD \uC218\uC815" : "\uC9C0\uCD9C \uC0AC\uC804 \uACF5\uC720 \uBC0F \uC2B9\uC778 \uC2E0\uCCAD",
-      `<p class="meta wide">\uC2E0\uCCAD\uC790 ${esc2(p ? name(p.applicant) : name(member()))} \xB7 \uC2E0\uCCAD\uC77C ${esc2(p ? shortDate(p.created_at) : today2())}</p>` + field2("\uC5D0\uC14B / \uC11C\uBE44\uC2A4\uBA85 *", input2("title", p?.title, 'required maxlength="240"'), true) + field2("\uB2F4\uB2F9 \uD30C\uD2B8", select2("part_id", options2, selectedPart, "\uBBF8\uC9C0\uC815")) + field2("\uCE74\uD14C\uACE0\uB9AC", select2("category", choices(p?.subscription_id ? { ai: financeCategories.ai } : expenseCategories), p?.subscription_id ? "ai" : category)) + field2("\uC608\uC0C1 \uBE44\uC6A9 (\uC6D0) *", wonInput("estimate", p?.estimate)) + field2("\uAD6C\uB9E4 \uB9C1\uD06C", input2("url", p?.url, 'type="url" maxlength="1500" placeholder="https://"')) + field2("\uC0AC\uC6A9 \uBAA9\uC801 *", area2("purpose", p?.purpose, 4e3).replace("<textarea ", "<textarea required "), true) + field2("\uC790\uC720 \uBA54\uBAA8", area2("notes", p?.notes, 4e3), true),
+      p ? "지출 신청 수정" : "지출 사전 공유 및 승인 신청",
+      `<p class="meta wide">신청자 ${esc2(p ? name(p.applicant) : name(member()))} \xB7 신청일 ${esc2(p ? shortDate(p.created_at) : today2())}</p>` + field2("에셋 / 서비스명 *", input2("title", p?.title, 'required maxlength="240"'), true) + field2("담당 파트", select2("part_id", options2, selectedPart, "미지정")) + field2("카테고리", select2("category", choices(p?.subscription_id ? { ai: financeCategories.ai } : expenseCategories), p?.subscription_id ? "ai" : category)) + field2("예상 비용 (원) *", wonInput("estimate", p?.estimate)) + field2("구매 링크", input2("url", p?.url, 'type="url" maxlength="1500" placeholder="https://"')) + field2("사용 목적 *", area2("purpose", p?.purpose, 4e3).replace("<textarea ", "<textarea required "), true) + field2("자유 메모", area2("notes", p?.notes, 4e3), true),
       async (values) => {
         const chosen = values.category;
         const payload = {
@@ -22560,24 +22573,24 @@ function initFinance(ui) {
   function bulkApproval() {
     const entries = [...selectedExpenses].map(([id, version5]) => ({ id, version: version5, purchase: purchaseFor(id) }));
     if (!entries.length) return;
-    if (entries.length > 50) throw Error("\uD55C \uBC88\uC5D0 \uCD5C\uB300 50\uAC74\uC744 \uC120\uD0DD\uD560 \uC218 \uC788\uC5B4\uC694.");
+    if (entries.length > 50) throw Error("한 번에 최대 50건을 선택할 수 있어요.");
     if (entries.some((entry) => !entry.purchase || !reviewable.has(entry.purchase.status) || entry.purchase.version !== entry.version)) {
       selectedExpenses.clear();
       render2();
-      throw Error("\uC120\uD0DD\uD55C \uC2E0\uCCAD\uC774 \uBCC0\uACBD\uB410\uC5B4\uC694. \uCD5C\uC2E0 \uBAA9\uB85D\uC5D0\uC11C \uB2E4\uC2DC \uC120\uD0DD\uD574 \uC8FC\uC138\uC694.");
+      throw Error("선택한 신청이 변경됐어요. 최신 목록에서 다시 선택해 주세요.");
     }
     const amount = entries.reduce((sum, entry) => sum + (entry.purchase.actual ?? entry.purchase.estimate), 0);
     const available = summarizeFunding(data.purchases, data.pool).available;
     modal2(
-      "\uC9C0\uCD9C \uC2E0\uCCAD \uC77C\uAD04 \uC2B9\uC778",
-      `<div class="wide"><p>${entries.length}\uAC74 \xB7 ${moneyText(amount)}</p><ul class="expense-review-list">
-        ${entries.map(({ purchase: p }) => `<li>${esc2(p.title)} \xB7 ${moneyText(p.actual ?? p.estimate)}</li>`).join("")}</ul></div>` + (amount > available ? `<p class="error wide">\uD604\uC7AC \uAC00\uC6A9 \uC608\uC0B0 ${moneyText(available)}\uC744 \uCD08\uACFC\uD569\uB2C8\uB2E4. \uB204\uC801 \uC9C0\uAE09\uC561\uACFC \uC2B9\uC778 \uB0B4\uC5ED\uC744 \uD655\uC778\uD574 \uC8FC\uC138\uC694.</p>` : "") + field2("\uACF5\uD1B5 \uC758\uACAC (\uC120\uD0DD)", area2("reason", "", 2e3), true),
+      "지출 신청 일괄 승인",
+      `<div class="wide"><p>${entries.length}건 \xB7 ${moneyText(amount)}</p><ul class="expense-review-list">
+        ${entries.map(({ purchase: p }) => `<li>${esc2(p.title)} \xB7 ${moneyText(p.actual ?? p.estimate)}</li>`).join("")}</ul></div>` + (amount > available ? `<p class="error wide">현재 가용 예산 ${moneyText(available)}을 초과합니다. 누적 지급액과 승인 내역을 확인해 주세요.</p>` : "") + field2("공통 의견 (선택)", area2("reason", "", 2e3), true),
       async (values) => {
         const saved = await submit("gs_finance_bulk_approve", { reason: values.reason, requests: entries.map(({ id, version: version5 }) => ({ id, version: version5 })) });
         selectedExpenses.clear();
         return saved;
       },
-      "\uC77C\uAD04 \uC2B9\uC778"
+      "일괄 승인"
     );
   }
   function createRequest(subscription) {
@@ -22586,8 +22599,8 @@ function initFinance(ui) {
     const p = source ? { ...source, purchaser: subscription.purchaser, assignee: subscription.assignee, estimate: subscription.amount, purpose: subscription.purpose } : null;
     const token = crypto.randomUUID();
     modal2(
-      subscription ? "\uACB0\uC81C \uD68C\uCC28 \uC2E0\uCCAD" : "\uAD6C\uB9E4 \uC644\uB8CC \uAC74 \uC0AC\uD6C4 \uB4F1\uB85D",
-      `<p class="meta wide">\uC2E0\uCCAD\uC790 ${esc2(name(member()))} \xB7 \uC694\uCCAD\uC77C ${esc2(today2())} \xB7 ${teamFund} \xB7 * \uD544\uC218</p>` + field2("\uAD6C\uB9E4 \uD56D\uBAA9 *", simpleInput("title", p?.title, 'required maxlength="240"'), true) + field2("\uAD6C\uB9E4 \uBD84\uB958 *", select2("category", choices(financeCategories), p?.category || "asset")) + field2("\uAD6C\uB9E4\uCC98 *", simpleInput("vendor", p?.vendor, 'required maxlength="160"')) + field2("\uC0C1\uD488 \uB9C1\uD06C", simpleInput("url", p?.url, 'type="url" maxlength="1500" placeholder="https://"'), true) + field2("\uC608\uC0C1 \uACB0\uC81C \uAE08\uC561 (\uC6D0) *", wonInput("estimate", p?.estimate)) + field2("\uC678\uD654 \uD1B5\uD654 \uCF54\uB4DC", simpleInput("foreign_currency", "", 'pattern="[A-Za-z]{3}" maxlength="3" placeholder="USD"')) + field2("\uC678\uD654 \uACB0\uC81C \uAE08\uC561", simpleInput("foreign_amount", "", 'type="number" min="0.0001" max="999999999999.9999" step="0.0001"')) + field2("\uC0AC\uC6A9 \uB2F4\uB2F9\uC790 *", select2("assignee", participants(), p?.assignee || member())) + field2("\uAD6C\uB9E4 \uB2F4\uB2F9\uC790 *", select2("purchaser", participants(), p?.purchaser || member())) + field2("\uC608\uC0B0 \uCE74\uD14C\uACE0\uB9AC", select2("budget_category", choices(budgetCategories), p?.budget_category, "\uAD6C\uB9E4 \uBD84\uB958\uC5D0 \uB530\uB77C \uC790\uB3D9 \uBC30\uC815")) + field2("\uD65C\uC6A9 \uD30C\uD2B8", select2("part_id", getWorkspace().parts, p?.part_id, "\uBBF8\uC9C0\uC815")) + (subscription ? field2("\uAD6C\uB3C5 \uACB0\uC81C \uD68C\uCC28\uC77C *", dateInput("subscription_cycle", subscription.next_date || today2(), true)) : "") + field2("\uC0AC\uC6A9 \uBAA9\uC801 *", area2("purpose", p?.purpose, 4e3).replace("<textarea ", "<textarea required "), true) + field2("\uB77C\uC774\uC120\uC2A4 \uBC0F \uD300 \uC0AC\uC6A9 \uBC94\uC704", area2("license", p?.license, 4e3), true) + field2("\uBE44\uACE0", area2("notes", "", 4e3), true) + field2("\uAD6C\uB9E4 \uC644\uB8CC \uAC74 \uC0AC\uD6C4 \uC2E0\uCCAD", check2("retrospective", !subscription), true) + `<div id="retroFields" class="wide fields" hidden>${field2("\uC2E4\uC81C \uACB0\uC81C \uAE08\uC561 (\uC6D0) *", wonInput("actual"))}${field2("\uC2E4\uC81C \uAD6C\uB9E4\uC77C *", dateInput("purchased_on", today2(), true))}</div>`,
+      subscription ? "결제 회차 신청" : "구매 완료 건 사후 등록",
+      `<p class="meta wide">신청자 ${esc2(name(member()))} \xB7 요청일 ${esc2(today2())} \xB7 ${teamFund} \xB7 * 필수</p>` + field2("구매 항목 *", simpleInput("title", p?.title, 'required maxlength="240"'), true) + field2("구매 분류 *", select2("category", choices(financeCategories), p?.category || "asset")) + field2("구매처 *", simpleInput("vendor", p?.vendor, 'required maxlength="160"')) + field2("상품 링크", simpleInput("url", p?.url, 'type="url" maxlength="1500" placeholder="https://"'), true) + field2("예상 결제 금액 (원) *", wonInput("estimate", p?.estimate)) + field2("외화 통화 코드", simpleInput("foreign_currency", "", 'pattern="[A-Za-z]{3}" maxlength="3" placeholder="USD"')) + field2("외화 결제 금액", simpleInput("foreign_amount", "", 'type="number" min="0.0001" max="999999999999.9999" step="0.0001"')) + field2("사용 담당자 *", select2("assignee", participants(), p?.assignee || member())) + field2("구매 담당자 *", select2("purchaser", participants(), p?.purchaser || member())) + field2("예산 카테고리", select2("budget_category", choices(budgetCategories), p?.budget_category, "구매 분류에 따라 자동 배정")) + field2("활용 파트", select2("part_id", getWorkspace().parts, p?.part_id, "미지정")) + (subscription ? field2("구독 결제 회차일 *", dateInput("subscription_cycle", subscription.next_date || today2(), true)) : "") + field2("사용 목적 *", area2("purpose", p?.purpose, 4e3).replace("<textarea ", "<textarea required "), true) + field2("라이선스 및 팀 사용 범위", area2("license", p?.license, 4e3), true) + field2("비고", area2("notes", "", 4e3), true) + field2("구매 완료 건 사후 신청", check2("retrospective", !subscription), true) + `<div id="retroFields" class="wide fields" hidden>${field2("실제 결제 금액 (원) *", wonInput("actual"))}${field2("실제 구매일 *", dateInput("purchased_on", today2(), true))}</div>`,
       async (values) => {
         const retro2 = values.retrospective === "on";
         return submit("gs_finance_create", {
@@ -22612,47 +22625,47 @@ function initFinance(ui) {
   }
   function receiptFilename(p, r) {
     const extension = { "image/png": ".png", "image/jpeg": ".jpg", "application/pdf": ".pdf" }[r.mime];
-    return [p.purchased_on || "\uAD6C\uB9E4\uC77C\uBBF8\uAE30\uB85D", filenamePart(name(p.purchaser)), filenamePart(p.title), r.id].join("_") + extension;
+    return [p.purchased_on || "구매일미기록", filenamePart(name(p.purchaser)), filenamePart(p.title), r.id].join("_") + extension;
   }
   function detail(p) {
     const available = receiptsFor(p.id);
     const active = !p.retired_kind;
     const actions = active && own(p) ? (purchaseActions[p.status] || []).filter(([action]) => (!managedActions.has(action) || data.manager) && !(p.actual != null && ["cancel", "reject"].includes(action))).map(([action, label]) => financeButton(label, "transition:" + action, p.id)) : [];
     const dataRows = [
-      ["\uC0C1\uD0DC", status(p)],
-      ["\uAD6C\uB9E4\uCC98", esc2(p.vendor || "\u2014")],
-      ["\uC0C1\uD488 \uB9C1\uD06C", productLink(p.url)],
-      ["\uC2E0\uCCAD", esc2(name(p.applicant)) + " \xB7 " + esc2(shortDate(p.created_at))],
-      ["\uB2F4\uB2F9 \uD30C\uD2B8", esc2(part(p.part_id))],
-      ["\uC2E4\uC81C \uAD6C\uB9E4\uC790", esc2(name(p.purchaser))],
-      ["\uC0AC\uC6A9 \uB2F4\uB2F9", esc2(name(p.assignee))],
-      ["\uC608\uC0B0 \uAD6C\uBD84", teamFund],
-      ["\uC608\uC0B0 \uCE74\uD14C\uACE0\uB9AC", esc2(budgetName(p))],
-      ["\uC608\uC0C1 \uAE08\uC561", moneyText(p.estimate)],
-      ["\uC678\uD654 \uACB0\uC81C", p.foreign_currency ? esc2(p.foreign_currency) + " " + esc2(p.foreign_amount) : "\u2014"],
-      ["\uC2E4\uC81C \uACB0\uC81C \uAE08\uC561", moneyText(p.actual)],
-      ["\uC608\uC0C1 \uB300\uBE44 \uCC28\uC561", moneyText(p.actual == null ? null : p.actual - p.estimate)],
-      ["\uD658\uBD88\uC561", moneyText(p.refund)],
-      ["\uC2E4\uC81C \uAD6C\uB9E4\uC77C", esc2(p.purchased_on || "\u2014")],
-      ["\uC0AC\uC6A9 \uBAA9\uC801", esc2(p.purpose)],
-      ["\uB77C\uC774\uC120\uC2A4", esc2(p.license || "\u2014")],
-      ["\uBE44\uACE0", esc2(p.notes || "\u2014")],
-      ["\uCC98\uB9AC \uC0AC\uC720", esc2(p.reason || "\u2014")],
-      ["\uC2B9\uC778", p.approved_at ? esc2(name(p.approved_by)) + " \xB7 " + esc2(new Date(p.approved_at).toLocaleString("ko-KR", { timeZone: "Asia/Seoul" })) : "\u2014"],
-      ["\uC99D\uBE59 \uC81C\uCD9C", p.submitted_at ? esc2(name(p.submitted_by)) + " \xB7 " + esc2(shortDate(p.submitted_at)) : "\u2014"],
-      ["\uC815\uC0B0", esc2(p.settled_at ? shortDate(p.settled_at) : "\u2014")]
+      ["상태", status(p)],
+      ["구매처", esc2(p.vendor || "\u2014")],
+      ["상품 링크", productLink(p.url)],
+      ["신청", esc2(name(p.applicant)) + " \xB7 " + esc2(shortDate(p.created_at))],
+      ["담당 파트", esc2(part(p.part_id))],
+      ["실제 구매자", esc2(name(p.purchaser))],
+      ["사용 담당", esc2(name(p.assignee))],
+      ["예산 구분", teamFund],
+      ["예산 카테고리", esc2(budgetName(p))],
+      ["예상 금액", moneyText(p.estimate)],
+      ["외화 결제", p.foreign_currency ? esc2(p.foreign_currency) + " " + esc2(p.foreign_amount) : "\u2014"],
+      ["실제 결제 금액", moneyText(p.actual)],
+      ["예상 대비 차액", moneyText(p.actual == null ? null : p.actual - p.estimate)],
+      ["환불액", moneyText(p.refund)],
+      ["실제 구매일", esc2(p.purchased_on || "\u2014")],
+      ["사용 목적", esc2(p.purpose)],
+      ["라이선스", esc2(p.license || "\u2014")],
+      ["비고", esc2(p.notes || "\u2014")],
+      ["처리 사유", esc2(p.reason || "\u2014")],
+      ["승인", p.approved_at ? esc2(name(p.approved_by)) + " \xB7 " + esc2(new Date(p.approved_at).toLocaleString("ko-KR", { timeZone: "Asia/Seoul" })) : "\u2014"],
+      ["증빙 제출", p.submitted_at ? esc2(name(p.submitted_by)) + " \xB7 " + esc2(shortDate(p.submitted_at)) : "\u2014"],
+      ["정산", esc2(p.settled_at ? shortDate(p.settled_at) : "\u2014")]
     ];
     modal2(p.title, `<dl class="finance-detail wide">${dataRows.map(([label, value]) => `<dt>${label}</dt><dd>${value}</dd>`).join("")}</dl>
-      <div class="wide"><h3>\uC99D\uBE59 \uC790\uB8CC</h3>${available.map((r) => `<div class="item"><strong>${esc2(r.filename)}</strong><p class="meta">
+      <div class="wide"><h3>증빙 자료</h3>${available.map((r) => `<div class="item"><strong>${esc2(r.filename)}</strong><p class="meta">
         ${esc2(name(r.uploaded_by))} \xB7 ${esc2(shortDate(r.committed_at))}</p>
-        <div class="row">${financeButton(r.mime === "application/pdf" ? "PDF \uC5F4\uAE30" : "\uBBF8\uB9AC\uBCF4\uAE30", "preview", r.id)}${financeButton("\uB2E4\uC6B4\uB85C\uB4DC", "file", r.id)}
-        ${canEditReceipt(p, r) ? financeButton("\uAD50\uCCB4", "replace", r.id) + financeButton("\uC99D\uBE59 \uC0AD\uC81C", "remove-receipt", r.id, "small finance-danger") : ""}</div></div>`).join("") || empty2("\uC5F4\uB78C\uD560 \uC218 \uC788\uB294 \uC99D\uBE59\uC774 \uC5C6\uC5B4\uC694.")}
-      </div><div class="row wide">${own(p) && canUpload(p, data.manager) ? financeButton("\uC99D\uBE59 \uCD94\uAC00", "upload", p.id) : ""}
-      ${available.length ? financeButton("\uC774 \uAD6C\uB9E4 \uAC74 \uC99D\uBE59 ZIP", "purchasezip", p.id) : ""}
-      ${active && managesRequest(p) && reviewable.has(p.status) ? financeButton("\uC2E0\uCCAD \uC218\uC815", "edit-request", p.id) : ""}
-      ${active && managesRequest(p) && p.status === "approved" ? financeButton("\uAD6C\uB9E4 \uB2F4\uB2F9 \uC9C0\uC815", "assign-buyer", p.id) : ""}
-      ${actions.join("")}${active && data.manager ? financeButton("\uC608\uC0B0 \uBD84\uB958 \uC218\uC815", "classify", p.id) : ""}
-      ${own(p) ? financeButton("\uCC98\uB9AC \uC774\uB825", "history", p.id) : ""}</div>${data.manager && data.retired ? recordControls(p) : ""}`);
+        <div class="row">${financeButton(r.mime === "application/pdf" ? "PDF 열기" : "미리보기", "preview", r.id)}${financeButton("다운로드", "file", r.id)}
+        ${canEditReceipt(p, r) ? financeButton("교체", "replace", r.id) + financeButton("증빙 삭제", "remove-receipt", r.id, "small finance-danger") : ""}</div></div>`).join("") || empty2("열람할 수 있는 증빙이 없어요.")}
+      </div><div class="row wide">${own(p) && canUpload(p, data.manager) ? financeButton("증빙 추가", "upload", p.id) : ""}
+      ${available.length ? financeButton("이 구매 건 증빙 ZIP", "purchasezip", p.id) : ""}
+      ${active && managesRequest(p) && reviewable.has(p.status) ? financeButton("신청 수정", "edit-request", p.id) : ""}
+      ${active && managesRequest(p) && p.status === "approved" ? financeButton("구매 담당 지정", "assign-buyer", p.id) : ""}
+      ${actions.join("")}${active && data.manager ? financeButton("예산 분류 수정", "classify", p.id) : ""}
+      ${own(p) ? financeButton("처리 이력", "history", p.id) : ""}</div>${data.manager && data.retired ? recordControls(p) : ""}`);
   }
   function canEditReceipt(p, r) {
     return canUpload(p, data.manager) && (data.manager || [r.uploaded_by, p.purchaser].includes(member()));
@@ -22660,7 +22673,7 @@ function initFinance(ui) {
   function retired() {
     const rows = (data.retired || []).map((p) => [
       purchaseName(p),
-      badge2(p.retired_kind === "deleted" ? "\uB17C\uB9AC \uC0AD\uC81C" : "\uBCF4\uAD00"),
+      badge2(p.retired_kind === "deleted" ? "논리 삭제" : "보관"),
       status(p),
       moneyText(p.estimate),
       moneyText(p.actual),
@@ -22669,9 +22682,9 @@ function initFinance(ui) {
       detailsButton(p)
     ]);
     return panel2(
-      "\uC0AD\uC81C\xB7\uBCF4\uAD00 \uAE30\uB85D",
-      '<p class="meta">\uACB0\uC81C\uAC00 \uAE30\uB85D\uB41C \uBCF4\uAD00 \uAC74\uC740 \uC608\uC0B0 \uC9D1\uACC4\uC640 \uC815\uC0B0 \uB0B4\uBCF4\uB0B4\uAE30\uC5D0 \uACC4\uC18D \uD3EC\uD568\uB3FC\uC694.</p>' + rowTable(["\uAD6C\uB9E4 \uD56D\uBAA9", "\uAD00\uB9AC \uC0C1\uD0DC", "\uCC98\uB9AC \uC0C1\uD0DC", "\uC2E0\uCCAD\uC561", "\uACB0\uC81C\uC561", "\uCC98\uB9AC\uC790\xB7\uC77C\uC790", "\uC0AC\uC720", "\uC791\uC5C5"], rows),
-      financeButton("\uC601\uAD6C \uC0AD\uC81C \uC774\uB825", "purge-log")
+      "삭제\xB7보관 기록",
+      '<p class="meta">결제가 기록된 보관 건은 예산 집계와 정산 내보내기에 계속 포함돼요.</p>' + rowTable(["구매 항목", "관리 상태", "처리 상태", "신청액", "결제액", "처리자\xB7일자", "사유", "작업"], rows),
+      financeButton("영구 삭제 이력", "purge-log")
     );
   }
   function recordControls(p) {
@@ -22687,7 +22700,7 @@ function initFinance(ui) {
       if (p.actual != null && p.status !== "refunded") commands.push("correct_payment");
     }
     if (!commands.length) return "";
-    return `<div class="wide finance-management"><h3>\uD68C\uACC4 \uAE30\uB85D \uAD00\uB9AC</h3>
+    return `<div class="wide finance-management"><h3>회계 기록 관리</h3>
       ${p.retired_kind ? `<p class="meta">${esc2(p.retirement_reason)} \xB7 ${esc2(name(p.retired_by))} \xB7 ${esc2(shortDate(p.retired_at))}</p>` : ""}
       <div class="row">${commands.map((key) => financeButton(
       recordActions[key],
@@ -22698,83 +22711,83 @@ function initFinance(ui) {
   }
   function manageRecord(p, action) {
     const descriptions = {
-      delete: purchaseAmounts(p).pending ? "\uC2B9\uC778 \uB300\uAE30 \uC9D1\uACC4\uC5D0\uC11C \uC2E0\uCCAD\uC561\uC774 \uBE60\uC9D1\uB2C8\uB2E4. \uAC00\uC6A9 \uC608\uC0B0\uC740 \uADF8\uB300\uB85C\uC785\uB2C8\uB2E4." : "\uD604\uC7AC \uC608\uC0B0 \uC9D1\uACC4\uC5D0 \uBCC0\uD654\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4.",
-      archive: "\uBCF4\uAD00 \uD6C4\uC5D0\uB3C4 \uACB0\uC81C \uB0B4\uC5ED\uACFC \uC99D\uBE59 \uC5F0\uACB0\uC740 \uC720\uC9C0\uB418\uACE0 \uC2E4\uC81C \uC9C0\uCD9C\uC774 \uC608\uC0B0\uACFC \uC815\uC0B0\uC5D0 \uBC18\uC601\uB429\uB2C8\uB2E4.",
-      restore: p.retired_kind === "deleted" && reviewable.has(p.status) ? "\uC2B9\uC778 \uB300\uAE30 \uC9D1\uACC4\uC5D0 \uC2E0\uCCAD\uC561\uC774 \uB2E4\uC2DC \uBC18\uC601\uB429\uB2C8\uB2E4." : "\uAE30\uBCF8 \uBAA9\uB85D\uC5D0 \uB2E4\uC2DC \uD45C\uC2DC\uB429\uB2C8\uB2E4.",
-      purge: "\uAE30\uB85D\uC744 \uBCF5\uC6D0\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4. \uAE30\uC874 \uCC98\uB9AC \uC774\uB825\uACFC \uC601\uAD6C \uC0AD\uC81C \uC0AC\uC720\uB294 \uBCF4\uC874\uB429\uB2C8\uB2E4.",
-      undo_approval: "\uC2B9\uC778 \uC608\uC815\uC561\uC5D0\uC11C \uC81C\uC678\uB418\uACE0 \uAC19\uC740 \uAE08\uC561\uC774 \uD604\uC7AC \uAC00\uC6A9 \uC608\uC0B0\uC5D0 \uB3CC\uC544\uAC11\uB2C8\uB2E4.",
-      undo_settlement: "\uC2E4\uC81C \uC9C0\uCD9C\uACFC \uC608\uC0B0 \uC794\uC561\uC740 \uADF8\uB300\uB85C\uC774\uBA70 \uC815\uC0B0 \uC644\uB8CC\uC561\uC774 \uBBF8\uC815\uC0B0\uC561\uC73C\uB85C \uC774\uB3D9\uD569\uB2C8\uB2E4.",
-      correct_payment: "\uC815\uC815 \uCC28\uC561\uC774 \uC2E4\uC81C \uC9C0\uCD9C\uACFC \uAC00\uC6A9 \uC608\uC0B0\uC5D0 \uBC18\uC601\uB429\uB2C8\uB2E4. \uC815\uC0B0 \uC644\uB8CC \uAC74\uC740 \uC7AC\uAC80\uC218\uB85C \uB3CC\uC544\uAC11\uB2C8\uB2E4."
+      delete: purchaseAmounts(p).pending ? "승인 대기 집계에서 신청액이 빠집니다. 가용 예산은 그대로입니다." : "현재 예산 집계에 변화가 없습니다.",
+      archive: "보관 후에도 결제 내역과 증빙 연결은 유지되고 실제 지출이 예산과 정산에 반영됩니다.",
+      restore: p.retired_kind === "deleted" && reviewable.has(p.status) ? "승인 대기 집계에 신청액이 다시 반영됩니다." : "기본 목록에 다시 표시됩니다.",
+      purge: "기록을 복원할 수 없습니다. 기존 처리 이력과 영구 삭제 사유는 보존됩니다.",
+      undo_approval: "승인 예정액에서 제외되고 같은 금액이 현재 가용 예산에 돌아갑니다.",
+      undo_settlement: "실제 지출과 예산 잔액은 그대로이며 정산 완료액이 미정산액으로 이동합니다.",
+      correct_payment: "정정 차액이 실제 지출과 가용 예산에 반영됩니다. 정산 완료 건은 재검수로 돌아갑니다."
     };
-    const form = `<dl class="finance-detail wide"><dt>\uAE30\uB85D\uBA85</dt><dd>${esc2(p.title)}</dd>
-      <dt>\uD604\uC7AC \uCC98\uB9AC \uC0C1\uD0DC</dt><dd>${status(p)}</dd><dt>\uC2E0\uCCAD \uAE08\uC561</dt><dd>${moneyText(p.estimate)}</dd>
-      <dt>\uC2E4\uC81C \uC9C0\uCD9C</dt><dd>${moneyText(p.actual == null ? null : p.actual - p.refund)}</dd>
-      <dt>\uC608\uC0B0 \uC601\uD5A5</dt><dd>${esc2(descriptions[action])}</dd></dl>` + (action === "correct_payment" ? field2("\uC815\uC815 \uACB0\uC81C\uC561 (\uC6D0) *", wonInput("actual", p.actual, p.refund + 1)) + field2("\uC2E4\uC81C \uAD6C\uB9E4\uC77C *", dateInput("purchased_on", p.purchased_on, true)) : "") + field2("\uCC98\uB9AC \uC0AC\uC720 *", area2("reason", "", 2e3).replace("<textarea ", "<textarea required "), true) + (action === "purge" ? field2("\uC601\uAD6C \uC0AD\uC81C \uC720\uD615 *", select2(
+    const form = `<dl class="finance-detail wide"><dt>기록명</dt><dd>${esc2(p.title)}</dd>
+      <dt>현재 처리 상태</dt><dd>${status(p)}</dd><dt>신청 금액</dt><dd>${moneyText(p.estimate)}</dd>
+      <dt>실제 지출</dt><dd>${moneyText(p.actual == null ? null : p.actual - p.refund)}</dd>
+      <dt>예산 영향</dt><dd>${esc2(descriptions[action])}</dd></dl>` + (action === "correct_payment" ? field2("정정 결제액 (원) *", wonInput("actual", p.actual, p.refund + 1)) + field2("실제 구매일 *", dateInput("purchased_on", p.purchased_on, true)) : "") + field2("처리 사유 *", area2("reason", "", 2e3).replace("<textarea ", "<textarea required "), true) + (action === "purge" ? field2("영구 삭제 유형 *", select2(
       "basis",
-      [{ id: "test", name: "\uD14C\uC2A4\uD2B8" }, { id: "misentry", name: "\uC624\uB4F1\uB85D" }],
+      [{ id: "test", name: "테스트" }, { id: "misentry", name: "오등록" }],
       "",
-      "\uC720\uD615 \uC120\uD0DD"
-    ).replace("<select ", "<select required "), true) + field2("\uD655\uC778 \uBB38\uAD6C \xB7 \uC601\uAD6C \uC0AD\uC81C *", input2("confirm", "", 'required pattern="\uC601\uAD6C \uC0AD\uC81C" autocomplete="off"'), true) : "");
+      "유형 선택"
+    ).replace("<select ", "<select required "), true) + field2("확인 문구 \xB7 영구 삭제 *", input2("confirm", "", 'required pattern="영구 삭제" autocomplete="off"'), true) : "");
     modal2(
       recordActions[action],
       form,
       (values) => submit("gs_finance_manage", { ...values, action, id: p.id, version: p.version }),
-      action === "delete" ? "\uC0AD\uC81C \uD655\uC778" : recordActions[action]
+      action === "delete" ? "삭제 확인" : recordActions[action]
     );
   }
   function removeReceipt(p, receipt) {
     modal2(
-      "\uC99D\uBE59 \uC0AD\uC81C",
+      "증빙 삭제",
       `<p class="wide">${esc2(receipt.filename)} \xB7 ${esc2(p.title)}</p>
-      <p class="meta wide">\uD65C\uC131 \uC99D\uBE59\uC5D0\uC11C \uC81C\uC678\uB418\uBA70 \uC6D0\uBCF8\uC740 \uAC10\uC0AC \uBC0F \uBC31\uC5C5\uC5D0 \uBCF4\uC874\uB3FC\uC694. \uC815\uC0B0 \uC644\uB8CC \uAC74\uC740 \uB2E4\uC2DC \uAC80\uC218\uD569\uB2C8\uB2E4.</p>` + field2("\uC0AD\uC81C \uC0AC\uC720 *", area2("reason", "", 2e3).replace("<textarea ", "<textarea required "), true),
+      <p class="meta wide">활성 증빙에서 제외되며 원본은 감사 및 백업에 보존돼요. 정산 완료 건은 다시 검수합니다.</p>` + field2("삭제 사유 *", area2("reason", "", 2e3).replace("<textarea ", "<textarea required "), true),
       (values) => submit("gs_finance_receipt", { ...values, action: "remove", id: receipt.id, purchase_id: p.id }),
-      "\uC99D\uBE59 \uC0AD\uC81C \uD655\uC778"
+      "증빙 삭제 확인"
     );
   }
   function transition(p, action) {
     const label = purchaseActions[p.status].find(([key]) => key === action)[1];
     let form = `<p class="wide">${esc2(p.title)} \xB7 ${esc2(financeStatus[p.status])}</p>`;
     if (action === "purchase") {
-      form += field2("\uC2E4\uC81C \uACB0\uC81C \uAE08\uC561 (\uC6D0) *", wonInput("actual", p.actual ?? p.estimate)) + field2("\uC2E4\uC81C \uAD6C\uB9E4\uC77C *", dateInput("purchased_on", p.purchased_on || today2(), true));
+      form += field2("실제 결제 금액 (원) *", wonInput("actual", p.actual ?? p.estimate)) + field2("실제 구매일 *", dateInput("purchased_on", p.purchased_on || today2(), true));
     }
     if (action === "purchase" && managesRequest(p)) {
-      form += field2("\uC2E4\uC81C \uAD6C\uB9E4\uC790 *", select2("purchaser", participants(), p.purchaser || "", "\uD65C\uC131 \uD300\uC6D0 \uC120\uD0DD").replace("<select ", "<select required "), true);
+      form += field2("실제 구매자 *", select2("purchaser", participants(), p.purchaser || "", "활성 팀원 선택").replace("<select ", "<select required "), true);
     }
-    if (["approve", "hold"].includes(action)) form += field2("\uC758\uACAC (\uC120\uD0DD)", area2("reason", "", 2e3), true);
-    if (action === "refund") form += field2("\uB204\uC801 \uD658\uBD88 \uAE08\uC561 (\uC6D0) *", wonInput("actual", p.refund || ""), true);
+    if (["approve", "hold"].includes(action)) form += field2("의견 (선택)", area2("reason", "", 2e3), true);
+    if (action === "refund") form += field2("누적 환불 금액 (원) *", wonInput("actual", p.refund || ""), true);
     if (["reject", "revise", "refund"].includes(action)) {
-      form += field2("\uCC98\uB9AC \uC0AC\uC720 *", area2("reason", "", 2e3).replace("<textarea ", "<textarea required "), true);
+      form += field2("처리 사유 *", area2("reason", "", 2e3).replace("<textarea ", "<textarea required "), true);
     }
     if (action === "approve") {
       const available = summarizeFunding(data.purchases, data.pool).available;
       const category = data.purchases.filter((row) => row.budget_category === p.budget_category);
       const budget = summarizeFinance(category, data.pool.allocations[p.budget_category]).available;
       const amount = p.actual ?? p.estimate;
-      if (amount > available) form += `<p class="error wide">\uD604\uC7AC \uAC00\uC6A9 \uC608\uC0B0 ${moneyText(available)}\uC744 \uCD08\uACFC\uD569\uB2C8\uB2E4. \uB204\uC801 \uC9C0\uAE09\uC561\uACFC \uC2B9\uC778 \uB0B4\uC5ED\uC744 \uD655\uC778\uD574 \uC8FC\uC138\uC694.</p>`;
-      if (amount > budget) form += `<p class="error wide">${esc2(budgetName(p))} \uBC30\uC815 \uC794\uC5EC ${moneyText(budget)}\uC744 \uCD08\uACFC\uD569\uB2C8\uB2E4.</p>`;
+      if (amount > available) form += `<p class="error wide">현재 가용 예산 ${moneyText(available)}을 초과합니다. 누적 지급액과 승인 내역을 확인해 주세요.</p>`;
+      if (amount > budget) form += `<p class="error wide">${esc2(budgetName(p))} 배정 잔여 ${moneyText(budget)}을 초과합니다.</p>`;
     }
     modal2(label, form, (values) => submit("gs_finance_transition", { ...values, id: p.id, version: p.version, action }));
   }
   function assignBuyer(p) {
     modal2(
-      "\uAD6C\uB9E4 \uB2F4\uB2F9 \uC9C0\uC815",
-      `<p class="wide">${esc2(p.title)}</p>` + field2("\uC2E4\uC81C \uAD6C\uB9E4\uC790 *", select2("purchaser", participants(), p.purchaser || "", "\uD65C\uC131 \uD300\uC6D0 \uC120\uD0DD").replace("<select ", "<select required "), true),
+      "구매 담당 지정",
+      `<p class="wide">${esc2(p.title)}</p>` + field2("실제 구매자 *", select2("purchaser", participants(), p.purchaser || "", "활성 팀원 선택").replace("<select ", "<select required "), true),
       (values) => submit("gs_finance_transition", { ...values, id: p.id, version: p.version, action: "assign_buyer" })
     );
   }
   function upload(p, replaces) {
     const tokens = /* @__PURE__ */ new WeakMap();
     modal2(
-      replaces ? "\uC99D\uBE59 \uAD50\uCCB4" : "\uC99D\uBE59 \uCD94\uAC00",
-      `<p class="wide">${esc2(p.title)} \xB7 ${receiptFormats}</p>` + field2("\uC99D\uBE59 \uD30C\uC77C *", `<input type="file" name="documents" required accept=".png,.jpg,.jpeg,.pdf" ${replaces ? "" : "multiple"}>`, true) + `<p class="meta wide">${p.status === "settled" ? "\uC815\uC0B0 \uC644\uB8CC \uAC74\uC758 \uC99D\uBE59\uC744 \uBCC0\uACBD\uD558\uBA74 \uC7AC\uAC80\uC218\uB85C \uB3CC\uC544\uAC11\uB2C8\uB2E4." : p.status === "review" ? "\uBCC0\uACBD \uC0AC\uD56D\uC740 \uAC80\uC218 \uC911\uC778 \uAE30\uB85D\uC5D0 \uBC18\uC601\uB429\uB2C8\uB2E4." : "\uCCA8\uBD80 \uD6C4 \u2018\uC99D\uBE59 \uC81C\uCD9C\u2019\uC744 \uC120\uD0DD\uD558\uBA74 \uAC80\uC218\uAC00 \uC2DC\uC791\uB3FC\uC694."}</p>`,
+      replaces ? "증빙 교체" : "증빙 추가",
+      `<p class="wide">${esc2(p.title)} \xB7 ${receiptFormats}</p>` + field2("증빙 파일 *", `<input type="file" name="documents" required accept=".png,.jpg,.jpeg,.pdf" ${replaces ? "" : "multiple"}>`, true) + `<p class="meta wide">${p.status === "settled" ? "정산 완료 건의 증빙을 변경하면 재검수로 돌아갑니다." : p.status === "review" ? "변경 사항은 검수 중인 기록에 반영됩니다." : "첨부 후 \u2018증빙 제출\u2019을 선택하면 검수가 시작돼요."}</p>`,
       async (_values, form) => {
         const files = form.getAll("documents");
         for (const file of files) {
-          if (!file.size || file.size > 10485760) throw Error("10 MiB \uC774\uD558\uC758 \uD30C\uC77C\uC744 \uCCA8\uBD80\uD574 \uC8FC\uC138\uC694.");
-          if (!["image/png", "image/jpeg", "application/pdf"].includes(file.type)) throw Error("PNG, JPG, JPEG, PDF \uD30C\uC77C\uC744 \uC120\uD0DD\uD574 \uC8FC\uC138\uC694.");
+          if (!file.size || file.size > 10485760) throw Error("10 MiB 이하의 파일을 첨부해 주세요.");
+          if (!["image/png", "image/jpeg", "application/pdf"].includes(file.type)) throw Error("PNG, JPG, JPEG, PDF 파일을 선택해 주세요.");
           const header = new Uint8Array(await file.slice(0, 8).arrayBuffer());
           const signature = { "image/png": [137, 80, 78, 71, 13, 10, 26, 10], "image/jpeg": [255, 216, 255], "application/pdf": [37, 80, 68, 70, 45] }[file.type];
-          if (!signature.every((byte, index) => header[index] === byte)) throw Error("\uD30C\uC77C \uB0B4\uC6A9\uACFC \uD655\uC7A5\uC790\uAC00 \uC77C\uCE58\uD558\uB294\uC9C0 \uD655\uC778\uD574 \uC8FC\uC138\uC694.");
+          if (!signature.every((byte, index) => header[index] === byte)) throw Error("파일 내용과 확장자가 일치하는지 확인해 주세요.");
         }
         for (const file of files) {
           const current2 = document.querySelector("[name=documents]");
@@ -22792,7 +22805,7 @@ function initFinance(ui) {
           try {
             await submit("gs_finance_receipt", { action: "commit", id, purchase_id: p.id });
           } catch (failure) {
-            if (result.error) throw Error("\uC99D\uBE59 \uC5C5\uB85C\uB4DC\uC5D0 \uC2E4\uD328\uD588\uC5B4\uC694. " + result.error.message);
+            if (result.error) throw Error("증빙 업로드에 실패했어요. " + result.error.message);
             throw failure;
           }
         }
@@ -22804,16 +22817,16 @@ function initFinance(ui) {
   }
   function editAsset(p) {
     modal2(
-      "\uC5D0\uC14B \uB300\uC7A5 \uC218\uC815",
-      field2("\uD65C\uC6A9 \uD30C\uD2B8", select2("part_id", getWorkspace().parts, p.part_id, "\uBBF8\uC9C0\uC815")) + field2("\uD504\uB85C\uC81D\uD2B8\uC5D0 \uC801\uC6A9 \uC644\uB8CC", check2("applied", p.applied)) + field2("\uB77C\uC774\uC120\uC2A4 \uBC0F \uC0AC\uC6A9 \uBC94\uC704", area2("license", p.license, 4e3), true),
+      "에셋 대장 수정",
+      field2("활용 파트", select2("part_id", getWorkspace().parts, p.part_id, "미지정")) + field2("프로젝트에 적용 완료", check2("applied", p.applied)) + field2("라이선스 및 사용 범위", area2("license", p.license, 4e3), true),
       (values) => submit("gs_finance_transition", { ...values, id: p.id, version: p.version, action: "asset", applied: values.applied === "on" })
     );
   }
   function editSubscription(entry, purchase) {
     const seed = entry || purchase;
     modal2(
-      entry ? "\uAD6C\uB3C5 \uC218\uC815" : "\uAD6C\uB3C5 \uC124\uC815",
-      `<p class="wide">${esc2(seed.title)}</p>` + (!entry && !purchase?.purchaser ? field2("\uACB0\uC81C \uB2F4\uB2F9 \uD300\uC6D0 *", select2("purchaser", participants(), "", "\uD65C\uC131 \uD300\uC6D0 \uC120\uD0DD").replace("<select ", "<select required "), true) : "") + field2("\uAD6C\uB3C5 \uD50C\uB79C *", simpleInput("plan", entry?.plan, 'required maxlength="120"')) + field2("\uD68C\uCC28\uBCC4 \uACB0\uC81C \uAE08\uC561 (\uC6D0) *", wonInput("amount", entry?.amount || purchase?.actual || purchase?.estimate)) + field2("\uC774\uC6A9 \uC2DC\uC791\uC77C *", dateInput("start_date", entry?.start_date || purchase?.purchased_on || today2(), true)) + field2("\uC774\uC6A9 \uC885\uB8CC\uC77C", dateInput("end_date", entry?.end_date)) + field2("\uB2E4\uC74C \uACB0\uC81C\uC77C", dateInput("next_date", entry?.next_date)) + field2("\uAD6C\uB3C5 \uC0C1\uD0DC", select2("state", choices(subscriptionState), entry?.state || "active")) + field2("\uC790\uB3D9 \uAC31\uC2E0", check2("auto_renew", entry?.auto_renew)) + field2("\uD504\uB85C\uC81D\uD2B8 \uC0AC\uC6A9 \uBC0F \uB77C\uC774\uC120\uC2A4 \uBA54\uBAA8", area2("notes", entry?.notes || purchase?.license, 4e3), true),
+      entry ? "구독 수정" : "구독 설정",
+      `<p class="wide">${esc2(seed.title)}</p>` + (!entry && !purchase?.purchaser ? field2("결제 담당 팀원 *", select2("purchaser", participants(), "", "활성 팀원 선택").replace("<select ", "<select required "), true) : "") + field2("구독 플랜 *", simpleInput("plan", entry?.plan, 'required maxlength="120"')) + field2("회차별 결제 금액 (원) *", wonInput("amount", entry?.amount || purchase?.actual || purchase?.estimate)) + field2("이용 시작일 *", dateInput("start_date", entry?.start_date || purchase?.purchased_on || today2(), true)) + field2("이용 종료일", dateInput("end_date", entry?.end_date)) + field2("다음 결제일", dateInput("next_date", entry?.next_date)) + field2("구독 상태", select2("state", choices(subscriptionState), entry?.state || "active")) + field2("자동 갱신", check2("auto_renew", entry?.auto_renew)) + field2("프로젝트 사용 및 라이선스 메모", area2("notes", entry?.notes || purchase?.license, 4e3), true),
       (values) => submit("gs_finance_subscription", { ...values, id: entry?.id, version: entry?.version, purchase_id: purchase?.id, auto_renew: values.auto_renew === "on" })
     );
   }
@@ -22821,8 +22834,8 @@ function initFinance(ui) {
     const config2 = data.settings;
     const entries = Object.entries(budgetCategories);
     modal2(
-      "\uC608\uC0B0 \uBC30\uC815\xB7\uC815\uC0B0 \uC124\uC815",
-      `<p class="meta wide">\uCD1D \uC9C0\uC6D0 \uC608\uC815\uC561 ${moneyText(data.pool.total)} \xB7 \uBC30\uC815\uC561 \uD569\uACC4\uB294 \uCD1D \uC9C0\uC6D0 \uC608\uC815\uC561 \uC774\uD558\uC5EC\uC57C \uD569\uB2C8\uB2E4.</p>` + field2("\uCD1D \uC9C0\uC6D0 \uC608\uC815\uC561 (\uC6D0)", wonInput("total", data.pool.total, 0), true) + entries.map(([id, label]) => field2(label + " (\uC6D0)", wonInput(id, data.pool.allocations[id], 0))).join("") + field2("\uAD6C\uB3C5 \uC77C\uC815 \uD45C\uC2DC \uAE30\uAC04 (\uC77C)", simpleInput("reminder_days", config2.reminder_days, 'type="number" min="1" max="90" required')) + field2("\uC9C0\uC6D0 \uC815\uCC45 \uBC0F \uC815\uC0B0 \uAE30\uC900", area2("policy", config2.policy, 4e3), true),
+      "예산 배정\xB7정산 설정",
+      `<p class="meta wide">총 지원 예정액 ${moneyText(data.pool.total)} \xB7 배정액 합계는 총 지원 예정액 이하여야 합니다.</p>` + field2("총 지원 예정액 (원)", wonInput("total", data.pool.total, 0), true) + entries.map(([id, label]) => field2(label + " (원)", wonInput(id, data.pool.allocations[id], 0))).join("") + field2("구독 일정 표시 기간 (일)", simpleInput("reminder_days", config2.reminder_days, 'type="number" min="1" max="90" required')) + field2("지원 정책 및 정산 기준", area2("policy", config2.policy, 4e3), true),
       (values) => submit("gs_finance_save_allocations", {
         version: config2.version,
         total: values.total,
@@ -22837,8 +22850,8 @@ function initFinance(ui) {
     const taken = new Set(data.pool.rounds.map((entry) => entry.round_no));
     const next = Array.from({ length: 99 }, (_, index) => index + 1).find((no) => !taken.has(no));
     modal2(
-      round ? "\uC9C0\uAE09 \uD68C\uCC28 \uC218\uC815" : "\uC9C0\uAE09 \uD68C\uCC28 \uCD94\uAC00",
-      field2("\uD68C\uCC28 *", simpleInput("round_no", round?.round_no ?? next, 'type="number" min="1" max="99" step="1" required')) + field2("\uC9C0\uAE09\uC561 (\uC6D0) *", simpleInput("amount", round?.amount, `type="number" min="1" max="${data.pool.total}" step="1" required`)) + field2("\uC608\uC815\uC77C", dateInput("scheduled_on", round?.scheduled_on)) + field2("\uC9C0\uAE09 \uC0C1\uD0DC *", select2("status", choices(roundStatus), round?.status || "scheduled")) + field2("\uC2E4\uC81C \uC9C0\uAE09\uC77C", simpleInput("received_on", round?.received_on, `type="date" max="${today2()}"`), true),
+      round ? "지급 회차 수정" : "지급 회차 추가",
+      field2("회차 *", simpleInput("round_no", round?.round_no ?? next, 'type="number" min="1" max="99" step="1" required')) + field2("지급액 (원) *", simpleInput("amount", round?.amount, `type="number" min="1" max="${data.pool.total}" step="1" required`)) + field2("예정일", dateInput("scheduled_on", round?.scheduled_on)) + field2("지급 상태 *", select2("status", choices(roundStatus), round?.status || "scheduled")) + field2("실제 지급일", simpleInput("received_on", round?.received_on, `type="date" max="${today2()}"`), true),
       (values) => submit("gs_finance_save_round", { ...values, id: token, version: round?.version || 0 })
     );
     const form = document.getElementById("editorForm");
@@ -22854,16 +22867,16 @@ function initFinance(ui) {
   }
   function classifyPurchase(p) {
     modal2(
-      "\uC608\uC0B0 \uBD84\uB958 \uC218\uC815",
-      `<p class="wide">${esc2(p.title)}</p>` + field2("\uC608\uC0B0 \uCE74\uD14C\uACE0\uB9AC", select2("budget_category", choices(budgetCategories), p.budget_category), true),
+      "예산 분류 수정",
+      `<p class="wide">${esc2(p.title)}</p>` + field2("예산 카테고리", select2("budget_category", choices(budgetCategories), p.budget_category), true),
       (values) => submit("gs_finance_classify_purchase", { ...values, id: p.id, version: p.version })
     );
   }
   function editRole() {
     const config2 = data.settings;
     modal2(
-      "\uD68C\uACC4 \uB2F4\uB2F9\uC790 \uC9C0\uC815",
-      field2("\uD65C\uC131 \uD300\uC6D0", select2("member_id", participants(), member())) + field2("\uD68C\uACC4 \uAD8C\uD55C \uBD80\uC5EC", check2("enabled", data.managers.includes(member()))) + `<p class="meta wide">\uC18C\uC720\uC790\uC640 \uACF5\uB3D9 \uAD00\uB9AC\uC790\uB294 \uD68C\uACC4 \uAD00\uB9AC \uAD8C\uD55C\uC744 \uD568\uAED8 \uAC16\uC2B5\uB2C8\uB2E4.</p>`,
+      "회계 담당자 지정",
+      field2("활성 팀원", select2("member_id", participants(), member())) + field2("회계 권한 부여", check2("enabled", data.managers.includes(member()))) + `<p class="meta wide">소유자와 공동 관리자는 회계 관리 권한을 함께 갖습니다.</p>`,
       (values) => submit("gs_finance_config", { ...values, version: config2.version, action: "role", enabled: values.enabled === "on" })
     );
     const picker = document.querySelector("[name=member_id]");
@@ -22877,27 +22890,27 @@ function initFinance(ui) {
     };
     const rows = [
       [
-        "\uC2E0\uCCAD\uC77C",
-        "\uAD6C\uB9E4\uC77C",
-        "\uAD6C\uB9E4 \uD56D\uBAA9",
-        "\uAD6C\uB9E4\uCC98",
-        "\uAD6C\uB9E4 \uBD84\uB958",
-        "\uC9C0\uC6D0\uAE08 \uAD6C\uBD84",
-        "\uC608\uC0B0 \uCE74\uD14C\uACE0\uB9AC",
-        "\uC2E0\uCCAD\uC790",
-        "\uAD6C\uB9E4\uC790",
-        "\uC0AC\uC6A9 \uB2F4\uB2F9",
-        "\uC608\uC0C1 \uACB0\uC81C\uC561",
-        "\uC2E4\uC81C \uACB0\uC81C\uC561",
-        "\uC2E4\uC81C \uC9C0\uCD9C",
-        "\uD658\uBD88\uC561",
-        "\uC815\uC0B0\uC561",
-        "\uBBF8\uC815\uC0B0\uC561",
-        "\uC0C1\uD0DC",
-        "\uC815\uC0B0\uC77C",
-        "\uAD6C\uB3C5 \uD68C\uCC28",
-        "\uCC98\uB9AC \uC0AC\uC720",
-        "\uC0C1\uD488 \uB9C1\uD06C"
+        "신청일",
+        "구매일",
+        "구매 항목",
+        "구매처",
+        "구매 분류",
+        "지원금 구분",
+        "예산 카테고리",
+        "신청자",
+        "구매자",
+        "사용 담당",
+        "예상 결제액",
+        "실제 결제액",
+        "실제 지출",
+        "환불액",
+        "정산액",
+        "미정산액",
+        "상태",
+        "정산일",
+        "구독 회차",
+        "처리 사유",
+        "상품 링크"
       ],
       ...items.map((p) => {
         const a = purchaseAmounts(p);
@@ -22931,24 +22944,25 @@ function initFinance(ui) {
   async function exportReceipts(items, zipName) {
     const lookup = new Map(items.map((p) => [p.id, p]));
     const entries = data.receipts.filter((r) => lookup.has(r.purchase_id)).map((r) => [receiptFilename(lookup.get(r.purchase_id), r), () => fileData(r)]);
-    if (!entries.length) throw Error("\uB2E4\uC6B4\uB85C\uB4DC\uD560 \uC218 \uC788\uB294 \uC99D\uBE59\uC774 \uC5C6\uC5B4\uC694.");
+    if (!entries.length) throw Error("다운로드할 수 있는 증빙이 없어요.");
     await makeZip(entries, zipName);
   }
   async function backup() {
     const payload = await rpc2("gs_export");
     const entries = [["workspace.json", JSON.stringify(payload, null, 2)]];
     for (const receipt of payload.finance?.receipts || []) entries.push(["receipts/" + receipt.storage_path, () => fileData(receipt)]);
-    await makeZip(entries, "gentle-six-backup-" + today2() + ".zip");
+    await makeZip(entries, "workspace-backup-" + today2() + ".zip");
   }
   function print(items) {
     const container = document.createElement("section");
     container.id = "settlementPrint";
     container.className = "print-only";
     const summary2 = summarizeFinance(items, data.pool.total);
-    container.innerHTML = `<img src="/brand/g6.png" alt="Gentle Six"><h1>\uC815\uC0B0 \uC694\uC57D</h1>
-      <p>\uCD9C\uB825\uC77C ${esc2(today2())} \xB7 ${items.length}\uAC74 \xB7 \uD569\uACC4 ${esc2(money(summary2.spent))}
-      \xB7 \uC815\uC0B0 \uC644\uB8CC ${esc2(money(summary2.settled))} \xB7 \uBBF8\uC815\uC0B0 ${esc2(money(summary2.unsettled))}</p>
-      ${rowTable(["\uAD6C\uB9E4 \uD56D\uBAA9", "\uAD6C\uB9E4\uC77C", "\uAD6C\uB9E4\uC790", "\uC2E4\uC81C \uC9C0\uCD9C", "\uC0C1\uD0DC"], items.map((p) => [
+    const ws = getWorkspace()?.settings;
+    container.innerHTML = `<p class="print-brand">${esc2(ws ? ws.brand + " · " + ws.title : "")}</p><h1>정산 요약</h1>
+      <p>출력일 ${esc2(today2())} \xB7 ${items.length}건 \xB7 합계 ${esc2(money(summary2.spent))}
+      \xB7 정산 완료 ${esc2(money(summary2.settled))} \xB7 미정산 ${esc2(money(summary2.unsettled))}</p>
+      ${rowTable(["구매 항목", "구매일", "구매자", "실제 지출", "상태"], items.map((p) => [
       esc2(p.title),
       esc2(p.purchased_on || "\u2014"),
       esc2(name(p.purchaser)),
@@ -22967,7 +22981,7 @@ function initFinance(ui) {
   async function openReceipt(receipt) {
     if (receipt.mime === "application/pdf") {
       const tab = window.open("about:blank", "_blank");
-      if (!tab) throw Error("\uBE0C\uB77C\uC6B0\uC800\uC758 \uD31D\uC5C5 \uCC28\uB2E8\uC744 \uD574\uC81C\uD55C \uD6C4 \uB2E4\uC2DC \uC2DC\uB3C4\uD574 \uC8FC\uC138\uC694.");
+      if (!tab) throw Error("브라우저의 팝업 차단을 해제한 후 다시 시도해 주세요.");
       tab.opener = null;
       try {
         const url = URL.createObjectURL(new Blob([await fileData(receipt)], { type: "application/pdf" }));
@@ -22979,7 +22993,7 @@ function initFinance(ui) {
       }
     } else {
       const url = URL.createObjectURL(new Blob([await fileData(receipt)], { type: receipt.mime }));
-      modal2(receipt.filename, `<img class="receipt-preview wide" src="${esc2(url)}" alt="\uC601\uC218\uC99D \uBBF8\uB9AC\uBCF4\uAE30">`);
+      modal2(receipt.filename, `<img class="receipt-preview wide" src="${esc2(url)}" alt="영수증 미리보기">`);
       document.getElementById("editor").addEventListener("close", () => URL.revokeObjectURL(url), { once: true });
     }
   }
@@ -23011,9 +23025,9 @@ function initFinance(ui) {
     }
     if (action === "purge-log" && data.manager) {
       const history2 = await rpc2("gs_finance_purge_log");
-      return modal2("\uC601\uAD6C \uC0AD\uC81C \uC774\uB825", '<div class="wide">' + rowTable(
-        ["\uAE30\uB85D ID", "\uCC98\uB9AC\uC790", "\uCC98\uB9AC\uC77C", "\uC720\uD615", "\uC0AC\uC720"],
-        history2.map((event) => [esc2(event.former_purchase_id), esc2(name(event.actor)), esc2(shortDate(event.occurred_at)), event.detail.basis === "test" ? "\uD14C\uC2A4\uD2B8" : "\uC624\uB4F1\uB85D", esc2(event.detail.reason)])
+      return modal2("영구 삭제 이력", '<div class="wide">' + rowTable(
+        ["기록 ID", "처리자", "처리일", "유형", "사유"],
+        history2.map((event) => [esc2(event.former_purchase_id), esc2(name(event.actor)), esc2(shortDate(event.occurred_at)), event.detail.basis === "test" ? "테스트" : "오등록", esc2(event.detail.reason)])
       ) + "</div>");
     }
     if (action.startsWith("transition:") && p) return transition(p, action.split(":")[1]);
@@ -23035,38 +23049,38 @@ function initFinance(ui) {
     if (action === "role") return editRole();
     if (action === "history" && p) {
       const history2 = await rpc2("gs_finance_history", { purchase: p.id });
-      return modal2("\uCC98\uB9AC \uC774\uB825 \xB7 " + p.title, '<div class="wide">' + rowTable(["\uC791\uC5C5", "\uCC98\uB9AC\uC790", "\uCC98\uB9AC \uC2DC\uAC01", "\uACB0\uACFC"], history2.map((event) => [
+      return modal2("처리 이력 \xB7 " + p.title, '<div class="wide">' + rowTable(["작업", "처리자", "처리 시각", "결과"], history2.map((event) => [
         esc2({
           ...auditLabels,
-          create: "\uC2E0\uCCAD",
-          edit_request: "\uC2E0\uCCAD \uC218\uC815",
-          assign_buyer: "\uAD6C\uB9E4 \uB2F4\uB2F9 \uC9C0\uC815",
-          approve: "\uC2B9\uC778",
-          hold: "\uBCF4\uB958",
-          reject: "\uBC18\uB824",
-          cancel: "\uCDE8\uC18C",
-          purchase: "\uAD6C\uB9E4 \uC644\uB8CC",
-          await: "\uC99D\uBE59 \uB300\uAE30",
-          submit: "\uC99D\uBE59 \uC81C\uCD9C",
-          revise: "\uBCF4\uC644 \uC694\uCCAD",
-          settle: "\uC815\uC0B0",
-          refund: "\uD658\uBD88",
-          asset: "\uC5D0\uC14B \uC815\uBCF4 \uC218\uC815",
-          receipt: "\uD30C\uC77C \uCCA8\uBD80",
-          subscription: "\uAD6C\uB3C5 \uC124\uC815",
-          budget_category: "\uC608\uC0B0 \uBD84\uB958 \uC218\uC815"
+          create: "신청",
+          edit_request: "신청 수정",
+          assign_buyer: "구매 담당 지정",
+          approve: "승인",
+          hold: "보류",
+          reject: "반려",
+          cancel: "취소",
+          purchase: "구매 완료",
+          await: "증빙 대기",
+          submit: "증빙 제출",
+          revise: "보완 요청",
+          settle: "정산",
+          refund: "환불",
+          asset: "에셋 정보 수정",
+          receipt: "파일 첨부",
+          subscription: "구독 설정",
+          budget_category: "예산 분류 수정"
         }[event.action] || event.action),
         esc2(name(event.actor)),
         esc2(new Date(event.occurred_at).toLocaleString("ko-KR", { timeZone: "Asia/Seoul" })),
         esc2(event.action === "budget_category" ? budgetCategories[event.detail.to] : event.detail.reason || event.detail.to?.reason || financeStatus[event.detail.to?.status] || "\u2014")
       ])) + "</div>");
     }
-    if (action === "csv") return download(new Blob([csv(filtered())], { type: "text/csv;charset=utf-8" }), "gentle-six-settlement-" + today2() + ".csv");
+    if (action === "csv") return download(new Blob([csv(filtered())], { type: "text/csv;charset=utf-8" }), "settlement-" + today2() + ".csv");
     if (action === "print") return print(filtered());
     if (action === "zip" || action === "purchasezip" && p) {
       target.disabled = true;
       try {
-        await exportReceipts(p ? [p] : filtered(), "gentle-six-receipts-" + today2() + ".zip");
+        await exportReceipts(p ? [p] : filtered(), "receipts-" + today2() + ".zip");
       } finally {
         target.disabled = false;
       }
@@ -23074,17 +23088,17 @@ function initFinance(ui) {
   }
   function applyFilters(form) {
     const values = Object.fromEntries(new FormData(form));
-    if (values.from && values.to && values.from > values.to) throw Error("\uC885\uB8CC\uC77C\uC740 \uC2DC\uC791\uC77C\uACFC \uAC19\uAC70\uB098 \uC774\uD6C4\uB85C \uC120\uD0DD\uD574 \uC8FC\uC138\uC694.");
-    if (values.month && !/^\d{4}-(0[1-9]|1[0-2])$/.test(values.month)) throw Error("\uC870\uD68C\uD560 \uC6D4\uC744 YYYY-MM\uC73C\uB85C \uC785\uB825\uD574 \uC8FC\uC138\uC694.");
+    if (values.from && values.to && values.from > values.to) throw Error("종료일은 시작일과 같거나 이후로 선택해 주세요.");
+    if (values.month && !/^\d{4}-(0[1-9]|1[0-2])$/.test(values.month)) throw Error("조회할 월을 YYYY-MM으로 입력해 주세요.");
     criteria = values;
     selectedExpenses.clear();
     render2();
   }
-  return { view, load, reset, act, backup, applyFilters, ready: () => Boolean(data), toolbar: () => financeButton("\uFF0B \uC9C0\uCD9C \uC0AC\uC804 \uC2E0\uCCAD", "new", "", "primary") };
+  return { view, load, reset, act, backup, applyFilters, ready: () => Boolean(data), toolbar: () => financeButton("\uFF0B 지출 사전 신청", "new", "", "primary") };
 }
 
 // public/project.js
-var outcomes2 = { pending: "\uC9C4\uD589 \uC911", met: "\uBAA9\uD45C \uB2EC\uC131", not_met: "\uBAA9\uD45C \uBBF8\uB2EC\uC131" };
+var outcomes2 = { pending: "진행 중", met: "목표 달성", not_met: "목표 미달성" };
 var outcomeTones = { pending: "active", met: "good", not_met: "late" };
 function initProject(ui) {
   const { esc: esc2, badge: badge2, button: button2, empty: empty2, itemList: itemList2, modal: modal2, input: input2, area: area2, select: select2, field: field2, rpc: rpc2, today: today2, getState } = ui;
@@ -23092,13 +23106,13 @@ function initProject(ui) {
   const drawerBody = document.getElementById("roadmapBody");
   let selected = "", lastView = "";
   const data = () => getState().project;
-  const milestoneOptions = () => (data()?.milestones || []).map((m) => ({ id: m.id, name: `${m.round_no}\uCC28 \uB9C8\uAC10 \xB7 ${m.title}` }));
+  const milestoneOptions = () => (data()?.milestones || []).map((m) => ({ id: m.id, name: `${m.round_no}차 마감 \xB7 ${m.title}` }));
   const taskName = (id) => milestoneOptions().find((m) => m.id === id)?.name;
   const dueBadge = (due, status) => {
     const { label, tone } = deadline(due, today2(), status);
     return badge2(label, tone);
   };
-  const percentText = ({ total, done, percent }) => total ? `${percent}% \xB7 ${done}/${total}\uAC74` : "\uC5C5\uBB34 \uBBF8\uB4F1\uB85D";
+  const percentText = ({ total, done, percent }) => total ? `${percent}% \xB7 ${done}/${total}건` : "업무 미등록";
   const percentBar = ({ total, done }, label) => total ? `<progress max="${total}" value="${done}" aria-label="${esc2(label)}"></progress>` : "";
   const openButton = (label, id = "open") => button2(label, `data-roadmap="${esc2(id)}" aria-haspopup="dialog"`);
   const dateTime = (value) => value ? `<time datetime="${esc2(value)}">${esc2(value.replaceAll("-", "."))}</time>` : "\u2014";
@@ -23108,7 +23122,7 @@ function initProject(ui) {
     return `<ol class="milestone-timeline">${milestones.map((m) => {
       const attrs = isDrawer ? `data-milestone-select="${esc2(m.id)}" aria-pressed="${m.id === selected}"` : `data-roadmap="${esc2(m.id)}" aria-haspopup="dialog"`;
       return `<li><button type="button" ${attrs}>
-        <span class="milestone-round">${m.round_no}\uCC28 \xB7 ${dateTime(m.due_on)}</span>
+        <span class="milestone-round">${m.round_no}차 \xB7 ${dateTime(m.due_on)}</span>
         <strong>${esc2(m.title)}</strong>
         <span class="meta">${esc2(percentText(progress(scopeTasks(m))))}</span>
         ${badge2(outcomes2[m.outcome], outcomeTones[m.outcome])}
@@ -23117,24 +23131,24 @@ function initProject(ui) {
   }
   function summary2() {
     const project = data();
-    if (!project) return `<section class="panel project-progress"><h2>\uD504\uB85C\uC81D\uD2B8 \uC9C4\uD589\uB3C4</h2>
-      ${empty2(getState().projectError || "\uD504\uB85C\uC81D\uD2B8 \uD604\uD669\uC744 \uBD88\uB7EC\uC624\uB294 \uC911\uC774\uC5D0\uC694.")}</section>`;
+    if (!project) return `<section class="panel project-progress"><h2>프로젝트 진행도</h2>
+      ${empty2(getState().projectError || "프로젝트 현황을 불러오는 중이에요.")}</section>`;
     const { milestones, tasks } = project;
     const total = progress(tasks);
     const unassigned = tasks.filter((item) => validTask(item) && !item.milestoneId).length;
     const next = nextMilestone(milestones, today2());
     const final = milestones.at(-1);
-    const deadlineSummary = (label, m) => `<div><span class="meta">${label}</span><strong>${m ? esc2(m.title) : "\uB0A8\uC740 \uC77C\uC815 \uC5C6\uC74C"}</strong>
+    const deadlineSummary = (label, m) => `<div><span class="meta">${label}</span><strong>${m ? esc2(m.title) : "남은 일정 없음"}</strong>
       ${m ? milestoneDue(m) : ""}</div>`;
-    return `<section class="panel project-progress" aria-label="\uD504\uB85C\uC81D\uD2B8 \uC804\uCCB4 \uC9C4\uD589\uB3C4">
-      <header class="section-title"><h2>\uD504\uB85C\uC81D\uD2B8 \uC9C4\uD589\uB3C4</h2>${openButton("\uC0C1\uC138 \uB85C\uB4DC\uB9F5 \uC5F4\uAE30")}</header>
+    return `<section class="panel project-progress" aria-label="프로젝트 전체 진행도">
+      <header class="section-title"><h2>프로젝트 진행도</h2>${openButton("상세 로드맵 열기")}</header>
       <div class="project-measures">
-        <div><span class="meta">\uC804\uCCB4 \uB4F1\uB85D \uC5C5\uBB34 \uC644\uB8CC\uC728</span><strong id="projectProgressValue">${esc2(percentText(total))}</strong>
-          ${percentBar(total, "\uC804\uCCB4 \uB4F1\uB85D \uC5C5\uBB34 \uC644\uB8CC\uC728")}
-          <span class="meta">${["\uAC1C\uBC1C", "\uC6B4\uC601"].map((type) => type + " " + percentText(progress(tasks.filter((task2) => taskType(task2) === type)))).join(" \xB7 ")}</span>
-          <button type="button" class="small ghost" data-milestone-board="unassigned">\uB9C8\uC77C\uC2A4\uD1A4 \uBBF8\uC9C0\uC815 ${unassigned}\uAC74</button>
+        <div><span class="meta">전체 등록 업무 완료율</span><strong id="projectProgressValue">${esc2(percentText(total))}</strong>
+          ${percentBar(total, "전체 등록 업무 완료율")}
+          <span class="meta">${["개발", "운영"].map((type) => type + " " + percentText(progress(tasks.filter((task2) => taskType(task2) === type)))).join(" \xB7 ")}</span>
+          <button type="button" class="small ghost" data-milestone-board="unassigned">마일스톤 미지정 ${unassigned}건</button>
         </div>
-        ${deadlineSummary("\uB2E4\uC74C \uB9C8\uC77C\uC2A4\uD1A4", next)}${deadlineSummary("\uCD5C\uC885 \uB9C8\uAC10", final)}
+        ${deadlineSummary("다음 마일스톤", next)}${deadlineSummary("최종 마감", final)}
       </div>
       ${timeline(milestones)}
     </section>`;
@@ -23147,7 +23161,7 @@ function initProject(ui) {
     if (signature === lastView) return;
     lastView = signature;
     if (!project) {
-      drawerBody.innerHTML = empty2(state2.projectError || "\uB85C\uB4DC\uB9F5\uC744 \uBD88\uB7EC\uC624\uB294 \uC911\uC774\uC5D0\uC694.");
+      drawerBody.innerHTML = empty2(state2.projectError || "로드맵을 불러오는 중이에요.");
       return;
     }
     const { milestones, tasks, milestoneHistory } = project;
@@ -23157,49 +23171,49 @@ function initProject(ui) {
     const related = chosen ? scopeTasks(chosen) : [];
     const linked = related.filter(validTask);
     const next = nextMilestone(milestones, today2());
-    const groupName2 = (entry) => state2.data.parts.find((part) => part.id === entry)?.name || "\uD30C\uD2B8 \uBBF8\uC9C0\uC815";
+    const groupName2 = (entry) => state2.data.parts.find((part) => part.id === entry)?.name || "파트 미지정";
     const byPart = [...new Set(linked.map((item) => item.part || ""))].map((part) => `<li><span>${esc2(groupName2(part))}</span><strong>${esc2(percentText(progress(linked.filter((entry) => (entry.part || "") === part))))}</strong></li>`);
     const overdue = linked.filter((item) => matchesDeadline(item, "overdue", today2())).length;
-    const lateNote = `<p class="meta">\uBBF8\uC644\uB8CC ${linked.filter((task2) => task2.status !== "\uC644\uB8CC").length}\uAC74 \xB7 \uAE30\uD55C \uCD08\uACFC ${overdue}\uAC74</p>`;
+    const lateNote = `<p class="meta">미완료 ${linked.filter((task2) => task2.status !== "완료").length}건 \xB7 기한 초과 ${overdue}건</p>`;
     const audit = manager && chosen ? milestoneHistory.filter((h) => h.milestone_id === chosen.id) : [];
-    const auditView = audit.length ? `<details class="milestone-audit"><summary>\uC77C\uC815 \uBCC0\uACBD \uC774\uB825 (${audit.length})</summary><ol>${audit.map((h) => {
+    const auditView = audit.length ? `<details class="milestone-audit"><summary>일정 변경 이력 (${audit.length})</summary><ol>${audit.map((h) => {
       const actor = state2.data.people.find((person) => person.id === h.actor)?.name || h.actor;
       const stamp = new Date(h.happened_at).toLocaleString("ko-KR", { timeZone: "Asia/Seoul" });
       return `<li><span class="meta">${esc2(actor)} \xB7 ${esc2(stamp)}</span>
         <div>${h.before ? esc2(h.before.title) + " \xB7 " + dateTime(h.before.due_on) + " \xB7 " + esc2(outcomes2[h.before.outcome]) + " \u2192 " : ""}
         ${esc2(h.after.title)} \xB7 ${dateTime(h.after.due_on)} \xB7 ${esc2(outcomes2[h.after.outcome])}
-        ${h.after.completed_on ? " \xB7 \uC644\uB8CC " + dateTime(h.after.completed_on) : ""}</div>
-        ${h.before?.goal !== h.after.goal ? `<p class="meta">\uC0C1\uC138 \uBAA9\uD45C ${h.before?.goal ? esc2(h.before.goal) + " \u2192 " : ""}${esc2(h.after.goal) || "\uBBF8\uB4F1\uB85D"}</p>` : ""}
+        ${h.after.completed_on ? " \xB7 완료 " + dateTime(h.after.completed_on) : ""}</div>
+        ${h.before?.goal !== h.after.goal ? `<p class="meta">상세 목표 ${h.before?.goal ? esc2(h.before.goal) + " \u2192 " : ""}${esc2(h.after.goal) || "미등록"}</p>` : ""}
       </li>`;
     }).join("")}</ol></details>` : "";
     const final = milestones.at(-1);
-    const count = (m) => m ? milestoneDue(m) : badge2("\uB0A8\uC740 \uC77C\uC815 \uC5C6\uC74C");
+    const count = (m) => m ? milestoneDue(m) : badge2("남은 일정 없음");
     const restoreTab = drawerBody.querySelector("[data-milestone-select]:focus");
-    drawerBody.innerHTML = `<div class="roadmap-dates"><div><span class="meta">\uB2E4\uC74C \uB9C8\uAC10</span> ${next ? esc2(next.title) : ""} ${count(next)}</div>
-      <div><span class="meta">\uCD5C\uC885 \uB9C8\uAC10</span> ${final ? esc2(final.title) : ""} ${count(final)}</div></div>
+    drawerBody.innerHTML = `<div class="roadmap-dates"><div><span class="meta">다음 마감</span> ${next ? esc2(next.title) : ""} ${count(next)}</div>
+      <div><span class="meta">최종 마감</span> ${final ? esc2(final.title) : ""} ${count(final)}</div></div>
       ${timeline(milestones, true)}
-      ${manager ? `<div class="row">${button2("\uB9C8\uC77C\uC2A4\uD1A4 \uB4F1\uB85D", 'data-milestone-edit="new"')}</div>` : ""}
+      ${manager ? `<div class="row">${button2("마일스톤 등록", 'data-milestone-edit="new"')}</div>` : ""}
       ${chosen ? `<section class="roadmap-detail"><div class="section-title">
-        <div><p class="meta">${chosen.round_no}\uCC28 \uB9C8\uAC10 \xB7 ${dateTime(chosen.due_on)}</p><h3>${esc2(chosen.title)}</h3></div>
-        ${manager ? button2("\uC77C\uC815 \uC218\uC815\xB7\uC644\uB8CC \uCC98\uB9AC", `data-milestone-edit="${esc2(chosen.id)}"`) : ""}</div>
+        <div><p class="meta">${chosen.round_no}차 마감 \xB7 ${dateTime(chosen.due_on)}</p><h3>${esc2(chosen.title)}</h3></div>
+        ${manager ? button2("일정 수정\xB7완료 처리", `data-milestone-edit="${esc2(chosen.id)}"`) : ""}</div>
         ${chosen.goal ? `<p class="task-note">${esc2(chosen.goal)}</p>` : ""}
         <div class="counts">${badge2(outcomes2[chosen.outcome], outcomeTones[chosen.outcome])}
-        ${badge2("\uC5C5\uBB34 \uC644\uB8CC\uC728 " + percentText(progress(linked)))}${chosen.completed_on ? badge2("\uC2E4\uC81C \uC644\uB8CC " + chosen.completed_on) : ""}</div>
+        ${badge2("업무 완료율 " + percentText(progress(linked)))}${chosen.completed_on ? badge2("실제 완료 " + chosen.completed_on) : ""}</div>
         ${lateNote}
-        <h4>\uD30C\uD2B8\uBCC4 \uC5C5\uBB34 \uC644\uB8CC\uC728</h4>${byPart.length ? `<ul class="roadmap-parts">${byPart.join("")}</ul>` : empty2("\uC5C5\uBB34 \uBBF8\uB4F1\uB85D")}
-        <h4>\uAD00\uB828 \uD0DC\uC2A4\uD06C <span class="meta">${related.length}\uAC74</span></h4>
+        <h4>파트별 업무 완료율</h4>${byPart.length ? `<ul class="roadmap-parts">${byPart.join("")}</ul>` : empty2("업무 미등록")}
+        <h4>관련 태스크 <span class="meta">${related.length}건</span></h4>
         ${related.length ? [
-      ["\uAE30\uD55C \uCD08\uACFC", (task2) => matchesDeadline(task2, "overdue", today2())],
-      ["\uC9C4\uD589 \uC911", (task2) => !matchesDeadline(task2, "overdue", today2()) && task2.status === "\uC9C4\uD589 \uC911"],
-      ["\uBBF8\uC644\uB8CC", (task2) => validTask(task2) && !matchesDeadline(task2, "overdue", today2()) && !["\uC9C4\uD589 \uC911", "\uC644\uB8CC"].includes(task2.status)],
-      ["\uC644\uB8CC", (task2) => task2.status === "\uC644\uB8CC"],
-      ["\uCDE8\uC18C", (task2) => task2.status === "\uCDE8\uC18C"]
+      ["기한 초과", (task2) => matchesDeadline(task2, "overdue", today2())],
+      ["진행 중", (task2) => !matchesDeadline(task2, "overdue", today2()) && task2.status === "진행 중"],
+      ["미완료", (task2) => validTask(task2) && !matchesDeadline(task2, "overdue", today2()) && !["진행 중", "완료"].includes(task2.status)],
+      ["완료", (task2) => task2.status === "완료"],
+      ["취소", (task2) => task2.status === "취소"]
     ].map(([title, include]) => {
       const items = related.filter(include);
-      return items.length ? `<div class="roadmap-task-group"><h5>${title} \xB7 ${items.length}\uAC74</h5>${itemList2(items, "\uC5C5\uBB34 \uBBF8\uB4F1\uB85D", "due")}</div>` : "";
-    }).join("") : empty2("\uC774 \uB9C8\uC77C\uC2A4\uD1A4\uC5D0 \uC9C0\uC815\uB41C \uC5C5\uBB34\uAC00 \uC5C6\uC5B4\uC694.")}
+      return items.length ? `<div class="roadmap-task-group"><h5>${title} \xB7 ${items.length}건</h5>${itemList2(items, "업무 미등록", "due")}</div>` : "";
+    }).join("") : empty2("이 마일스톤에 지정된 업무가 없어요.")}
         ${auditView}
-      </section>` : empty2("\uB9C8\uC77C\uC2A4\uD1A4\uC744 \uB4F1\uB85D\uD574 \uC8FC\uC138\uC694.")}`;
+      </section>` : empty2("마일스톤을 등록해 주세요.")}`;
     if (restoreTab) drawerBody.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
   }
   function show(id) {
@@ -23215,8 +23229,8 @@ function initProject(ui) {
     const current = data()?.milestones.find((m) => m.id === id);
     if (id !== "new" && !current) return;
     modal2(
-      current ? "\uB9C8\uC77C\uC2A4\uD1A4 \uC218\uC815" : "\uB9C8\uC77C\uC2A4\uD1A4 \uB4F1\uB85D",
-      field2("\uCC28\uC218 *", input2("round_no", current?.round_no, 'type="number" min="1" max="99" required' + (current ? " readonly" : ""))) + field2("\uC81C\uBAA9 *", input2("title", current?.title, 'maxlength="160" required')) + field2("\uB9C8\uAC10\uC77C *", input2("due_on", current?.due_on, 'type="date" required')) + field2("\uC2E4\uC81C \uC644\uB8CC\uC77C", input2("completed_on", current?.completed_on, `type="date" max="${today2()}"`)) + field2("\uBAA9\uD45C \uB2EC\uC131 \uC5EC\uBD80", select2("outcome", Object.entries(outcomes2).map(([id2, name]) => ({ id: id2, name })), current?.outcome || "pending")) + field2("\uC0C1\uC138 \uBAA9\uD45C", area2("goal", current?.goal, 4e3), true) + '<p class="meta wide">\uBAA9\uD45C \uB2EC\uC131 \uCC98\uB9AC\uB294 \uB4F1\uB85D \uC5C5\uBB34 \uC644\uB8CC\uC728\uACFC \uBCC4\uB3C4\uB85C \uAD00\uB9AC\uD574\uC694.</p>',
+      current ? "마일스톤 수정" : "마일스톤 등록",
+      field2("차수 *", input2("round_no", current?.round_no, 'type="number" min="1" max="99" required' + (current ? " readonly" : ""))) + field2("제목 *", input2("title", current?.title, 'maxlength="160" required')) + field2("마감일 *", input2("due_on", current?.due_on, 'type="date" required')) + field2("실제 완료일", input2("completed_on", current?.completed_on, `type="date" max="${today2()}"`)) + field2("목표 달성 여부", select2("outcome", Object.entries(outcomes2).map(([id2, name]) => ({ id: id2, name })), current?.outcome || "pending")) + field2("상세 목표", area2("goal", current?.goal, 4e3), true) + '<p class="meta wide">목표 달성 처리는 등록 업무 완료율과 별도로 관리해요.</p>',
       async (values) => {
         const saved = await rpc2("gs_milestone_save", { input: { ...values, id: current?.id, version: current?.version || 0 } });
         selected = saved.id;
@@ -23252,13 +23266,13 @@ function initWorkspaceTools(ui) {
   const { rpc: rpc2, esc: esc2, button: button2, field: field2, input: input2, select: select2, area: area2, modal: modal2, getState, today: today2, canEdit: canEdit2, render: render2 } = ui;
   let queue = [], queueError = "";
   const data = () => getState().data;
-  const addBatchButton = () => button2("\uC77C\uAD04 \uB4F1\uB85D", 'id="batchCreate"') + button2("\uD0DC\uC2A4\uD06C \uC77C\uAD04 \uC218\uC815", 'id="batchUpdate"');
+  const addBatchButton = () => button2("일괄 등록", 'id="batchCreate"') + button2("태스크 일괄 수정", 'id="batchUpdate"');
   const signupButton = (id) => `data-signup="${esc2(id)}"`;
   function signupView() {
     const pending = queue.filter((q) => q.status === "pending").length;
-    const rows = queue.map((q) => `<tr><td>${esc2(q.email)}</td><td>${q.confirmed ? "\uC774\uBA54\uC77C \uC778\uC99D \uC644\uB8CC" : "\uC774\uBA54\uC77C \uC778\uC99D \uB300\uAE30"}</td>
-      <td>${{ active: "\uD65C\uC131", pending: "\uC2B9\uC778 \uB300\uAE30", rejected: "\uBC18\uB824" }[q.status]}</td><td>${q.status === "active" ? "" : button2(q.status === "rejected" ? "\uB2E4\uC2DC \uC5F4\uAE30" : "\uCC98\uB9AC", signupButton(q.id))}</td></tr>`).join("");
-    return ui.panel("\uAC00\uC785 \uC2B9\uC778 \xB7 \uB300\uAE30 " + pending + "\uAC74", queueError ? `<p class="meta">${esc2(queueError)}</p>` : rows ? `<div class="table-wrap"><table><thead><tr><th>\uAC00\uC785 \uC774\uBA54\uC77C</th><th>\uC774\uBA54\uC77C \uC778\uC99D</th><th>\uC0C1\uD0DC</th><th>\uCC98\uB9AC</th></tr></thead><tbody>${rows}</tbody></table></div>` : ui.empty("\uD655\uC778\uD560 \uAC00\uC785 \uC694\uCCAD\uC774 \uC5C6\uC5B4\uC694."));
+    const rows = queue.map((q) => `<tr><td>${esc2(q.email)}</td><td>${q.confirmed ? "이메일 인증 완료" : "이메일 인증 대기"}</td>
+      <td>${{ active: "활성", pending: "승인 대기", rejected: "반려" }[q.status]}</td><td>${q.status === "active" ? "" : button2(q.status === "rejected" ? "다시 열기" : "처리", signupButton(q.id))}</td></tr>`).join("");
+    return ui.panel("가입 승인 \xB7 대기 " + pending + "건", queueError ? `<p class="meta">${esc2(queueError)}</p>` : rows ? `<div class="table-wrap"><table><thead><tr><th>가입 이메일</th><th>이메일 인증</th><th>상태</th><th>처리</th></tr></thead><tbody>${rows}</tbody></table></div>` : ui.empty("확인할 가입 요청이 없어요."));
   }
   let syncId = 0;
   async function loadQueue() {
@@ -23288,15 +23302,15 @@ function initWorkspaceTools(ui) {
     if (!request) return;
     const slots = data().people.filter((p) => p.access_role === "member" && !p.active && (!p.email || p.email === request.email.toLowerCase()));
     const decisions = [
-      ...request.confirmed && slots.length ? [{ id: "approve", name: "\uD300\uC6D0 \uC790\uB9AC \uC5F0\uACB0 \uBC0F \uC2B9\uC778" }] : [],
-      ...request.status === "pending" ? [{ id: "reject", name: "\uBC18\uB824" }] : []
+      ...request.confirmed && slots.length ? [{ id: "approve", name: "팀원 자리 연결 및 승인" }] : [],
+      ...request.status === "pending" ? [{ id: "reject", name: "반려" }] : []
     ];
     modal2(
-      "\uAC00\uC785 \uC694\uCCAD \uCC98\uB9AC",
-      `<p class="wide">${esc2(request.email)} \xB7 ${request.confirmed ? "\uC774\uBA54\uC77C \uC778\uC99D \uC644\uB8CC" : "\uC774\uBA54\uC77C \uC778\uC99D \uB300\uAE30"}</p>` + (!slots.length ? '<p class="meta wide">\uC5F0\uACB0 \uAC00\uB2A5\uD55C \uD300\uC6D0 \uC790\uB9AC\uAC00 \uC5C6\uC5B4\uC694. \uD300\uC6D0 \uC124\uC815\uC744 \uD655\uC778\uD574 \uC8FC\uC138\uC694.</p>' : "") + (decisions.length ? field2("\uCC98\uB9AC", select2("decision", decisions, decisions[0].id), true) + (slots.length ? field2("\uD300\uC6D0 \uC790\uB9AC", select2("slot", slots, "", "\uC120\uD0DD"), true) : "") : ""),
+      "가입 요청 처리",
+      `<p class="wide">${esc2(request.email)} \xB7 ${request.confirmed ? "이메일 인증 완료" : "이메일 인증 대기"}</p>` + (!slots.length ? '<p class="meta wide">연결 가능한 팀원 자리가 없어요. 팀원 설정을 확인해 주세요.</p>' : "") + (decisions.length ? field2("처리", select2("decision", decisions, decisions[0].id), true) + (slots.length ? field2("팀원 자리", select2("slot", slots, "", "선택"), true) : "") : ""),
       decisions.length ? (values) => {
         const slot = slots.find((entry) => entry.id === values.slot);
-        if (values.decision === "approve" && !slot) throw Error("\uD300\uC6D0 \uC790\uB9AC\uB97C \uC120\uD0DD\uD574 \uC8FC\uC138\uC694.");
+        if (values.decision === "approve" && !slot) throw Error("팀원 자리를 선택해 주세요.");
         return rpc2("gs_signup_decide", { input: { user_id: id, decision: values.decision, slot: slot?.id, version: slot?.version } });
       } : null
     );
@@ -23310,16 +23324,16 @@ function initWorkspaceTools(ui) {
     const team = screen === "people";
     function initial(values = {}) {
       modal2(
-        "\uD0DC\uC2A4\uD06C \uC77C\uAD04 \uB4F1\uB85D",
-        field2("\uAE30\uC900 \uC8FC (\uBE44\uC6B0\uBA74 \uBBF8\uBC30\uC815)", input2("week", values.week ?? defaultWeek, 'type="date"')) + (milestoneOptions.length ? field2("\uACF5\uD1B5 \uBAA9\uD45C \uB9C8\uC77C\uC2A4\uD1A4", select2("milestoneId", milestoneOptions, values.milestoneId, "\uBBF8\uC9C0\uC815")) : "") + field2("\uACF5\uD1B5 \uC5C5\uBB34 \uC720\uD615", select2("workType", ["\uAC1C\uBC1C", "\uC6B4\uC601"], values.workType || "\uAC1C\uBC1C")) + field2("\uACF5\uD1B5 \uB2F4\uB2F9 \uD30C\uD2B8", select2("part", parts, values.part ?? (team ? filters.cross : filters.group), "\uBBF8\uC9C0\uC815")) + field2("\uACF5\uD1B5 \uB2F4\uB2F9 \uD300\uC6D0", select2("person", people, values.person ?? (team ? filters.group : filters.cross), "\uBBF8\uC9C0\uC815")) + field2("\uACF5\uD1B5 \uC5C5\uBB34 \uBD84\uB958", select2("category", ui.categories, values.category || "\uAC1C\uBC1C")) + field2("\uACF5\uD1B5 \uC6B0\uC120\uC21C\uC704", select2("priority", ui.priorities, values.priority || "\uBBF8\uC9C0\uC815")) + '<p class="meta wide">\uD55C \uC904\uC5D0 \uC81C\uBAA9 \uD558\uB098\uC529 \uC801\uC5B4 \uC8FC\uC138\uC694. \uC124\uBA85\uB3C4 \uD568\uAED8 \uB123\uC744 \uB54C\uB294 \uC81C\uBAA9 \uB2E4\uC74C \uC904\uBD80\uD130 \uC801\uACE0, \uD0DC\uC2A4\uD06C \uC0AC\uC774\uC5D0 ---\uB97C \uD55C \uC904\uC5D0 \uB2E8\uB3C5\uC73C\uB85C \uB123\uC5B4 \uC8FC\uC138\uC694.</p>' + field2("\uC81C\uBAA9 \uBC0F \uC5C5\uBB34 \uC124\uBA85 *", area2("bulk", values.bulk, 65e3).replace("<textarea ", "<textarea required "), true),
+        "태스크 일괄 등록",
+        field2("기준 주 (비우면 미배정)", input2("week", values.week ?? defaultWeek, 'type="date"')) + (milestoneOptions.length ? field2("공통 목표 마일스톤", select2("milestoneId", milestoneOptions, values.milestoneId, "미지정")) : "") + field2("공통 업무 유형", select2("workType", ["개발", "운영"], values.workType || "개발")) + field2("공통 담당 파트", select2("part", parts, values.part ?? (team ? filters.cross : filters.group), "미지정")) + field2("공통 담당 팀원", select2("person", people, values.person ?? (team ? filters.group : filters.cross), "미지정")) + field2("공통 업무 분류", select2("category", ui.categories, values.category || "개발")) + field2("공통 우선순위", select2("priority", ui.priorities, values.priority || "미지정")) + '<p class="meta wide">한 줄에 제목 하나씩 적어 주세요. 설명도 함께 넣을 때는 제목 다음 줄부터 적고, 태스크 사이에 ---를 한 줄에 단독으로 넣어 주세요.</p>' + field2("제목 및 업무 설명 *", area2("bulk", values.bulk, 65e3).replace("<textarea ", "<textarea required "), true),
         (draft) => {
           const entries = parseBatch(draft.bulk);
-          if (!entries.length || entries.length > 50) throw Error("\uD0DC\uC2A4\uD06C\uB97C 1~50\uAC1C \uC785\uB825\uD574 \uC8FC\uC138\uC694.");
-          if (entries.some((e) => e.title.length > 160 || e.note.length > 12e3)) throw Error("\uC81C\uBAA9 160\uC790, \uC124\uBA85 12,000\uC790\uAE4C\uC9C0 \uC785\uB825\uD560 \uC218 \uC788\uC5B4\uC694.");
+          if (!entries.length || entries.length > 50) throw Error("태스크를 1~50개 입력해 주세요.");
+          if (entries.some((e) => e.title.length > 160 || e.note.length > 12e3)) throw Error("제목 160자, 설명 12,000자까지 입력할 수 있어요.");
           preview(draft, entries);
           return null;
         },
-        "\uBBF8\uB9AC\uBCF4\uAE30"
+        "미리보기"
       );
     }
     function preview(draft, entries) {
@@ -23327,14 +23341,14 @@ function initWorkspaceTools(ui) {
       const chosenWeek = draft.week ? monday(draft.week) : null;
       const existing = new Set(workInWeek(known, chosenWeek).filter((p) => (p.part || "") === (draft.part || "") && (p.person || "") === (draft.person || "")).map((p) => p.title.trim().toLocaleLowerCase()));
       modal2(
-        "\uC77C\uAD04 \uB4F1\uB85D \uBBF8\uB9AC\uBCF4\uAE30",
-        `<p class="meta wide">${entries.length}\uAC74 \xB7 \uAE30\uC900 \uC8FC ${esc2(chosenWeek || "\uBBF8\uBC30\uC815")} \xB7 \uAC01 \uC81C\uBAA9\uACFC \uC124\uBA85\uC744 \uC218\uC815\uD560 \uC218 \uC788\uC5B4\uC694.</p>` + entries.map((entry, i2) => field2(i2 + 1 + "\uBC88\uC9F8 \uC81C\uBAA9 *", input2("title" + i2, entry.title, 'required maxlength="160"'), true) + field2("\uC5C5\uBB34 \uC124\uBA85", area2("note" + i2, entry.note, 12e3), true)).join("") + `<div class="wide">${button2("\uC785\uB825\uC73C\uB85C \uB3CC\uC544\uAC00\uAE30", 'id="batchBack"')}</div>`,
+        "일괄 등록 미리보기",
+        `<p class="meta wide">${entries.length}건 \xB7 기준 주 ${esc2(chosenWeek || "미배정")} \xB7 각 제목과 설명을 수정할 수 있어요.</p>` + entries.map((entry, i2) => field2(i2 + 1 + "번째 제목 *", input2("title" + i2, entry.title, 'required maxlength="160"'), true) + field2("업무 설명", area2("note" + i2, entry.note, 12e3), true)).join("") + `<div class="wide">${button2("입력으로 돌아가기", 'id="batchBack"')}</div>`,
         async (values) => {
           const seen = new Set(existing);
           const rows = entries.map((_, i2) => {
             const title = values["title" + i2].trim();
             const key = title.toLocaleLowerCase();
-            if (!title || seen.has(key)) throw Error(i2 + 1 + "\uBC88\uC9F8 \uC81C\uBAA9\uC744 \uD655\uC778\uD574 \uC8FC\uC138\uC694. \uAC19\uC740 \uC8FC\xB7\uD30C\uD2B8\xB7\uB2F4\uB2F9\uC790\uC5D0 \uC911\uBCF5\uB418\uB294 \uD0DC\uC2A4\uD06C\uAC00 \uC788\uC5B4\uC694.");
+            if (!title || seen.has(key)) throw Error(i2 + 1 + "번째 제목을 확인해 주세요. 같은 주\xB7파트\xB7담당자에 중복되는 태스크가 있어요.");
             seen.add(key);
             return {
               title,
@@ -23347,7 +23361,7 @@ function initWorkspaceTools(ui) {
               category: draft.category,
               priority: draft.priority,
               milestoneId: draft.milestoneId,
-              status: "\uBBF8\uD655\uC815"
+              status: "미확정"
             };
           });
           await rpc2("gs_task_batch", { input: { action: "create", request_id: token, entries: rows } });
@@ -23366,20 +23380,20 @@ function initWorkspaceTools(ui) {
     const { week, filters, project } = getState();
     const scope = filters.scope || "project";
     const entries = scopedTasks(scope, project?.tasks || [], workInWeek(data().items, week)).filter(canEdit2).sort((a, b) => a.title.localeCompare(b.title, "ko"));
-    if (!entries.length) return modal2("\uD0DC\uC2A4\uD06C \uC77C\uAD04 \uC218\uC815", '<p class="wide">\uC774 \uC8FC\uC5D0 \uC218\uC815\uD560 \uC218 \uC788\uB294 \uD0DC\uC2A4\uD06C\uAC00 \uC5C6\uC5B4\uC694.</p>');
+    if (!entries.length) return modal2("태스크 일괄 수정", '<p class="wide">이 주에 수정할 수 있는 태스크가 없어요.</p>');
     const key = crypto.randomUUID();
     modal2(
-      "\uD0DC\uC2A4\uD06C \uD0DC\uC2A4\uD06C \uC77C\uAD04 \uC218\uC815",
-      `<p class="meta wide">\uD604\uC7AC \uC870\uD68C \uBC94\uC704\uC5D0\uC11C \uC218\uC815\uD560 \uC218 \uC788\uB294 \uD0DC\uC2A4\uD06C\uB97C \uCD5C\uB300 50\uAC74 \uC120\uD0DD\uD574 \uC8FC\uC138\uC694.</p><fieldset class="wide task-picks"><legend>\uBCC0\uACBD\uD560 \uD0DC\uC2A4\uD06C</legend>${entries.map((e) => `<label><input name="tasks" type="checkbox" value="${esc2(e.id)}"><span>${esc2(e.title)} \xB7 ${esc2(e.status)} \xB7 ${esc2(e.week || "\uC8FC\uCC28 \uBBF8\uBC30\uC815")}</span></label>`).join("")}</fieldset>` + field2("\uC0C8 \uC0C1\uD0DC", select2("status", ui.statuses, "", "\uD604\uC7AC \uC0C1\uD0DC \uC720\uC9C0")) + field2("\uC0C8 \uB2F4\uB2F9\uC790", select2("person", [{ id: "-", name: "\uB2F4\uB2F9 \uC5C6\uC74C" }, ...data().people], "", "\uD604\uC7AC \uB2F4\uB2F9 \uC720\uC9C0")) + (project ? field2("\uC0C8 \uBAA9\uD45C \uB9C8\uC77C\uC2A4\uD1A4", select2(
+      "태스크 일괄 수정",
+      `<p class="meta wide">현재 조회 범위에서 수정할 수 있는 태스크를 최대 50건 선택해 주세요.</p><fieldset class="wide task-picks"><legend>변경할 태스크</legend>${entries.map((e) => `<label><input name="tasks" type="checkbox" value="${esc2(e.id)}"><span>${esc2(e.title)} \xB7 ${esc2(e.status)} \xB7 ${esc2(e.week || "주차 미배정")}</span></label>`).join("")}</fieldset>` + field2("새 상태", select2("status", ui.statuses, "", "현재 상태 유지")) + field2("새 담당자", select2("person", [{ id: "-", name: "담당 없음" }, ...data().people], "", "현재 담당 유지")) + (project ? field2("새 목표 마일스톤", select2(
         "milestoneId",
-        [{ id: "-", name: "\uB9C8\uC77C\uC2A4\uD1A4 \uBBF8\uC9C0\uC815" }, ...ui.milestoneOptions()],
+        [{ id: "-", name: "마일스톤 미지정" }, ...ui.milestoneOptions()],
         "",
-        "\uD604\uC7AC \uB9C8\uC77C\uC2A4\uD1A4 \uC720\uC9C0"
-      )) : "") + field2("\uADFC\uAC70 \uBA54\uBAA8 (\uD655\uC815\xB7\uC644\uB8CC\uC5D0 \uD544\uC694\uD560 \uC218 \uC788\uC5B4\uC694)", input2("evidence", "", 'maxlength="500"'), true),
+        "현재 마일스톤 유지"
+      )) : "") + field2("근거 메모 (확정\xB7완료에 필요할 수 있어요)", input2("evidence", "", 'maxlength="500"'), true),
       async (values, form) => {
         const selected = form.getAll("tasks");
-        if (!selected.length || selected.length > 50) throw Error("\uD0DC\uC2A4\uD06C\uB97C 1~50\uAC1C \uC120\uD0DD\uD574 \uC8FC\uC138\uC694.");
-        if (!values.status && !values.person && !values.milestoneId) throw Error("\uBCC0\uACBD\uD560 \uC0C1\uD0DC, \uB2F4\uB2F9\uC790 \uB610\uB294 \uB9C8\uC77C\uC2A4\uD1A4\uC744 \uC120\uD0DD\uD574 \uC8FC\uC138\uC694.");
+        if (!selected.length || selected.length > 50) throw Error("태스크를 1~50개 선택해 주세요.");
+        if (!values.status && !values.person && !values.milestoneId) throw Error("변경할 상태, 담당자 또는 마일스톤을 선택해 주세요.");
         const rows = selected.map((id) => ({
           id,
           version: entries.find((entry) => entry.id === id).version,
@@ -23403,23 +23417,26 @@ var today = () => seoulDate();
 var dateLabel = (value) => value?.replaceAll("-", ".");
 var range = (week) => `${dateLabel(week)} \u2013 ${dateLabel(shift(week, 6)).slice(5)}`;
 var find = (items, id) => items.find((item) => id === item.id);
-var groupName = (items, id, fallback = "\uBBF8\uC9C0\uC815") => find(items, id)?.name || fallback;
+var groupName = (items, id, fallback = "미지정") => find(items, id)?.name || fallback;
 var screens = [
-  ["summary", "\uC8FC\uAC04 \uD604\uD669", "\uC8FC\uAC04 \uC6B4\uC601"],
-  ["parts", "\uD30C\uD2B8\uBCC4 \uBCF4\uB4DC"],
-  ["people", "\uD300\uC6D0\uBCC4 \uC5C5\uBB34"],
-  ["issues", "\uBBF8\uD574\uACB0 \uC774\uC288"],
-  ["collab", "\uD611\uC5C5 \uD655\uC778"],
+  ["mine", "내 업무", "주간 운영"],
+  ["summary", "주간 현황"],
+  ["parts", "파트별 보드"],
+  ["people", "팀원별 업무"],
+  ["issues", "미해결 이슈"],
+  ["collab", "협업 확인"],
   ["priorities", priorityKind],
-  ["compare", "\uC9C0\uB09C\uC8FC \uBE44\uAD50"],
-  ["finance", "\uC608\uC0B0\xB7\uD68C\uACC4 \uAD00\uB9AC", "\uD68C\uACC4"],
-  ["daily", "\uB370\uC77C\uB9AC \uC2A4\uD06C\uB7FC", "\uAE30\uB85D \uBC0F \uC124\uC815"],
-  ["sources", "\uD68C\uC758\uB85D"],
-  ["archive", "\uBCF4\uAD00\uD568"],
-  ["settings", "\uD300\xB7\uD30C\uD2B8 \uC124\uC815"]
+  ["compare", "지난주 비교"],
+  ["finance", "예산\xB7회계 관리", "회계"],
+  ["daily", "데일리 스크럼", "기록 및 설정"],
+  ["sources", "회의록"],
+  ["archive", "보관함"],
+  ["settings", "팀\xB7파트 설정"]
 ];
-var navGroups = { "\uC8FC\uAC04 \uC6B4\uC601": "01 / OPERATIONS", "\uD68C\uACC4": "02 / FINANCE", "\uAE30\uB85D \uBC0F \uC124\uC815": "03 / WORKSPACE" };
+var navGroups = { "주간 운영": "01 / OPERATIONS", "회계": "02 / FINANCE", "기록 및 설정": "03 / WORKSPACE" };
 var iconPaths = {
+  mine: "M10 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z M4 17v-1.5a6 6 0 0 1 12 0V17 M13.5 12.5l1.5 1.5 3-3",
+  link: "M8.5 11.5a3 3 0 0 0 4.2 0l2.6-2.6a3 3 0 0 0-4.2-4.2l-1 1 M11.5 8.5a3 3 0 0 0-4.2 0l-2.6 2.6a3 3 0 0 0 4.2 4.2l1-1",
   summary: "M3 3h5v5H3z M12 3h5v5h-5z M3 12h5v5H3z M12 12h5v5h-5z",
   parts: "M3 4h14v12H3z M8 4v12 M8 9h9",
   people: "M7 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z M2 17v-2.5a5 5 0 0 1 10 0V17 M14 4a2.5 2.5 0 0 1 0 5 M15 11a4 4 0 0 1 3 4v2",
@@ -23440,7 +23457,7 @@ var iconPaths = {
   late: "M10 3 2.5 16h15z M10 8v3 m0 2.5v.1"
 };
 var icon = (name) => `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${iconPaths[name]}"/></svg>`;
-var screenKinds = { summary: "\uC8FC\uAC04 \uC694\uC57D", issues: "\uBBF8\uD574\uACB0 \uC774\uC288", collab: "\uD611\uC5C5 \uD655\uC778", priorities: priorityKind, sources: "\uD68C\uC758\uB85D" };
+var screenKinds = { summary: "주간 요약", issues: "미해결 이슈", collab: "협업 확인", priorities: priorityKind, sources: "회의록" };
 var state = {
   week: monday(today()),
   screen: "summary",
@@ -23455,24 +23472,24 @@ var state = {
   filters: {},
   request: 0
 };
-var taskStatuses = [...statuses, "\uCDE8\uC18C"];
+var taskStatuses = [...statuses, "취소"];
 var expandedTasks = /* @__PURE__ */ new Set();
 var taskScopes = [
-  { id: "project", name: "\uD504\uB85C\uC81D\uD2B8 \uC804\uCCB4" },
-  { id: "week", name: "\uC120\uD0DD \uC8FC\uAC04" },
-  { id: "unfinished", name: "\uC804\uCCB4 \uBBF8\uC644\uB8CC" },
-  { id: "unassigned", name: "\uC8FC\uCC28 \uBBF8\uBC30\uC815 \uC5C5\uBB34" }
+  { id: "project", name: "프로젝트 전체" },
+  { id: "week", name: "선택 주간" },
+  { id: "unfinished", name: "전체 미완료" },
+  { id: "unassigned", name: "주차 미배정 업무" }
 ];
 var taskSorts = [
-  { id: "due", name: "\uB9C8\uAC10\uC77C \uC784\uBC15\uC21C" },
-  { id: "priority", name: "\uC6B0\uC120\uC21C\uC704\uC21C" },
-  { id: "created", name: "\uCD5C\uADFC \uB4F1\uB85D\uC21C" },
-  { id: "updated", name: "\uCD5C\uADFC \uC218\uC815\uC21C" }
+  { id: "due", name: "마감일 임박순" },
+  { id: "priority", name: "우선순위순" },
+  { id: "created", name: "최근 등록순" },
+  { id: "updated", name: "최근 수정순" }
 ];
-var badgeStyles = { "\uC644\uB8CC": "good", "\uD655\uC815": "good", "\uC9C4\uD589 \uC911": "active", "\uC9C0\uC5F0": "late", "\uBCF4\uB958": "wait", "\uBBF8\uD655\uC815": "draft", "\uCDE8\uC18C": "draft" };
+var badgeStyles = { "완료": "good", "확정": "good", "진행 중": "active", "지연": "late", "보류": "wait", "미확정": "draft", "취소": "draft" };
 var button = (label, attrs = "", style = "small", iconName = "") => `<button type="button" class="${style}${iconName ? " icon-button" : ""}" ${attrs}>${iconName ? icon(iconName) : ""}${esc(label)}</button>`;
-var add = (kind, attrs = "", name = "\uCD94\uAC00") => button(`\uFF0B ${name}`, `data-add="${esc(kind)}" ${attrs}`);
-var open = (screen, name = "\uC804\uCCB4 \uBCF4\uAE30") => button(name, `data-go="${screen}"`, "small ghost");
+var add = (kind, attrs = "", name = "추가") => button(`\uFF0B ${name}`, `data-add="${esc(kind)}" ${attrs}`);
+var open = (screen, name = "전체 보기") => button(name, `data-go="${screen}"`, "small ghost");
 var badge = (text, tone = "") => `<span class="chip ${tone}">${esc(text)}</span>`;
 var empty = (text) => `<p class="empty">${esc(text)}</p>`;
 var panelActions = (controls) => controls ? `<div class="panel-actions">${controls}</div>` : "";
@@ -23481,8 +23498,8 @@ var panel = (title, body, controls = "") => `<section class="panel">
 function weekMap() {
   const dates = Array.from({ length: 7 }, (_, day) => shift(state.week, day));
   const current = today();
-  const labels2 = ["\uC6D4", "\uD654", "\uC218", "\uBAA9", "\uAE08", "\uD1A0", "\uC77C"];
-  return `<div class="week-map" aria-label="\uC120\uD0DD\uD55C \uC8FC\uC758 \uD55C\uAD6D \uC2DC\uAC04 \uB2EC\uB825">
+  const labels2 = ["월", "화", "수", "목", "금", "토", "일"];
+  return `<div class="week-map" aria-label="선택한 주의 한국 시간 달력">
     <div class="week-map-heading"><span>WEEK TIMELINE</span><span>KST</span></div>
     <svg class="week-map-drawing" viewBox="0 0 420 84" preserveAspectRatio="none" fill="none" aria-hidden="true">
       <path class="map-outline" d="M.5 10V.5H420V10 M.5 73v10.5H420V73 M18 24h76l22-15h70m41 0h68l24 15h83 M17 64h91l16 12h53m70 0h49l16-12h90"/>
@@ -23502,21 +23519,21 @@ function hero(title, desc, large = false, period = range(state.week)) {
 }
 var grid = (...panels) => `<div class="grid">${panels.join("")}</div>`;
 var byKind = (items, kind) => items.filter((item) => item.kind === kind);
-var outstanding = (items) => items.filter((item) => !["\uD655\uC815", "\uC644\uB8CC"].includes(item.status));
+var outstanding = (items) => items.filter((item) => !["확정", "완료"].includes(item.status));
 var previousWeek = () => shift(state.week, -7);
 var taskCount = (items, status) => items.filter((x2) => x2.status === status).length;
 var isManager = () => state.data?.viewer?.manager;
-var nameOf = (id) => groupName(state.data.people, id, "\uBBF8\uAE30\uB85D");
-var timeOf = (value) => value ? new Date(value).toLocaleString("ko-KR", { timeZone: "Asia/Seoul" }) : "\uBBF8\uAE30\uB85D";
+var nameOf = (id) => groupName(state.data.people, id, "미기록");
+var timeOf = (value) => value ? new Date(value).toLocaleString("ko-KR", { timeZone: "Asia/Seoul" }) : "미기록";
 var typeOf = taskType;
 var lookupRecord = (id) => find(state.data.items, id) || find(state.project?.tasks || [], id) || find(state.project?.records || [], id);
-var unclosed = (item) => !["\uD655\uC815", "\uC644\uB8CC", "\uCDE8\uC18C"].includes(item.status);
+var unclosed = (item) => !["확정", "완료", "취소"].includes(item.status);
 var assigned = (item, id) => item.person === id || item.coowners?.includes(id);
 var canEdit = (item) => isManager() || item.createdBy === state.data.viewer.id || item.kind === task && assigned(item, state.data.viewer.id);
-var roleName = { owner: "\uC18C\uC720\uC790", admin: "\uACF5\uB3D9 \uAD00\uB9AC\uC790", member: "\uD300\uC6D0" };
+var roleName = { owner: "소유자", admin: "공동 관리자", member: "팀원" };
 var scrum = {
-  "\uC624\uC804 \uC2A4\uD06C\uB7FC": { goal: "\uAE08\uC77C \uC791\uC5C5 \uBAA9\uD45C", planned: "\uC608\uC815 \uC5C5\uBB34", schedule: "\uC608\uC0C1 \uC77C\uC815", coordination: "\uD611\uC5C5 \uBC0F \uD655\uC778 \uD544\uC694 \uC0AC\uD56D" },
-  "\uC800\uB141 \uC2A4\uD06C\uB7FC": { done: "\uAE08\uC77C \uC644\uB8CC \uC5C5\uBB34", ongoing: "\uC9C4\uD589 \uC911\uC778 \uC5C5\uBB34", delayReason: "\uBBF8\uC644\uB8CC \uBC0F \uC9C0\uC5F0 \uC0AC\uC720", incidents: "\uBC1C\uC0DD\uD55C \uC774\uC288", nextPlan: "\uB2E4\uC74C \uC791\uC5C5 \uACC4\uD68D" }
+  "오전 스크럼": { goal: "금일 작업 목표", planned: "예정 업무", schedule: "예상 일정", coordination: "협업 및 확인 필요 사항" },
+  "저녁 스크럼": { done: "금일 완료 업무", ongoing: "진행 중인 업무", delayReason: "미완료 및 지연 사유", incidents: "발생한 이슈", nextPlan: "다음 작업 계획" }
 };
 async function api(path, body) {
   if (path.startsWith("/api/workspace")) return rpc("gs_snapshot", { week_start: path.split("week=")[1] });
@@ -23550,7 +23567,7 @@ function updateMenu() {
   $("financeAction").innerHTML = $("financeAction").hidden ? "" : finance.toolbar();
   $("weekPicker").hidden = financeScreen;
   $("new").disabled = !state.data || state.loading;
-  $("new").textContent = state.screen === "summary" ? "\uFF0B \uD0DC\uC2A4\uD06C \uCD94\uAC00" : state.screen === "sources" ? "\uFF0B \uD68C\uC758\uB85D \uCD94\uAC00" : "\uFF0B \uAE30\uB85D \uCD94\uAC00";
+  $("new").textContent = ["summary", "mine"].includes(state.screen) ? "\uFF0B 태스크 추가" : state.screen === "sources" ? "\uFF0B 회의록 추가" : "\uFF0B 기록 추가";
 }
 var usesScrum = () => ["summary", "daily", "sources", "archive"].includes(state.screen);
 async function refresh(showLoading = false, forceRender = false) {
@@ -23558,7 +23575,7 @@ async function refresh(showLoading = false, forceRender = false) {
   if (showLoading) {
     state.loading = true;
     $("view").setAttribute("aria-busy", "true");
-    $("view").innerHTML = '<div class="loading">\uACF5\uC720 \uAE30\uB85D\uC744 \uBD88\uB7EC\uC624\uB294 \uC911\uC774\uC5D0\uC694.</div>';
+    $("view").innerHTML = '<div class="loading">공유 기록을 불러오는 중이에요.</div>';
     updateMenu();
   }
   try {
@@ -23569,13 +23586,13 @@ async function refresh(showLoading = false, forceRender = false) {
     ]);
     if (request !== state.request) return;
     const workspaceChanged = JSON.stringify(data) !== JSON.stringify(state.data);
-    const projectError = portfolio.error ? portfolio.error.code === "PGRST202" ? "\uB9C8\uC774\uADF8\uB808\uC774\uC158 008 \uC801\uC6A9 \uD6C4 \uD504\uB85C\uC81D\uD2B8 \uC804\uCCB4 \uAE30\uB85D\uC744 \uC870\uD68C\uD560 \uC218 \uC788\uC5B4\uC694." : portfolio.error.message : "";
+    const projectError = portfolio.error ? portfolio.error.code === "PGRST202" ? "마이그레이션 008 적용 후 프로젝트 전체 기록을 조회할 수 있어요." : portfolio.error.message : "";
     const projectChanged = !portfolio.error && JSON.stringify(portfolio.data) !== JSON.stringify(state.project) || projectError !== state.projectError;
     if (portfolio.data) state.project = portfolio.data;
     state.projectError = projectError;
     let scrumChanged = false;
     if (scrumSnapshot) {
-      const error = scrumSnapshot.error?.code === "PGRST202" ? "\uB9C8\uC774\uADF8\uB808\uC774\uC158 009 \uC801\uC6A9 \uD6C4 \uB370\uC77C\uB9AC \uC2A4\uD06C\uB7FC\uC744 \uC0AC\uC6A9\uD560 \uC218 \uC788\uC5B4\uC694." : scrumSnapshot.error?.message || "";
+      const error = scrumSnapshot.error?.code === "PGRST202" ? "마이그레이션 009 적용 후 데일리 스크럼을 사용할 수 있어요." : scrumSnapshot.error?.message || "";
       scrumChanged = error !== state.scrumError || scrumSnapshot.data && JSON.stringify(scrumSnapshot.data) !== JSON.stringify(state.scrumData);
       if (scrumSnapshot.data) state.scrumData = scrumSnapshot.data;
       state.scrumError = error;
@@ -23610,7 +23627,7 @@ async function refresh(showLoading = false, forceRender = false) {
       $("workspace").hidden = false;
       state.data = null;
       updateMenu();
-      $("view").innerHTML = panel("\uAE30\uB85D\uC744 \uBD88\uB7EC\uC624\uC9C0 \uBABB\uD588\uC5B4\uC694", empty(error.message), button("\uB2E4\uC2DC \uC2DC\uB3C4", 'id="retry"'));
+      $("view").innerHTML = panel("기록을 불러오지 못했어요", empty(error.message), button("다시 시도", 'id="retry"'));
     } else {
       $("notice").textContent = error.message;
     }
@@ -23631,79 +23648,70 @@ function chooseWeek(week) {
 function itemCard(item, readOnly = false) {
   const { parts, people, refs, taskRefs } = state.data;
   const ref = find(refs, item.source);
-  const summary2 = [groupName(parts, item.part, "\uD30C\uD2B8 \uBBF8\uC9C0\uC815"), groupName(people, item.person, "\uB2F4\uB2F9 \uBBF8\uC9C0\uC815")];
-  if (item.coowners?.length) summary2.push("\uACF5\uB3D9 \uB2F4\uB2F9 " + item.coowners.map(nameOf).join(", "));
-  for (const [label, key] of [["\uC2DC\uC791", "start"], ["\uAE30\uD55C", "due"], ["\uAE30\uB85D", "date"]]) if (item[key]) summary2.push(label + " " + dateLabel(item[key]));
-  const link = /^https?:\/\//i.test(item.link || "") ? `<a href="${esc(item.link)}" target="_blank" rel="noopener noreferrer">\uC790\uB8CC \uB9C1\uD06C</a>` : "";
+  const summary2 = [groupName(parts, item.part, "파트 미지정"), groupName(people, item.person, "담당 미지정")];
+  if (item.coowners?.length) summary2.push("공동 담당 " + item.coowners.map(nameOf).join(", "));
+  for (const [label, key] of [["시작", "start"], ["기한", "due"], ["기록", "date"]]) if (item[key]) summary2.push(label + " " + dateLabel(item[key]));
+  const link = /^https?:\/\//i.test(item.link || "") ? `<a href="${esc(item.link)}" target="_blank" rel="noopener noreferrer">자료 링크</a>` : "";
   const openRef = (id, title) => readOnly ? esc(title) : button(title, `data-view-source="${esc(id)}"`, "small ghost");
   const evidence = [
     ref ? openRef(ref.id, ref.kind + " \xB7 " + ref.title) : "",
     link,
     item.evidence ? esc(item.evidence) : "",
-    ...(item.relatedTasks || []).filter((id) => id !== item.linkedTaskId).map((id) => openRef(id, find(taskRefs, id)?.title || "\uC5F0\uACB0 \uD0DC\uC2A4\uD06C"))
+    ...(item.relatedTasks || []).filter((id) => id !== item.linkedTaskId).map((id) => openRef(id, find(taskRefs, id)?.title || "연결 태스크"))
   ].filter(Boolean);
   const collab = [...(item.collabPeople || []).map(nameOf), ...(item.collabParts || []).map((id) => groupName(parts, id))].join(", ");
   const details = Object.entries(scrum[item.kind] || {}).filter(([key]) => item[key]).map(([key, label]) => `<dt>${label}</dt><dd>${esc(item[key])}</dd>`).join("");
-  if (item.linkedTaskId) evidence.push(item.linkedTaskArchived ? esc("\uC5F0\uACB0 \uD0DC\uC2A4\uD06C \xB7 \uBCF4\uAD00\uB428") : openRef(item.linkedTaskId, "\uC5F0\uACB0 \uD0DC\uC2A4\uD06C \xB7 " + item.linkedTaskTitle));
-  if (item.sourceSummaryId) evidence.push(item.sourceSummaryArchived ? esc("\uC6D0\uBCF8 \uC8FC\uAC04 \uC694\uC57D \xB7 \uBCF4\uAD00\uB428") : openRef(item.sourceSummaryId, "\uC6D0\uBCF8 \uC8FC\uAC04 \uC694\uC57D \xB7 " + item.sourceSummaryTitle));
-  const actions = readOnly ? "" : (item.kind === task ? button("\uBCF5\uC81C", `data-duplicate="${esc(item.id)}"`, "small ghost", "duplicate") : "") + (item.kind === "\uC8FC\uAC04 \uC694\uC57D" && !item.linkedTaskId && canEdit(item) ? button("\uD0DC\uC2A4\uD06C \uB9CC\uB4E4\uAE30\xB7\uC5F0\uACB0", `data-link-summary="${esc(item.id)}"`, "small ghost", "duplicate") : "") + (item.kind === "\uD68C\uC758\uB85D" && canEdit(item) ? button("\uD6C4\uC18D \uD0DC\uC2A4\uD06C", `data-meeting-followup="${esc(item.id)}"`, "small ghost", "duplicate") : "") + button("\uC774\uB825", `data-history="${esc(item.id)}" aria-label="${esc(item.title)} \uC774\uB825"`, "small ghost", "history") + (canEdit(item) ? button("\uC218\uC815", `data-edit="${esc(item.id)}" aria-label="${esc(item.title)} \uC218\uC815"`, "small", "edit") : "");
+  if (item.linkedTaskId) evidence.push(item.linkedTaskArchived ? esc("연결 태스크 \xB7 보관됨") : openRef(item.linkedTaskId, "연결 태스크 \xB7 " + item.linkedTaskTitle));
+  if (item.sourceSummaryId) evidence.push(item.sourceSummaryArchived ? esc("원본 주간 요약 \xB7 보관됨") : openRef(item.sourceSummaryId, "원본 주간 요약 \xB7 " + item.sourceSummaryTitle));
+  const actions = readOnly ? "" : (item.kind === task ? button("복제", `data-duplicate="${esc(item.id)}"`, "small ghost", "duplicate") : "") + (item.kind === "주간 요약" && !item.linkedTaskId && canEdit(item) ? button("태스크 만들기\xB7연결", `data-link-summary="${esc(item.id)}"`, "small ghost", "duplicate") : "") + (item.kind === "회의록" && canEdit(item) ? button("후속 태스크", `data-meeting-followup="${esc(item.id)}"`, "small ghost", "duplicate") : "") + (linkableKinds.includes(item.kind) && canEdit(item) ? button("태스크 연결", `data-link-existing="${esc(item.id)}" aria-label="${esc(item.title)}에 기존 태스크 연결"`, "small ghost", "link") : "") +button("이력", `data-history="${esc(item.id)}" aria-label="${esc(item.title)} 이력"`, "small ghost", "history") + (canEdit(item) ? button("수정", `data-edit="${esc(item.id)}" aria-label="${esc(item.title)} 수정"`, "small", "edit") : "");
   const isTask = item.kind === task;
   const milestone = isTask && projectUI.taskName(item.milestoneId);
   const markers = badge(item.status, badgeStyles[item.status]) + badge(item.priority) + (isTask ? badge(typeOf(item)) : "");
   const schedule = isTask ? `<div class="task-deadlines">
-    ${!["\uC644\uB8CC", "\uCDE8\uC18C"].includes(item.status) ? projectUI.dueBadge(item.due, item.status) : ""}
-    ${badge(milestone || "\uB9C8\uC77C\uC2A4\uD1A4 \uBBF8\uC9C0\uC815")}
-    ${!item.week ? badge("\uC8FC\uCC28 \uBBF8\uBC30\uC815") : ""}</div>` : "";
-  const body = `${item.kind === "\uD68C\uC758\uB85D" ? meetingUI.details(item, readOnly) : item.note ? `<p class="task-note">${esc(item.note)}</p>` : ""}${details ? `<dl class="scrum-entry">${details}</dl>` : ""}
-    ${collab ? `<div class="meta">\uD611\uC5C5 \xB7 ${esc(collab)}</div>` : ""}${evidence.length ? `<div class="row meta">${evidence.join(" ")}</div>` : ""}`;
-  const content = isTask && !readOnly && body.trim() ? `<details class="task-details" data-task-details-id="${esc(item.id)}" ${expandedTasks.has(item.id) ? "open" : ""}><summary>\uC5C5\uBB34 \uC0C1\uC138</summary>${body}</details>` : body;
+    ${!["완료", "취소"].includes(item.status) ? projectUI.dueBadge(item.due, item.status) : ""}
+    ${badge(milestone || "마일스톤 미지정")}
+    ${!item.week ? badge("주차 미배정") : ""}</div>` : "";
+  const body = `${item.kind === "회의록" ? meetingUI.details(item, readOnly) : item.note ? `<p class="task-note">${esc(item.note)}</p>` : ""}${details ? `<dl class="scrum-entry">${details}</dl>` : ""}
+    ${collab ? `<div class="meta">협업 \xB7 ${esc(collab)}</div>` : ""}${evidence.length ? `<div class="row meta">${evidence.join(" ")}</div>` : ""}`;
+  const content = isTask && !readOnly && body.trim() ? `<details class="task-details" data-task-details-id="${esc(item.id)}" ${expandedTasks.has(item.id) ? "open" : ""}><summary>업무 상세</summary>${body}</details>` : body;
   const audit = (label, id, date) => `<span><b>${label}</b> ${esc(nameOf(id))} \xB7 ${esc(timeOf(date))}</span>`;
   return `<article class="item task-record">
     <div class="item-heading"><div><strong class="item-title">${esc(item.title)}</strong><div class="item-markers">${markers}</div></div>
       ${actions ? `<div class="item-actions">${actions}</div>` : ""}</div>
     <div class="meta task-meta">${summary2.map(esc).join(" \xB7 ")}</div>
     ${schedule}${content}
-    <footer class="task-audit">${audit("\uC791\uC131", item.createdBy, item.createdAt)}${audit("\uC218\uC815", item.updatedBy, item.updatedAt)}</footer>
+    <footer class="task-audit">${audit("작성", item.createdBy, item.createdAt)}${audit("수정", item.updatedBy, item.updatedAt)}</footer>
   </article>`;
 }
-function itemList(items, message = "\uB4F1\uB85D\uB41C \uAE30\uB85D\uC774 \uC5C6\uC5B4\uC694.", sort = "priority") {
+function itemList(items, message = "등록된 기록이 없어요.", sort = "priority") {
   if (!items.length) return empty(message);
-  const rank = (priority) => priority === "\uBBF8\uC9C0\uC815" || !priorities.includes(priority) ? priorities.length : priorities.indexOf(priority);
-  const key = {
-    due: (a, b) => (a.due || "9999-12-31").localeCompare(b.due || "9999-12-31"),
-    priority: (a, b) => rank(a.priority) - rank(b.priority),
-    created: (a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""),
-    updated: (a, b) => (b.updatedAt || "").localeCompare(a.updatedAt || ""),
-    newest: (a, b) => recordDate(b).localeCompare(recordDate(a)) || (b.createdAt || "").localeCompare(a.createdAt || ""),
-    oldest: (a, b) => recordDate(a).localeCompare(recordDate(b)) || (a.createdAt || "").localeCompare(b.createdAt || "")
-  }[sort];
-  return [...items].sort((a, b) => key(a, b) || a.title.localeCompare(b.title, "ko")).map((item) => itemCard(item)).join("");
+  return sortItems(items, sort).map((item) => itemCard(item)).join("");
 }
 function summary(items, old) {
   const tasks = workInWeek(items, state.week).filter(validTask);
   const oldTasks = workInWeek(old, previousWeek()).filter(validTask);
-  const issues = byKind(items, "\uBBF8\uD574\uACB0 \uC774\uC288").filter((x2) => !["\uC644\uB8CC", "\uCDE8\uC18C"].includes(x2.status));
-  const oldIssues = byKind(old, "\uBBF8\uD574\uACB0 \uC774\uC288").filter((x2) => !["\uC644\uB8CC", "\uCDE8\uC18C"].includes(x2.status));
+  const issues = byKind(items, "미해결 이슈").filter((x2) => !["완료", "취소"].includes(x2.status));
+  const oldIssues = byKind(old, "미해결 이슈").filter((x2) => !["완료", "취소"].includes(x2.status));
   const stats = [
-    ["\uC644\uB8CC \uD0DC\uC2A4\uD06C", "\uC644\uB8CC", "done", "good"],
-    ["\uC9C4\uD589 \uC911 \uD0DC\uC2A4\uD06C", "\uC9C4\uD589 \uC911", "progress", "active"],
-    ["\uC9C0\uC5F0 \uD0DC\uC2A4\uD06C", "\uC9C0\uC5F0", "late", "late"],
-    ["\uBBF8\uD574\uACB0 \uC774\uC288", "issues", "issues", "wait"]
+    ["완료 태스크", "완료", "done", "good"],
+    ["진행 중 태스크", "진행 중", "progress", "active"],
+    ["지연 태스크", "지연", "late", "late"],
+    ["미해결 이슈", "issues", "issues", "wait"]
   ].map(([label, key, iconName, tone]) => {
     const isIssue = key === "issues";
     const count = isIssue ? issues.length : taskCount(tasks, key);
     const delta = count - (isIssue ? oldIssues.length : taskCount(oldTasks, key));
-    return `<button type="button" class="stat" ${isIssue ? 'data-weekly-issues="true"' : `data-stat="${key}"`}><span class="stat-label">${label}</span><strong>${count}</strong><span class="stat-icon ${tone}" aria-hidden="true">${icon(iconName)}</span><small>${old.length ? `\uC9C0\uB09C\uC8FC \uB300\uBE44 ${delta > 0 ? "+" : ""}${delta}\uAC74` : "\uC9C0\uB09C\uC8FC \uAE30\uB85D \uC5C6\uC74C"}</small></button>`;
+    return `<button type="button" class="stat" ${isIssue ? 'data-weekly-issues="true"' : `data-stat="${key}"`}><span class="stat-label">${label}</span><strong>${count}</strong><span class="stat-icon ${tone}" aria-hidden="true">${icon(iconName)}</span><small>${old.length ? `지난주 대비 ${delta > 0 ? "+" : ""}${delta}건` : "지난주 기록 없음"}</small></button>`;
   }).join("");
-  const parts = state.data.parts.map(({ id, name }) => `<button type="button" class="small" data-part="${esc(id)}"><strong>${esc(name)}</strong><span>${tasks.filter((x2) => x2.part === id).length}\uAC74</span></button>`).join("");
-  return hero("\uC774\uBC88 \uC8FC \uC6B4\uC601 \uD604\uD669", "\uD68C\uC758\uC5D0\uC11C \uD655\uC778\uD560 \uC791\uC5C5, \uACB0\uC815\uACFC \uB2E4\uC74C \uC8FC \uC6B0\uC120\uC21C\uC704\uB97C \uD55C\uACF3\uC5D0 \uBAA8\uC558\uC2B5\uB2C8\uB2E4.", true) + projectUI.summary() + scrumUI.overview() + `<div class="stats">${stats}</div><p class="meta stat-caption">\uC120\uD0DD\uD55C \uC8FC\uC758 \uAC1C\uBC1C\xB7\uC6B4\uC601 \uD0DC\uC2A4\uD06C\uB9CC \uC9D1\uACC4\uD574\uC694.</p>` + grid(
-    panel("\uC774\uBC88 \uC8FC \uC694\uC57D", '<p class="meta">\uC8FC\uC694 \uBAA9\uD45C\xB7\uACF5\uC9C0\xB7\uD68C\uC758 \uACB0\uC815 \uC0AC\uD56D\uC744 \uACF5\uC720\uD574\uC694. \uC2E4\uD589\uC774 \uD544\uC694\uD55C \uD56D\uBAA9\uC740 \uD0DC\uC2A4\uD06C\uB85C \uC5F0\uACB0\uD560 \uC218 \uC788\uC5B4\uC694.</p>' + itemList(byKind(items, "\uC8FC\uAC04 \uC694\uC57D"), "\uC694\uC57D\uC744 \uCD94\uAC00\uD574 \uD68C\uC758\uC5D0\uC11C \uACF5\uC720\uD560 \uB0B4\uC6A9\uC744 \uC815\uB9AC\uD574 \uC8FC\uC138\uC694."), add("\uC8FC\uAC04 \uC694\uC57D", "", "\uC694\uC57D \uCD94\uAC00")),
-    panel("\uD30C\uD2B8\uBCC4 \uD604\uD669", `<div class="part-list">${parts}</div>`, open("parts", "\uD30C\uD2B8 \uBCF4\uB4DC")),
-    panel("\uC8FC\uC694 \uACB0\uC815 \uC0AC\uD56D", itemList(byKind(items, "\uC8FC\uC694 \uACB0\uC815")), add("\uC8FC\uC694 \uACB0\uC815")),
-    panel("\uBBF8\uD574\uACB0 \uC774\uC288", itemList(issues), open("issues")),
-    panel("\uD611\uC5C5 \uD655\uC778 \uD544\uC694", itemList(outstanding(byKind(items, "\uD611\uC5C5 \uD655\uC778"))), open("collab")),
+  const parts = state.data.parts.map(({ id, name }) => `<button type="button" class="small" data-part="${esc(id)}"><strong>${esc(name)}</strong><span>${tasks.filter((x2) => x2.part === id).length}건</span></button>`).join("");
+  return hero("이번 주 운영 현황", "회의에서 확인할 작업, 결정과 다음 주 우선순위를 한곳에 모았습니다.", true) + projectUI.summary() + scrumUI.overview() + `<div class="stats">${stats}</div><p class="meta stat-caption">선택한 주의 개발\xB7운영 태스크만 집계해요.</p>` + grid(
+    panel("이번 주 요약", '<p class="meta">주요 목표\xB7공지\xB7회의 결정 사항을 공유해요. 실행이 필요한 항목은 태스크로 연결할 수 있어요.</p>' + itemList(byKind(items, "주간 요약"), "요약을 추가해 회의에서 공유할 내용을 정리해 주세요."), (aiOn() ? button("AI 초안", 'data-ai-brief="1" title="Workers AI로 이번 주 기록을 요약한 초안을 만들어요"', "small ghost") : "") + add("주간 요약", "", "요약 추가")),
+    panel("파트별 현황", `<div class="part-list">${parts}</div>`, open("parts", "파트 보드")),
+    panel("주요 결정 사항", itemList(byKind(items, "주요 결정")), add("주요 결정")),
+    panel("미해결 이슈", itemList(issues), open("issues")),
+    panel("협업 확인 필요", itemList(outstanding(byKind(items, "협업 확인"))), open("collab")),
     panel(priorityKind, itemList(byKind(items, priorityKind)), open("priorities")),
-    panel("\uD300\uC6D0\uBCC4 \uD604\uD669", `<div class="part-list">${state.data.people.map(({ id, name }) => `<button type="button" class="small" data-person-filter="${esc(id)}"><strong>${esc(name)}</strong><span>${tasks.filter((x2) => assigned(x2, id)).length}\uAC74</span></button>`).join("")}</div>`, open("people", "\uD300\uC6D0\uBCC4 \uC5C5\uBB34"))
+    panel("팀원별 현황", `<div class="part-list">${state.data.people.map(({ id, name }) => `<button type="button" class="small" data-person-filter="${esc(id)}"><strong>${esc(name)}</strong><span>${tasks.filter((x2) => assigned(x2, id)).length}건</span></button>`).join("")}</div>`, open("people", "팀원별 업무"))
   );
 }
 function options(items, selected, placeholder) {
@@ -23716,7 +23724,7 @@ var filter = (key, label, items, defaultValue) => `<select aria-label="${label}"
   defaultValue ? "" : label
 )}</select>`;
 var textFilter = (key, label) => `<label>${label}<input type="date" data-filter="${key}" value="${esc(state.filters[key])}"></label>`;
-var searchControls = (placeholder) => `<input type="search" id="search" aria-label="${placeholder}" placeholder="${placeholder}" value="${esc(state.filters.q)}"><button class="small">\uAC80\uC0C9</button>${button("\uCD08\uAE30\uD654", 'id="resetFilters"', "small ghost")}`;
+var searchControls = (placeholder) => `<input type="search" id="search" aria-label="${placeholder}" placeholder="${placeholder}" value="${esc(state.filters.q)}"><button class="small">검색</button>${button("초기화", 'id="resetFilters"', "small ghost")}`;
 var taskBoardScope = () => state.filters.scope || "project";
 function boards(items, isPart) {
   const key = isPart ? "part" : "person";
@@ -23727,77 +23735,86 @@ function boards(items, isPart) {
   const sort = f.sort || "due";
   const todayDate = today();
   const filtered = scopedTasks(scope, state.project?.tasks || [], workInWeek(items, state.week)).filter((item) => (!f.group || (isPart ? (item.part || "-") === f.group : f.group === "-" ? !item.person && !item.coowners?.length : assigned(item, f.group))) && (!f.cross || (isPart ? f.cross === "-" ? !item.person && !item.coowners?.length : assigned(item, f.cross) : (item.part || "-") === f.cross)) && (!f.workType || typeOf(item) === f.workType) && (!f.status || item.status === f.status) && (!f.priority || item.priority === f.priority) && (!f.category || item.category === f.category) && (!f.milestone || (item.milestoneId || "unassigned") === f.milestone) && (!f.deadline || matchesDeadline(item, f.deadline, todayDate)) && (!query || [item.title, item.note, item.evidence].filter(Boolean).join(" ").toLocaleLowerCase().includes(query)));
-  const unassigned = { id: "-", name: isPart ? "\uD30C\uD2B8 \uBBF8\uC9C0\uC815" : "\uB2F4\uB2F9 \uBBF8\uC9C0\uC815" };
+  const unassigned = { id: "-", name: isPart ? "파트 미지정" : "담당 미지정" };
   const visible = [...groups, unassigned].filter((group) => !f.group || f.group === group.id);
   const toolbar = `<form id="filterForm" class="toolbar board-filters">
-    ${filter("scope", "\uC5C5\uBB34 \uC870\uD68C \uBC94\uC704", taskScopes, scope)}
-    ${filter("group", isPart ? "\uC804\uCCB4 \uD30C\uD2B8" : "\uC804\uCCB4 \uD300\uC6D0", [...groups, unassigned])}
-    ${filter("cross", isPart ? "\uC804\uCCB4 \uB2F4\uB2F9\uC790" : "\uC804\uCCB4 \uD30C\uD2B8", [...isPart ? state.data.people : state.data.parts, { id: "-", name: "\uBBF8\uC9C0\uC815" }])}
-    ${filter("workType", "\uAC1C\uBC1C\xB7\uC6B4\uC601 \uC804\uCCB4", ["\uAC1C\uBC1C", "\uC6B4\uC601"])}${filter("status", "\uC804\uCCB4 \uC0C1\uD0DC", taskStatuses)}
-    ${filter("priority", "\uC804\uCCB4 \uC6B0\uC120\uC21C\uC704", priorities)}${filter("category", "\uC804\uCCB4 \uC5C5\uBB34 \uC720\uD615", categories)}
-    ${filter("milestone", "\uC804\uCCB4 \uB9C8\uC77C\uC2A4\uD1A4", [{ id: "unassigned", name: "\uB9C8\uC77C\uC2A4\uD1A4 \uBBF8\uC9C0\uC815" }, ...projectUI.milestoneOptions()])}
-    ${filter("deadline", "\uC804\uCCB4 \uB9C8\uAC10", [{ id: "soon", name: "\uB9C8\uAC10 \uC784\uBC15" }, { id: "overdue", name: "\uAE30\uD55C \uCD08\uACFC" }, { id: "unset", name: "\uB9C8\uAC10\uC77C \uBBF8\uC815" }])}
-    ${filter("sort", "\uC815\uB82C", taskSorts, sort)}${searchControls("\uD0DC\uC2A4\uD06C \uAC80\uC0C9")}
+    ${filter("scope", "업무 조회 범위", taskScopes, scope)}
+    ${filter("group", isPart ? "전체 파트" : "전체 팀원", [...groups, unassigned])}
+    ${filter("cross", isPart ? "전체 담당자" : "전체 파트", [...isPart ? state.data.people : state.data.parts, { id: "-", name: "미지정" }])}
+    ${filter("workType", "개발\xB7운영 전체", ["개발", "운영"])}${filter("status", "전체 상태", taskStatuses)}
+    ${filter("priority", "전체 우선순위", priorities)}${filter("category", "전체 업무 유형", categories)}
+    ${filter("milestone", "전체 마일스톤", [{ id: "unassigned", name: "마일스톤 미지정" }, ...projectUI.milestoneOptions()])}
+    ${filter("deadline", "전체 마감", [{ id: "soon", name: "마감 임박" }, { id: "overdue", name: "기한 초과" }, { id: "unset", name: "마감일 미정" }])}
+    ${filter("sort", "정렬", taskSorts, sort)}${searchControls("태스크 검색")}
   </form>`;
-  const panels = visible.map(({ id, name, position: role }) => {
+  const view = boardView();
+  const hideEmpty = getPref("hideEmpty", "1") === "1" && !f.group;
+  const panels = view === "kanban" ? [] : visible.map(({ id, name, position: role }) => {
     const inGroup = (item) => isPart ? (item.part || "-") === id : id === "-" ? !item.person && !item.coowners?.length : assigned(item, id);
     const records = filtered.filter(inGroup);
-    const counts = ["\uC644\uB8CC", "\uC9C4\uD589 \uC911", "\uC9C0\uC5F0"].map((value) => badge(`${value} ${taskCount(records, value)}`, badgeStyles[value])).join("");
+    if (hideEmpty && !records.length) return "";
+    const counts = ["완료", "진행 중", "지연"].map((value) => badge(`${value} ${taskCount(records, value)}`, badgeStyles[value])).join("");
     const completion = progress((state.project?.tasks || []).filter(inGroup));
-    const percent = completion.total ? `\uD504\uB85C\uC81D\uD2B8 \uC5C5\uBB34 \uC644\uB8CC\uC728 ${completion.percent}% \xB7 ${completion.done}/${completion.total}\uAC74` : "\uD504\uB85C\uC81D\uD2B8 \uC5C5\uBB34 \uBBF8\uB4F1\uB85D";
-    const controls = (!isPart && id !== "-" ? button("\uC2A4\uD06C\uB7FC", `data-person-scrum="${esc(id)}"`, "small ghost", "sources") : "") + add(task, `data-${key}="${id === "-" ? "" : esc(id)}"`, "\uD0DC\uC2A4\uD06C \uCD94\uAC00");
-    const list = isPart ? itemList(records, "\uC870\uAC74\uC5D0 \uB9DE\uB294 \uD0DC\uC2A4\uD06C\uAC00 \uC5C6\uC5B4\uC694.", sort) : ["\uAC1C\uBC1C", "\uC6B4\uC601"].filter((type) => !f.workType || type === f.workType).map((type) => `<section class="board-group"><h3>${type} \uC5C5\uBB34</h3>${itemList(records.filter((item) => typeOf(item) === type), "\uC870\uAC74\uC5D0 \uB9DE\uB294 \uD0DC\uC2A4\uD06C\uAC00 \uC5C6\uC5B4\uC694.", sort)}</section>`).join("");
+    const percent = completion.total ? `프로젝트 업무 완료율 ${completion.percent}% \xB7 ${completion.done}/${completion.total}건` : "프로젝트 업무 미등록";
+    const controls = (!isPart && id !== "-" ? button("스크럼", `data-person-scrum="${esc(id)}"`, "small ghost", "sources") : "") + add(task, `data-${key}="${id === "-" ? "" : esc(id)}"`, "태스크 추가");
+    const list = view === "compact" ? workList(sortItems(records, sort), "조건에 맞는 태스크가 없어요.") : isPart ? itemList(records, "조건에 맞는 태스크가 없어요.", sort) : ["개발", "운영"].filter((type) => !f.workType || type === f.workType).map((type) => `<section class="board-group"><h3>${type} 업무</h3>${itemList(records.filter((item) => typeOf(item) === type), "조건에 맞는 태스크가 없어요.", sort)}</section>`).join("");
     return `<section class="panel board-card"><header class="board-heading">
       <div class="section-title"><div class="board-identity"><span class="board-icon">${icon(isPart ? "parts" : "people")}</span>
         <div><h2>${esc(name)}</h2>${role ? `<p class="meta board-role">${esc(role)}</p>` : ""}</div></div>${panelActions(controls)}</div>
       <div class="counts">${counts}${badge(percent)}</div></header><div class="board-list">${list}</div></section>`;
   });
-  if (!isPart && !groups.length) panels.unshift(panel("\uD300\uC6D0 \uB4F1\uB85D", empty("\uD300\uC6D0\uC744 \uCD94\uAC00\uD558\uBA74 \uB2F4\uB2F9 \uC5C5\uBB34\uB97C \uC0AC\uB78C\uBCC4\uB85C \uBAA8\uC544 \uBCFC \uC218 \uC788\uC5B4\uC694."), open("settings", "\uD300\uC6D0 \uC124\uC815")));
+  if (!isPart && !groups.length) panels.unshift(panel("팀원 등록", empty("팀원을 추가하면 담당 업무를 사람별로 모아 볼 수 있어요."), open("settings", "팀원 설정")));
+  const shownPanels = panels.filter(Boolean);
+  const hiddenCount = visible.length - shownPanels.length;
   const caption = scope === "week" ? range(state.week) : taskScopes.find((entry) => entry.id === scope).name;
-  return hero(isPart ? "\uD30C\uD2B8\uBCC4 \uBCF4\uB4DC" : "\uD300\uC6D0\uBCC4 \uB2F4\uB2F9 \uC5C5\uBB34", "\uC870\uD68C \uBC94\uC704\uC640 \uB9C8\uC77C\uC2A4\uD1A4\uC744 \uC120\uD0DD\uD574 \uAC1C\uBC1C\xB7\uC6B4\uC601 \uD0DC\uC2A4\uD06C\uB97C \uD655\uC778\uD569\uB2C8\uB2E4.", false, caption) + toolbar + (scope !== "week" && !state.project ? empty(state.projectError || "\uD504\uB85C\uC81D\uD2B8 \uC5C5\uBB34\uB97C \uBD88\uB7EC\uC624\uB294 \uC911\uC774\uC5D0\uC694.") : "") + `<div class="row task-batch-actions">${workspaceTools.addBatchButton()}
-      ${button("\uC0C1\uC138 \uBAA8\uB450 \uD3BC\uCE58\uAE30", 'data-expand-tasks="open"', "small ghost")}${button("\uC0C1\uC138 \uBAA8\uB450 \uC811\uAE30", 'data-expand-tasks="close"', "small ghost")}</div>` + grid(...panels);
+  const quickDefaults = isPart ? { part: f.group && f.group !== "-" ? f.group : "", person: f.cross && f.cross !== "-" ? f.cross : "" } : { person: f.group && f.group !== "-" ? f.group : "", part: f.cross && f.cross !== "-" ? f.cross : "" };
+  const body = view === "kanban" ? kanban(filtered, sort) : grid(...shownPanels) + (view !== "kanban" && hideEmpty && hiddenCount > 0 ? `<p class="meta board-hidden-note">조건에 맞는 태스크가 없는 ${isPart ? "파트" : "팀원"} ${hiddenCount}곳을 숨겼어요.</p>` : "");
+  return hero(isPart ? "파트별 보드" : "팀원별 담당 업무", "조회 범위와 마일스톤을 선택해 개발\xB7운영 태스크를 확인합니다.", false, caption) + quickAddForm(quickDefaults) + toolbar + (scope !== "week" && !state.project ? empty(state.projectError || "프로젝트 업무를 불러오는 중이에요.") : "") + `<div class="row task-batch-actions">${viewSwitch(view)}
+      <label class="inline-check"><input type="checkbox" data-board-hide ${getPref("hideEmpty", "1") === "1" ? "checked" : ""}> 빈 그룹 숨기기</label>
+      <span class="flex"></span>${workspaceTools.addBatchButton()}
+      ${view === "cards" ? button("상세 모두 펼치기", 'data-expand-tasks="open"', "small ghost") + button("상세 모두 접기", 'data-expand-tasks="close"', "small ghost") : ""}</div>` + `<p class="meta board-count" role="status">조건에 맞는 태스크 ${filtered.length}건</p>` + body;
 }
 function compare(current, previous) {
   const oldBySeries = new Map(previous.map((item) => [item.series, item]));
   const newBySeries = new Map(current.map((item) => [item.series, item]));
   const fields = ["title", "kind", "status", "priority", "part", "person", "category", "workType", "start", "due", "note", "evidence", "link", "source", "coowners", "collabPeople", "collabParts", "relatedTasks", "milestoneId"];
-  const comparisonLabels = { ...labels, workType: "\uAC1C\uBC1C\xB7\uC6B4\uC601 \uC720\uD615", start: "\uC2DC\uC791\uC77C", coowners: "\uACF5\uB3D9 \uB2F4\uB2F9", collabPeople: "\uD611\uC5C5 \uD300\uC6D0", collabParts: "\uD611\uC5C5 \uD30C\uD2B8", relatedTasks: "\uC5F0\uACB0 \uD0DC\uC2A4\uD06C", milestoneId: "\uBAA9\uD45C \uB9C8\uC77C\uC2A4\uD1A4" };
-  const value = (key, val) => Array.isArray(val) ? val.map((id) => key === "collabParts" ? groupName(state.data.parts, id) : key === "relatedTasks" ? find(state.data.taskRefs, id)?.title || "\uC5F0\uACB0 \uD0DC\uC2A4\uD06C" : nameOf(id)).join(", ") || "\uC5C6\uC74C" : key === "milestoneId" ? projectUI.taskName(val) || "\uBBF8\uC9C0\uC815" : key === "part" ? groupName(state.data.parts, val) : key === "person" ? groupName(state.data.people, val) : key === "source" ? find(state.data.refs, val)?.title || "\uC5C6\uC74C" : val || "\uC5C6\uC74C";
+  const comparisonLabels = { ...labels, workType: "개발\xB7운영 유형", start: "시작일", coowners: "공동 담당", collabPeople: "협업 팀원", collabParts: "협업 파트", relatedTasks: "연결 태스크", milestoneId: "목표 마일스톤" };
+  const value = (key, val) => Array.isArray(val) ? val.map((id) => key === "collabParts" ? groupName(state.data.parts, id) : key === "relatedTasks" ? find(state.data.taskRefs, id)?.title || "연결 태스크" : nameOf(id)).join(", ") || "없음" : key === "milestoneId" ? projectUI.taskName(val) || "미지정" : key === "part" ? groupName(state.data.parts, val) : key === "person" ? groupName(state.data.people, val) : key === "source" ? find(state.data.refs, val)?.title || "없음" : val || "없음";
   const changed = current.flatMap((item) => {
     const old = oldBySeries.get(item.series);
     if (!old) return [];
     const keys = fields.filter((key) => JSON.stringify(old[key] || "") !== JSON.stringify(item[key] || ""));
     if (!keys.length) return [];
-    return [`<article class="item"><div class="row"><strong>${esc(item.title)}</strong><span class="flex"></span>${canEdit(item) ? button("\uC218\uC815", `data-edit="${esc(item.id)}"`, "small ghost") : ""}</div>${keys.map((key) => `<p><span class="meta">${comparisonLabels[key]}</span> ${esc(value(key, old[key]))} \u2192 ${esc(value(key, item[key]))}</p>`).join("")}</article>`];
+    return [`<article class="item"><div class="row"><strong>${esc(item.title)}</strong><span class="flex"></span>${canEdit(item) ? button("수정", `data-edit="${esc(item.id)}"`, "small ghost") : ""}</div>${keys.map((key) => `<p><span class="meta">${comparisonLabels[key]}</span> ${esc(value(key, old[key]))} \u2192 ${esc(value(key, item[key]))}</p>`).join("")}</article>`];
   });
   const priorOnly = previous.filter((item) => !newBySeries.has(item.series));
   const deltas = state.data.parts.map((part) => {
     const counts = (list) => byKind(list, task).filter((x2) => x2.part === part.id);
     const format = (status) => `${taskCount(counts(previous), status)} \u2192 ${taskCount(counts(current), status)}`;
-    return `<tr><th scope="row">${esc(part.name)}</th>${["\uC644\uB8CC", "\uC9C4\uD589 \uC911", "\uC9C0\uC5F0"].map((status) => `<td>${format(status)}</td>`).join("")}</tr>`;
+    return `<tr><th scope="row">${esc(part.name)}</th>${["완료", "진행 중", "지연"].map((status) => `<td>${format(status)}</td>`).join("")}</tr>`;
   }).join("");
-  return hero("\uC9C0\uB09C\uC8FC \uBE44\uAD50", `${range(previousWeek())}\uC640 \uBE44\uAD50\uD569\uB2C8\uB2E4. \uC774\uC5B4\uC628 \uAE30\uB85D\uC758 \uC0C1\uD0DC\uC640 \uC6B0\uC120\uC21C\uC704 \uBCC0\uACBD\uC744 \uD655\uC778\uD560 \uC218 \uC788\uC5B4\uC694.`) + panel("\uD30C\uD2B8\uBCC4 \uC791\uC5C5 \uAC74\uC218", `<div class="table-wrap"><table><thead><tr><th scope="col">\uD30C\uD2B8</th><th scope="col">\uC644\uB8CC</th><th scope="col">\uC9C4\uD589 \uC911</th><th scope="col">\uC9C0\uC5F0</th></tr></thead><tbody>${deltas}</tbody></table></div>`) + `<div class="compare-grid">${grid(
-    panel("\uC774\uC5B4\uC628 \uAE30\uB85D\uC758 \uBCC0\uACBD", changed.join("") || empty("\uC774\uC5B4\uC628 \uAE30\uB85D\uC5D0\uC11C \uBCC0\uACBD\uB41C \uD56D\uBAA9\uC774 \uC5C6\uC5B4\uC694.")),
-    panel("\uC774\uBC88 \uC8FC \uC2E0\uADDC \uAE30\uB85D", itemList(current.filter((item) => !oldBySeries.has(item.series)))),
-    panel("\uC774\uBC88 \uC8FC\uB85C \uC774\uC5B4\uC624\uC9C0 \uC54A\uC740 \uAE30\uB85D", priorOnly.length ? priorOnly.map((item) => `<div class="item row"><strong>${esc(item.title)}</strong>${badge(item.status, badgeStyles[item.status])}<span class="flex"></span>${canEdit(item) ? button("\uC774\uBC88 \uC8FC\uC5D0 \uC774\uC5B4\uC624\uAE30", `data-carry="${esc(item.id)}"`) : ""}</div>`).join("") : empty("\uC774\uC5B4\uC62C \uC9C0\uB09C\uC8FC \uAE30\uB85D\uC774 \uC5C6\uC5B4\uC694.")),
-    panel("\uC9C0\uB09C\uC8FC \uAE30\uB85D", itemList(previous), button("\uC9C0\uB09C\uC8FC \uC5F4\uAE30", `data-week="${previousWeek()}"`))
+  return hero("지난주 비교", `${range(previousWeek())}와 비교합니다. 이어온 기록의 상태와 우선순위 변경을 확인할 수 있어요.`) + panel("파트별 작업 건수", `<div class="table-wrap"><table><thead><tr><th scope="col">파트</th><th scope="col">완료</th><th scope="col">진행 중</th><th scope="col">지연</th></tr></thead><tbody>${deltas}</tbody></table></div>`) + `<div class="compare-grid">${grid(
+    panel("이어온 기록의 변경", changed.join("") || empty("이어온 기록에서 변경된 항목이 없어요.")),
+    panel("이번 주 신규 기록", itemList(current.filter((item) => !oldBySeries.has(item.series)))),
+    panel("이번 주로 이어오지 않은 기록", priorOnly.length ? priorOnly.map((item) => `<div class="item row"><strong>${esc(item.title)}</strong>${badge(item.status, badgeStyles[item.status])}<span class="flex"></span>${canEdit(item) ? button("이번 주에 이어오기", `data-carry="${esc(item.id)}"`) : ""}</div>`).join("") : empty("이어올 지난주 기록이 없어요.")),
+    panel("지난주 기록", itemList(previous), button("지난주 열기", `data-week="${previousWeek()}"`))
   )}</div>`;
 }
 function directory() {
   const manage = (kind, title, label) => panel(title, state.data[kind].map((entry) => {
     const team = kind === "people";
-    const detail = team ? [entry.position, entry.operations?.length ? "\uC6B4\uC601 \xB7 " + entry.operations.join(", ") : "", entry.development?.length ? "\uAC1C\uBC1C \xB7 " + entry.development.join(", ") : "", entry.email || (isManager() ? "\uC774\uBA54\uC77C \uBBF8\uB4F1\uB85D" : ""), roleName[entry.access_role], entry.active ? "\uD65C\uC131" : "\uBBF8\uD65C\uC131"].filter(Boolean).join(" / ") : "";
+    const detail = team ? [entry.position, entry.operations?.length ? "운영 \xB7 " + entry.operations.join(", ") : "", entry.development?.length ? "개발 \xB7 " + entry.development.join(", ") : "", entry.email || (isManager() ? "이메일 미등록" : ""), roleName[entry.access_role], entry.active ? "활성" : "미활성"].filter(Boolean).join(" / ") : "";
     const allowed = isManager() && (!team || state.data.viewer.role === "owner" || entry.access_role === "member");
-    return `<div class="item row"><strong>${esc(entry.name)}</strong><span class="meta">${esc(detail)}</span><span class="flex"></span>${allowed ? button("\uC218\uC815", `data-directory="${kind}" data-id="${esc(entry.id)}" aria-label="${esc(entry.name)} \uC218\uC815"`, "small ghost") : ""}</div>`;
-  }).join("") || empty("\uB4F1\uB85D\uB41C \uD56D\uBAA9\uC774 \uC5C6\uC5B4\uC694."), isManager() ? button(`\uFF0B ${label} \uCD94\uAC00`, `data-directory="${kind}"`) : "");
-  const settings = isManager() ? panel("\uD504\uB85C\uC81D\uD2B8 \uC124\uC815 \uBC0F \uBC31\uC5C5", empty("\uC8FC\uC694 \uACB0\uC815 \uD655\uC815 \uAD8C\uD55C\uC744 \uC124\uC815\uD558\uACE0 \uC804\uCCB4 \uAE30\uB85D\uC744 JSON\uC73C\uB85C \uB0B4\uB824\uBC1B\uC544\uC694."), `<div class="row">${button("\uD504\uB85C\uC81D\uD2B8 \uC124\uC815", 'id="projectSettings"')}${button("\uC804\uCCB4 JSON \uBC31\uC5C5", 'id="backup"')}${button("\uC99D\uBE59 \uD3EC\uD568 ZIP \uBC31\uC5C5", 'id="backupZip"')}</div>`) : "";
-  return hero("\uD300\xB7\uD30C\uD2B8 \uC124\uC815", "\uC9C1\uCC45, \uC6B4\uC601 \uC5ED\uD560, \uAC1C\uBC1C \uB2F4\uB2F9\uACFC \uACC4\uC815 \uAD8C\uD55C\uC744 \uD655\uC778\uD569\uB2C8\uB2E4.") + grid(manage("people", "\uD300\uC6D0\uACFC \uC5ED\uD560", "\uD300\uC6D0"), manage("parts", "\uC5C5\uBB34 \uD30C\uD2B8", "\uD30C\uD2B8")) + (isManager() ? '<div class="signups">' + workspaceTools.signupView() + "</div>" : "") + settings;
+    return `<div class="item row"><strong>${esc(entry.name)}</strong><span class="meta">${esc(detail)}</span><span class="flex"></span>${allowed ? button("수정", `data-directory="${kind}" data-id="${esc(entry.id)}" aria-label="${esc(entry.name)} 수정"`, "small ghost") : ""}</div>`;
+  }).join("") || empty("등록된 항목이 없어요."), isManager() ? button(`\uFF0B ${label} 추가`, `data-directory="${kind}"`) : "");
+  const settings = isManager() ? panel("프로젝트 설정 및 백업", empty("프로젝트·팀 이름, 근거 정책과 주요 결정 확정 권한을 설정하고 전체 기록을 내려받아요."), `<div class="row">${button("프로젝트 설정", 'id="projectSettings"')}${button("전체 JSON 백업", 'id="backup"')}${button("증빙 포함 ZIP 백업", 'id="backupZip"')}</div>`) : "";
+  return hero("팀\xB7파트 설정", "직책, 운영 역할, 개발 담당과 계정 권한을 확인합니다.") + grid(manage("people", "팀원과 역할", "팀원"), manage("parts", "업무 파트", "파트")) + (isManager() ? '<div class="signups">' + workspaceTools.signupView() + "</div>" : "") + settings;
 }
 function archive() {
   const records = state.project?.archived || state.data.archived;
-  return hero("\uBCF4\uAD00\uD568", "\uC804\uCCB4 \uAE30\uAC04\uC5D0 \uBCF4\uAD00\uB41C \uAE30\uB85D\uC744 \uC870\uD68C\uD558\uACE0 \uBCF5\uAD6C\uD569\uB2C8\uB2E4.", false, "\uC804\uCCB4 \uB204\uC801 \uAE30\uB85D") + panel("\uBCF4\uAD00\uB41C \uAE30\uB85D", (state.projectError ? empty(state.projectError) : "") + (records.length ? records.map((item) => `<div class="item row"><strong>${esc(item.title)}</strong><span class="meta">${esc(item.kind)} \xB7
-        ${esc(dateLabel(item.week) || "\uC8FC\uCC28 \uBBF8\uBC30\uC815")} \xB7 ${esc(timeOf(item.deletedAt))}</span><span class="flex"></span>
-        ${button("\uBCF5\uAD6C", `data-restore="${esc(item.id)}"`)}</div>`).join("") : empty("\uBCF4\uAD00\uB41C \uAE30\uB85D\uC774 \uC5C6\uC5B4\uC694."))) + scrumUI.archivePanel();
+  return hero("보관함", "전체 기간에 보관된 기록을 조회하고 복구합니다.", false, "전체 누적 기록") + panel("보관된 기록", (state.projectError ? empty(state.projectError) : "") + (records.length ? records.map((item) => `<div class="item row"><strong>${esc(item.title)}</strong><span class="meta">${esc(item.kind)} \xB7
+        ${esc(dateLabel(item.week) || "주차 미배정")} \xB7 ${esc(timeOf(item.deletedAt))}</span><span class="flex"></span>
+        ${button("복구", `data-restore="${esc(item.id)}"`)}</div>`).join("") : empty("보관된 기록이 없어요."))) + scrumUI.archivePanel();
 }
 function legacyScrum(current) {
   const f = state.filters;
@@ -23812,16 +23829,16 @@ function legacyScrum(current) {
     return (!f.scrumPerson || item.person === f.scrumPerson) && (!f.author || item.createdBy === f.author) && (scope !== "period" || (!f.from || date && date >= f.from) && (!f.to || date && date <= f.to)) && matchesText;
   });
   const filters = `<form id="filterForm" class="toolbar record-query">
-    ${filter("scope", "\uAE30\uB85D \uC870\uD68C \uBC94\uC704", [{ id: "all", name: "\uC804\uCCB4 \uAE30\uAC04" }, { id: "week", name: "\uC120\uD0DD \uC8FC\uAC04" }, { id: "period", name: "\uAE30\uAC04 \uC9C0\uC815" }], scope)}
-    ${scope === "period" ? textFilter("from", "\uC2DC\uC791\uC77C") + textFilter("to", "\uC885\uB8CC\uC77C") : ""}
-    ${filter("recordKind", "\uC804\uCCB4 \uAE30\uB85D \uC720\uD615", kinds2)}${filter("author", "\uC804\uCCB4 \uC791\uC131\uC790", state.data.people)}
-    ${filter("scrumPerson", "\uC804\uCCB4 \uB2F4\uB2F9 \uD300\uC6D0", state.data.people)}
-    ${filter("sort", "\uAE30\uB85D \uC815\uB82C", [{ id: "newest", name: "\uCD5C\uC2E0\uC21C" }, { id: "oldest", name: "\uC624\uB798\uB41C\uC21C" }], sort)}
-    ${searchControls("\uC81C\uBAA9\xB7\uBCF8\uBB38 \uAC80\uC0C9")}</form>`;
+    ${filter("scope", "기록 조회 범위", [{ id: "all", name: "전체 기간" }, { id: "week", name: "선택 주간" }, { id: "period", name: "기간 지정" }], scope)}
+    ${scope === "period" ? textFilter("from", "시작일") + textFilter("to", "종료일") : ""}
+    ${filter("recordKind", "전체 기록 유형", kinds2)}${filter("author", "전체 작성자", state.data.people)}
+    ${filter("scrumPerson", "전체 담당 팀원", state.data.people)}
+    ${filter("sort", "기록 정렬", [{ id: "newest", name: "최신순" }, { id: "oldest", name: "오래된순" }], sort)}
+    ${searchControls("제목\xB7본문 검색")}</form>`;
   const dateError = scope === "period" && f.from && f.to && f.from > f.to;
-  return filters + (scope !== "week" && state.projectError ? empty(state.projectError) : "") + (dateError ? empty("\uC885\uB8CC\uC77C\uC744 \uC2DC\uC791\uC77C\uACFC \uAC19\uAC70\uB098 \uC774\uD6C4\uB85C \uC120\uD0DD\uD574 \uC8FC\uC138\uC694.") : grid(...kinds2.filter((kind) => !f.recordKind || kind === f.recordKind).map((kind) => panel(
+  return filters + (scope !== "week" && state.projectError ? empty(state.projectError) : "") + (dateError ? empty("종료일을 시작일과 같거나 이후로 선택해 주세요.") : grid(...kinds2.filter((kind) => !f.recordKind || kind === f.recordKind).map((kind) => panel(
     kind,
-    itemList(byKind(shown, kind), "\uC870\uD68C \uC870\uAC74\uC5D0 \uB9DE\uB294 \uAE30\uB85D\uC774 \uC5C6\uC5B4\uC694.", sort)
+    itemList(byKind(shown, kind), "조회 조건에 맞는 기록이 없어요.", sort)
   ))));
 }
 function kindsView(current, screen) {
@@ -23830,26 +23847,36 @@ function kindsView(current, screen) {
   const scope = cumulative ? state.filters.scope || "all" : "week";
   const all = byKind(scope === "all" ? state.project?.records || [] : current, kind);
   const views = {
-    issues: ["\uBBF8\uD574\uACB0 \uC774\uC288", "\uC9C0\uC5F0 \uC6D0\uC778\uACFC \uB2E4\uC74C \uC870\uCE58, \uB2F4\uB2F9 \uD300\uC6D0\uC744 \uC815\uB9AC\uD569\uB2C8\uB2E4.", all.filter((x2) => !["\uC644\uB8CC", "\uCDE8\uC18C"].includes(x2.status)), "\uD574\uACB0\uB41C \uC774\uC288"],
-    collab: ["\uD611\uC5C5 \uD655\uC778 \uD544\uC694", "\uB2E4\uB978 \uD30C\uD2B8\uC758 \uD655\uC778\uC774 \uD544\uC694\uD55C \uD56D\uBAA9\uACFC \uD569\uC758\uB41C \uB0B4\uC6A9\uC744 \uAE30\uB85D\uD569\uB2C8\uB2E4.", all.filter(unclosed), "\uD655\uC778\uB41C \uD56D\uBAA9"],
-    priorities: [priorityKind, `\uB300\uC0C1 \uC8FC\uAC04 ${range(shift(state.week, 7))}`, all, ""]
+    issues: ["미해결 이슈", "지연 원인과 다음 조치, 담당 팀원을 정리합니다.", all.filter((x2) => !["완료", "취소"].includes(x2.status)), "해결된 이슈"],
+    collab: ["협업 확인 필요", "다른 파트의 확인이 필요한 항목과 합의된 내용을 기록합니다.", all.filter(unclosed), "확인된 항목"],
+    priorities: [priorityKind, `대상 주간 ${range(shift(state.week, 7))}`, all, ""]
   };
   const [title, desc, pending, closedTitle] = views[screen];
   const closed = all.filter((x2) => !pending.includes(x2));
   const selector = cumulative ? `<form class="toolbar">${filter(
     "scope",
-    "\uAE30\uB85D \uC870\uD68C \uBC94\uC704",
-    [{ id: "all", name: screen === "issues" ? "\uC804\uCCB4 \uBBF8\uD574\uACB0" : "\uC804\uCCB4 \uAE30\uAC04" }, { id: "week", name: "\uC120\uD0DD \uC8FC\uAC04" }],
+    "기록 조회 범위",
+    [{ id: "all", name: screen === "issues" ? "전체 미해결" : "전체 기간" }, { id: "week", name: "선택 주간" }],
     scope
   )}</form>` : "";
-  return hero(title, desc, false, scope === "all" ? "\uD504\uB85C\uC81D\uD2B8 \uC804\uCCB4" : range(state.week)) + selector + (scope === "all" && state.projectError ? empty(state.projectError) : "") + panel(title, itemList(pending), add(kind)) + (closedTitle && closed.length && (screen !== "issues" || scope === "week") ? panel(closedTitle, itemList(closed)) : "");
+  return hero(title, desc, false, scope === "all" ? "프로젝트 전체" : range(state.week)) + selector + (scope === "all" && state.projectError ? empty(state.projectError) : "") + panel(title, itemList(pending), add(kind)) + (closedTitle && closed.length && (screen !== "issues" || scope === "week") ? panel(closedTitle, itemList(closed)) : "");
 }
 function render() {
   updateMenu();
   if (!state.data || state.loading) return;
   const current = state.data.items.filter((x2) => x2.week === state.week);
   const old = state.data.items.filter((x2) => x2.week === previousWeek());
+  applyBrand(state.data.settings);
+  const setupMode = !state.data.settings.setup_done;
+  $("workspace").classList.toggle("setup-mode", setupMode);
+  if (setupMode) {
+    if (!$("setupForm")) $("view").innerHTML = setupView();
+    state.renderedDate = today();
+    state.needsRender = false;
+    return;
+  }
   const views = {
+    mine: myWork,
     summary: () => summary(current, old),
     parts: () => boards(current, true),
     people: () => boards(current, false),
@@ -23860,9 +23887,6 @@ function render() {
     daily: () => scrumUI.view(() => legacyScrum(current)),
     sources: () => meetingUI.view(current)
   };
-  $("projectTitle").textContent = state.data.settings.title;
-  $("projectBrand").textContent = state.data.settings.brand;
-  document.title = state.data.settings.title + " | Studio Workspace";
   $("viewer").textContent = state.data.viewer.name + " \xB7 " + roleName[state.data.viewer.role];
   const scroll = window.scrollY;
   $("view").innerHTML = views[state.screen]?.() ?? kindsView(current, state.screen);
@@ -23876,7 +23900,7 @@ var input = (key, value, attrs = "") => `<input name="${esc(key)}" value="${esc(
 var select = (key, list, value, placeholder) => `<select name="${key}">${options(list, value, placeholder)}</select>`;
 var submitEditor;
 var saving = false;
-function modal(title, fields, action, submitLabel = "\uC800\uC7A5") {
+function modal(title, fields, action, submitLabel = "저장") {
   delete $("editor").dataset.design;
   $("modalTitle").textContent = title;
   $("fields").innerHTML = fields;
@@ -23884,7 +23908,7 @@ function modal(title, fields, action, submitLabel = "\uC800\uC7A5") {
   $("editor").querySelector(".dialog-actions").hidden = !action;
   submitEditor = action;
   $("save").textContent = submitLabel;
-  $("save").classList.toggle("finance-danger", ["\uC0AD\uC81C \uD655\uC778", "\uC601\uAD6C \uC0AD\uC81C", "\uC99D\uBE59 \uC0AD\uC81C \uD655\uC778"].includes(submitLabel));
+  $("save").classList.toggle("finance-danger", ["삭제 확인", "영구 삭제", "증빙 삭제 확인"].includes(submitLabel));
   if (!$("editor").open) $("editor").showModal();
   $("fields").querySelector("input,select")?.focus();
 }
@@ -23899,19 +23923,19 @@ function edit(item = {}, mode = "new", origin) {
   const kind = item.kind || screenKinds[state.screen] || task;
   const isScrum = Boolean(scrum[kind]);
   const defaultDate = monday(today()) === state.week ? today() : state.week;
-  const x2 = { ...{ kind, week: state.week, date: defaultDate, status: "\uBBF8\uD655\uC815", priority: "\uBBF8\uC9C0\uC815", part: boardPart === "-" ? "" : boardPart, person: boardPerson === "-" ? "" : boardPerson, category: "\uAC1C\uBC1C", workType: "\uAC1C\uBC1C" }, ...item };
+  const x2 = { ...{ kind, week: state.week, date: defaultDate, status: "미확정", priority: "미지정", part: boardPart === "-" ? "" : boardPart, person: boardPerson === "-" ? "" : boardPerson, category: "개발", workType: "개발" }, ...item };
   if (mode === "new" && kind === task && state.filters.scope === "unassigned") x2.week = null;
-  if (!item.workType && item.category && item.category !== "\uAC1C\uBC1C") x2.workType = "\uC6B4\uC601";
+  if (!item.workType && item.category && item.category !== "개발") x2.workType = "운영";
   if (mode === "new" && x2.part === "p7") {
-    x2.category = "\uAE30\uD0C0 \uC6B4\uC601";
-    x2.workType = "\uC6B4\uC601";
+    x2.category = "기타 운영";
+    x2.workType = "운영";
   }
-  if (mode === "carry") Object.assign(x2, { week: state.week, date: defaultDate, status: "\uBBF8\uD655\uC815", evidence: "", link: "", source: "" });
+  if (mode === "carry") Object.assign(x2, { week: state.week, date: defaultDate, status: "미확정", evidence: "", link: "", source: "" });
   if (mode === "duplicate") Object.assign(x2, {
     week: state.week,
     date: defaultDate,
-    status: "\uBBF8\uD655\uC815",
-    title: [...x2.title].slice(0, 153).join("") + " (\uBCF5\uC0AC\uBCF8)",
+    status: "미확정",
+    title: [...x2.title].slice(0, 153).join("") + " (복사본)",
     start: "",
     due: "",
     evidence: "",
@@ -23920,45 +23944,50 @@ function edit(item = {}, mode = "new", origin) {
   });
   if (isScrum && (!x2.person || !isManager())) x2.person = state.data.viewer.id;
   const refs = state.data.refs.filter((r) => r.id !== x2.id).map((r) => ({ id: r.id, name: `${dateLabel(r.week)} \xB7 ${r.kind} \xB7 ${r.title}` }));
-  const taskRefs = state.data.taskRefs.filter((r) => r.id !== x2.id).map((r) => ({ id: r.id, name: `${dateLabel(r.week) || "\uC8FC\uCC28 \uBBF8\uBC30\uC815"} \xB7 ${r.title}` }));
+  const taskRefs = state.data.taskRefs.filter((r) => r.id !== x2.id).map((r) => ({ id: r.id, name: `${dateLabel(r.week) || "주차 미배정"} \xB7 ${r.title}` }));
   if (origin) {
     x2.kind = task;
     x2.week = origin.week;
-    x2.status = origin.status === "\uC9C4\uD589 \uC911" ? "\uC9C4\uD589 \uC911" : "\uBBF8\uD655\uC815";
+    x2.status = origin.status === "진행 중" ? "진행 중" : "미확정";
     x2.source = "";
     x2.relatedTasks = [];
   }
   const lockedKind = Boolean(origin || x2.linkedTaskId || x2.sourceSummaryId);
   const kindNames = {
-    "\uC8FC\uAC04 \uC694\uC57D": "\uC774\uBC88 \uC8FC \uC694\uC57D \xB7 \uBAA9\uD45C\xB7\uACF5\uC9C0\xB7\uACB0\uC815 \uC0AC\uD56D",
-    "\uD0DC\uC2A4\uD06C": "\uD0DC\uC2A4\uD06C \xB7 \uC2E4\uC81C \uAC1C\uBC1C\xB7\uC6B4\uC601 \uC5C5\uBB34",
-    "\uC624\uC804 \uC2A4\uD06C\uB7FC": "\uC624\uC804 \uC2A4\uD06C\uB7FC \xB7 \uAC1C\uC778 \uC5C5\uBB34 \uACF5\uC720",
-    "\uC800\uB141 \uC2A4\uD06C\uB7FC": "\uC800\uB141 \uC2A4\uD06C\uB7FC \xB7 \uAC1C\uC778 \uC5C5\uBB34 \uACF5\uC720"
+    "주간 요약": "이번 주 요약 \xB7 목표\xB7공지\xB7결정 사항",
+    "태스크": "태스크 \xB7 실제 개발\xB7운영 업무",
+    "오전 스크럼": "오전 스크럼 \xB7 개인 업무 공유",
+    "저녁 스크럼": "저녁 스크럼 \xB7 개인 업무 공유"
   };
-  const kindOptions = kinds.filter((id) => id !== "\uD68C\uC758\uB85D" && (!scrum[id] || mode === "edit" && id === x2.kind)).map((id) => ({ id, name: kindNames[id] || id }));
+  const kindOptions = kinds.filter((id) => id !== "회의록" && (!scrum[id] || mode === "edit" && id === x2.kind)).map((id) => ({ id, name: kindNames[id] || id }));
   const canArchive = mode === "edit" && (isManager() || x2.createdBy === state.data.viewer.id);
   modal(
-    origin ? "\uC8FC\uAC04 \uC694\uC57D\uC5D0\uC11C \uD0DC\uC2A4\uD06C \uB9CC\uB4E4\uAE30" : mode === "edit" ? "\uAE30\uB85D \uC218\uC815" : mode === "carry" ? "\uC774\uBC88 \uC8FC\uC5D0 \uC774\uC5B4\uC624\uAE30" : mode === "duplicate" ? "\uD0DC\uC2A4\uD06C \uBCF5\uC81C" : kind + " \uCD94\uAC00",
-    (mode === "carry" ? '<p class="meta wide">\uC9C0\uB09C\uC8FC \uAE30\uB85D\uACFC \uC5F0\uACB0\uB429\uB2C8\uB2E4. \uC774\uBC88 \uC8FC\uC758 \uC0C1\uD0DC\uC640 \uADFC\uAC70\uB97C \uC785\uB825\uD574 \uC8FC\uC138\uC694.</p>' : "") + (origin ? `<p class="meta wide">\uC6D0\uBCF8 \uC694\uC57D \xB7 ${esc(origin.title)}<br>\uC81C\uBAA9, \uB0B4\uC6A9, \uB2F4\uB2F9\uC790\uC640 \uC77C\uC815\uC744 \uAC00\uC838\uC654\uC5B4\uC694. \uC800\uC7A5\uD558\uBA74 \uC6D0\uBCF8\uC5D0 \uD0DC\uC2A4\uD06C\uAC00 \uC5F0\uACB0\uB429\uB2C8\uB2E4.</p>` : "") + field("\uC81C\uBAA9 *", input("title", x2.title, 'required maxlength="160"'), true) + field("\uAE30\uB85D \uC720\uD615", select("kind", kindOptions, x2.kind).replace("<select ", lockedKind ? "<select disabled " : "<select ")) + field("\uAE30\uC900 \uC8FC (\uC6D4\uC694\uC77C)", input("week", x2.week, `type="date" ${origin || mode === "carry" ? "readonly" : ""}`)) + `<div class="wide"><p class="meta" id="recordKindHint"></p></div>` + field("\uC0C1\uD0DC", select("status", taskStatuses, x2.status)) + `<div id="taskMilestoneField">${state.project ? field("\uBAA9\uD45C \uB9C8\uC77C\uC2A4\uD1A4", select("milestoneId", projectUI.milestoneOptions(), x2.milestoneId, "\uBBF8\uC9C0\uC815")) : ""}</div>` + field("\uC5C5\uBB34 \uC720\uD615", select("workType", ["\uAC1C\uBC1C", "\uC6B4\uC601"], x2.workType)) + field("\uB2F4\uB2F9 \uD30C\uD2B8 \xB7 \uC120\uD0DD", select("part", state.data.parts, x2.part, "\uBBF8\uC9C0\uC815")) + field("\uB2F4\uB2F9 \uD300\uC6D0 \xB7 \uC120\uD0DD", select("person", state.data.people, x2.person, "\uBBF8\uC9C0\uC815")) + field("\uC2DC\uC791\uC77C \xB7 \uC120\uD0DD", input("start", x2.start, 'type="date"')) + field("\uBAA9\uD45C \uC644\uB8CC\uC77C \xB7 \uC120\uD0DD", input("due", x2.due, 'type="date"')) + '<div class="wide" id="scrumFields"></div>' + field("\uB0B4\uC6A9 \uBC0F \uB2E4\uC74C \uC870\uCE58 \xB7 \uC120\uD0DD", area("note", x2.note, 12e3), true) + `<details class="wide record-options"><summary>\uC0C1\uC138 \uC124\uC815 \xB7 \uC6B0\uC120\uC21C\uC704, \uD611\uC5C5 \uBC0F \uADFC\uAC70</summary><div class="record-options-grid">
-      ${field("\uC6B0\uC120\uC21C\uC704", select("priority", priorities, x2.priority))}
-      ${field("\uC5C5\uBB34 \uBD84\uB958", select("category", categories, x2.category))}
-      ${field("\uAE30\uB85D\uC77C", input("date", x2.date, 'type="date"'))}
-      ${field("\uADFC\uAC70 \uAE30\uB85D", select("source", refs, x2.source, "\uD68C\uC758\uB85D\xB7\uC2A4\uD06C\uB7FC\xB7\uD0DC\uC2A4\uD06C \uAE30\uB85D"))}
-      ${field("\uACF5\uB3D9 \uB2F4\uB2F9\uC790", multiple("coowners", state.data.people, x2.coowners))}
-      ${field("\uD611\uC5C5 \uD544\uC694 \uD300\uC6D0", multiple("collabPeople", state.data.people, x2.collabPeople))}
-      ${field("\uD611\uC5C5 \uD544\uC694 \uD30C\uD2B8", multiple("collabParts", state.data.parts, x2.collabParts))}
-      ${origin ? "" : field("\uC5F0\uACB0 \uD0DC\uC2A4\uD06C", multiple("relatedTasks", taskRefs, x2.relatedTasks))}
-      <p class="meta wide">\uC5EC\uB7EC \uD56D\uBAA9\uC740 Ctrl \uB610\uB294 \u2318 \uD0A4\uB85C \uC120\uD0DD\uD560 \uC218 \uC788\uC5B4\uC694.</p>
-      ${field("\uADFC\uAC70 \uBA54\uBAA8", input("evidence", x2.evidence, 'maxlength="500"'), true)}
-      ${field("\uAD00\uB828 \uC790\uB8CC \uB9C1\uD06C", input("link", x2.link, 'type="url" maxlength="1000" placeholder="https://"'), true)}
-    </div></details>` + (canArchive ? '<div class="wide">' + button("\uBCF4\uAD00\uD568\uC73C\uB85C \uC774\uB3D9", 'id="archiveRecord"') + "</div>" : ""),
+    origin ? "주간 요약에서 태스크 만들기" : mode === "edit" ? "기록 수정" : mode === "carry" ? "이번 주에 이어오기" : mode === "duplicate" ? "태스크 복제" : kind + " 추가",
+    (mode === "carry" ? '<p class="meta wide">지난주 기록과 연결됩니다. 이번 주의 상태와 근거를 입력해 주세요.</p>' : "") + (origin ? `<p class="meta wide">원본 요약 \xB7 ${esc(origin.title)}<br>제목, 내용, 담당자와 일정을 가져왔어요. 저장하면 원본에 태스크가 연결됩니다.</p>` : "") + field("제목 *", input("title", x2.title, 'required maxlength="160"'), true) + field("기록 유형", select("kind", kindOptions, x2.kind).replace("<select ", lockedKind ? "<select disabled " : "<select ")) + field("기준 주 (월요일)", input("week", x2.week, `type="date" ${origin || mode === "carry" ? "readonly" : ""}`)) + `<div class="wide"><p class="meta" id="recordKindHint"></p></div>` + field("상태", select("status", taskStatuses, x2.status)) + field("담당 팀원 \xB7 선택", select("person", state.data.people, x2.person, "미지정")) + field("목표 완료일 \xB7 선택", input("due", x2.due, 'type="date"')) + '<p class="meta wide evidence-hint" id="evidenceHint" hidden></p><div class="wide" id="scrumFields"></div>' + field("내용 및 다음 조치 \xB7 선택", area("note", x2.note, 12e3), true) + `<details class="wide record-options"><summary>상세 설정 \xB7 파트, 마일스톤, 우선순위, 협업 및 근거</summary><div class="record-options-grid">
+      <div id="taskMilestoneField">${state.project ? field("목표 마일스톤", select("milestoneId", projectUI.milestoneOptions(), x2.milestoneId, "미지정")) : ""}</div>
+      ${field("담당 파트", select("part", state.data.parts, x2.part, "미지정"))}
+      ${field("업무 유형", select("workType", ["개발", "운영"], x2.workType))}
+      ${field("시작일", input("start", x2.start, 'type="date"'))}
+      ${field("우선순위", select("priority", priorities, x2.priority))}
+      ${field("업무 분류", select("category", categories, x2.category))}
+      ${field("기록일", input("date", x2.date, 'type="date"'))}
+      ${field("근거 기록", select("source", refs, x2.source, "회의록\xB7스크럼\xB7태스크 기록"))}
+      ${field("공동 담당자", multiple("coowners", state.data.people, x2.coowners))}
+      ${field("협업 필요 팀원", multiple("collabPeople", state.data.people, x2.collabPeople))}
+      ${field("협업 필요 파트", multiple("collabParts", state.data.parts, x2.collabParts))}
+      ${origin ? "" : field("연결 태스크", multiple("relatedTasks", taskRefs, x2.relatedTasks))}
+      <p class="meta wide">여러 항목은 Ctrl 또는 \u2318 키로 선택할 수 있어요.</p>
+      ${field("근거 메모", input("evidence", x2.evidence, 'maxlength="500"'), true)}
+      ${evidenceChips()}
+      ${field("관련 자료 링크", input("link", x2.link, 'type="url" maxlength="1000" placeholder="https://"'), true)}
+    </div></details>` + (canArchive ? '<div class="wide">' + button("보관함으로 이동", 'id="archiveRecord"') + "</div>" : ""),
     async (values) => {
       values.week = values.week ? monday(values.week) : null;
       if (lockedKind) values.kind = x2.kind;
-      if (needsEvidence(values) && !values.source && !values.link && !values.evidence) {
+      if (needsEvidence(values, evidencePolicy()) && !values.source && !values.link && !values.evidence) {
         $("fields").querySelector(".record-options").open = true;
         $("fields").querySelector("[name=evidence]").focus();
-        throw Error("\uD655\uC815 \uB610\uB294 \uC644\uB8CC\uC758 \uADFC\uAC70\uB97C \uAE30\uB85D\uD574 \uC8FC\uC138\uC694.");
+        throw Error("확정 또는 완료의 근거를 기록해 주세요.");
       }
       if (origin) return rpc("gs_link_weekly_task", { input: { summary_id: origin.id, version: origin.version, task: values } });
       return api("/api/records", { ...values, id: mode === "edit" ? x2.id : void 0, version: mode === "edit" ? x2.version : 0, carryFrom: mode === "carry" ? x2.id : void 0 });
@@ -23980,14 +24009,14 @@ function edit(item = {}, mode = "new", origin) {
     milestoneField.hidden = !isTask || !state.project;
     const milestoneInput = milestoneField.querySelector("select");
     if (milestoneInput) milestoneInput.disabled = !isTask;
-    const cancelStatus = Array.from(statusInput.options).find((option) => option.value === "\uCDE8\uC18C");
+    const cancelStatus = Array.from(statusInput.options).find((option) => option.value === "취소");
     cancelStatus.hidden = cancelStatus.disabled = !isTask;
-    if (!isTask && statusInput.value === "\uCDE8\uC18C") statusInput.value = "\uBBF8\uD655\uC815";
+    if (!isTask && statusInput.value === "취소") statusInput.value = "미확정";
     $("recordKindHint").textContent = {
-      "\uC8FC\uAC04 \uC694\uC57D": "\uBAA9\uD45C, \uACF5\uC9C0\uC640 \uD68C\uC758 \uACB0\uC815 \uC0AC\uD56D\uC744 \uACF5\uC720\uD574\uC694.",
-      "\uD0DC\uC2A4\uD06C": weekInput.required ? "\uAC1C\uBC1C\xB7\uC6B4\uC601 \uD0DC\uC2A4\uD06C\uAC00 \uC120\uD0DD \uC8FC\uAC04\uC5D0 \uC9D1\uACC4\uB3FC\uC694." : "\uAE30\uC900 \uC8FC\uB97C \uBE44\uC6B0\uBA74 \uC8FC\uCC28 \uBBF8\uBC30\uC815 \uC5C5\uBB34\uB85C \uC800\uC7A5\uB3FC\uC694.",
-      "\uC624\uC804 \uC2A4\uD06C\uB7FC": "\uD300\uC6D0\uBCC4 \uC624\uB298\uC758 \uBAA9\uD45C\uC640 \uC608\uC815 \uC5C5\uBB34\uB97C \uACF5\uC720\uD574\uC694.",
-      "\uC800\uB141 \uC2A4\uD06C\uB7FC": "\uD300\uC6D0\uBCC4 \uC644\uB8CC \uC5C5\uBB34\uC640 \uB0A8\uC740 \uC774\uC288\uB97C \uACF5\uC720\uD574\uC694."
+      "주간 요약": "목표, 공지와 회의 결정 사항을 공유해요.",
+      "태스크": weekInput.required ? "개발\xB7운영 태스크가 선택 주간에 집계돼요." : "기준 주를 비우면 주차 미배정 업무로 저장돼요.",
+      "오전 스크럼": "팀원별 오늘의 목표와 예정 업무를 공유해요.",
+      "저녁 스크럼": "팀원별 완료 업무와 남은 이슈를 공유해요."
     }[kindInput.value] || "";
     if (scrum[kindInput.value]) {
       $("fields").querySelector(".record-options").open = true;
@@ -23995,10 +24024,23 @@ function edit(item = {}, mode = "new", origin) {
     }
     holder.innerHTML = Object.entries(fields).map(([key, label]) => field(label, area(key, x2[key]), true)).join("");
   }
-  kindInput.onchange = updateScrum;
+  const categoryInput = $("fields").querySelector("[name=category]");
+  function updateEvidenceHint() {
+    const hint = $("evidenceHint");
+    const required = needsEvidence({ kind: kindInput.value, status: statusInput.value, category: categoryInput.value }, evidencePolicy());
+    hint.hidden = !required;
+    hint.textContent = required ? "이 상태로 저장하려면 근거가 필요해요. 상세 설정에서 근거 메모·링크·근거 기록 중 하나를 남겨 주세요." : "";
+  }
+  kindInput.onchange = () => {
+    updateScrum();
+    updateEvidenceHint();
+  };
+  statusInput.addEventListener("change", updateEvidenceHint);
+  categoryInput.addEventListener("change", updateEvidenceHint);
   updateScrum();
+  updateEvidenceHint();
   if (canArchive) $("archiveRecord").onclick = async () => {
-    if (!window.confirm("\uC774 \uAE30\uB85D\uC744 \uBCF4\uAD00\uD568\uC73C\uB85C \uC62E\uAE38\uAE4C\uC694? \uB098\uC911\uC5D0 \uBCF5\uAD6C\uD560 \uC218 \uC788\uC5B4\uC694.")) return;
+    if (!window.confirm("이 기록을 보관함으로 옮길까요? 나중에 복구할 수 있어요.")) return;
     try {
       await rpc("gs_archive_record", { record_id: x2.id, expected: x2.version, restore: false });
       $("editor").close();
@@ -24012,17 +24054,17 @@ function linkSummary(summary2) {
   const existing = state.data.taskRefs.filter((r) => r.week === summary2.week);
   const previous = (summary2.relatedTasks || []).find((id) => existing.some((r) => r.id === id));
   modal(
-    "\uC8FC\uAC04 \uC694\uC57D \xB7 \uD0DC\uC2A4\uD06C \uB9CC\uB4E4\uAE30\xB7\uC5F0\uACB0",
+    "주간 요약 \xB7 태스크 만들기\xB7연결",
     `<p class="wide"><strong>${esc(summary2.title)}</strong></p>
-     <p class="meta wide">\uC694\uC57D \uD55C \uAC74\uC5D0 \uD0DC\uC2A4\uD06C \uD558\uB098\uB97C \uC5F0\uACB0\uD569\uB2C8\uB2E4. \uC694\uC57D\uC740 \uC6D0\uB798 \uC704\uCE58\uC5D0 \uBCF4\uC874\uB3FC\uC694.</p>
-     <div class="row wide">${previous ? "" : button("\uC0C8 \uD0DC\uC2A4\uD06C \uB9CC\uB4E4\uAE30", 'id="createFromSummary"', "small primary")}</div>` + (existing.length ? field("\uAC19\uC740 \uC8FC\uC758 \uAE30\uC874 \uD0DC\uC2A4\uD06C", select(
+     <p class="meta wide">요약 한 건에 태스크 하나를 연결합니다. 요약은 원래 위치에 보존돼요.</p>
+     <div class="row wide">${previous ? "" : button("새 태스크 만들기", 'id="createFromSummary"', "small primary")}</div>` + (existing.length ? field("같은 주의 기존 태스크", select(
       "task_id",
       existing.map((r) => ({ id: r.id, name: r.title })),
       previous,
-      "\uD0DC\uC2A4\uD06C \uC120\uD0DD"
+      "태스크 선택"
     ).replace("<select ", "<select required "), true) : ""),
     existing.length ? (values) => rpc("gs_link_weekly_task", { input: { summary_id: summary2.id, version: summary2.version, task_id: values.task_id } }) : void 0,
-    "\uAE30\uC874 \uD0DC\uC2A4\uD06C \uC5F0\uACB0"
+    "기존 태스크 연결"
   );
   const create = $("createFromSummary");
   if (create) create.onclick = () => edit({ ...summary2, id: void 0, kind: task }, "from-summary", summary2);
@@ -24032,8 +24074,8 @@ function editDirectory(kind, id) {
   const person = kind === "people", owner = entry?.access_role === "owner";
   const accessEditable = state.data.viewer.role === "owner" && !owner;
   modal(
-    (person ? "\uD300\uC6D0" : "\uD30C\uD2B8") + (entry ? " \uC218\uC815" : " \uCD94\uAC00"),
-    field("\uC774\uB984 \uB610\uB294 \uD65C\uB3D9\uBA85", input("name", entry?.name, 'required maxlength="80"'), true) + (person ? field("\uACC4\uC815 \uC774\uBA54\uC77C", input("email", entry?.email, `type="email" maxlength="254" ${owner ? "readonly" : ""}`), true) + field("\uD300 \uB0B4 \uC9C1\uCC45", input("position", entry?.position, 'maxlength="100"')) + field("\uACC4\uC815 \uD65C\uC131\uD654", check("active", entry?.active, owner)) + field("\uD300 \uC6B4\uC601 \uC5ED\uD560", area("operations", entry?.operations?.join(", ")), true) + field("\uAC1C\uBC1C \uB2F4\uB2F9 \uD30C\uD2B8", area("development", entry?.development?.join(", ")), true) + (accessEditable ? field("\uC0AC\uC774\uD2B8 \uAD8C\uD55C", select("access_role", [{ id: "member", name: "\uC77C\uBC18 \uD300\uC6D0" }, { id: "admin", name: "\uACF5\uB3D9 \uAD00\uB9AC\uC790" }], entry?.access_role || "member")) : "") + '<p class="meta wide">\uC5ED\uD560\uC744 \uC5EC\uB7EC \uAC1C \uC9C0\uC815\uD558\uB824\uBA74 \uC27C\uD45C\uB098 \uC904\uBC14\uAFC8\uC73C\uB85C \uAD6C\uBD84\uD574 \uC8FC\uC138\uC694. \uC774\uBA54\uC77C\uC740 \uD300\uC6D0\uC774 \uC778\uC99D\uD55C \uC8FC\uC18C\uC640 \uC77C\uCE58\uD574\uC57C \uD574\uC694.</p>' : ""),
+    (person ? "팀원" : "파트") + (entry ? " 수정" : " 추가"),
+    field("이름 또는 활동명", input("name", entry?.name, 'required maxlength="80"'), true) + (person ? field("계정 이메일", input("email", entry?.email, `type="email" maxlength="254" ${owner ? "readonly" : ""}`), true) + field("팀 내 직책", input("position", entry?.position, 'maxlength="100"')) + field("계정 활성화", check("active", entry?.active, owner)) + field("팀 운영 역할", area("operations", entry?.operations?.join(", ")), true) + field("개발 담당 파트", area("development", entry?.development?.join(", ")), true) + (accessEditable ? field("사이트 권한", select("access_role", [{ id: "member", name: "일반 팀원" }, { id: "admin", name: "공동 관리자" }], entry?.access_role || "member")) : "") + '<p class="meta wide">역할을 여러 개 지정하려면 쉼표나 줄바꿈으로 구분해 주세요. 이메일은 팀원이 인증한 주소와 일치해야 해요.</p>' : ""),
     (values) => api("/api/directory", {
       ...values,
       kind,
@@ -24051,8 +24093,8 @@ function editDirectory(kind, id) {
 function editSettings() {
   const settings = state.data.settings;
   modal(
-    "\uD504\uB85C\uC81D\uD2B8 \uC124\uC815",
-    field("\uD504\uB85C\uC81D\uD2B8 \uC774\uB984", input("title", settings.title, 'required maxlength="80"'), true) + field("\uD300 \uC774\uB984", input("brand", settings.brand, 'required maxlength="60"'), true) + field("\uC77C\uBC18 \uD300\uC6D0\uC758 \uC8FC\uC694 \uACB0\uC815 \uD655\uC815 \uD5C8\uC6A9", check("members_confirm_decisions", settings.members_confirm_decisions), true),
+    "프로젝트 설정",
+    field("프로젝트 이름", input("title", settings.title, 'required maxlength="80"'), true) + field("팀 이름", input("brand", settings.brand, 'required maxlength="60"'), true) + field("완료·확정 근거 정책", select("evidence_policy", evidencePolicies, settings.evidence_policy || "strict"), true) + field("일반 팀원의 주요 결정 확정 허용", check("members_confirm_decisions", settings.members_confirm_decisions), true),
     (values) => rpc("gs_save_settings", { input: { ...values, members_confirm_decisions: values.members_confirm_decisions === "on" } })
   );
 }
@@ -24066,14 +24108,14 @@ async function exportBackup() {
   const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
   const a = document.createElement("a");
   a.href = url;
-  a.download = "gentle-six-backup-" + today() + ".json";
+  a.download = "workspace-backup-" + today() + ".json";
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1e3);
 }
 function readHash() {
   const id = location.hash.slice(1);
   if (screens.some(([screen]) => screen === id)) return id;
-  return "summary";
+  return "mine";
 }
 function go(screen, filters = {}) {
   state.screen = screen;
@@ -24119,7 +24161,7 @@ document.addEventListener("click", async (event) => {
     try {
       await scrumUI.act(d.scrum, d.scrumId);
     } catch (error) {
-      modal("\uC2A4\uD06C\uB7FC\uC744 \uC5F4\uC9C0 \uBABB\uD588\uC5B4\uC694", `<p class="wide">${esc(error.message)}</p>`);
+      modal("스크럼을 열지 못했어요", `<p class="wide">${esc(error.message)}</p>`);
     }
     return;
   }
@@ -24146,7 +24188,7 @@ document.addEventListener("click", async (event) => {
     try {
       await finance.act(d.finance, d.fid, button2);
     } catch (error) {
-      modal("\uD68C\uACC4 \uC791\uC5C5\uC744 \uCC98\uB9AC\uD558\uC9C0 \uBABB\uD588\uC5B4\uC694", `<p class="wide">${esc(error.message)}</p>`);
+      modal("회계 작업을 처리하지 못했어요", `<p class="wide">${esc(error.message)}</p>`);
     }
     return;
   }
@@ -24158,7 +24200,7 @@ document.addEventListener("click", async (event) => {
     try {
       await finance.backup();
     } catch (error) {
-      modal("\uBC31\uC5C5 \uC624\uB958", `<p class="wide">${esc(error.message)}</p>`);
+      modal("백업 오류", `<p class="wide">${esc(error.message)}</p>`);
     } finally {
       button2.disabled = false;
     }
@@ -24184,7 +24226,7 @@ document.addEventListener("click", async (event) => {
     try {
       await exportBackup();
     } catch (error) {
-      modal("\uBC31\uC5C5 \uC624\uB958", `<p class="wide">${esc(error.message)}</p>`);
+      modal("백업 오류", `<p class="wide">${esc(error.message)}</p>`);
     }
   }
   if (d.restore) {
@@ -24193,7 +24235,7 @@ document.addEventListener("click", async (event) => {
       await rpc("gs_archive_record", { record_id: item.id, expected: item.version, restore: true });
       await refresh();
     } catch (error) {
-      modal("\uBCF5\uAD6C \uC624\uB958", `<p class="wide">${esc(error.message)}</p>`);
+      modal("복구 오류", `<p class="wide">${esc(error.message)}</p>`);
     }
   }
   if (d.week) chooseWeek(d.week);
@@ -24202,7 +24244,7 @@ document.addEventListener("click", async (event) => {
   if (d.edit || d.carry) {
     const item = lookupRecord(d.edit || d.carry);
     if (item && canEdit(item)) {
-      if (d.edit && item.kind === "\uD68C\uC758\uB85D") meetingUI.edit(item);
+      if (d.edit && item.kind === "회의록") meetingUI.edit(item);
       else edit(item, d.edit ? "edit" : "carry");
     }
   }
@@ -24210,18 +24252,47 @@ document.addEventListener("click", async (event) => {
     try {
       let historyRow = function(entry) {
         const old = entry.before_payload;
-        return `<div class="item"><strong>${esc(label[entry.action])}</strong><div class="meta">${esc(nameOf(entry.actor))} \xB7 ${esc(timeOf(entry.happened_at))}</div>${old ? `<details><summary>\uC774\uC804 \uB0B4\uC6A9</summary><p>${esc([old.title, old.status, old.priority, old.note].filter(Boolean).join(" \xB7 "))}</p><pre>${esc(JSON.stringify(old, null, 2))}</pre></details>` : ""}</div>`;
+        return `<div class="item"><strong>${esc(label[entry.action])}</strong><div class="meta">${esc(nameOf(entry.actor))} \xB7 ${esc(timeOf(entry.happened_at))}</div>${old ? `<details><summary>이전 내용</summary><p>${esc([old.title, old.status, old.priority, old.note].filter(Boolean).join(" \xB7 "))}</p><pre>${esc(JSON.stringify(old, null, 2))}</pre></details>` : ""}</div>`;
       };
       const ref = await api("/api/records/" + encodeURIComponent(d.viewSource || d.history));
-      const label = { create: "\uCD94\uAC00", edit: "\uC218\uC815", carry: "\uC774\uC6D4", delete: "\uBCF4\uAD00", restore: "\uBCF5\uAD6C", link: "\uD0DC\uC2A4\uD06C \uC5F0\uACB0" };
-      if (!$("editor").open) modal(d.history ? "\uBCC0\uACBD \uC774\uB825 \xB7 " + ref.title : ref.title, `<div class="wide ${d.history ? "history-content" : ""}">${d.history ? ref.history.map(historyRow).join("") || empty("\uC774\uC804 \uBCC0\uACBD \uC774\uB825\uC774 \uC5C6\uC5B4\uC694.") : itemCard(ref, true)}</div>`);
+      const label = { create: "추가", edit: "수정", carry: "이월", delete: "보관", restore: "복구", link: "태스크 연결" };
+      if (!$("editor").open) modal(d.history ? "변경 이력 \xB7 " + ref.title : ref.title, `<div class="wide ${d.history ? "history-content" : ""}">${d.history ? ref.history.map(historyRow).join("") || empty("이전 변경 이력이 없어요.") : itemCard(ref, true)}</div>`);
     } catch (error) {
-      if (!$("editor").open) modal("\uAE30\uB85D\uC744 \uC5F4\uC9C0 \uBABB\uD588\uC5B4\uC694", `<p class="wide">${esc(error.message)}</p>`);
+      if (!$("editor").open) modal("기록을 열지 못했어요", `<p class="wide">${esc(error.message)}</p>`);
     }
   }
   if (button2.id === "new") {
     if (state.screen === "sources") meetingUI.edit();
-    else edit(state.screen === "summary" ? { kind: task } : {});
+    else edit(["summary", "mine"].includes(state.screen) ? { kind: task } : {});
+  }
+  if (d.quickStatus) return quickStatus(d.quickStatus, d.to);
+  if (d.linkExisting) return linkExistingTask(d.linkExisting);
+  if (d.aiMeeting) return aiMeetingTasks(d.aiMeeting);
+  if (d.aiBrief) return aiWeeklyBrief(button2);
+  if (d.boardView) {
+    setPref("boardView", d.boardView);
+    render();
+    return;
+  }
+  if (d.evidenceChip) {
+    const field2 = $("fields").querySelector("[name=evidence]");
+    if (field2) {
+      field2.value = d.evidenceChip;
+      field2.focus();
+    }
+    return;
+  }
+  if (d.setupTemplate) {
+    const parts = $("setupParts");
+    if (parts) parts.value = (partTemplates[d.setupTemplate] || []).join("\n");
+    for (const chip of document.querySelectorAll("[data-setup-template]")) chip.setAttribute("aria-pressed", String(chip === button2));
+    return;
+  }
+  if (d.setupAddMember) {
+    const rows = $("setupMembers");
+    if (rows && rows.children.length < 30) rows.insertAdjacentHTML("beforeend", setupMemberRow());
+    rows?.lastElementChild?.querySelector("input")?.focus();
+    return;
   }
   if (button2.id === "resetFilters") {
     state.filters = {};
@@ -24243,6 +24314,13 @@ document.addEventListener("toggle", (event) => {
 document.addEventListener("change", (event) => {
   if (event.target.id === "week") chooseWeek(event.target.value);
   if (event.target.id === "scrumDate") scrumUI.act("day", event.target.value);
+  if (event.target.dataset.boardHide !== void 0) {
+    setPref("hideEmpty", event.target.checked ? "1" : "0");
+    render();
+    document.querySelector("[data-board-hide]")?.focus();
+    return;
+  }
+  if (event.target.name === "person" && event.target.closest("#editorForm")) suggestPart(event.target.form);
   const key = event.target.dataset.filter;
   if (key) {
     state.filters.q = $("search")?.value.trim() ?? state.filters.q;
@@ -24257,13 +24335,23 @@ document.addEventListener("submit", (event) => {
     try {
       finance.applyFilters(event.target);
     } catch (error) {
-      modal("\uAE30\uAC04\uC744 \uD655\uC778\uD574 \uC8FC\uC138\uC694", `<p class="wide">${esc(error.message)}</p>`);
+      modal("기간을 확인해 주세요", `<p class="wide">${esc(error.message)}</p>`);
     }
     return;
   }
   if (event.target.id === "scrumSearch") {
     event.preventDefault();
     scrumUI.search(event.target);
+    return;
+  }
+  if (event.target.id === "quickAdd") {
+    event.preventDefault();
+    quickAdd(event.target);
+    return;
+  }
+  if (event.target.id === "setupForm") {
+    event.preventDefault();
+    submitSetup(event.target);
     return;
   }
   if (event.target.id !== "filterForm") return;
@@ -24293,8 +24381,8 @@ $("editorForm").onsubmit = async (event) => {
     const data = await submitEditor(values, form);
     if (data === null) return;
     $("editor").close();
-    $("notice").textContent = "\uAE30\uB85D\uC744 \uC800\uC7A5\uD588\uC5B4\uC694.";
-    if (data?.week && data.week !== state.week && !$("roadmap").open && (!["parts", "people", "sources", "daily", "issues", "collab"].includes(state.screen) || state.filters.scope === "week")) chooseWeek(data.week);
+    $("notice").textContent = "기록을 저장했어요.";
+    if (data?.week && data.week !== state.week && !$("roadmap").open && (!["mine", "parts", "people", "sources", "daily", "issues", "collab"].includes(state.screen) || state.filters.scope === "week")) chooseWeek(data.week);
     else await refresh(false, true);
   } catch (error) {
     showEditorError(error.message);
@@ -24352,6 +24440,356 @@ var workspaceTools = initWorkspaceTools({
   statuses: taskStatuses,
   milestoneOptions: projectUI.milestoneOptions
 });
+// public/v2.js — V2: setup wizard, my work, quick capture, lighter boards (docs/PRD-v2.md)
+function getPref(key, fallback) {
+  try {
+    return localStorage.getItem("aw." + key) ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+function setPref(key, value) {
+  try {
+    localStorage.setItem("aw." + key, value);
+  } catch {
+  }
+}
+var boardViews = [{ id: "compact", name: "요약 목록" }, { id: "cards", name: "카드" }, { id: "kanban", name: "상태별 칸반" }];
+var boardView = () => {
+  const value = getPref("boardView", "compact");
+  return boardViews.some((view) => view.id === value) ? value : "compact";
+};
+var viewSwitch = (view) => `<div class="view-switch" role="group" aria-label="보기 방식">${boardViews.map((entry) => `<button type="button" class="small" data-board-view="${entry.id}" aria-pressed="${entry.id === view}">${esc(entry.name)}</button>`).join("")}</div>`;
+var evidencePolicy = () => state.data?.settings?.evidence_policy || "strict";
+var linkableKinds = ["미해결 이슈", "협업 확인", "주요 결정"];
+var evidenceTemplates = ["PR·커밋 링크 첨부", "회의에서 합의", "검수 완료", "문서에 반영", "빌드에서 확인"];
+var evidenceChips = () => `<div class="wide evidence-chips" role="group" aria-label="근거 템플릿"><span class="meta">빠른 근거</span>${evidenceTemplates.map((text) => button(text, `data-evidence-chip="${esc(text)}"`, "small ghost")).join("")}</div>`;
+var partTemplates = {
+  basic: ["기획", "디자인", "개발", "운영"],
+  game: ["기획", "레벨", "프로그래밍", "사운드", "UI", "애니", "아트", "운영"],
+  product: ["기획", "디자인", "프론트엔드", "백엔드", "QA", "운영"],
+  custom: []
+};
+var partTemplateNames = { basic: "기본", game: "게임 개발", product: "제품·서비스", custom: "직접 입력" };
+var monogram = (text) => ([...String(text || "").trim()][0] || "W").toLocaleUpperCase();
+function applyBrand(settings) {
+  const ready = settings.setup_done;
+  $("projectTitle").textContent = ready ? settings.title : "워크스페이스 설정";
+  $("projectBrand").textContent = ready ? settings.brand : "시작하기";
+  $("brandMark").textContent = monogram(ready ? settings.brand : "");
+  document.title = ready ? `${settings.title} | ${settings.brand}` : "워크스페이스 설정";
+}
+var flashTimer = 0;
+function flash(message) {
+  $("notice").textContent = message;
+  const toast = $("toast");
+  toast.textContent = message;
+  toast.hidden = false;
+  clearTimeout(flashTimer);
+  flashTimer = setTimeout(() => toast.hidden = true, 3500);
+}
+var priorityRank = (priority) => priority === "미지정" || !priorities.includes(priority) ? priorities.length : priorities.indexOf(priority);
+var sorters = {
+  due: (a, b) => (a.due || "9999-12-31").localeCompare(b.due || "9999-12-31"),
+  priority: (a, b) => priorityRank(a.priority) - priorityRank(b.priority),
+  created: (a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""),
+  updated: (a, b) => (b.updatedAt || "").localeCompare(a.updatedAt || ""),
+  newest: (a, b) => recordDate(b).localeCompare(recordDate(a)) || (b.createdAt || "").localeCompare(a.createdAt || ""),
+  oldest: (a, b) => recordDate(a).localeCompare(recordDate(b)) || (a.createdAt || "").localeCompare(b.createdAt || "")
+};
+function sortItems(items, sort = "priority") {
+  const key = sorters[sort] || sorters.priority;
+  return [...items].sort((a, b) => key(a, b) || a.title.localeCompare(b.title, "ko"));
+}
+function workRow(item, { quick = true } = {}) {
+  const isTask = item.kind === task;
+  const meta = [groupName(state.data.people, item.person, "담당 미지정")];
+  if (item.part) meta.push(groupName(state.data.parts, item.part, "파트 미지정"));
+  if (!isTask) meta.push(item.kind);
+  meta.push(item.week ? dateLabel(item.week).slice(5) + " 주" : "주차 미배정");
+  const due = isTask && !["완료", "취소"].includes(item.status) && item.due ? projectUI.dueBadge(item.due, item.status) : "";
+  const editable = canEdit(item);
+  const actions = [];
+  if (quick && isTask && editable) {
+    if (!["진행 중", "완료", "취소"].includes(item.status)) actions.push(button("시작", `data-quick-status="${esc(item.id)}" data-to="진행 중" aria-label="${esc(item.title)} 진행 중으로 변경"`, "small ghost", "progress"));
+    if (!["완료", "취소"].includes(item.status)) actions.push(button("완료", `data-quick-status="${esc(item.id)}" data-to="완료" aria-label="${esc(item.title)} 완료로 변경"`, "small ghost", "done"));
+  }
+  if (editable) actions.push(button("수정", `data-edit="${esc(item.id)}" aria-label="${esc(item.title)} 수정"`, "small ghost", "edit"));
+  return `<li class="work-row">${badge(item.status, badgeStyles[item.status])}<div class="work-main"><button type="button" class="work-title" data-view-source="${esc(item.id)}">${esc(item.title)}</button><span class="meta">${esc(meta.join(" · "))}</span></div>${due}<div class="work-actions">${actions.join("")}</div></li>`;
+}
+var workList = (items, message = "등록된 업무가 없어요.", opts) => items.length ? `<ul class="work-list">${items.map((item) => workRow(item, opts)).join("")}</ul>` : empty(message);
+var kanbanColumns = ["미확정", "확정", "진행 중", "지연", "보류", "완료"];
+function kanban(items, sort) {
+  const columns = [...kanbanColumns, ...items.some((item) => item.status === "취소") ? ["취소"] : []];
+  return `<div class="kanban">${columns.map((status) => {
+    const list = sortItems(items.filter((item) => item.status === status), sort);
+    return `<section class="kanban-col" aria-label="${esc(status)} ${list.length}건"><header>${badge(status, badgeStyles[status])}<strong>${list.length}</strong></header>${list.length ? workList(list) : '<p class="meta kanban-empty">없음</p>'}</section>`;
+  }).join("")}</div>`;
+}
+function quickAddForm({ person = "", part = "" } = {}) {
+  const owner = person || state.data.viewer.id;
+  const people = state.data.people.filter((entry) => entry.active || entry.id === owner);
+  return `<form id="quickAdd" class="quick-add" autocomplete="off">
+    <label class="quick-title"><span class="sr-only">빠른 태스크 등록 · 제목</span><input id="quickTitle" name="title" required maxlength="160" placeholder="할 일을 입력하고 Enter — 제목만으로 바로 등록돼요"></label>
+    <label><span class="sr-only">담당자</span><select name="person">${options(people, owner, "담당 미지정")}</select></label>
+    <label><span class="sr-only">마감일 (선택)</span><input type="date" name="due" title="마감일 (선택)"></label>
+    <input type="hidden" name="part" value="${esc(part)}">
+    <button class="primary small">등록</button>
+  </form><p class="meta quick-help">기준 주 ${esc(range(state.week))}에 등록돼요. 파트·마일스톤·근거는 나중에 수정에서 채워도 돼요.</p>`;
+}
+var normalizeTitle = (title) => String(title || "").replace(/\s+/g, " ").trim().toLocaleLowerCase();
+function openTasks() {
+  const byId = new Map();
+  for (const item of [...state.project?.tasks || [], ...state.data.items.filter((entry) => entry.kind === task)]) byId.set(item.id, item);
+  return [...byId.values()].filter((item) => validTask(item) && item.status !== "완료");
+}
+function inferPart(personId) {
+  const names = find(state.data.people, personId)?.development || [];
+  return state.data.parts.find((entry) => names.includes(entry.name))?.id || "";
+}
+function suggestPart(form) {
+  const part = form.elements.part;
+  if (!part || part.value) return;
+  const guess = inferPart(form.elements.person.value);
+  if (guess) part.value = guess;
+}
+function quickInput(values) {
+  const part = values.part || inferPart(values.person);
+  const operations = groupName(state.data.parts, part, "") === "운영";
+  return {
+    kind: task,
+    title: values.title.trim(),
+    week: state.week,
+    date: monday(today()) === state.week ? today() : state.week,
+    status: "미확정",
+    priority: "미지정",
+    person: values.person || "",
+    part,
+    due: values.due || "",
+    workType: operations ? "운영" : "개발",
+    category: operations ? "기타 운영" : "개발",
+    coowners: [],
+    collabPeople: [],
+    collabParts: [],
+    relatedTasks: [],
+    version: 0
+  };
+}
+async function quickAdd(form) {
+  if (saving) return;
+  const values = Object.fromEntries(new FormData(form));
+  if (!values.title?.trim()) return;
+  const input2 = quickInput(values);
+  const duplicate = openTasks().find((item) => normalizeTitle(item.title) === normalizeTitle(input2.title));
+  if (duplicate) {
+    modal(
+      "이미 있는 태스크예요",
+      `<p class="wide">같은 제목의 열린 태스크가 있어요. 새로 만들기보다 기존 태스크를 이어서 쓰면 기록이 한곳에 모여요.</p><div class="wide">${workList([duplicate], "", { quick: false })}</div>`,
+      () => api("/api/records", input2),
+      "그래도 새로 등록"
+    );
+    return;
+  }
+  const submit = form.querySelector("button");
+  saving = submit.disabled = true;
+  try {
+    await api("/api/records", input2);
+    flash(`'${input2.title}' 태스크를 등록했어요.`);
+    await refresh(false, true);
+    $("quickTitle")?.focus();
+  } catch (error) {
+    modal("태스크를 등록하지 못했어요", `<p class="wide">${esc(error.message)}</p>`);
+  } finally {
+    saving = submit.disabled = false;
+  }
+}
+async function quickStatus(id, to) {
+  const item = lookupRecord(id);
+  if (!item || !canEdit(item) || saving) return;
+  const next = { ...item, status: to };
+  if (needsEvidence(next, evidencePolicy()) && !item.source && !item.link && !item.evidence) {
+    modal(
+      `${to} 처리 · 근거 남기기`,
+      `<p class="wide"><strong>${esc(item.title)}</strong></p><p class="meta wide">검수·결정 성격의 업무라 근거가 필요해요. 짧게 남기거나 템플릿을 눌러 주세요.</p>` + field("근거 메모 *", input("evidence", "", 'required maxlength="500"'), true) + evidenceChips() + field("관련 자료 링크 · 선택", input("link", "", 'type="url" maxlength="1000" placeholder="https://"'), true),
+      (values) => api("/api/records", { ...next, evidence: values.evidence, link: values.link || "" }),
+      "저장"
+    );
+    return;
+  }
+  saving = true;
+  try {
+    await api("/api/records", next);
+    flash(`'${item.title}' → ${to}`);
+    await refresh(false, true);
+  } catch (error) {
+    modal("상태를 바꾸지 못했어요", `<p class="wide">${esc(error.message)}</p>`);
+  } finally {
+    saving = false;
+  }
+}
+function linkExistingTask(recordId) {
+  const record = lookupRecord(recordId);
+  if (!record || !canEdit(record)) return;
+  const linked = new Set(record.relatedTasks || []);
+  const candidates = openTasks().filter((item) => !linked.has(item.id)).sort((a, b) => (b.updatedAt || "").localeCompare(a.updatedAt || ""));
+  modal(
+    `기존 태스크 연결 · ${record.kind}`,
+    `<p class="wide"><strong>${esc(record.title)}</strong></p><p class="meta wide">새 태스크를 만들지 않고 이미 있는 태스크에 연결해요. 태스크에 근거 기록이 없으면 이 ${esc(record.kind)}이(가) 근거로 들어가요.</p>` + (candidates.length ? field("연결할 태스크", select(
+      "task_id",
+      candidates.map((item) => ({ id: item.id, name: `${item.title} · ${groupName(state.data.people, item.person, "담당 미지정")} · ${item.status}` })),
+      "",
+      "태스크 선택"
+    ).replace("<select ", "<select required "), true) : `<div class="wide">${empty("연결할 수 있는 열린 태스크가 없어요.")}</div>`),
+    candidates.length ? (values) => rpc("gs_record_link_task", { input: { record_id: record.id, version: record.version, task_id: values.task_id } }) : void 0,
+    "연결"
+  );
+}
+var recordGuide = [
+  ["해야 할 일", "태스크 — 위 빠른 등록에 제목만 적으면 돼요."],
+  ["오늘 할 일·한 일 공유", "데일리 스크럼 — 목표를 태스크와 연결할 수 있어요."],
+  ["회의 내용", "회의록 — 후속 업무는 기존 태스크에 연결하거나 새로 만들어요."],
+  ["팀이 합의한 사항", "주요 결정 — 확정할 때 근거를 남겨요."],
+  ["막혀서 도움이 필요한 일", "미해결 이슈 — 담당자와 다음 조치를 적어요."],
+  ["다른 파트 확인이 필요한 일", "협업 확인 — 확인할 팀원·파트를 지정해요."]
+];
+function myWork() {
+  const me = state.data.viewer.id;
+  const current = today();
+  const source = state.project?.tasks || state.data.items.filter((item) => item.kind === task);
+  const mine = source.filter((item) => validTask(item) && assigned(item, me));
+  const open2 = mine.filter((item) => item.status !== "완료");
+  const taken = /* @__PURE__ */ new Set();
+  const take = (list) => {
+    list.forEach((item) => taken.add(item.id));
+    return list;
+  };
+  const daysLeft = (item) => deadline(item.due, current, item.status).days;
+  const urgent = take(open2.filter((item) => daysLeft(item) !== null && daysLeft(item) <= 3).sort(sorters.due));
+  const blocked = take(open2.filter((item) => !taken.has(item.id) && ["지연", "보류"].includes(item.status)));
+  const thisWeek = take(sortItems(open2.filter((item) => !taken.has(item.id) && item.week === state.week), "due"));
+  const unscheduled = take(sortItems(open2.filter((item) => !taken.has(item.id) && !item.week), "due"));
+  const otherWeeks = sortItems(open2.filter((item) => !taken.has(item.id)), "due");
+  const records = [...state.project?.records || [], ...state.project?.tasks || []];
+  const requests = records.filter((item) => !item.deletedAt && (item.collabPeople || []).includes(me) && unclosed(item) && !assigned(item, me));
+  const weekAgo = shift(current, -7);
+  const done = mine.filter((item) => item.status === "완료" && item.updatedAt && seoulDate(item.updatedAt) >= weekAgo).sort(sorters.updated).slice(0, 5);
+  const overdue = urgent.filter((item) => daysLeft(item) < 0).length;
+  const doneThisWeek = mine.filter((item) => item.status === "완료" && item.week === state.week).length;
+  const section = (title, desc, list, tone = "") => list.length ? `<section class="panel my-section ${tone}"><div class="section-title"><h2>${esc(title)} <span class="count">${list.length}</span></h2></div><p class="meta">${esc(desc)}</p>${workList(list)}</section>` : "";
+  const stats = [["내 미완료", open2.length, "progress", "active"], ["기한 초과", overdue, "late", "late"], ["이번 주 완료", doneThisWeek, "done", "good"]].map(([label, count, iconName, tone]) => `<div class="stat"><span class="stat-label">${label}</span><strong>${count}</strong><span class="stat-icon ${tone}" aria-hidden="true">${icon(iconName)}</span></div>`).join("");
+  const sections = section("기한 초과·임박", "마감이 지났거나 3일 안에 돌아오는 업무예요.", urgent, "urgent") + section("막힌 일", "지연·보류 상태예요. 이슈로 올리거나 상태를 정리해 주세요.", blocked) + section("이번 주 할 일", range(state.week) + " 주간에 배정된 업무예요.", thisWeek) + section("나에게 온 협업 요청", "다른 팀원의 기록에서 내 확인이 필요한 항목이에요.", requests) + section("주차 미배정", "기준 주가 없는 내 업무예요.", unscheduled) + section("다른 주의 미완료", "선택한 주가 아닌 주에 남아 있는 업무예요.", otherWeeks);
+  const welcome = state.project && !state.project.tasks.length ? panel("첫 태스크를 등록해 보세요", `<p class="meta">위 입력창에 할 일을 적고 Enter를 누르면 끝이에요. 담당자와 마감일은 선택이에요.</p>${isManager() ? `<div class="row">${open("settings", "팀원 초대·파트 관리")}</div>` : ""}`) : "";
+  const allClear = !sections && !welcome ? panel("담당 업무가 모두 정리됐어요", empty("새로 할 일이 생기면 위에서 바로 등록해 주세요.")) : "";
+  return hero("내 업무", `${state.data.viewer.name}님이 맡은 업무를 기한과 상태 순으로 모았어요. 행에서 바로 시작·완료할 수 있어요.`, false, "오늘 " + dateLabel(current)) + quickAddForm() + `<div class="stats my-stats">${stats}</div>` + (state.projectError ? empty(state.projectError) : "") + welcome + `<div class="my-work">${sections || allClear}</div>` + section("최근 완료", "최근 7일 동안 완료한 업무예요.", done) + `<details class="panel record-guide"><summary>어디에 기록할까요?</summary><dl>${recordGuide.map(([when, where]) => `<dt>${esc(when)}</dt><dd>${esc(where)}</dd>`).join("")}</dl></details>`;
+}
+function setupMemberRow() {
+  return `<div class="setup-member" role="group" aria-label="초대할 팀원"><input name="m_name" maxlength="80" placeholder="이름" aria-label="팀원 이름"><input name="m_email" type="email" maxlength="254" placeholder="가입할 이메일" aria-label="팀원 이메일"><input name="m_position" maxlength="100" placeholder="직책 (선택)" aria-label="팀원 직책"></div>`;
+}
+function setupView() {
+  const viewer = state.data.viewer;
+  if (viewer.role !== "owner") return hero("워크스페이스 준비 중", "소유자가 설정을 마치면 이용할 수 있어요.") + panel("설정 대기", empty("잠시 후 새로고침해 주세요."));
+  const step = (no, title, body) => `<section class="panel setup-step"><div class="section-title"><h2><span class="step-no" aria-hidden="true">${no}</span>${esc(title)}</h2></div>${body}</section>`;
+  const chips = Object.entries(partTemplateNames).map(([id, name]) => `<button type="button" class="small" data-setup-template="${id}" aria-pressed="${id === "basic"}">${esc(name)}</button>`).join("");
+  return `<section class="hero"><div class="section-code">GETTING STARTED</div><h1>워크스페이스 만들기</h1><p>우리 팀의 프로젝트와 팀 정보를 입력하면 바로 시작할 수 있어요. 모든 항목은 나중에 팀·파트 설정에서 바꿀 수 있어요.</p></section>
+  <form id="setupForm" class="setup-form">` + step(1, "프로젝트와 팀", `<div class="fields">${field("프로젝트 이름 *", input("title", "", 'required maxlength="80" placeholder="예: 2027 신규 서비스 런칭"'))}${field("팀 이름 *", input("brand", "", 'required maxlength="60" placeholder="예: 런칭 TF"'))}${field("내 이름 *", input("owner_name", viewer.name, 'required maxlength="80"'))}${field("내 직책 · 선택", input("owner_position", "", 'maxlength="100" placeholder="예: PM"'))}</div>`) + step(2, "업무 파트", `<p class="meta">업무를 나누는 단위예요. 템플릿을 고른 뒤 자유롭게 고칠 수 있어요.</p><div class="row" role="group" aria-label="파트 템플릿">${chips}</div><label class="wide">파트 목록 * · 한 줄에 하나<textarea id="setupParts" name="parts" required rows="6" maxlength="900">${esc(partTemplates.basic.join("\n"))}</textarea></label>`) + step(3, "팀원 초대 · 선택", `<p class="meta">이메일을 적어 두면 그 주소로 가입할 때 승인 없이 바로 연결돼요. 비워 두고 나중에 팀·파트 설정에서 초대해도 돼요.</p><div id="setupMembers" class="setup-members">${setupMemberRow()}${setupMemberRow()}${setupMemberRow()}</div>${button("＋ 팀원 행 추가", 'data-setup-add-member="1"', "small ghost")}`) + step(4, "운영 규칙", `<fieldset class="setup-policy"><legend>완료·확정 근거 정책</legend>${evidencePolicies.map((policy) => `<label class="radio"><input type="radio" name="evidence_policy" value="${policy.id}" ${policy.id === "important" ? "checked" : ""}> ${esc(policy.name)}</label>`).join("")}</fieldset><label class="inline-check"><input type="checkbox" name="members_confirm_decisions"> 일반 팀원도 주요 결정을 확정할 수 있게 하기</label><div class="fields">${field("첫 마일스톤 · 선택", input("ms_title", "", 'maxlength="160" placeholder="예: 알파 빌드"'))}${field("마일스톤 마감일", input("ms_due", "", 'type="date"'))}</div>`) + `<p class="error" id="setupError" role="alert" hidden></p><div class="row setup-submit"><button class="primary">설정 완료하고 시작하기</button></div></form>`;
+}
+async function submitSetup(form) {
+  const data = new FormData(form);
+  const error = $("setupError");
+  error.hidden = true;
+  const text = (key) => String(data.get(key) || "").trim();
+  const emails = data.getAll("m_email"), positions = data.getAll("m_position");
+  const input2 = {
+    title: text("title"),
+    brand: text("brand"),
+    owner_name: text("owner_name"),
+    owner_position: text("owner_position"),
+    parts: text("parts").split(/[\n,]/).map((name) => name.trim()).filter(Boolean),
+    members: data.getAll("m_name").map((name, i2) => ({ name: String(name).trim(), email: String(emails[i2] || "").trim(), position: String(positions[i2] || "").trim() })).filter((m) => m.name || m.email),
+    evidence_policy: text("evidence_policy") || "important",
+    members_confirm_decisions: data.get("members_confirm_decisions") === "on",
+    milestone: text("ms_title") || text("ms_due") ? { title: text("ms_title"), due_on: text("ms_due") } : null
+  };
+  const submit = form.querySelector(".setup-submit button");
+  submit.disabled = true;
+  try {
+    await rpc("gs_workspace_setup", { input: input2 });
+    state.screen = "mine";
+    state.filters = {};
+    history.replaceState(null, "", "#mine");
+    await refresh(true);
+    flash("워크스페이스를 만들었어요. 첫 태스크를 등록해 보세요.");
+    $("quickTitle")?.focus();
+  } catch (failure) {
+    error.textContent = failure.message;
+    error.hidden = false;
+    error.scrollIntoView({ block: "nearest" });
+  } finally {
+    submit.disabled = false;
+  }
+}
+var aiOn = () => Boolean(state.data?.settings?.ai_enabled);
+async function aiMeetingTasks(id) {
+  const meeting = lookupRecord(id);
+  if (!meeting || !canEdit(meeting) || saving) return;
+  modal("AI 후속 업무 제안", '<p class="wide meta" role="status">Workers AI가 회의록을 읽고 후속 업무를 찾는 중이에요…</p>');
+  let result;
+  try {
+    result = await rpc("gs_ai_assist", { input: { action: "meeting_tasks", record_id: id } });
+  } catch (error) {
+    if ($("editor").open) modal("AI 제안을 받지 못했어요", `<p class="wide">${esc(error.message)}</p>`);
+    return;
+  }
+  if (!$("editor").open) return;
+  const linked = new Set(meeting.relatedTasks || []);
+  const rows = result.tasks.filter((row) => !linked.has(row.existing_task_id));
+  if (!rows.length) return modal("AI 후속 업무 제안", '<p class="wide">회의록에서 새 실행 항목을 찾지 못했어요. 필요하면 후속 태스크를 직접 만들어 주세요.</p>');
+  const week = monday(recordDate(meeting) || today());
+  modal(
+    "AI 후속 업무 제안",
+    '<p class="meta wide">AI가 회의록에서 찾은 초안이에요. 확인하고 고친 뒤 저장해 주세요. 이미 있는 태스크와 같은 항목은 새로 만들지 않고 연결만 해요.</p>' + rows.map((row, i2) => `<fieldset class="wide ai-suggestion"><legend><label class="inline-check"><input type="checkbox" name="pick" value="${i2}" checked> ${row.existing_task_id ? "기존 태스크에 연결" : "새 태스크로 만들기"}</label></legend>${field("제목", input("title" + i2, row.title, `maxlength="160" ${row.existing_task_id ? "readonly" : ""}`), true)}${row.existing_task_id ? "" : field("담당자", select("person" + i2, state.data.people, row.person, "미지정")) + field("마감일", input("due" + i2, row.due, 'type="date"')) + field("내용", area("note" + i2, row.note, 12e3), true)}</fieldset>`).join("") + `<p class="meta wide">AI 초안 · ${esc(result.model)}</p>`,
+    async (values, form) => {
+      const picks = form.getAll("pick").map(Number);
+      if (!picks.length) throw Error("저장할 항목을 하나 이상 선택해 주세요.");
+      let version = meeting.version, saved = 0;
+      try {
+        for (const i2 of picks) {
+          const row = rows[i2];
+          if (row.existing_task_id) {
+            await rpc("gs_record_link_task", { input: { record_id: meeting.id, version, task_id: row.existing_task_id } });
+            version++;
+          } else {
+            const person = values["person" + i2] || "";
+            await rpc("gs_meeting_task_create", { input: { meeting_id: meeting.id, task: {
+              title: values["title" + i2], note: values["note" + i2], person, part: inferPart(person), due: values["due" + i2] || "",
+              week, status: "미확정", priority: "미지정", milestoneId: "", workType: "개발", category: "개발"
+            } } });
+          }
+          saved++;
+        }
+      } catch (error) {
+        if (saved) await refresh(false, true);
+        throw Error(saved ? `${saved}건을 저장한 뒤 멈췄어요: ${error.message}` : error.message);
+      }
+      return {};
+    },
+    "선택 항목 저장"
+  );
+}
+async function aiWeeklyBrief(control) {
+  if (control.disabled) return;
+  control.disabled = true;
+  flash("Workers AI가 이번 주 기록을 정리하는 중이에요…");
+  try {
+    const draft = await rpc("gs_ai_assist", { input: { action: "weekly_brief", week: state.week } });
+    edit({ kind: "주간 요약", title: draft.title, note: draft.note, week: draft.week });
+    flash("AI 초안을 불러왔어요. 확인하고 고친 뒤 저장해 주세요.");
+  } catch (error) {
+    modal("AI 초안을 만들지 못했어요", `<p class="wide">${esc(error.message)}</p>`);
+  } finally {
+    control.disabled = false;
+  }
+}
 function resetProjectSession() {
   state.project = null;
   state.projectError = "";

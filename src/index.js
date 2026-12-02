@@ -7,6 +7,7 @@ import * as records from './rpc/records.js';
 import * as workspace from './rpc/workspace.js';
 import * as scrum from './rpc/scrum.js';
 import * as finance from './rpc/finance.js';
+import * as ai from './rpc/ai.js';
 
 const RPC = {
   gs_snapshot: workspace.gs_snapshot,
@@ -17,6 +18,9 @@ const RPC = {
   gs_signup_queue: workspace.gs_signup_queue,
   gs_signup_decide: workspace.gs_signup_decide,
   gs_export: workspace.gs_export,
+  gs_workspace_setup: workspace.gs_workspace_setup,
+  gs_record_link_task: records.gs_record_link_task,
+  gs_ai_assist: ai.gs_ai_assist,
   gs_save_record: records.gs_save_record,
   gs_record: records.gs_record,
   gs_archive_record: records.gs_archive_record,

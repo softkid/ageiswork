@@ -1,14 +1,15 @@
-# ageiswork — Gentle Six 협업 워크스페이스 (Cloudflare Workers + D1 + R2)
+# ageiswork — 팀 운영 워크스페이스 (Cloudflare Workers + D1 + R2 + Workers AI)
 
 주간 운영·태스크·회의록·데일리 스크럼·예산/회계(구매 승인·증빙·정산)를 한곳에서 관리하는 팀 협업 플랫폼입니다.
-기존 Gentle Six 프런트엔드를 그대로 사용하고, Supabase 백엔드를 **Cloudflare Workers + D1 + R2**로 옮겼습니다.
+Supabase 백엔드를 **Cloudflare Workers + D1 + R2**로 옮겼고, V2에서 최초 설정 마법사·내 업무·빠른 등록·Workers AI 보조를 추가했습니다. (요구사항: [docs/PRD-v2.md](docs/PRD-v2.md))
 
 | 구성 | 역할 |
 |---|---|
 | **Workers** (`src/`) | 인증(GoTrue 호환), RPC 32종(PostgREST 호환), 영수증 업로드/다운로드, 정적 UI 서빙 |
 | **D1** (`migrations/`) | 계정·팀원·파트·업무 기록·마일스톤·스크럼·회계 데이터 |
 | **R2** (`RECEIPTS`) | 구매 증빙 파일(PNG/JPG/PDF, 파일당 10 MiB, 비공개) |
-| **Static Assets** (`public/`) | 기존 UI (index.html / style.css / app.js) |
+| **Static Assets** (`public/`) | UI (index.html / style.css / app.js) |
+| **Workers AI** (`AI`) | 회의록 → 후속 업무 제안, 주간 요약 초안 (선택) |
 
 프런트엔드의 supabase-js 클라이언트가 같은 오리진의 `/auth/v1/*`, `/rest/v1/rpc/*`, `/storage/v1/*`를 호출하고, Worker가 이를 D1/R2로 처리합니다.
 그래서 UI 번들은 접속 주소 설정 외에는 거의 수정하지 않았습니다(아래 "프런트엔드 변경 사항" 참고).
@@ -22,7 +23,7 @@ npm run db:migrate:local
 npm run dev            # http://127.0.0.1:8787
 ```
 
-처음 가입한 계정이 **소유자(owner)** 가 됩니다. (`OWNER_EMAIL`을 지정하면 그 이메일만 소유자가 될 수 있어요.)
+처음 가입한 계정이 **소유자(owner)** 가 되고, 로그인하면 **워크스페이스 설정 마법사**가 열립니다. 프로젝트·팀 이름, 업무 파트(템플릿: 기본 / 게임 개발 / 제품·서비스), 팀원 초대(이메일을 적으면 가입 시 자동 연결), 근거 정책, 첫 마일스톤을 한 번에 정해요. (`OWNER_EMAIL`을 지정하면 그 이메일만 소유자가 될 수 있어요.)
 
 E2E 테스트(서버 실행 중):
 
@@ -34,16 +35,22 @@ npm run test:e2e
 
 ```bash
 npx wrangler login
-npx wrangler d1 create ageiswork-db          # 출력된 database_id를 wrangler.jsonc에 붙여넣기
-npx wrangler r2 bucket create ageiswork-receipts
+npx wrangler d1 create ageiswork             # 출력된 database_id를 wrangler.jsonc에 붙여넣기
+npx wrangler r2 bucket create ageiswork
 npx wrangler secret put JWT_SECRET           # 32자 이상 랜덤 문자열 (openssl rand -hex 32)
 npm run db:migrate:remote
 npm run deploy
 ```
 
+현재 설정: 사용자 도메인 `ageiswork.hahaogames.com` (`routes`), D1 `ageiswork`, R2 `ageiswork`, Workers AI 바인딩 `AI`.
+
 배포 직후 **바로 본인 계정으로 가입**해 소유자 자리를 차지하세요. 공개 URL이므로 `wrangler.jsonc`의 `OWNER_EMAIL`을 먼저 지정해 두는 것을 권장합니다.
 
 GitHub Actions로 배포하려면 저장소 Secrets에 `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`를 등록하고 Actions 탭에서 **Deploy to Cloudflare**를 수동 실행하세요.
+
+### Workers AI(선택)
+
+`wrangler.jsonc`의 `"ai": { "binding": "AI" }`가 있으면 AI 보조 버튼이 나타납니다. 모델은 `vars.AI_MODEL`로 바꿀 수 있고, 팀원당 시간당 30회로 제한됩니다. AI는 초안만 만들고 저장은 사용자가 확인한 뒤에 합니다. 로컬 `wrangler dev`에서도 AI 바인딩은 원격 Workers AI를 호출하므로 요금이 발생할 수 있어요.
 
 ### 메일(선택)
 
@@ -77,9 +84,11 @@ src/
   rpc/workspace.js  스냅샷, 팀원/파트, 설정, 마일스톤, 가입 승인, 전체 백업
   rpc/scrum.js      데일리 스크럼, 안건/이슈, 운영 설정, 이력
   rpc/finance.js    예산·지급 회차·구매 신청/승인/정산·증빙·구독·회계 권한
-migrations/0001_init.sql
+  rpc/ai.js         Workers AI 보조 (회의 후속 업무 제안, 주간 요약 초안)
+migrations/0001_init.sql, 0002_v2_setup.sql (설정 완료 시점, 근거 정책)
 public/             UI
 tests/e2e.mjs       supabase-js로 전체 흐름 검증
+docs/PRD-v2.md      V2 요구사항
 docs/legacy/        원본 Supabase 스키마 초안과 DB 설계 문서 (참고용)
 ```
 
@@ -87,7 +96,7 @@ docs/legacy/        원본 Supabase 스키마 초안과 DB 설계 문서 (참고
 
 - `app.js`: 접속 주소를 `location.origin`으로 변경(Supabase 프로젝트 URL·키 제거)
 - `app.js`: 예산 배정 설정 화면에 **총 지원 예정액** 입력란 추가(원본에는 입력 UI가 없었음)
-- `app.js`, `style.css`: 번들에 없던 브랜드 이미지 경로를 `brand/g6.png`로 대체
+- V2: 예제 브랜드(프로젝트명·팀명·로고)를 제거하고 팀 이름 모노그램을 사용. 번들의 한글 문자열을 이스케이프 없이 읽을 수 있게 풀었습니다.
 
 `app.js`는 빌드된 번들이므로 원본 소스 저장소가 있다면 같은 변경을 소스에 반영한 뒤 다시 빌드하는 것을 권장합니다.
 

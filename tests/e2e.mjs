@@ -32,6 +32,40 @@ let snap = await rpc(owner, 'gs_snapshot', { week_start: week });
 assert.equal(snap.viewer.role, 'owner');
 step('owner bootstrap + snapshot');
 
+// V2 · first-run setup wizard (PRD F1)
+const carolEmail = `carol-${tag}@example.com`;
+if (!snap.settings.setup_done) {
+  await rejects(rpc(owner, 'gs_workspace_setup', { input: { title: '', brand: 'x', owner_name: 'o', parts: ['a'] } }), '22023');
+  await rejects(rpc(owner, 'gs_workspace_setup', { input: { title: 'P', brand: 'T', owner_name: 'O', parts: ['기획', '기획'] } }), '23505');
+  const setup = await rpc(owner, 'gs_workspace_setup', { input: {
+    title: `프로젝트 ${tag}`, brand: `팀 ${tag}`, owner_name: '오너', owner_position: 'PM',
+    parts: ['기획', '디자인', '개발', 'QA', '운영'],
+    members: [{ name: 'Carol', email: carolEmail, position: '디자이너' }, { name: '', email: '' }],
+    evidence_policy: 'important', members_confirm_decisions: false,
+    milestone: { title: '첫 마일스톤', due_on: week }
+  } });
+  assert.deepEqual([setup.parts, setup.members, setup.milestone], [5, 1, true]);
+  await rejects(rpc(owner, 'gs_workspace_setup', { input: { title: 'P', brand: 'T', owner_name: 'O', parts: ['a'] } }), '55000');
+  snap = await rpc(owner, 'gs_snapshot', { week_start: week });
+  assert.equal(snap.settings.setup_done, true);
+  assert.equal(snap.settings.title, `프로젝트 ${tag}`);
+  assert.equal(snap.settings.evidence_policy, 'important');
+  assert.deepEqual(snap.parts.map((p) => p.name), ['기획', '디자인', '개발', 'QA', '운영']);
+  assert.equal(snap.viewer.name, '오너');
+  const carolSlot = snap.people.find((p) => p.email === carolEmail);
+  assert.ok(carolSlot && carolSlot.active);
+  // Invited e-mail links on sign-up without manual approval
+  const carol = client();
+  const cr = await carol.auth.signUp({ email: carolEmail, password: 'carol-password-123' });
+  assert.ifError(cr.error);
+  const carolSnap = await rpc(carol, 'gs_snapshot', { week_start: week });
+  assert.equal(carolSnap.viewer.id, carolSlot.id);
+  await rejects(rpc(carol, 'gs_workspace_setup', { input: { title: 'P', brand: 'T', owner_name: 'O', parts: ['a'] } }), '42501');
+  step('V2 setup wizard: validation, parts, invites (auto-link), milestone, run-once');
+} else {
+  step('V2 setup wizard skipped (workspace already set up)');
+}
+
 // second user → pending
 const bob = client();
 const bobEmail = `bob-${tag}@example.com`;
@@ -64,8 +98,21 @@ const edited = await rpc(bob, 'gs_save_record', { input: { ...task, status: '완
 assert.equal(edited.version, 2);
 await rejects(rpc(bob, 'gs_save_record', { input: { ...task, status: '지연', version: 1 } }), '40001');
 await rejects(rpc(bob, 'gs_save_record', { input: { kind: '주요 결정', title: '결정', week, status: '확정', evidence: 'x', version: 0 } }), '42501');
-await rejects(rpc(owner, 'gs_save_record', { input: { kind: '태스크', title: '근거 없음', week, status: '완료', version: 0 } }), '22023');
-step('record create/edit/conflict/permission/evidence');
+step('record create/edit/conflict/permission');
+
+// V2 · evidence policy (PRD F5)
+const base = { kind: '태스크', week, status: '완료', version: 0 };
+await rpc(owner, 'gs_save_settings', { input: { title: snap.settings.title, brand: snap.settings.brand, members_confirm_decisions: false, evidence_policy: 'important' } });
+const plainDone = await rpc(owner, 'gs_save_record', { input: { ...base, title: '근거 없는 일반 완료', category: '개발' } });
+assert.equal(plainDone.status, '완료');
+await rejects(rpc(owner, 'gs_save_record', { input: { ...base, title: '근거 없는 검수 완료', category: '검수' } }), '22023');
+await rejects(rpc(owner, 'gs_save_record', { input: { kind: '주요 결정', title: '근거 없는 결정', week, status: '확정', version: 0 } }), '22023');
+await rpc(owner, 'gs_save_settings', { input: { title: snap.settings.title, brand: snap.settings.brand, members_confirm_decisions: false, evidence_policy: 'off' } });
+await rpc(owner, 'gs_save_record', { input: { ...base, title: '정책 off 검수 완료', category: '검수' } });
+await rpc(owner, 'gs_save_settings', { input: { title: snap.settings.title, brand: snap.settings.brand, members_confirm_decisions: false, evidence_policy: 'strict' } });
+await rejects(rpc(owner, 'gs_save_record', { input: { ...base, title: '근거 없음', category: '개발' } }), '22023');
+await rejects(rpc(owner, 'gs_save_settings', { input: { title: 'a', brand: 'b', evidence_policy: 'nope' } }), '22023');
+step('V2 evidence policy: important / off / strict');
 
 const summary = await rpc(owner, 'gs_save_record', { input: { kind: '주간 요약', title: '이번 주 목표', week, status: '미확정', version: 0 } });
 const linked = await rpc(owner, 'gs_link_weekly_task', { input: { summary_id: summary.id, version: summary.version, task: { title: '요약에서 만든 태스크', status: '미확정', priority: '미지정', category: '개발', workType: '개발' } } });
@@ -80,6 +127,34 @@ const follow = await rpc(owner, 'gs_meeting_task_create', { input: { meeting_id:
 assert.equal(follow.source, meeting.id);
 step('meeting + follow-up task');
 
+// V2 · link an existing task instead of creating a duplicate (PRD F4)
+const loose = await rpc(owner, 'gs_save_record', { input: { kind: '태스크', title: '이미 있던 업무', week, status: '진행 중', version: 0 } });
+const linkRes = await rpc(owner, 'gs_record_link_task', { input: { record_id: meeting.id, version: meeting.version, task_id: loose.id } });
+assert.equal(linkRes.source_set, true);
+await rejects(rpc(owner, 'gs_record_link_task', { input: { record_id: meeting.id, version: meeting.version, task_id: task.id } }), '40001');
+const meetingNow = await rpc(owner, 'gs_record', { record_id: meeting.id });
+assert.ok(meetingNow.relatedTasks.includes(loose.id));
+await rejects(rpc(owner, 'gs_record_link_task', { input: { record_id: meeting.id, version: meetingNow.version, task_id: loose.id } }), '23505');
+assert.equal((await rpc(owner, 'gs_record', { record_id: loose.id })).source, meeting.id);
+await rejects(rpc(bob, 'gs_record_link_task', { input: { record_id: meeting.id, version: meetingNow.version, task_id: task.id } }), '42501');
+step('V2 link existing task to meeting (source, conflict, duplicate, permission)');
+
+// V2 · Workers AI assist (PRD F9) — only when explicitly enabled, it calls the real model
+if (process.env.AI_E2E === '1') {
+  const rich = await rpc(owner, 'gs_save_record', { input: { kind: '회의록', title: '스프린트 계획 회의', date: week, week, version: 0, status: '미확정', meeting: {
+    type: 'planning', time: '14:00', agenda: '로그인 화면 개편, 결제 오류 대응',
+    decisions: '로그인 화면은 다음 주까지 시안을 확정한다.', pending: '',
+    followup: `- Bob: 결제 오류 로그 분석 후 원인 공유\n- 로그인 화면 시안 작성\n- ${loose.title} 계속 진행`, attendees: [slot.id], sharedIds: [] } } });
+  const sug = await rpc(owner, 'gs_ai_assist', { input: { action: 'meeting_tasks', record_id: rich.id } });
+  assert.ok(Array.isArray(sug.tasks) && sug.tasks.length >= 1, 'expected AI suggestions');
+  assert.ok(sug.tasks.every((t) => t.title && t.title.length <= 160));
+  console.log('   AI suggestions:', sug.tasks.map((t) => `${t.title}${t.person ? ' @' + t.person.slice(0, 4) : ''}${t.existing_task_id ? ' (기존)' : ''}`).join(' | '));
+  const brief = await rpc(owner, 'gs_ai_assist', { input: { action: 'weekly_brief', week } });
+  assert.ok(brief.note.length > 0);
+  step(`V2 Workers AI assist (${sug.tasks.length} suggestions, brief ${brief.note.length} chars)`);
+}
+await rejects(rpc(owner, 'gs_ai_assist', { input: { action: 'nope' } }), '22023');
+
 const batchId = crypto.randomUUID();
 const created = await rpc(owner, 'gs_task_batch', { input: { action: 'create', request_id: batchId, entries: [{ title: 'B1', note: '', week, status: '미확정' }, { title: 'B2', note: 'n', week: null, status: '미확정' }] } });
 assert.equal(created.length, 2);
@@ -89,8 +164,9 @@ const b1 = project.tasks.find((t) => t.id === created[0]);
 await rpc(owner, 'gs_task_batch', { input: { action: 'update', request_id: crypto.randomUUID(), entries: [{ id: b1.id, version: b1.version, status: '진행 중', person: slot.id }] } });
 step('batch create (idempotent) + update');
 
-const ms = await rpc(owner, 'gs_milestone_save', { input: { round_no: 1, title: '알파', due_on: week, outcome: 'pending', goal: 'g', version: 0 } });
-await rejects(rpc(bob, 'gs_milestone_save', { input: { round_no: 2, title: 'x', due_on: week, version: 0 } }), '42501');
+const nextRound = Math.max(0, ...project.milestones.map((m) => m.round_no)) + 1;
+const ms = await rpc(owner, 'gs_milestone_save', { input: { round_no: nextRound, title: '알파', due_on: week, outcome: 'pending', goal: 'g', version: 0 } });
+await rejects(rpc(bob, 'gs_milestone_save', { input: { round_no: nextRound + 1, title: 'x', due_on: week, version: 0 } }), '42501');
 await rpc(owner, 'gs_save_record', { input: { ...(await rpc(owner, 'gs_record', { record_id: b1.id })), milestoneId: ms.id, history: undefined, version: b1.version + 1 } });
 project = await rpc(owner, 'gs_project_snapshot');
 assert.equal(project.tasks.find((t) => t.id === b1.id).milestoneId, ms.id);

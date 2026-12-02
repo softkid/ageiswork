@@ -18,7 +18,20 @@ const SCRUM_FIELDS = {
 };
 const MEETING_TYPES = ['regular', 'planning', 'technical', 'urgent', 'other'];
 
-export const needsEvidence = (item) => ['확정', '완료'].includes(item.status) && !SOURCE_KINDS.includes(item.kind);
+export const EVIDENCE_POLICIES = ['strict', 'important', 'off'];
+// Task categories whose completion counts as a review / sign-off (PRD F5).
+export const REVIEW_CATEGORIES = ['검수', '기술 검수', 'QA·협업 확인'];
+
+// Whether a confirmed / completed record must carry evidence under the workspace policy.
+export function needsEvidence(item, policy = 'strict') {
+  if (!['확정', '완료'].includes(item.status) || SOURCE_KINDS.includes(item.kind)) return false;
+  if (policy === 'off') return false;
+  if (policy === 'important') {
+    if (item.kind === '주요 결정') return item.status === '확정';
+    return item.kind === TASK && item.status === '완료' && REVIEW_CATEGORIES.includes(item.category);
+  }
+  return true;
+}
 
 export function rowToItem(row) {
   const data = parse(row.data, {});
@@ -66,13 +79,15 @@ export function decorate(items, byId) {
 }
 
 export async function lookups(db) {
-  const [people, parts, milestones, shared] = await Promise.all([
+  const [people, parts, milestones, shared, ws] = await Promise.all([
     all(db, 'SELECT id, auth_user_id, access_role, active FROM members'),
     all(db, 'SELECT id FROM parts'),
     all(db, 'SELECT id FROM milestones'),
-    all(db, 'SELECT id FROM scrum_shared')
+    all(db, 'SELECT id FROM scrum_shared'),
+    first(db, 'SELECT evidence_policy FROM workspace WHERE id = ?', 'main')
   ]);
   return {
+    evidencePolicy: ws?.evidence_policy || 'strict',
     people: new Set(people.map((p) => p.id)),
     parts: new Set(parts.map((p) => p.id)),
     milestones: new Set(milestones.map((m) => m.id)),
@@ -134,7 +149,9 @@ export function cleanRecord(ctx, input, prior, refs) {
   }
   if (prior?.linkedTaskId) body.linkedTaskId = prior.linkedTaskId;
   if (prior?.sourceSummaryId) body.sourceSummaryId = prior.sourceSummaryId;
-  if (needsEvidence({ kind, status }) && !body.source && !body.link && !body.evidence) fail('확정 또는 완료의 근거를 기록해 주세요.', '22023');
+  if (needsEvidence({ kind, status, category: body.category }, look.evidencePolicy) && !body.source && !body.link && !body.evidence) {
+    fail('확정 또는 완료의 근거를 기록해 주세요.', '22023');
+  }
   return { kind, week, body };
 }
 
@@ -286,6 +303,38 @@ export async function gs_meeting_task_create(ctx, { input = {} }) {
   }, refs);
   await commit(ctx, statements);
   return item;
+}
+
+// Link an existing task to a record (meeting, summary, issue …) instead of creating a
+// duplicate task (PRD F4). The task gets the record as its source when it has none.
+export async function gs_record_link_task(ctx, { input = {} }) {
+  const refs = await refsFor(ctx);
+  const record = refs.records.find((r) => r.id === input.record_id && !r.deletedAt);
+  if (!record || record.kind === TASK) notFound('연결할 기록을 찾을 수 없어요.');
+  if (!canEdit(ctx, record)) denied('이 기록을 수정할 권한이 없어요.');
+  if (Number(input.version) !== record.version) conflict();
+  const task = refs.records.find((r) => r.id === input.task_id && r.kind === TASK && !r.deletedAt);
+  if (!task) notFound('연결할 태스크를 찾을 수 없어요.');
+  const related = record.relatedTasks || [];
+  if (related.includes(task.id)) fail('이미 연결된 태스크예요.', '23505');
+  const now = nowIso();
+  const statements = [
+    guard(ctx.db, 'records', record.id, record.version),
+    stmt(ctx.db, 'UPDATE records SET data = ?, version = version + 1, updated_by = ?, updated_at = ? WHERE id = ? AND version = ?',
+      JSON.stringify({ ...bodyOf(record), relatedTasks: [...related, task.id] }), ctx.me, now, record.id, record.version),
+    historyStmt(ctx.db, record.id, 'link', ctx.me, bodyOf(record))
+  ];
+  const adoptSource = !task.source && canEdit(ctx, task);
+  if (adoptSource) {
+    statements.push(
+      guard(ctx.db, 'records', task.id, task.version),
+      stmt(ctx.db, 'UPDATE records SET data = ?, version = version + 1, updated_by = ?, updated_at = ? WHERE id = ? AND version = ?',
+        JSON.stringify({ ...bodyOf(task), source: record.id }), ctx.me, now, task.id, task.version),
+      historyStmt(ctx.db, task.id, 'link', ctx.me, bodyOf(task))
+    );
+  }
+  await commit(ctx, statements);
+  return { record_id: record.id, task_id: task.id, source_set: adoptSource };
 }
 
 export async function gs_task_batch(ctx, { input = {} }) {

@@ -4,7 +4,8 @@ import {
   fail, denied, conflict, notFound, guard, guardNew, commit
 } from '../lib.js';
 import { memberJson, requireManager } from '../context.js';
-import { loadRecords, decorate, TASK, SOURCE_KINDS } from './records.js';
+import { aiEnabled } from './ai.js';
+import { loadRecords, decorate, TASK, SOURCE_KINDS, EVIDENCE_POLICIES } from './records.js';
 
 async function settingsRow(db) {
   return first(db, 'SELECT * FROM workspace WHERE id = ?', 'main');
@@ -26,7 +27,10 @@ export async function gs_snapshot(ctx, { week_start }) {
   const items = decorate(live.filter((r) => r.week === week || r.week === prev), byId);
   return {
     viewer: { id: ctx.me, name: ctx.member.name, role: ctx.role, manager: ctx.manager },
-    settings: { title: ws.title, brand: ws.brand, members_confirm_decisions: Boolean(ws.members_confirm_decisions), version: ws.version },
+    settings: {
+      title: ws.title, brand: ws.brand, members_confirm_decisions: Boolean(ws.members_confirm_decisions),
+      evidence_policy: ws.evidence_policy || 'strict', setup_done: Boolean(ws.setup_at), ai_enabled: aiEnabled(ctx.env), version: ws.version
+    },
     people: people.map((p) => {
       const j = memberJson(p);
       if (!ctx.manager && p.id !== ctx.me) j.email = '';
@@ -153,10 +157,109 @@ export async function gs_save_directory(ctx, { input = {} }) {
 
 export async function gs_save_settings(ctx, { input = {} }) {
   requireManager(ctx);
-  await commit(ctx.db, [stmt(ctx.db, 'UPDATE workspace SET title = ?, brand = ?, members_confirm_decisions = ?, version = version + 1, updated_at = ? WHERE id = ?',
+  const ws = await settingsRow(ctx.db);
+  const policy = input.evidence_policy == null || input.evidence_policy === ''
+    ? ws.evidence_policy
+    : oneOf(input.evidence_policy, EVIDENCE_POLICIES, '근거 정책');
+  await commit(ctx.db, [stmt(ctx.db, 'UPDATE workspace SET title = ?, brand = ?, members_confirm_decisions = ?, evidence_policy = ?, version = version + 1, updated_at = ? WHERE id = ?',
     text(input.title, 80, { required: true, label: '프로젝트 이름' }), text(input.brand, 60, { required: true, label: '팀 이름' }),
-    bool(input.members_confirm_decisions) ? 1 : 0, nowIso(), 'main')]);
+    bool(input.members_confirm_decisions) ? 1 : 0, policy, nowIso(), 'main')]);
   return {};
+}
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// First-run setup wizard (PRD F1): owner only, once, before the workspace is used.
+// Applies project / team names, the owner profile, parts, invited member slots, rules and an
+// optional first milestone in one transaction.
+export async function gs_workspace_setup(ctx, { input = {} }) {
+  if (!ctx.owner) denied('소유자만 워크스페이스를 설정할 수 있어요.');
+  const ws = await settingsRow(ctx.db);
+  if (ws.setup_at) fail('이미 설정을 마친 워크스페이스예요. 팀·파트 설정에서 변경해 주세요.', '55000');
+
+  const title = text(input.title, 80, { required: true, label: '프로젝트 이름' });
+  const brand = text(input.brand, 60, { required: true, label: '팀 이름' });
+  const ownerName = text(input.owner_name, 80, { required: true, label: '내 이름' });
+  const ownerPosition = text(input.owner_position, 100, { label: '내 직책' });
+  const policy = oneOf(input.evidence_policy || 'important', EVIDENCE_POLICIES, '근거 정책');
+
+  const partNames = (Array.isArray(input.parts) ? input.parts : []).map((p) => text(p, 40, { label: '파트 이름' })).filter(Boolean);
+  if (!partNames.length || partNames.length > 20) fail('업무 파트를 1~20개 입력해 주세요.', '22023');
+  if (new Set(partNames).size !== partNames.length) fail('같은 이름의 파트가 있어요.', '23505');
+
+  const rawMembers = Array.isArray(input.members) ? input.members : [];
+  if (rawMembers.length > 30) fail('팀원은 한 번에 30명까지 초대할 수 있어요.', '22023');
+  const ownerEmail = (ctx.member.email || '').toLowerCase();
+  const seen = new Set([ownerEmail]);
+  const members = rawMembers.map((m, i) => {
+    const name = text(m?.name, 80, { label: `${i + 1}번째 팀원 이름` });
+    const email = text(m?.email, 254, { label: `${i + 1}번째 팀원 이메일` }).toLowerCase();
+    const position = text(m?.position, 100, { label: `${i + 1}번째 팀원 직책` });
+    if (!name && !email) return null;
+    if (!name) fail(`${i + 1}번째 팀원의 이름을 입력해 주세요.`, '22023');
+    if (email && !EMAIL_RE.test(email)) fail(`${name}의 이메일 주소를 확인해 주세요.`, '22023');
+    if (email && seen.has(email)) fail(`${email} 이메일이 중복됐어요.`, '23505');
+    if (email) seen.add(email);
+    return { name, email: email || null, position };
+  }).filter(Boolean);
+  if (members.length) {
+    const existing = await all(ctx.db, 'SELECT email FROM members WHERE email IS NOT NULL');
+    const taken = new Set(existing.map((r) => r.email.toLowerCase()));
+    const dup = members.find((m) => m.email && taken.has(m.email));
+    if (dup) fail(`${dup.email} 이메일의 팀원이 이미 있어요.`, '23505');
+  }
+
+  let milestone = null;
+  const ms = input.milestone || {};
+  if (ms.title || ms.due_on) {
+    milestone = {
+      title: text(ms.title, 160, { required: true, label: '마일스톤 제목' }),
+      due_on: optDate(ms.due_on, '마일스톤 마감일') || fail('마일스톤 마감일을 입력해 주세요.', '22007')
+    };
+  }
+
+  const now = nowIso();
+  const db = ctx.db;
+  const oldParts = await all(db, 'SELECT id, name FROM parts');
+  const usedRows = await all(db, `SELECT json_extract(data, '$.part') AS part FROM records
+    UNION SELECT json_extract(data, '$.part_id') FROM finance_purchases`);
+  const used = new Set(usedRows.map((r) => r.part).filter(Boolean));
+  const byName = new Map(oldParts.map((p) => [p.name, p]));
+  const statements = [
+    // Guard: setup runs once even if two requests race.
+    stmt(db, "SELECT CASE WHEN EXISTS (SELECT 1 FROM workspace WHERE id = 'main' AND setup_at IS NULL) THEN 1 ELSE json('version_conflict') END")
+  ];
+  for (const p of oldParts) {
+    if (partNames.includes(p.name)) continue;
+    statements.push(used.has(p.id)
+      ? stmt(db, 'UPDATE parts SET active = 0, name = ?, version = version + 1, updated_at = ? WHERE id = ?', `${p.name} (이전)`.slice(0, 80), now, p.id)
+      : stmt(db, 'DELETE FROM parts WHERE id = ?', p.id));
+  }
+  partNames.forEach((name, order) => {
+    const prior = byName.get(name);
+    statements.push(prior
+      ? stmt(db, 'UPDATE parts SET active = 1, sort_order = ?, version = version + 1, updated_at = ? WHERE id = ?', order, now, prior.id)
+      : stmt(db, 'INSERT INTO parts (id, name, sort_order, created_at, updated_at) VALUES (?,?,?,?,?)', uuid(), name, order, now, now));
+  });
+  statements.push(stmt(db, 'UPDATE members SET name = ?, position = ?, version = version + 1, updated_at = ? WHERE id = ?', ownerName, ownerPosition, now, ctx.me));
+  for (const m of members) {
+    // A slot with an e-mail is active, so signing up with that address links automatically.
+    statements.push(stmt(db, `INSERT INTO members (id, email, name, position, access_role, active, created_at, updated_at)
+      VALUES (?,?,?,?, 'member', ?, ?, ?)`, uuid(), m.email, m.name, m.position, m.email ? 1 : 0, now, now));
+  }
+  if (milestone) {
+    const id = uuid();
+    const round = await first(db, 'SELECT COALESCE(MAX(round_no), 0) + 1 AS n FROM milestones');
+    const after = { round_no: round.n, title: milestone.title, due_on: milestone.due_on, completed_on: null, outcome: 'pending', goal: '' };
+    statements.push(
+      stmt(db, 'INSERT INTO milestones (id, round_no, title, due_on, goal, created_at, updated_at) VALUES (?,?,?,?,?,?,?)', id, round.n, milestone.title, milestone.due_on, '', now, now),
+      stmt(db, 'INSERT INTO milestone_history (milestone_id, actor, happened_at, before, after) VALUES (?,?,?,?,?)', id, ctx.me, now, null, JSON.stringify(after))
+    );
+  }
+  statements.push(stmt(db, `UPDATE workspace SET title = ?, brand = ?, members_confirm_decisions = ?, evidence_policy = ?, setup_at = ?,
+    version = version + 1, updated_at = ? WHERE id = 'main'`, title, brand, bool(input.members_confirm_decisions) ? 1 : 0, policy, now, now));
+  await commit(db, statements);
+  return { title, brand, parts: partNames.length, members: members.length, milestone: Boolean(milestone) };
 }
 
 export async function gs_signup_queue(ctx) {
@@ -214,7 +317,7 @@ export async function gs_export(ctx) {
   const unpack = (rows, key) => rows.map((r) => ({ ...r, [key]: parse(r[key]) }));
   return {
     exported_at: nowIso(),
-    format: 'gentle-six-d1/1',
+    format: 'ageiswork-d1/2',
     workspace: workspace[0],
     members: members.map(memberJson),
     parts,
