@@ -26,7 +26,7 @@ export async function gs_snapshot(ctx, { week_start }) {
   const live = records.filter((r) => !r.deletedAt);
   const items = decorate(live.filter((r) => r.week === week || r.week === prev), byId);
   return {
-    viewer: { id: ctx.me, name: ctx.member.name, role: ctx.role, manager: ctx.manager },
+    viewer: { id: ctx.me, name: ctx.member.name, role: ctx.role, manager: ctx.manager, lead_parts: ctx.leadParts || [] },
     settings: {
       title: ws.title, brand: ws.brand, members_confirm_decisions: Boolean(ws.members_confirm_decisions),
       evidence_policy: ws.evidence_policy || 'strict', setup_done: Boolean(ws.setup_at), ai_enabled: aiEnabled(ctx.env), version: ws.version
@@ -136,6 +136,8 @@ export async function gs_save_directory(ctx, { input = {} }) {
   const active = isOwnerRow ? 1 : bool(input.active) ? 1 : 0;
   if (prior?.id === ctx.me && !active) fail('자기 자신을 비활성화할 수 없어요.', '22023');
   const list = (v) => JSON.stringify((Array.isArray(v) ? v : []).map((x) => text(x, 60)).filter(Boolean).slice(0, 20));
+  const partIds = new Set((await all(ctx.db, 'SELECT id FROM parts')).map((p) => p.id));
+  const leadParts = JSON.stringify([...new Set((Array.isArray(input.lead_parts) ? input.lead_parts : []).filter((id) => partIds.has(id)))]);
   const row = {
     name: text(input.name, 80, { required: true, label: '이름' }),
     email: email || null,
@@ -145,13 +147,13 @@ export async function gs_save_directory(ctx, { input = {} }) {
   };
   if (prior) {
     await commit(ctx.db, [guard(ctx.db, 'members', prior.id, prior.version),
-      stmt(ctx.db, `UPDATE members SET name=?, email=?, position=?, operations=?, development=?, access_role=?, active=?, version = version + 1, updated_at=? WHERE id=?`,
-        row.name, row.email, row.position, row.operations, row.development, access_role, active, now, prior.id)]);
+      stmt(ctx.db, `UPDATE members SET name=?, email=?, position=?, operations=?, development=?, access_role=?, active=?, lead_parts=?, version = version + 1, updated_at=? WHERE id=?`,
+        row.name, row.email, row.position, row.operations, row.development, access_role, active, input.lead_parts === undefined ? prior.lead_parts : leadParts, now, prior.id)]);
     return { id: prior.id };
   }
   const id = uuid();
-  await commit(ctx.db, [stmt(ctx.db, `INSERT INTO members (id, email, name, position, operations, development, access_role, active, created_at, updated_at)
-    VALUES (?,?,?,?,?,?,?,?,?,?)`, id, row.email, row.name, row.position, row.operations, row.development, access_role, active, now, now)]);
+  await commit(ctx.db, [stmt(ctx.db, `INSERT INTO members (id, email, name, position, operations, development, access_role, active, lead_parts, created_at, updated_at)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?)`, id, row.email, row.name, row.position, row.operations, row.development, access_role, active, leadParts, now, now)]);
   return { id };
 }
 

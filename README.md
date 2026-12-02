@@ -109,6 +109,7 @@ npm run check:build    # public/app.js가 소스와 일치하는지 확인 (CI�
 2. 관리자가 **팀·파트 설정 → 팀원 추가**로 비활성 팀원 자리를 만들고, **가입 승인**에서 계정을 그 자리에 연결
    - 또는 팀원 자리에 가입 이메일을 미리 입력하고 "계정 활성화"를 켜 두면 가입 시 자동 연결
 3. 권한: 소유자 / 공동 관리자 / 팀원, 회계 담당자는 별도 지정(회계 권한)
+4. 리드(V2.5): 팀·파트 설정에서 팀원에게 리드 파트를 지정하면, 그 파트의 업무를 수정하고 주요 결정을 확정할 수 있어요. 결정·태스크에는 최종 책임자(DRI)를 둘 수 있어요.
 
 ## 주요 설계
 
@@ -131,7 +132,7 @@ src/
   rpc/finance.js    예산·지급 회차·구매 신청/승인/정산·증빙·구독·회계 권한
   rpc/suggestions.js  AI 제안함 (규칙·AI 제안 생성, 적용 엔진)
   rpc/ai.js         AI 보조 (KRAFTON Raon → Workers AI 대비: 회의 후속 업무 제안, 주간 요약 초안)
-migrations/0001_init.sql, 0002_v2_setup.sql (설정·근거 정책), 0003_google_login.sql (Google 계정 연결), 0004_ai_suggestions.sql (AI 제안함)
+migrations/0001_init.sql, 0002_v2_setup.sql (설정·근거 정책), 0003_google_login.sql (Google 계정 연결), 0004_ai_suggestions.sql (AI 제안함), 0005_leads.sql (파트 리드)
 web/src/            UI 소스 (빌드: npm run build)
 scripts/build-web.mjs  web/src → public/app.js 빌드·검사
 public/             정적 자산 (app.js는 빌드 결과물)

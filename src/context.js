@@ -9,6 +9,7 @@ export const memberJson = (m) => m && ({
   active: Boolean(m.active),
   operations: parse(m.operations, []),
   development: parse(m.development, []),
+  lead_parts: parse(m.lead_parts, []),
   version: m.version
 });
 
@@ -29,7 +30,8 @@ export async function loadContext(env, user) {
   }
   if (!member || !member.active) denied('팀 관리자의 승인이 필요해요.');
   const manager = member.access_role === 'owner' || member.access_role === 'admin';
-  return { env, db, user, member, me: member.id, role: member.access_role, manager, owner: member.access_role === 'owner' };
+  const leadParts = parse(member.lead_parts, []);
+  return { env, db, user, member, me: member.id, role: member.access_role, manager, owner: member.access_role === 'owner', leadParts, lead: leadParts.length > 0 };
 }
 
 export const requireManager = (ctx) => { if (!ctx.manager) denied('관리자만 처리할 수 있어요.'); };

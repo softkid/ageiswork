@@ -8,19 +8,22 @@ var dateLabel = (value) => value?.replaceAll("-", ".");
 var range = (week) => `${dateLabel(week)} \u2013 ${dateLabel(shift(week, 6)).slice(5)}`;
 var find = (items, id) => items.find((item) => id === item.id);
 var groupName = (items, id, fallback = "미지정") => find(items, id)?.name || fallback;
+// Admin mode menu, six groups (docs/PRD-v3.md F4).
 var screens = [
-  ["home", "홈 \xB7 내 업무", "주간 운영"],
-  ["summary", "주간 현황"],
-  ["parts", "파트별 보드"],
+  ["pulse", "펄스 대시보드", "01 / PULSE"],
+  ["home", "홈 \xB7 내 업무"],
+  ["parts", "파트별 보드", "02 / BOARDS"],
   ["people", "팀원별 업무"],
   ["issues", "미해결 이슈"],
   ["collab", "협업 확인"],
+  ["approvals", "결정 승인함", "03 / APPROVALS"],
+  ["summary", "주간 현황", "04 / GOALS \xB7 WEEK"],
   ["priorities", priorityKind],
   ["compare", "지난주 비교"],
-  ["finance", "예산\xB7회계 관리", "회계"],
-  ["daily", "데일리 스크럼", "기록 및 설정"],
+  ["daily", "데일리 스크럼", "05 / RECORDS"],
   ["sources", "회의록"],
   ["archive", "보관함"],
+  ["finance", "예산\xB7회계 관리", "06 / ADMIN"],
   ["settings", "팀\xB7파트 설정"],
   ["news", "업데이트 소식"]
 ];
@@ -121,7 +124,10 @@ var typeOf = taskType;
 var lookupRecord = (id) => find(state.data.items, id) || find(state.project?.tasks || [], id) || find(state.project?.records || [], id);
 var unclosed = (item) => !["확정", "완료", "취소"].includes(item.status);
 var assigned = (item, id) => item.person === id || item.coowners?.includes(id);
-var canEdit = (item) => isManager() || item.createdBy === state.data.viewer.id || item.kind === task && assigned(item, state.data.viewer.id);
+// Part leads (V3 F5) can edit records in the parts they lead.
+var leadParts = () => state.data?.viewer?.lead_parts || [];
+var leadsPart = (part) => Boolean(part) && leadParts().includes(part);
+var canEdit = (item) => isManager() || item.createdBy === state.data.viewer.id || item.kind === task && assigned(item, state.data.viewer.id) || leadsPart(item.part);
 var roleName = { owner: "소유자", admin: "공동 관리자", member: "팀원" };
 var scrum = {
   "오전 스크럼": { goal: "금일 작업 목표", planned: "예정 업무", schedule: "예상 일정", coordination: "협업 및 확인 필요 사항" },
@@ -247,6 +253,7 @@ function itemCard(item, readOnly = false) {
   const { parts, people, refs, taskRefs } = state.data;
   const ref = find(refs, item.source);
   const summary2 = [groupName(parts, item.part, "파트 미지정"), groupName(people, item.person, "담당 미지정")];
+  if (item.dri && item.dri !== item.person) summary2.push("DRI " + nameOf(item.dri));
   if (item.coowners?.length) summary2.push("공동 담당 " + item.coowners.map(nameOf).join(", "));
   for (const [label, key] of [["시작", "start"], ["기한", "due"], ["기록", "date"]]) if (item[key]) summary2.push(label + " " + dateLabel(item[key]));
   const link = /^https?:\/\//i.test(item.link || "") ? `<a href="${esc(item.link)}" target="_blank" rel="noopener noreferrer">자료 링크</a>` : "";
@@ -401,7 +408,7 @@ function compare(current, previous) {
 function directory() {
   const manage = (kind, title, label) => panel(title, state.data[kind].map((entry) => {
     const team = kind === "people";
-    const detail = team ? [entry.position, entry.operations?.length ? "운영 \xB7 " + entry.operations.join(", ") : "", entry.development?.length ? "개발 \xB7 " + entry.development.join(", ") : "", entry.email || (isManager() ? "이메일 미등록" : ""), roleName[entry.access_role], entry.active ? "활성" : "미활성"].filter(Boolean).join(" / ") : "";
+    const detail = team ? [entry.position, entry.operations?.length ? "운영 \xB7 " + entry.operations.join(", ") : "", entry.development?.length ? "개발 \xB7 " + entry.development.join(", ") : "", entry.email || (isManager() ? "이메일 미등록" : ""), roleName[entry.access_role], entry.lead_parts?.length ? "리드 \xB7 " + entry.lead_parts.map((id) => groupName(state.data.parts, id)).join(", ") : "", entry.active ? "활성" : "미활성"].filter(Boolean).join(" / ") : "";
     const allowed = isManager() && (!team || state.data.viewer.role === "owner" || entry.access_role === "member");
     return `<div class="item row"><strong>${esc(entry.name)}</strong><span class="meta">${esc(detail)}</span><span class="flex"></span>${allowed ? button("수정", `data-directory="${kind}" data-id="${esc(entry.id)}" aria-label="${esc(entry.name)} 수정"`, "small ghost") : ""}</div>`;
   }).join("") || empty("등록된 항목이 없어요."), isManager() ? button(`\uFF0B ${label} 추가`, `data-directory="${kind}"`) : "");
@@ -475,6 +482,9 @@ function render() {
   }
   renderReleaseBar();
   const views = {
+    pulse: pulseView,
+    approvals: approvalsView,
+    team: teamView,
     home: homeView,
     add: addView,
     inbox: inboxView,
@@ -519,7 +529,7 @@ function modal(title, fields, action, submitLabel = "저장") {
 var check = (key, active, disabled = false) => `<input type="checkbox" name="${key}" ${active ? "checked" : ""} ${disabled ? "disabled" : ""}>`;
 var multiple = (key, entries, values = []) => `<select name="${key}" multiple>${entries.map((x2) => `<option value="${esc(x2.id)}" ${values.includes(x2.id) ? "selected" : ""}>${esc(x2.name)}</option>`).join("")}</select>`;
 var area = (key, value, max = 2e3) => `<textarea name="${key}" maxlength="${max}">${esc(value)}</textarea>`;
-var multiKeys = ["coowners", "collabPeople", "collabParts", "relatedTasks"];
+var multiKeys = ["coowners", "collabPeople", "collabParts", "relatedTasks", "lead_parts"];
 var listNames = (value) => (value || "").split(/[,\n]/).map((x2) => x2.trim()).filter(Boolean);
 function edit(item = {}, mode = "new", origin) {
   const boardPart = state.screen === "parts" ? state.filters.group : state.screen === "people" ? state.filters.cross : "";
@@ -572,6 +582,7 @@ function edit(item = {}, mode = "new", origin) {
       ${field("담당 파트", select("part", state.data.parts, x2.part, "미지정"))}
       ${field("업무 유형", select("workType", ["개발", "운영"], x2.workType))}
       ${field("시작일", input("start", x2.start, 'type="date"'))}
+      ${field("최종 책임자 (DRI)", select("dri", state.data.people, x2.dri, "담당 팀원과 같음"))}
       ${field("우선순위", select("priority", priorities, x2.priority))}
       ${field("업무 분류", select("category", categories, x2.category))}
       ${field("기록일", input("date", x2.date, 'type="date"'))}
@@ -679,7 +690,7 @@ function editDirectory(kind, id) {
   const accessEditable = state.data.viewer.role === "owner" && !owner;
   modal(
     (person ? "팀원" : "파트") + (entry ? " 수정" : " 추가"),
-    field("이름 또는 활동명", input("name", entry?.name, 'required maxlength="80"'), true) + (person ? field("계정 이메일", input("email", entry?.email, `type="email" maxlength="254" ${owner ? "readonly" : ""}`), true) + field("팀 내 직책", input("position", entry?.position, 'maxlength="100"')) + field("계정 활성화", check("active", entry?.active, owner)) + field("팀 운영 역할", area("operations", entry?.operations?.join(", ")), true) + field("개발 담당 파트", area("development", entry?.development?.join(", ")), true) + (accessEditable ? field("사이트 권한", select("access_role", [{ id: "member", name: "일반 팀원" }, { id: "admin", name: "공동 관리자" }], entry?.access_role || "member")) : "") + '<p class="meta wide">역할을 여러 개 지정하려면 쉼표나 줄바꿈으로 구분해 주세요. 이메일은 팀원이 인증한 주소와 일치해야 해요.</p>' : ""),
+    field("이름 또는 활동명", input("name", entry?.name, 'required maxlength="80"'), true) + (person ? field("계정 이메일", input("email", entry?.email, `type="email" maxlength="254" ${owner ? "readonly" : ""}`), true) + field("팀 내 직책", input("position", entry?.position, 'maxlength="100"')) + field("계정 활성화", check("active", entry?.active, owner)) + field("팀 운영 역할", area("operations", entry?.operations?.join(", ")), true) + field("개발 담당 파트", area("development", entry?.development?.join(", ")), true) + (isManager() && entry?.access_role !== "owner" ? field("리드 파트 \xB7 이 파트의 업무 수정·결정 확정", multiple("lead_parts", state.data.parts, entry?.lead_parts || []), true) : "") + (accessEditable ? field("사이트 권한", select("access_role", [{ id: "member", name: "일반 팀원" }, { id: "admin", name: "공동 관리자" }], entry?.access_role || "member")) : "") + '<p class="meta wide">역할을 여러 개 지정하려면 쉼표나 줄바꿈으로 구분해 주세요. 이메일은 팀원이 인증한 주소와 일치해야 해요.</p>' : ""),
     (values) => api("/api/directory", {
       ...values,
       kind,
@@ -689,7 +700,8 @@ function editDirectory(kind, id) {
         operations: listNames(values.operations),
         development: listNames(values.development),
         active: owner || values.active === "on",
-        access_role: owner ? "owner" : values.access_role || "member"
+        access_role: owner ? "owner" : values.access_role || "member",
+        lead_parts: isManager() && !owner ? values.lead_parts || [] : void 0
       } : {}
     })
   );
