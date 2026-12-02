@@ -48,9 +48,27 @@ npm run deploy
 
 GitHub Actions로 배포하려면 저장소 Secrets에 `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`를 등록하고 Actions 탭에서 **Deploy to Cloudflare**를 수동 실행하세요.
 
-### Workers AI(선택)
+### Google 로그인
 
-`wrangler.jsonc`의 `"ai": { "binding": "AI" }`가 있으면 AI 보조 버튼이 나타납니다. 모델은 `vars.AI_MODEL`로 바꿀 수 있고, 팀원당 시간당 30회로 제한됩니다. AI는 초안만 만들고 저장은 사용자가 확인한 뒤에 합니다. 로컬 `wrangler dev`에서도 AI 바인딩은 원격 Workers AI를 호출하므로 요금이 발생할 수 있어요.
+로그인 화면의 **Google로 계속하기**로 가입·로그인합니다. 이메일·비밀번호 로그인은 "이메일로 로그인" 아래에 그대로 남아 있습니다.
+
+1. [Google Cloud Console](https://console.cloud.google.com/apis/credentials)에서 **OAuth 클라이언트 ID**(웹 애플리케이션)를 만듭니다.
+2. **승인된 리디렉션 URI**를 추가합니다.
+   - `https://ageiswork.hahaogames.com/auth/v1/callback`
+   - (로컬) `http://127.0.0.1:8787/auth/v1/callback` — 로컬에서는 `.dev.vars`에 `PUBLIC_URL=http://127.0.0.1:8787`도 넣어 주세요(`wrangler dev`가 요청 호스트를 운영 도메인으로 바꾸기 때문).
+3. Worker에 `GOOGLE_CLIENT_ID`와 `GOOGLE_CLIENT_SECRET`을 등록합니다. 시크릿 등록 또는 대시보드 → 변수에서 **암호화** 유형을 쓰세요.
+
+- Google에서 인증한 이메일로 계정을 찾고, 없으면 새로 만듭니다. `OWNER_EMAIL`과 같은 이메일이면 소유자가 되고, 팀원 초대 이메일이면 팀에 자동으로 연결됩니다.
+- 상태값(state)은 HMAC으로 서명하고 쿠키의 nonce와 대조합니다. ID 토큰은 aud·iss·exp·nonce·email_verified를 검사합니다.
+- 두 값이 없으면 Google 버튼이 나타나지 않고 이메일 로그인만 보입니다.
+
+### AI 보조: KRAFTON Raon + Workers AI(선택)
+
+- **KRAFTON Raon**: [Raon 콘솔](https://raon-console.krafton.ai/api-keys)에서 API 키를 만들어 `RAON_API_KEY` 시크릿으로 등록하면 Raon(`raon-1-mini`, OpenAI 호환 `https://raon-api.krafton.ai/v1`)을 먼저 사용합니다. 현재 Raon API는 한시적 무료이고 사용자별 한도가 있습니다.
+- **Workers AI**: `"ai": { "binding": "AI" }`. Raon 키가 없거나 Raon이 실패·한도 초과일 때 자동으로 이어서 처리합니다.
+- `vars.AI_PROVIDER`: `auto`(기본) / `raon` / `workers`. 모델은 `RAON_MODEL`, `AI_MODEL`로 바꿀 수 있습니다.
+
+AI 보조 버튼은 둘 중 하나라도 연결되어 있으면 나타나고, 팀원당 시간당 30회로 제한됩니다. AI는 초안만 만들고 저장은 사용자가 확인한 뒤에 합니다. 로컬 `wrangler dev`에서도 AI 바인딩은 원격 Workers AI를 호출하므로 요금이 발생할 수 있어요.
 
 ### 메일(선택)
 
@@ -90,14 +108,14 @@ GitHub Actions로 배포하려면 저장소 Secrets에 `CLOUDFLARE_API_TOKEN`, `
 ```
 src/
   index.js          라우터 (auth / rpc / storage / assets) + 보안 헤더
-  auth.js           /auth/v1 (signup, token, user, recover, verify, logout)
+  auth.js           /auth/v1 (Google authorize·callback, signup, token, user, recover, verify, logout)
   context.js        로그인 사용자 → 팀원/권한 해석
   rpc/records.js    업무 기록, 이력, 요약→태스크 연결, 회의록 후속 태스크, 일괄 등록/수정
   rpc/workspace.js  스냅샷, 팀원/파트, 설정, 마일스톤, 가입 승인, 전체 백업
   rpc/scrum.js      데일리 스크럼, 안건/이슈, 운영 설정, 이력
   rpc/finance.js    예산·지급 회차·구매 신청/승인/정산·증빙·구독·회계 권한
-  rpc/ai.js         Workers AI 보조 (회의 후속 업무 제안, 주간 요약 초안)
-migrations/0001_init.sql, 0002_v2_setup.sql (설정 완료 시점, 근거 정책)
+  rpc/ai.js         AI 보조 (KRAFTON Raon → Workers AI 대비: 회의 후속 업무 제안, 주간 요약 초안)
+migrations/0001_init.sql, 0002_v2_setup.sql (설정·근거 정책), 0003_google_login.sql (Google 계정 연결)
 public/             UI
 tests/e2e.mjs       supabase-js로 전체 흐름 검증
 tests/release-check.mjs  버전·변경 이력·APP_VERSION 일치 검사

@@ -45,10 +45,15 @@
   "vars": {
     // Optional: sender for confirmation / reset mail (requires RESEND_API_KEY secret)
     "MAIL_FROM": "",
-    // Workers AI text model used by the AI assist RPC
+    // AI assist provider: "auto" (KRAFTON Raon when RAON_API_KEY is set, Workers AI fallback) | "raon" | "workers"
+    "AI_PROVIDER": "auto",
+    // KRAFTON Raon hosted model (https://raon.krafton.ai/en/docs/models)
+    "RAON_MODEL": "raon-1-mini",
+    // Workers AI text model (fallback)
     "AI_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
   }
   // Secrets (wrangler secret put …): JWT_SECRET (required, 32+ chars), RESEND_API_KEY (optional),
+  // GOOGLE_CLIENT_ID + GOOGLE_CLIENT_SECRET (Google sign-in), RAON_API_KEY (KRAFTON Raon AI),
   // OWNER_EMAIL (recommended: only this e-mail may claim the owner seat on first sign-up).
   // Set it as a secret or a dashboard variable (kept by keep_vars) so the address is not committed.
 }

@@ -25,6 +25,8 @@ async function hashPassword(password, salt = crypto.getRandomValues(new Uint8Arr
   return `pbkdf2$${PBKDF2_ITER}$${b64url(salt)}$${b64url(bits)}`;
 }
 async function verifyPassword(password, stored) {
+  // Google-only accounts have no usable password.
+  if (!String(stored || '').startsWith('pbkdf2$')) return false;
   const [, , salt] = stored.split('$');
   const candidate = await hashPassword(password, fromB64url(salt));
   if (candidate.length !== stored.length) return false;
@@ -144,9 +146,117 @@ async function bootstrapOwner(env, user) {
   return true;
 }
 
+// ── Google sign-in (OAuth 2.0 authorization code + OIDC) ──
+const GOOGLE_AUTH = 'https://accounts.google.com/o/oauth2/v2/auth';
+const GOOGLE_TOKEN = 'https://oauth2.googleapis.com/token';
+const GOOGLE_ISSUERS = ['accounts.google.com', 'https://accounts.google.com'];
+const OAUTH_COOKIE = 'aw_oauth';
+export const googleEnabled = (env) => Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
+// PUBLIC_URL (optional) pins the callback origin — needed in `wrangler dev`, which rewrites the
+// request host to the production route. Must match an authorized redirect URI in Google Cloud.
+const callbackUrl = (request, env) => new URL('/auth/v1/callback', env.PUBLIC_URL || request.url).href;
+
+async function signState(env, payload) {
+  const body = b64url(enc.encode(JSON.stringify(payload)));
+  const sig = await crypto.subtle.sign('HMAC', await hmacKey(secret(env)), enc.encode('oauth-state:' + body));
+  return `${body}.${b64url(sig)}`;
+}
+async function readState(env, state) {
+  const [body, sig] = String(state || '').split('.');
+  if (!body || !sig) return null;
+  try {
+    const ok = await crypto.subtle.verify('HMAC', await hmacKey(secret(env)), fromB64url(sig), enc.encode('oauth-state:' + body));
+    if (!ok) return null;
+    const payload = JSON.parse(new TextDecoder().decode(fromB64url(body)));
+    return payload.exp > Date.now() / 1000 ? payload : null;
+  } catch {
+    return null;
+  }
+}
+const readCookie = (request, name) => (request.headers.get('cookie') || '').split(/;\s*/)
+  .map((c) => c.split('=')).find(([k]) => k === name)?.[1] || '';
+const oauthCookie = (request, value, maxAge) =>
+  `${OAUTH_COOKIE}=${value}; Path=/auth/v1/callback; Max-Age=${maxAge}; HttpOnly; SameSite=Lax${new URL(request.url).protocol === 'https:' ? '; Secure' : ''}`;
+const redirectWith = (location, cookie) => new Response(null, { status: 303, headers: { location, 'set-cookie': cookie, 'cache-control': 'no-store' } });
+const decodeJwtPayload = (token) => JSON.parse(new TextDecoder().decode(fromB64url(String(token).split('.')[1] || '')));
+
+async function googleAuthorize(request, env, u) {
+  const redirect = safeRedirect(request, u.searchParams.get('redirect_to'));
+  if (u.searchParams.get('provider') !== 'google' || !googleEnabled(env)) {
+    return Response.redirect(`${redirect}#error=invalid_request&error_description=${encodeURIComponent('Google 로그인이 설정되지 않았어요.')}`, 303);
+  }
+  const nonce = randomToken(18);
+  const state = await signState(env, { n: nonce, r: redirect, exp: Math.floor(Date.now() / 1000) + 600 });
+  const params = new URLSearchParams({
+    client_id: env.GOOGLE_CLIENT_ID, redirect_uri: callbackUrl(request, env), response_type: 'code',
+    scope: 'openid email profile', state, nonce, prompt: 'select_account'
+  });
+  return new Response(null, {
+    status: 302,
+    headers: { location: `${GOOGLE_AUTH}?${params}`, 'set-cookie': oauthCookie(request, nonce, 600), 'cache-control': 'no-store' }
+  });
+}
+
+async function googleCallback(request, env, u) {
+  const state = await readState(env, u.searchParams.get('state'));
+  const back = safeRedirect(request, state?.r);
+  const clear = oauthCookie(request, '', 0);
+  const failTo = (message) => redirectWith(`${back}#error=access_denied&error_description=${encodeURIComponent(message)}`, clear);
+  if (!state || !readCookie(request, OAUTH_COOKIE) || readCookie(request, OAUTH_COOKIE) !== state.n) return failTo('로그인 요청이 만료됐어요. 다시 시도해 주세요.');
+  if (u.searchParams.get('error')) return failTo('Google 로그인이 취소됐어요.');
+  if (!googleEnabled(env)) return failTo('Google 로그인이 설정되지 않았어요.');
+  const code = u.searchParams.get('code');
+  if (!code) return failTo('Google 인증 코드가 없어요.');
+  const res = await fetch(GOOGLE_TOKEN, {
+    method: 'POST',
+    headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ code, client_id: env.GOOGLE_CLIENT_ID, client_secret: env.GOOGLE_CLIENT_SECRET, redirect_uri: callbackUrl(request, env), grant_type: 'authorization_code' })
+  });
+  const tokens = await res.json().catch(() => ({}));
+  if (!res.ok || !tokens.id_token) {
+    console.error('google token exchange failed', res.status, tokens.error);
+    return failTo('Google 인증을 완료하지 못했어요. 잠시 후 다시 시도해 주세요.');
+  }
+  // The ID token comes straight from Google's token endpoint over TLS with our client secret,
+  // so its claims are trusted (OIDC Core 3.1.3.7); we still check audience, issuer, expiry and nonce.
+  let claims;
+  try { claims = decodeJwtPayload(tokens.id_token); } catch { return failTo('Google 인증 정보를 읽지 못했어요.'); }
+  const now = Math.floor(Date.now() / 1000);
+  if (claims.aud !== env.GOOGLE_CLIENT_ID || !GOOGLE_ISSUERS.includes(claims.iss) || !(claims.exp > now) || claims.nonce !== state.n) {
+    return failTo('Google 인증 정보를 확인하지 못했어요.');
+  }
+  const email = String(claims.email || '').trim().toLowerCase();
+  if (!email || !(claims.email_verified === true || claims.email_verified === 'true')) return failTo('이메일 인증이 끝난 Google 계정으로 로그인해 주세요.');
+
+  const stamp = nowIso();
+  let user = await first(env.DB, 'SELECT * FROM auth_users WHERE google_sub = ?', claims.sub)
+    || await first(env.DB, 'SELECT * FROM auth_users WHERE email = ?', email);
+  if (!user) {
+    user = { id: uuid(), email, created_at: stamp, updated_at: stamp, email_confirmed_at: stamp };
+    await run(env.DB, 'INSERT INTO auth_users (id, email, password_hash, email_confirmed_at, google_sub, created_at, updated_at) VALUES (?,?,?,?,?,?,?)',
+      user.id, email, 'google$' + randomToken(), stamp, claims.sub, stamp, stamp);
+    await bootstrapOwner(env, user);
+  } else {
+    // Google verified the address: confirm it and remember the Google account.
+    await run(env.DB, 'UPDATE auth_users SET email_confirmed_at = COALESCE(email_confirmed_at, ?), google_sub = COALESCE(google_sub, ?), updated_at = ? WHERE id = ?',
+      stamp, claims.sub, stamp, user.id);
+    user = await first(env.DB, 'SELECT * FROM auth_users WHERE id = ?', user.id);
+    if (!user.email_confirmed_at) user.email_confirmed_at = stamp;
+    await bootstrapOwner(env, user);
+  }
+  const s = await issueSession(env, user);
+  const hash = new URLSearchParams({
+    access_token: s.access_token, refresh_token: s.refresh_token, expires_in: String(s.expires_in),
+    expires_at: String(s.expires_at), token_type: 'bearer', provider: 'google'
+  });
+  return redirectWith(`${back}#${hash}`, clear);
+}
+
 export async function handleAuth(request, env, path) {
   const u = new URL(request.url);
   const method = request.method;
+  if (path === 'authorize' && method === 'GET') return googleAuthorize(request, env, u);
+  if (path === 'callback' && method === 'GET') return googleCallback(request, env, u);
   const body = method === 'POST' || method === 'PUT' ? await request.json().catch(() => ({})) : {};
 
   if (path === 'signup' && method === 'POST') {
@@ -267,7 +377,7 @@ export async function handleAuth(request, env, path) {
     return new Response(null, { status: 204 });
   }
 
-  if (path === 'settings') return json({ external: { email: true }, disable_signup: false, mailer_autoconfirm: !mailEnabled(env) });
+  if (path === 'settings') return json({ external: { email: true, google: googleEnabled(env) }, disable_signup: false, mailer_autoconfirm: !mailEnabled(env) });
 
   return authError(404, 'not_found', '요청한 인증 경로가 없어요.');
 }

@@ -136,7 +136,9 @@ V1은 주간 운영·파트/팀원별 업무·스크럼·회의록·예산을 �
 
 ### F9. AI 보조 (Cloudflare Workers AI) — P1
 
-**원칙**: AI는 **초안만** 만들고 저장은 항상 사람이 확인한 뒤에 합니다. 외부 LLM API 없이 같은 Cloudflare 계정의 **Workers AI**(`env.AI` 바인딩)만 사용해 데이터가 Cloudflare 밖으로 나가지 않게 합니다.
+**원칙**: AI는 **초안만** 만들고 저장은 항상 사람이 확인한 뒤에 합니다.
+
+**모델 (V2.2)**: `RAON_API_KEY`가 있으면 **KRAFTON Raon**(`raon-1-mini`, OpenAI 호환 Chat Completions, JSON 스키마 응답)을 먼저 쓰고, 실패·한도 초과·키 없음일 때 **Cloudflare Workers AI**로 넘어갑니다(`AI_PROVIDER=auto|raon|workers`). Raon을 쓰면 해당 기록 내용이 KRAFTON 호스팅 API로 전송되므로, 데이터를 Cloudflare 안에만 두려면 `AI_PROVIDER=workers`로 고정합니다.
 
 | 기능 | 위치 | 동작 |
 |---|---|---|
@@ -148,6 +150,13 @@ V1은 주간 운영·파트/팀원별 업무·스크럼·회의록·예산을 �
 - 담당자는 활성 팀원 이름과 정확히 일치할 때만, 마감일은 오늘 이후의 유효한 날짜일 때만 채웁니다.
 - 프롬프트 인젝션 대응: 기록 본문은 "데이터로만 취급" 지시와 함께 전달하고, 결과는 길이·형식 검증 후 사용자 확인을 거쳐서만 저장됩니다.
 - 남용 방지: 팀원당 시간당 30회. AI 바인딩이 없는 배포에서는 버튼이 보이지 않고(`settings.ai_enabled=false`), RPC는 `0A000`을 반환합니다.
+
+### F11. Google 로그인 (V2.2) — P0
+
+- 로그인·가입 화면의 기본 동작은 **Google로 계속하기**입니다. 이메일·비밀번호는 접힌 "이메일로 로그인"으로 남겨 둡니다.
+- 서버 흐름은 OAuth 2.0 authorization code + OIDC입니다. `/auth/v1/authorize`에서 HMAC 서명 state와 HttpOnly nonce 쿠키를 만들고, `/auth/v1/callback`에서 코드를 교환한 뒤 ID 토큰의 aud·iss·exp·nonce·email_verified를 검사합니다. 이후 기존 세션 형식(access·refresh 토큰)으로 앱에 돌려보냅니다.
+- 계정은 Google `sub`(`auth_users.google_sub`, 마이그레이션 0003) 또는 인증된 이메일로 연결합니다. `OWNER_EMAIL`과 팀원 초대 이메일 규칙이 그대로 적용됩니다.
+- 설정은 `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`입니다. 없으면 버튼을 숨깁니다(`/auth/v1/settings`의 `external.google`).
 
 ### F10. 업데이트 소식 · 로드맵 (V2.1) — P1
 
