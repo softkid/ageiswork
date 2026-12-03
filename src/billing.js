@@ -70,15 +70,16 @@ export function entitlement(row, now = Date.now()) {
 }
 
 // Which plan feature an API call needs (null = every plan).
-function featureOf(kind, name) {
+function featureOf(kind, name, args = {}) {
   if (kind === 'storage') return 'finance';
+  if (name === 'gs_product') return (args?.input?.action ?? args?.action) === 'feedback' ? 'ai' : null;
   if (name.startsWith('gs_finance_')) return 'finance';
   return { gs_share_links: 'investor', gs_ai_assist: 'ai', gs_rewards: 'rewards', gs_perks: 'perks' }[name] || null;
 }
 // Calls allowed while a workspace is read-only (trial ended / subscription ended): reads and export.
 const READ_RPC = new Set(['gs_snapshot', 'gs_home', 'gs_project_snapshot', 'gs_scrum_snapshot', 'gs_scrum_history', 'gs_finance_snapshot',
   'gs_finance_history', 'gs_record', 'gs_export', 'gs_signup_queue']);
-const READ_ACTIONS = new Set(['list', 'board', 'get', 'summary', 'retro', 'status']);
+const READ_ACTIONS = new Set(['list', 'board', 'get', 'summary', 'retro', 'status']);  // gs_product board is a read too
 function isRead(kind, name, args, method) {
   if (kind === 'storage') return method === 'GET' || method === 'HEAD';
   if (READ_RPC.has(name)) return true;
@@ -97,7 +98,7 @@ export function checkAccess(row, { kind, name = '', args = {}, method = 'POST' }
       : '무료 체험이 끝나 읽기 전용이에요. 워크스페이스 소유자가 요금제를 선택하면 다시 기록할 수 있어요.', 'PT402', 402);
   }
   // Files already uploaded stay downloadable on every plan.
-  const feature = kind === 'storage' && isRead(kind, name, args, method) ? null : featureOf(kind, name);
+  const feature = kind === 'storage' && isRead(kind, name, args, method) ? null : featureOf(kind, name, args);
   if (feature && !ent.features.includes(feature)) fail(`${FEATURE_PLAN[feature]} 요금제부터 쓸 수 있는 기능이에요. 워크스페이스 소유자가 요금제를 바꿀 수 있어요.`, 'PT403', 403);
 }
 

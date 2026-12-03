@@ -15,6 +15,7 @@ var teamScreens = [
   ["summary", "주간 현황"],
   ["parts", "파트별 보드"],
   ["people", "팀원별 업무"],
+  ["product", "제품·피드백"],
   ["kudos", "칭찬·배지"],
   ["perks", "혜택 포인트"],
   ["daily", "데일리 스크럼"],
@@ -26,7 +27,9 @@ Object.assign(iconPaths, {
   home: "M3 9.5 10 4l7 5.5V17H3z M8 17v-4h4v4",
   add: "M10 4v12M4 10h12",
   inbox: "M3 11h4l1.5 2.5h3L13 11h4 M3 11l2-6h10l2 6v5H3z",
-  me: "M10 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z M4 17v-1.5a6 6 0 0 1 12 0V17"
+  me: "M10 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z M4 17v-1.5a6 6 0 0 1 12 0V17",
+  product: "M10 2 17 6v8l-7 4-7-4V6z M3 6l7 4 7-4 M10 10v8",
+  billing: "M3 5h14v10H3z M3 8h14 M6 12h3"
 });
 
 // "member" | "admin". Members are always "member"; managers default to the admin console.

@@ -12,7 +12,7 @@ Three goals from the PM's request:
 | Phase | Scope | Status |
 | --- | --- | --- |
 | F1–F3 | AI setup coach, smart quick add, voice input | Done (v3.9.0) |
-| F4–F6 | Product stages, AI market feedback, closed topics, team sharing | Planned |
+| F4–F6 | Product stages, AI market feedback, closed topics, team sharing | Done (v3.10.0) |
 | F7 | Presentation day: progress report + slide deck, shared and editable | Planned |
 | F8 | Launch kit: investor e-mail, business plan, IR one-pager; investor mailing; opportunity board | Planned |
 
@@ -48,3 +48,25 @@ Tokens understood (removed from the title): `@name` (prefix match on active memb
 
 Focusing a text area (or the quick-add title) adds "🎙 말로 입력" when the browser supports the Web
 Speech API (`ko-KR`). Speech is appended to the field; nothing is sent to Pulse servers.
+
+## F4–F6 — Product stages, AI market feedback, closed topics
+
+Screen **제품·시장 피드백** (`/app/#product`, admin rail and the members' team list).
+
+- **F4 Product**: title, stage (`mvp` · `beta` · `product`), description, target customer / market,
+  the team's direction, market notes (competitors, numbers, article summaries) and a link.
+  Managers edit; everyone reads. A stage change pushes to the team.
+- **F5 AI feedback** (`gs_product {action:'feedback'}`, managers, plan feature `ai`): verdict
+  (`go` / `adjust` / `rethink`), summary, market, strengths, risks, 3–5 recommendations, criteria
+  for the next stage. Grounded in the team's market notes first; general knowledge is marked
+  "일반적으로" and numbers must not be invented. **There is no live market data source yet** —
+  the model's own knowledge plus what the team writes. Stored per product; every active member
+  gets a push (`product` kind) and sees it on the screen.
+- **F6 Decisions**: each recommendation is *accepted* (a task is created with the detail as note)
+  or *closed* — "우리 방향 유지" with a reason. Closed topics are (1) listed as settled in every
+  later prompt and (2) filtered server-side: any recommendation or risk that still matches a closed
+  topic (same words or ≥60% shared character bigrams) is dropped before it is stored. Closing also
+  writes a confirmed `주요 결정` record so the decision log shows it. Topics can be reopened.
+
+Tables (workspace schema, `0017_products.sql`): `products`, `product_feedback` (JSON data +
+decisions), `product_closed_topics`.

@@ -1207,3 +1207,35 @@ td:first-child { min-width: 98px; }
 .voice-btn.on { color: var(--late-text); border-color: var(--late-line); }
 .quick-parse { margin-top: -4px; color: var(--accent); }
 .quick-add .voice-btn { margin-top: 0; }
+
+/* Product stages & AI market feedback (PRD-v4 F4–F6) */
+.product-add { margin: 0 0 14px; }
+.product-card { display: grid; gap: 14px; margin-bottom: 18px; }
+.product-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: flex-start; }
+.product-head h2 { margin: 2px 0; font: 700 1.35rem/1.3 var(--serif); }
+.stage-rail { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.stage-rail li { padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius); display: grid; gap: 2px; color: var(--muted); }
+.stage-rail li strong { font-size: .9rem; letter-spacing: .04em; }
+.stage-rail li small { font-size: .76rem; }
+.stage-rail li.done { border-color: var(--good-line); color: var(--good-text, var(--text)); }
+.stage-rail li.on { border-color: var(--accent); color: var(--text); box-shadow: inset 0 0 0 1px var(--accent); }
+.product-facts { margin: 0; display: grid; gap: 8px; }
+.product-facts div { display: grid; grid-template-columns: 120px 1fr; gap: 10px; }
+.product-facts dt { color: var(--muted); font-size: .85rem; }
+.product-facts dd { margin: 0; white-space: pre-wrap; }
+.product-feedback { display: grid; gap: 10px; padding: 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.product-feedback header { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.product-feedback h3 { margin: 4px 0 0; font-size: .92rem; }
+.product-feedback ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.product-summary { margin: 0; font-size: 1rem; }
+.product-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.product-recs { list-style: none; padding-left: 0 !important; gap: 8px !important; }
+.product-rec { padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius); }
+.product-rec p { margin: 4px 0; }
+.product-rec.decided { opacity: .75; }
+.product-older > summary { cursor: pointer; color: var(--muted); padding: 6px 0; }
+.product-older .product-feedback { margin-top: 10px; }
+@media (max-width: 720px) {
+  .product-cols, .stage-rail { grid-template-columns: 1fr; }
+  .product-facts div { grid-template-columns: 1fr; gap: 2px; }
+}
