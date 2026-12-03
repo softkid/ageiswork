@@ -4,7 +4,7 @@ var localized = (entry) => isEn() && entry?.en ? { ...entry, ...entry.en } : ent
 // Source restored from the V2 bundle. Files in web/src share one scope (joined in name order by scripts/build-web.mjs).
 
 // Keep APP_VERSION equal to package.json "version" and changelog.json releases[0] (npm run check:release).
-var APP_VERSION = "3.20.0";
+var APP_VERSION = "3.21.0";
 var releaseState = { data: null, loadedAt: 0, loading: false };
 var latestRelease = () => releaseState.data?.releases?.[0];
 function compareVersions(a, b) {
@@ -67,7 +67,7 @@ function newsView() {
   const heading = `<section class="hero"><div class="section-code">NEWS · RELEASES · ROADMAP</div><h1>업데이트 소식</h1><p>무엇이 바뀌었고 다음에 무엇이 오는지 정리해 둡니다. 지금 사용 중인 버전은 v${esc(APP_VERSION)}이에요.</p></section>`;
   if (!data) {
     loadChangelog(true);
-    return heading + empty("업데이트 소식을 불러오는 중이에요.");
+    return heading + loader("업데이트 소식을 불러오는 중이에요.");
   }
   markReleaseSeen();
   renderReleaseBar();

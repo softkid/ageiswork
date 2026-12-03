@@ -1,6 +1,9 @@
 // Shared constants and date helpers
 // Source restored from the V2 bundle. Files in web/src share one scope (joined in name order by scripts/build-web.mjs).
 
+// Sysnal loading mark (public/loader.css): three ribbon layers that sweep in, then wave while loading.
+var sxMark = '<span class="sx-mark" aria-hidden="true"><img class="sx-o" src="/brand/mark-orange.webp" alt=""><img class="sx-b" src="/brand/mark-blue.webp" alt=""><img class="sx-g" src="/brand/mark-gray.webp" alt=""></span>';
+var loader = (text) => '<div class="loading sx-loader sx-small" role="status">' + sxMark + '<span class="sx-text">' + text + "</span></div>";
 var task = "태스크";
 var priorityKind = "다음 주 우선순위";
 var sourceKinds = ["회의록", "오전 스크럼", "저녁 스크럼", "태스크 기록"];

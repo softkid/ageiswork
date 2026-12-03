@@ -10,6 +10,16 @@
     return true;
   }
   if (toApp()) return;
+  // Logo splash (public/loader.css): once per browser session, hidden as soon as the page has loaded.
+  try {
+    if (!sessionStorage.getItem("sx-splash")) {
+      sessionStorage.setItem("sx-splash", "1");
+      document.documentElement.classList.add("sx-show");
+      window.addEventListener("load", function () {
+        setTimeout(function () { var el = document.getElementById("sxSplash"); if (el) el.classList.add("sx-done"); }, 900);
+      });
+    }
+  } catch (e) {}
   window.addEventListener("hashchange", toApp);
 
   var KO = {

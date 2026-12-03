@@ -9,6 +9,7 @@
   <title>Sysnal Pulse</title>
   <script src="/theme-boot.js"></script>
   <link href="/style.css" rel="stylesheet">
+  <link href="/loader.css" rel="stylesheet">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="/icons/icon-192.png">
@@ -19,7 +20,7 @@
 </head>
 <body>
   <a class="skip" href="#main">본문으로 이동</a>
-  <div class="boot" id="boot" role="status"><span class="logo-mark" aria-hidden="true"></span><span class="meta">워크스페이스를 불러오는 중이에요.</span></div>
+  <div class="boot sx-loader" id="boot" role="status"><span class="sx-mark" aria-hidden="true"><img class="sx-o" src="/brand/mark-orange.webp" alt=""><img class="sx-b" src="/brand/mark-blue.webp" alt=""><img class="sx-g" src="/brand/mark-gray.webp" alt=""></span><img class="sx-word" src="/brand/wordmark.webp" alt="sysnal" width="132" height="25"><span class="sx-text">워크스페이스를 불러오는 중이에요.</span></div>
   <section id="authView" hidden></section>
   <section id="platformView" class="platform-view" hidden></section>
   <div class="layout" id="workspace" hidden>
@@ -64,7 +65,7 @@
       </header>
       <div id="releaseBar" class="release-bar" role="status" hidden></div>
       <div id="planBar" class="plan-bar" role="status" hidden></div>
-      <div id="view" aria-busy="true"><div class="loading">공유 기록을 불러오는 중이에요.</div></div>
+      <div id="view" aria-busy="true"><div class="loading sx-loader sx-small" role="status"><span class="sx-mark" aria-hidden="true"><img class="sx-o" src="/brand/mark-orange.webp" alt=""><img class="sx-b" src="/brand/mark-blue.webp" alt=""><img class="sx-g" src="/brand/mark-gray.webp" alt=""></span><span class="sx-text">공유 기록을 불러오는 중이에요.</span></div></div>
       <div id="notice" class="sr-only" role="status"></div>
       <div id="toast" class="toast" aria-hidden="true" hidden></div>
     </main>

@@ -1,10 +1,20 @@
 {
  "roadmap": {
-  "building": [],
+  "building": [
+   {
+    "title": "새 디자인 · 한 문장 기록",
+    "when": "V4.0",
+    "desc": "메뉴를 오늘·받은함·작업·기록으로 줄이고, 말하듯 한 문장 적으면 AI가 업무·체크인·근거로 나눠 기록해요.",
+    "en": {
+     "title": "New design · one-sentence records",
+     "desc": "A simpler app with four places — Today, Inbox, Work, Records — and one box: write a sentence and AI files it as tasks, check-ins and evidence."
+    }
+   }
+  ],
   "planned": [
    {
     "title": "태스크 의존성",
-    "when": "V3.21",
+    "when": "V4.1",
     "desc": "먼저 끝나야 하는 일을 연결하고, 풀리면 \"시작할 수 있어요\" 카드를 띄워요.",
     "en": {
      "title": "Task dependencies",
@@ -13,7 +23,7 @@
    },
    {
     "title": "카드 안 대화",
-    "when": "V3.21",
+    "when": "V4.1",
     "desc": "태스크·결정 안에서 짧은 댓글과 @멘션, 결정에는 확정 요청까지.",
     "en": {
      "title": "Conversations in cards",
@@ -22,7 +32,7 @@
    },
    {
     "title": "알림 메일 다이제스트",
-    "when": "V3.22",
+    "when": "V4.2",
     "desc": "마감 임박 업무와 나에게 온 협업 요청을 아침 메일 한 통으로 모아 받아요.",
     "en": {
      "title": "Email notification digest",
@@ -31,7 +41,7 @@
    },
    {
     "title": "기록 통합 검색",
-    "when": "V3.22",
+    "when": "V4.2",
     "desc": "태스크·회의록·스크럼·결정·회고를 한 번에 검색해요.",
     "en": {
      "title": "Unified search across records",
@@ -313,6 +323,22 @@
   ]
  },
  "releases": [
+  {
+   "version": "3.21.0",
+   "date": "2026-12-04",
+   "title": "Sysnal 로고 로딩 화면",
+   "notes": [
+    "앱을 열 때와 화면을 불러오는 동안 Sysnal 로고가 움직이며 나타나요. 세 개의 리본이 차례로 그려지고, 불러오는 동안 천천히 물결쳐요.",
+    "pulse.sysnal.com 첫 방문 때도 로고가 잠깐 나타났다가 사라져요. 움직임 줄이기 설정을 켠 기기에서는 애니메이션 없이 보여요."
+   ],
+   "en": {
+    "title": "Sysnal logo loading screen",
+    "notes": [
+     "The Sysnal logo now animates while the app opens and while a screen loads: the three ribbons draw in one after another, then wave gently until the page is ready.",
+     "pulse.sysnal.com shows the logo briefly on your first visit. Devices with reduced motion turned on see it without animation."
+    ]
+   }
+  },
   {
    "version": "3.20.0",
    "date": "2026-12-03",

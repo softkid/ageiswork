@@ -20974,6 +20974,8 @@ if (shouldShowDeprecationWarning()) console.warn("⚠️  Node.js 20 and below a
 
 // web/app-entry.js
 var define_PUBLIC_CONFIG_default = { url: location.origin, key: "ageiswork-public", fixture: false };
+var sxMark = '<span class="sx-mark" aria-hidden="true"><img class="sx-o" src="/brand/mark-orange.webp" alt=""><img class="sx-b" src="/brand/mark-blue.webp" alt=""><img class="sx-g" src="/brand/mark-gray.webp" alt=""></span>';
+var loader = (text) => '<div class="loading sx-loader sx-small" role="status">' + sxMark + '<span class="sx-text">' + text + "</span></div>";
 var task = "태스크";
 var priorityKind = "다음 주 우선순위";
 var sourceKinds = ["회의록", "오전 스크럼", "저녁 스크럼", "태스크 기록"];
@@ -21534,7 +21536,7 @@ function initScrum(ui) {
         ${action("캘린더·기록 검색", "tab", "records", page === "records" ? "small primary" : "small")}
         ${action("기존 스크럼", "tab", "legacy", page === "legacy" ? "small primary" : "small")}</div></section>`;
     if (page === "legacy") return header + legacy();
-    if (!data()) return header + empty2(state2().scrumError || "데일리 스크럼을 불러오는 중이에요.");
+    if (!data()) return header + (state2().scrumError ? empty2(state2().scrumError) : loader("데일리 스크럼을 불러오는 중이에요."));
     if (page === "records") return header + recordsPage();
     const rows = dayRows();
     const roster = rosterFor(teams(), rows);
@@ -22787,7 +22789,7 @@ function initFinance(ui) {
     ])), controls);
   }
   function view() {
-    if (!data) return panel2("예산·회계 관리", empty2(error || "회계 기록을 불러오는 중이에요."), error ? financeButton("다시 시도", "refresh") : "");
+    if (!data) return panel2("예산·회계 관리", error ? empty2(error) : loader("회계 기록을 불러오는 중이에요."), error ? financeButton("다시 시도", "refresh") : "");
     const views = { overview, requests, receipts, assets, subscriptions, settlement, retired };
     return `<section class="hero"><div class="section-code">FINANCE / BUDGET CONTROL</div><h1>예산·회계 관리</h1><p>${teamFund} · 구매 신청부터 증빙 제출과 정산까지 관리합니다.</p></section>
       ${hasModule("runway") ? runwayCard(data) : ""}${stats()}<p class="meta finance-balance-note">현재 가용 예산은 누적 지급액에서, 전체 프로젝트 잔여 예산은 총 지원 예정액에서 실제 지출과 미집행 승인액을 뺀 금액입니다. 승인 대기 신청액에는 보류 건이 포함됩니다.</p><nav class="finance-tabs" aria-label="회계 메뉴">${Object.entries(data.manager && data.retired ? { ...tabs, retired: "삭제·보관" } : tabs).map(([id, label]) => button2(label, `data-finance="tab" data-fid="${id}" aria-pressed="${id === activeTab}"`)).join("")}</nav>${views[activeTab]()}`;
@@ -23421,7 +23423,7 @@ function initProject(ui) {
   function summary2() {
     const project = data();
     if (!project) return `<section class="panel project-progress"><h2>프로젝트 진행도</h2>
-      ${empty2(getState().projectError || "프로젝트 현황을 불러오는 중이에요.")}</section>`;
+      ${getState().projectError ? empty2(getState().projectError) : loader("프로젝트 현황을 불러오는 중이에요.")}</section>`;
     const { milestones, tasks } = project;
     const total = progress(tasks);
     const unassigned = tasks.filter((item) => validTask(item) && !item.milestoneId).length;
@@ -23450,7 +23452,7 @@ function initProject(ui) {
     if (signature === lastView) return;
     lastView = signature;
     if (!project) {
-      drawerBody.innerHTML = empty2(state2.projectError || "로드맵을 불러오는 중이에요.");
+      drawerBody.innerHTML = state2.projectError ? empty2(state2.projectError) : loader("로드맵을 불러오는 중이에요.");
       return;
     }
     const { milestones, tasks, milestoneHistory } = project;
@@ -23889,7 +23891,7 @@ async function refresh(showLoading = false, forceRender = false) {
   if (showLoading) {
     state.loading = true;
     $("view").setAttribute("aria-busy", "true");
-    $("view").innerHTML = '<div class="loading">공유 기록을 불러오는 중이에요.</div>';
+    $("view").innerHTML = loader("공유 기록을 불러오는 중이에요.");
     updateMenu();
   }
   try {
@@ -24118,7 +24120,7 @@ function boards(items, isPart) {
   const caption = scope === "week" ? range(state.week) : taskScopes.find((entry) => entry.id === scope).name;
   const quickDefaults = isPart ? { part: f.group && f.group !== "-" ? f.group : "", person: f.cross && f.cross !== "-" ? f.cross : "" } : { person: f.group && f.group !== "-" ? f.group : "", part: f.cross && f.cross !== "-" ? f.cross : "" };
   const body = view === "kanban" ? kanban(filtered, sort) : grid(...shownPanels) + (view !== "kanban" && hideEmpty && hiddenCount > 0 ? `<p class="meta board-hidden-note">조건에 맞는 태스크가 없는 ${isPart ? "파트" : "팀원"} ${hiddenCount}곳을 숨겼어요.</p>` : "");
-  return hero(isPart ? "파트별 보드" : "팀원별 담당 업무", "조회 범위와 마일스톤을 선택해 개발·운영 태스크를 확인합니다.", false, caption) + quickAddForm(quickDefaults) + toolbar + (scope !== "week" && !state.project ? empty(state.projectError || "프로젝트 업무를 불러오는 중이에요.") : "") + `<div class="row task-batch-actions">${viewSwitch(view)}
+  return hero(isPart ? "파트별 보드" : "팀원별 담당 업무", "조회 범위와 마일스톤을 선택해 개발·운영 태스크를 확인합니다.", false, caption) + quickAddForm(quickDefaults) + toolbar + (scope !== "week" && !state.project ? state.projectError ? empty(state.projectError) : loader("프로젝트 업무를 불러오는 중이에요.") : "") + `<div class="row task-batch-actions">${viewSwitch(view)}
       <label class="inline-check"><input type="checkbox" data-board-hide ${getPref("hideEmpty", "1") === "1" ? "checked" : ""}> 빈 그룹 숨기기</label>
       <span class="flex"></span>${workspaceTools.addBatchButton()}
       ${view === "cards" ? button("상세 모두 펼치기", 'data-expand-tasks="open"', "small ghost") + button("상세 모두 접기", 'data-expand-tasks="close"', "small ghost") : ""}</div><p class="meta board-count" role="status">조건에 맞는 태스크 ${filtered.length}건</p>` + body;
@@ -25165,7 +25167,7 @@ async function submitSetup(form) {
   }
 }
 var localized = (entry) => isEn() && entry?.en ? { ...entry, ...entry.en } : entry;
-var APP_VERSION = "3.20.0";
+var APP_VERSION = "3.21.0";
 var releaseState = { data: null, loadedAt: 0, loading: false };
 var latestRelease = () => releaseState.data?.releases?.[0];
 function compareVersions(a, b) {
@@ -25228,7 +25230,7 @@ function newsView() {
   const heading = `<section class="hero"><div class="section-code">NEWS · RELEASES · ROADMAP</div><h1>업데이트 소식</h1><p>무엇이 바뀌었고 다음에 무엇이 오는지 정리해 둡니다. 지금 사용 중인 버전은 v${esc(APP_VERSION)}이에요.</p></section>`;
   if (!data) {
     loadChangelog(true);
-    return heading + empty("업데이트 소식을 불러오는 중이에요.");
+    return heading + loader("업데이트 소식을 불러오는 중이에요.");
   }
   markReleaseSeen();
   renderReleaseBar();
@@ -25760,7 +25762,7 @@ function loadByPerson(tasks, now) {
   }).sort((a, b) => b.open - a.open || b.overdue - a.overdue);
 }
 function pulseView() {
-  if (!state.project) return hero("펄스", "팀 전체 상태와 병목을 한눈에 봐요.") + empty(state.projectError || "프로젝트 기록을 불러오는 중이에요.");
+  if (!state.project) return hero("펄스", "팀 전체 상태와 병목을 한눈에 봐요.") + (state.projectError ? empty(state.projectError) : loader("프로젝트 기록을 불러오는 중이에요."));
   const now = today();
   const tasks = state.project.tasks.filter((t2) => !t2.deletedAt);
   const records = state.project.records.filter((r) => !r.deletedAt);
@@ -25814,7 +25816,7 @@ async function askPulseAi(control) {
   }
 }
 function approvalsView() {
-  if (!state.project) return hero("승인함", "확정을 기다리는 결정과 승인 요청이에요.") + empty(state.projectError || "기록을 불러오는 중이에요.");
+  if (!state.project) return hero("승인함", "확정을 기다리는 결정과 승인 요청이에요.") + (state.projectError ? empty(state.projectError) : loader("기록을 불러오는 중이에요."));
   const waiting = decisionsWaiting();
   const evidenceOf = (item) => [item.evidence, item.link ? "링크 있음" : "", item.source ? "근거 기록: " + (find(state.data.refs, item.source)?.title || "연결됨") : ""].filter(Boolean).join(" · ");
   const decisionRow = (item) => `<li class="approval-row"><div class="approval-main"><button type="button" class="work-title" data-view-source="${esc(item.id)}">${esc(item.title)}</button>
@@ -25863,7 +25865,7 @@ function decide(id, to) {
   });
 }
 function goalsView() {
-  if (!state.project) return hero("목표", "마일스톤과 진행률이에요.") + empty(state.projectError || "프로젝트 기록을 불러오는 중이에요.");
+  if (!state.project) return hero("목표", "마일스톤과 진행률이에요.") + (state.projectError ? empty(state.projectError) : loader("프로젝트 기록을 불러오는 중이에요."));
   const tasks = state.project.tasks.filter((t2) => !t2.deletedAt);
   const now = today();
   const rows = state.project.milestones.map((m) => {
@@ -26235,7 +26237,7 @@ ${list(f.decisions)}` : "",
 var investorTitle = () => `${state.data.settings.brand} 주간 업데이트 · ${dateLabel(monday(today()))} 주`;
 function investorView() {
   if (!isManager()) return hero("투자자 업데이트", "관리자만 쓸 수 있어요.") + empty("관리자에게 요청해 주세요.");
-  if (!state.project) return hero("투자자 업데이트", "주간 업데이트 초안을 만들고 공유해요.") + empty(state.projectError || "기록을 불러오는 중이에요.");
+  if (!state.project) return hero("투자자 업데이트", "주간 업데이트 초안을 만들고 공유해요.") + (state.projectError ? empty(state.projectError) : loader("기록을 불러오는 중이에요."));
   if (!investorLinks) loadInvestorLinks();
   const d = investorDraft;
   const runwayChoice = hasModule("runway") && finance.ready() && finance.snapshot()?.runway?.cash_on_hand != null ? `<label class="inline-check"><input type="checkbox" id="investorRunway" ${d?.includeRunway ? "checked" : ""}> 런웨이 수치 넣기</label>` : "";
@@ -26387,7 +26389,7 @@ function kudosItem(k) {
 function kudosView() {
   if (!state.recognition) {
     loadRecognition();
-    return hero("칭찬·배지", "동료에게 고마움을 전하고, 함께 만든 성과를 기념해요.") + empty("불러오는 중이에요.");
+    return hero("칭찬·배지", "동료에게 고마움을 전하고, 함께 만든 성과를 기념해요.") + loader("불러오는 중이에요.");
   }
   const r = state.recognition;
   const team = awardsOf(TEAM_ID);
@@ -26625,7 +26627,7 @@ function rewardsView() {
   if (!isManager()) return hero("성과 보상", "관리자만 볼 수 있어요.") + empty("관리자에게 요청해 주세요.");
   if (!rewardsData) {
     loadRewards();
-    return hero("성과 보상", "팀이 만든 가치와 각자의 기여를 함께 봐요.") + empty("불러오는 중이에요.");
+    return hero("성과 보상", "팀이 만든 가치와 각자의 기여를 함께 봐요.") + loader("불러오는 중이에요.");
   }
   if (rewardsData.error) return hero("성과 보상", "팀이 만든 가치와 각자의 기여를 함께 봐요.") + empty(rewardsData.error);
   return hero("성과 보상", "목표 대비 성과로 분배 재원을 보고, 기록된 기여를 바탕으로 지분을 나눠요. 사람별 수치는 관리자만 봐요.", false, "오늘 " + dateLabel(today())) + rewardMoneyCard() + incentiveCard() + rewardRoundCard() + rewardHistory() + `<p class="meta reward-note">기여 지분과 금액은 분배를 논의하기 위한 참고 수치예요. 법적 지분이나 확정된 지급액이 아니에요.</p>`;
@@ -26883,7 +26885,7 @@ var requestBadge = (r) => badge(requestStatus[r.status][0], requestStatus[r.stat
 function perksView() {
   if (!perksData) {
     loadPerks();
-    return hero("혜택 포인트", "받은 칭찬과 배지가 포인트가 돼요.") + empty("불러오는 중이에요.");
+    return hero("혜택 포인트", "받은 칭찬과 배지가 포인트가 돼요.") + loader("불러오는 중이에요.");
   }
   const d = perksData;
   const p = d.points;
@@ -27393,7 +27395,7 @@ async function showPlatformConsole() {
   $("workspace").hidden = true;
   v.hidden = false;
   v.setAttribute("aria-busy", "true");
-  v.innerHTML = `<div class="platform-shell"><p class="meta">불러오는 중이에요.</p></div>`;
+  v.innerHTML = `<div class="platform-shell">${loader("불러오는 중이에요.")}</div>`;
   try {
     const data = await rpc("gs_platform", { action: "admin_list" });
     const t2 = data.totals;
@@ -27556,10 +27558,10 @@ var usd = (n) => "$" + n;
 function billingView() {
   if (!billingData) {
     loadBilling();
-    return `<div class="loading">요금제 정보를 불러오는 중이에요.</div>`;
+    return loader("요금제 정보를 불러오는 중이에요.");
   }
   const b = billingData;
-  if (b.loading) return `<div class="loading">요금제 정보를 불러오는 중이에요.</div>`;
+  if (b.loading) return loader("요금제 정보를 불러오는 중이에요.");
   if (b.error) return panel("요금제 정보를 불러오지 못했어요", empty(b.error), button("다시 시도", 'data-billing="reload"', "small"));
   const info = currentWorkspaceInfo();
   const days = trialDaysLeft(info);
@@ -27919,7 +27921,7 @@ function productCard(p, manage) {
 function productView() {
   if (!productData) {
     loadProducts();
-    return `<div class="loading">제품 정보를 불러오는 중이에요.</div>`;
+    return loader("제품 정보를 불러오는 중이에요.");
   }
   if (productData.error) return panel("제품 정보를 불러오지 못했어요", empty(productData.error));
   const manage = productData.can_manage;
@@ -28024,7 +28026,7 @@ function textToDeck(text) {
 function presentView() {
   if (!presentData) {
     loadPresentations();
-    return `<div class="loading">발표 자료를 불러오는 중이에요.</div>`;
+    return loader("발표 자료를 불러오는 중이에요.");
   }
   if (presentData.error) return panel("발표 자료를 불러오지 못했어요", empty(presentData.error));
   const manage = presentData.can_manage;
@@ -28205,7 +28207,7 @@ function trackCard(t2, manage) {
 function opportunitiesView() {
   if (!oppData) {
     loadOpportunities();
-    return `<div class="loading">글로벌 해커톤과 프로그램을 불러오는 중이에요.</div>`;
+    return loader("글로벌 해커톤과 프로그램을 불러오는 중이에요.");
   }
   if (oppData.error) return panel("기회 보드를 불러오지 못했어요", empty(oppData.error));
   const manage = oppData.can_manage;
@@ -28794,7 +28796,7 @@ function launchView() {
   if (!isManager()) return panel("런치 키트", empty("관리자만 투자자 자료와 메일을 다룰 수 있어요."));
   if (!launchData) {
     loadLaunch();
-    return `<div class="loading">런치 키트를 불러오는 중이에요.</div>`;
+    return loader("런치 키트를 불러오는 중이에요.");
   }
   if (launchData.error) return panel("런치 키트를 불러오지 못했어요", empty(launchData.error));
   const d = launchData;
@@ -29214,7 +29216,7 @@ async function mrExport(format) {
 function myRecordView() {
   if (!mrData) {
     loadMyRecord();
-    return `<div class="loading">내 기록을 불러오는 중이에요.</div>`;
+    return loader("내 기록을 불러오는 중이에요.");
   }
   if (mrData.error) return panel("내 기록을 불러오지 못했어요", empty(mrData.error));
   const d = mrData;

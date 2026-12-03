@@ -65,7 +65,7 @@ function kudosItem(k) {
 function kudosView() {
   if (!state.recognition) {
     loadRecognition();
-    return hero("칭찬·배지", "동료에게 고마움을 전하고, 함께 만든 성과를 기념해요.") + empty("불러오는 중이에요.");
+    return hero("칭찬·배지", "동료에게 고마움을 전하고, 함께 만든 성과를 기념해요.") + loader("불러오는 중이에요.");
   }
   const r = state.recognition;
   const team = awardsOf(TEAM_ID);

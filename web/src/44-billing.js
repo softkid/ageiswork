@@ -91,10 +91,10 @@ var usd = (n) => "$" + n;
 function billingView() {
   if (!billingData) {
     loadBilling();
-    return `<div class="loading">요금제 정보를 불러오는 중이에요.</div>`;
+    return loader("요금제 정보를 불러오는 중이에요.");
   }
   const b = billingData;
-  if (b.loading) return `<div class="loading">요금제 정보를 불러오는 중이에요.</div>`;
+  if (b.loading) return loader("요금제 정보를 불러오는 중이에요.");
   if (b.error) return panel("요금제 정보를 불러오지 못했어요", empty(b.error), button("다시 시도", 'data-billing="reload"', "small"));
   const info = currentWorkspaceInfo();
   const days = trialDaysLeft(info);

@@ -52,7 +52,7 @@ function productCard(p, manage) {
 function productView() {
   if (!productData) {
     loadProducts();
-    return `<div class="loading">제품 정보를 불러오는 중이에요.</div>`;
+    return loader("제품 정보를 불러오는 중이에요.");
   }
   if (productData.error) return panel("제품 정보를 불러오지 못했어요", empty(productData.error));
   const manage = productData.can_manage;

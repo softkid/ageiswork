@@ -61,7 +61,7 @@ function loadByPerson(tasks, now) {
   }).sort((a, b) => b.open - a.open || b.overdue - a.overdue);
 }
 function pulseView() {
-  if (!state.project) return hero("펄스", "팀 전체 상태와 병목을 한눈에 봐요.") + empty(state.projectError || "프로젝트 기록을 불러오는 중이에요.");
+  if (!state.project) return hero("펄스", "팀 전체 상태와 병목을 한눈에 봐요.") + (state.projectError ? empty(state.projectError) : loader("프로젝트 기록을 불러오는 중이에요."));
   const now = today();
   const tasks = state.project.tasks.filter((t) => !t.deletedAt);
   const records = state.project.records.filter((r) => !r.deletedAt);
@@ -125,7 +125,7 @@ async function askPulseAi(control) {
 
 // ── 승인함 ──
 function approvalsView() {
-  if (!state.project) return hero("승인함", "확정을 기다리는 결정과 승인 요청이에요.") + empty(state.projectError || "기록을 불러오는 중이에요.");
+  if (!state.project) return hero("승인함", "확정을 기다리는 결정과 승인 요청이에요.") + (state.projectError ? empty(state.projectError) : loader("기록을 불러오는 중이에요."));
   const waiting = decisionsWaiting();
   const evidenceOf = (item) => [item.evidence, item.link ? "링크 있음" : "", item.source ? "근거 기록: " + (find(state.data.refs, item.source)?.title || "연결됨") : ""].filter(Boolean).join(" · ");
   const decisionRow = (item) => `<li class="approval-row"><div class="approval-main"><button type="button" class="work-title" data-view-source="${esc(item.id)}">${esc(item.title)}</button>
@@ -169,7 +169,7 @@ function decide(id, to) {
 
 // ── 목표 ──
 function goalsView() {
-  if (!state.project) return hero("목표", "마일스톤과 진행률이에요.") + empty(state.projectError || "프로젝트 기록을 불러오는 중이에요.");
+  if (!state.project) return hero("목표", "마일스톤과 진행률이에요.") + (state.projectError ? empty(state.projectError) : loader("프로젝트 기록을 불러오는 중이에요."));
   const tasks = state.project.tasks.filter((t) => !t.deletedAt);
   const now = today();
   const rows = state.project.milestones.map((m) => {

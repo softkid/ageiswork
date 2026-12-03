@@ -137,7 +137,7 @@ function rewardsView() {
   if (!isManager()) return hero("성과 보상", "관리자만 볼 수 있어요.") + empty("관리자에게 요청해 주세요.");
   if (!rewardsData) {
     loadRewards();
-    return hero("성과 보상", "팀이 만든 가치와 각자의 기여를 함께 봐요.") + empty("불러오는 중이에요.");
+    return hero("성과 보상", "팀이 만든 가치와 각자의 기여를 함께 봐요.") + loader("불러오는 중이에요.");
   }
   if (rewardsData.error) return hero("성과 보상", "팀이 만든 가치와 각자의 기여를 함께 봐요.") + empty(rewardsData.error);
   return hero("성과 보상", "목표 대비 성과로 분배 재원을 보고, 기록된 기여를 바탕으로 지분을 나눠요. 사람별 수치는 관리자만 봐요.", false, "오늘 " + dateLabel(today())) +

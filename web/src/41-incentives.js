@@ -35,7 +35,7 @@ var requestBadge = (r) => badge(requestStatus[r.status][0], requestStatus[r.stat
 function perksView() {
   if (!perksData) {
     loadPerks();
-    return hero("혜택 포인트", "받은 칭찬과 배지가 포인트가 돼요.") + empty("불러오는 중이에요.");
+    return hero("혜택 포인트", "받은 칭찬과 배지가 포인트가 돼요.") + loader("불러오는 중이에요.");
   }
   const d = perksData;
   const p = d.points;

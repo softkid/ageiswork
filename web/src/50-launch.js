@@ -48,7 +48,7 @@ function launchView() {
   if (!isManager()) return panel("런치 키트", empty("관리자만 투자자 자료와 메일을 다룰 수 있어요."));
   if (!launchData) {
     loadLaunch();
-    return `<div class="loading">런치 키트를 불러오는 중이에요.</div>`;
+    return loader("런치 키트를 불러오는 중이에요.");
   }
   if (launchData.error) return panel("런치 키트를 불러오지 못했어요", empty(launchData.error));
   const d = launchData;

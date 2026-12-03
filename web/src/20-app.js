@@ -197,7 +197,7 @@ async function refresh(showLoading = false, forceRender = false) {
   if (showLoading) {
     state.loading = true;
     $("view").setAttribute("aria-busy", "true");
-    $("view").innerHTML = '<div class="loading">공유 기록을 불러오는 중이에요.</div>';
+    $("view").innerHTML = loader("공유 기록을 불러오는 중이에요.");
     updateMenu();
   }
   try {
@@ -428,7 +428,7 @@ function boards(items, isPart) {
   const caption = scope === "week" ? range(state.week) : taskScopes.find((entry) => entry.id === scope).name;
   const quickDefaults = isPart ? { part: f.group && f.group !== "-" ? f.group : "", person: f.cross && f.cross !== "-" ? f.cross : "" } : { person: f.group && f.group !== "-" ? f.group : "", part: f.cross && f.cross !== "-" ? f.cross : "" };
   const body = view === "kanban" ? kanban(filtered, sort) : grid(...shownPanels) + (view !== "kanban" && hideEmpty && hiddenCount > 0 ? `<p class="meta board-hidden-note">조건에 맞는 태스크가 없는 ${isPart ? "파트" : "팀원"} ${hiddenCount}곳을 숨겼어요.</p>` : "");
-  return hero(isPart ? "파트별 보드" : "팀원별 담당 업무", "조회 범위와 마일스톤을 선택해 개발\xB7운영 태스크를 확인합니다.", false, caption) + quickAddForm(quickDefaults) + toolbar + (scope !== "week" && !state.project ? empty(state.projectError || "프로젝트 업무를 불러오는 중이에요.") : "") + `<div class="row task-batch-actions">${viewSwitch(view)}
+  return hero(isPart ? "파트별 보드" : "팀원별 담당 업무", "조회 범위와 마일스톤을 선택해 개발\xB7운영 태스크를 확인합니다.", false, caption) + quickAddForm(quickDefaults) + toolbar + (scope !== "week" && !state.project ? (state.projectError ? empty(state.projectError) : loader("프로젝트 업무를 불러오는 중이에요.")) : "") + `<div class="row task-batch-actions">${viewSwitch(view)}
       <label class="inline-check"><input type="checkbox" data-board-hide ${getPref("hideEmpty", "1") === "1" ? "checked" : ""}> 빈 그룹 숨기기</label>
       <span class="flex"></span>${workspaceTools.addBatchButton()}
       ${view === "cards" ? button("상세 모두 펼치기", 'data-expand-tasks="open"', "small ghost") + button("상세 모두 접기", 'data-expand-tasks="close"', "small ghost") : ""}</div>` + `<p class="meta board-count" role="status">조건에 맞는 태스크 ${filtered.length}건</p>` + body;

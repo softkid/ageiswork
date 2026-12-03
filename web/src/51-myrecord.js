@@ -228,7 +228,7 @@ async function mrExport(format) {
 function myRecordView() {
   if (!mrData) {
     loadMyRecord();
-    return `<div class="loading">내 기록을 불러오는 중이에요.</div>`;
+    return loader("내 기록을 불러오는 중이에요.");
   }
   if (mrData.error) return panel("내 기록을 불러오지 못했어요", empty(mrData.error));
   const d = mrData;

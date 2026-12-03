@@ -49,7 +49,7 @@ function trackCard(t, manage) {
 function opportunitiesView() {
   if (!oppData) {
     loadOpportunities();
-    return `<div class="loading">글로벌 해커톤과 프로그램을 불러오는 중이에요.</div>`;
+    return loader("글로벌 해커톤과 프로그램을 불러오는 중이에요.");
   }
   if (oppData.error) return panel("기회 보드를 불러오지 못했어요", empty(oppData.error));
   const manage = oppData.can_manage;

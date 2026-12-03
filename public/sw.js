@@ -3,9 +3,9 @@
 // the cache is only used when the network is unavailable. API traffic and public share pages (/share/…) are never cached.
 // The app lives under /app/; the marketing site (/) is never intercepted. The worker stays at /sw.js (scope /)
 // so push subscriptions made before the move keep working.
-const CACHE = 'aw-shell-v3';
+const CACHE = 'aw-shell-v4';
 const APP = '/app/';
-const SHELL = [APP, '/style.css', '/theme-boot.js', '/app.js', '/favicon.svg', '/manifest.webmanifest', '/icons/icon-192.png'];
+const SHELL = [APP, '/style.css', '/loader.css', '/brand/mark-orange.webp', '/brand/mark-blue.webp', '/brand/mark-gray.webp', '/brand/wordmark.webp', '/theme-boot.js', '/app.js', '/favicon.svg', '/manifest.webmanifest', '/icons/icon-192.png'];
 const BYPASS = /^\/(auth|rest|storage|share)\/|^\/healthz$|^\/changelog\.json$|^\/sw\.js$/;
 
 self.addEventListener('install', (event) => {
