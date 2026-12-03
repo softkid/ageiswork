@@ -24835,7 +24835,7 @@ async function submitSetup(form) {
     submit.disabled = false;
   }
 }
-var APP_VERSION = "2.3.0";
+var APP_VERSION = "3.0.0";
 var releaseState = { data: null, loadedAt: 0, loading: false };
 var latestRelease = () => releaseState.data?.releases?.[0];
 function compareVersions(a, b) {
