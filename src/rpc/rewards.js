@@ -18,15 +18,64 @@ export const weightsOf = (row) => {
   return Object.fromEntries(Object.entries(DEFAULT_WEIGHTS).map(([k, v]) => [k, Number.isFinite(Number(saved[k])) ? Number(saved[k]) : v]));
 };
 
-// Money: payout pool, what it would be at the target, and the team's equity value.
+// F20 bonus tiers: [{ at: achievement %, percent: payout % }], ascending. Below the first tier the
+// base pool_percent applies; at or above a tier, that tier's percent does.
+export const tiersOf = (s) => parse(s?.tiers, []).filter((t) => Number.isFinite(t?.at) && Number.isFinite(t?.percent)).sort((a, b) => a.at - b.at);
+export function payoutPercent(s, achievement) {
+  let pct = Number(s.pool_percent || 0);
+  if (achievement == null) return pct;
+  for (const t of tiersOf(s)) if (achievement * 100 + 1e-9 >= t.at) pct = t.percent;
+  return pct;
+}
+
+// Money: payout pool, what it would be at the target, the next bonus tier and the team's equity value.
 export function moneyOf(s) {
   const pct = (n) => Number(n || 0) / 100;
   const achievement = s.target_revenue > 0 && s.actual_revenue != null ? s.actual_revenue / s.target_revenue : null;
   const margin = s.actual_revenue > 0 && s.net_profit != null ? s.net_profit / s.actual_revenue : null;
-  const pool = s.net_profit != null ? Math.max(0, Math.round(s.net_profit * pct(s.pool_percent))) : null;
-  const poolAtTarget = margin != null && s.target_revenue > 0 ? Math.max(0, Math.round(s.target_revenue * margin * pct(s.pool_percent))) : null;
+  const nowPct = payoutPercent(s, achievement);
+  const pool = s.net_profit != null ? Math.max(0, Math.round(s.net_profit * pct(nowPct))) : null;
+  const poolAt = (ratio) => margin != null && s.target_revenue > 0 ? Math.max(0, Math.round(s.target_revenue * ratio * margin * pct(payoutPercent(s, ratio)))) : null;
+  const next = achievement == null ? null : tiersOf(s).find((t) => t.at > achievement * 100 + 1e-9);
+  const nextTier = next ? { at: next.at, percent: next.percent, revenue_gap: Math.max(0, Math.round(s.target_revenue * next.at / 100 - s.actual_revenue)), pool: poolAt(next.at / 100) } : null;
   const equity = s.valuation != null ? Math.round(s.valuation * pct(s.equity_pool_percent)) : null;
-  return { achievement, margin, pool, pool_at_target: poolAtTarget, team_equity_value: equity };
+  return { achievement, margin, pool_percent_now: nowPct, pool, pool_at_target: poolAt(1), next_tier: nextTier, tiers: tiersOf(s), team_equity_value: equity };
+}
+
+// F19 vesting: each confirmed round grants vest_units × final share, vesting monthly over
+// vest_months from the round's end day, nothing before the cliff. Pure (exported for tests).
+const addMonths = (day, n) => {
+  const [y, m, d] = day.split('-').map(Number);
+  const t = new Date(Date.UTC(y, m - 1 + n, 1));
+  const last = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 1, 0)).getUTCDate();
+  return `${t.getUTCFullYear()}-${String(t.getUTCMonth() + 1).padStart(2, '0')}-${String(Math.min(d, last)).padStart(2, '0')}`;
+};
+export function vestingOf(rounds, today) {
+  const people = new Map();
+  for (const r of rounds) {
+    if (r.status !== 'confirmed') continue;
+    const units = Number(r.money?.vest_units || 0);
+    if (!units) continue;
+    const months = Math.max(1, Number(r.money.vest_months || 12));
+    const cliff = Math.min(months, Math.max(0, Number(r.money.vest_cliff || 0)));
+    let elapsed = 0;
+    while (elapsed < months && addMonths(r.to, elapsed + 1) <= today) elapsed++;
+    const vestedMonths = elapsed < cliff ? 0 : elapsed;
+    const nextMonth = vestedMonths >= months ? null : Math.max(elapsed + 1, cliff);
+    for (const row of r.rows || []) {
+      const grant = Math.round(units * Number(row.final_pct || 0) / 100);
+      if (!grant) continue;
+      const p = people.get(row.member_id) || { member_id: row.member_id, unit: r.money.vest_unit || '주', granted: 0, vested: 0, next_day: null, grants: [] };
+      const vested = Math.floor(grant * vestedMonths / months);
+      p.granted += grant;
+      p.vested += vested;
+      const nextDay = nextMonth == null ? null : addMonths(r.to, nextMonth);
+      if (nextDay && (!p.next_day || nextDay < p.next_day)) p.next_day = nextDay;
+      p.grants.push({ round_id: r.id, label: r.label, grant, vested, start: r.to, months, cliff });
+      people.set(row.member_id, p);
+    }
+  }
+  return [...people.values()];
 }
 
 // Pure scoring (exported for tests). `records` are decorated record bodies; days are Seoul dates.
@@ -72,7 +121,9 @@ function percent(value, label) {
 const settingsJson = (s) => ({
   target_revenue: s.target_revenue, actual_revenue: s.actual_revenue, net_profit: s.net_profit, pool_percent: s.pool_percent,
   equity_pool_percent: s.equity_pool_percent, valuation: s.valuation, period_label: s.period_label, weights: weightsOf(s),
-  show_team: Boolean(s.show_team), version: s.version, updated_at: s.updated_at
+  show_team: Boolean(s.show_team), tiers: tiersOf(s), points_kudos: s.points_kudos ?? 10, points_badge: s.points_badge ?? 20,
+  vest_units: s.vest_units ?? null, vest_unit: s.vest_unit || '주', vest_months: s.vest_months ?? 12, vest_cliff: s.vest_cliff ?? 0,
+  version: s.version, updated_at: s.updated_at
 });
 const roundJson = (r) => ({
   id: r.id, label: r.label, from: r.from_day, to: r.to_day, rows: parse(r.rows, []), money: parse(r.money, {}), status: r.status,
@@ -101,12 +152,14 @@ export async function gs_rewards(ctx, { input = {} }) {
     // Team totals only — no per-person shares or amounts.
     if (!s.show_team && !ctx.manager) return { shown: false };
     const m = moneyOf(s);
-    return { shown: true, period_label: s.period_label, achievement: m.achievement, pool: m.pool, pool_at_target: m.pool_at_target, team_equity_value: m.team_equity_value };
+    return { shown: true, period_label: s.period_label, achievement: m.achievement, pool: m.pool, pool_at_target: m.pool_at_target, team_equity_value: m.team_equity_value,
+      pool_percent_now: m.pool_percent_now, base_percent: s.pool_percent, next_tier: m.next_tier, tiers: m.tiers };
   }
   requireManager(ctx);
   if (input.action === 'get') {
     const rounds = await all(db, 'SELECT * FROM contribution_rounds ORDER BY created_at DESC LIMIT 20');
-    return { settings: settingsJson(s), money: moneyOf(s), rounds: rounds.map(roundJson) };
+    const list = rounds.map(roundJson);
+    return { settings: settingsJson(s), money: moneyOf(s), rounds: list, vesting: vestingOf(list, seoulDate()) };
   }
   if (input.action === 'save_settings') {
     if (Number(input.version) !== s.version) conflict();
@@ -128,6 +181,35 @@ export async function gs_rewards(ctx, { input = {} }) {
         period_label = ?, weights = ?, show_team = ?, version = version + 1, updated_at = ? WHERE id = 'main'`,
         next.target_revenue, next.actual_revenue, next.net_profit, next.pool_percent, next.equity_pool_percent, next.valuation,
         next.period_label, JSON.stringify(weights), input.show_team === false ? 0 : 1, nowIso())
+    ]);
+    const saved = await first(db, 'SELECT * FROM reward_settings WHERE id = ?', 'main');
+    return { settings: settingsJson(saved), money: moneyOf(saved) };
+  }
+  if (input.action === 'save_incentives') {
+    // F20 tiers, F17 point values, F19 vesting plan.
+    if (Number(input.version) !== s.version) conflict();
+    const raw = Array.isArray(input.tiers) ? input.tiers.filter((t) => t && t.at !== '' && t.at != null) : [];
+    if (raw.length > 5) fail('보너스 단계는 5개까지 둘 수 있어요.', '22023');
+    const tiers = raw.map((t) => {
+      const at = Number(t.at);
+      if (!Number.isFinite(at) || at <= 0 || at > 300) fail('달성률 기준은 1~300% 사이로 입력해 주세요.', '22023');
+      return { at: Math.round(at * 10) / 10, percent: percent(t.percent, '단계별 분배 비율') };
+    }).sort((a, b) => a.at - b.at);
+    if (new Set(tiers.map((t) => t.at)).size !== tiers.length) fail('같은 달성률 기준이 두 번 들어 있어요.', '22023');
+    if (tiers.some((t, i) => i && t.percent < tiers[i - 1].percent)) fail('달성률이 높은 단계일수록 분배 비율이 같거나 커야 해요.', '22023');
+    const pts = (v, label) => { const n = Number(v ?? 0); if (!Number.isInteger(n) || n < 0 || n > 1000) fail(`${label}는 0~1000 사이 정수로 입력해 주세요.`, '22023'); return n; };
+    const units = input.vest_units == null || input.vest_units === '' ? null : Number(input.vest_units);
+    if (units != null && (!Number.isInteger(units) || units < 0 || units > 1e12)) fail('라운드당 부여 수량은 0 이상의 정수로 입력해 주세요.', '22023');
+    const months = Number(input.vest_months ?? 12);
+    const cliff = Number(input.vest_cliff ?? 0);
+    if (!Number.isInteger(months) || months < 1 || months > 120) fail('베스팅 기간은 1~120개월로 입력해 주세요.', '22023');
+    if (!Number.isInteger(cliff) || cliff < 0 || cliff > months) fail('클리프는 0개월 이상, 베스팅 기간 이하로 입력해 주세요.', '22023');
+    await commit(db, [
+      guard(db, 'reward_settings', 'main', s.version),
+      stmt(db, `UPDATE reward_settings SET tiers = ?, points_kudos = ?, points_badge = ?, vest_units = ?, vest_unit = ?, vest_months = ?, vest_cliff = ?,
+        version = version + 1, updated_at = ? WHERE id = 'main'`,
+        JSON.stringify(tiers), pts(input.points_kudos, '칭찬 1장 포인트'), pts(input.points_badge, '배지 1개 포인트'), units,
+        text(input.vest_unit, 10, { label: '단위' }) || '주', months, cliff, nowIso())
     ]);
     const saved = await first(db, 'SELECT * FROM reward_settings WHERE id = ?', 'main');
     return { settings: settingsJson(saved), money: moneyOf(saved) };

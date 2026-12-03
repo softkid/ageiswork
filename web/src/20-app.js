@@ -24,6 +24,7 @@ var screens = [
   ["investor", "투자자 업데이트"],
   ["kudos", "칭찬·배지"],
   ["rewards", "성과 보상"],
+  ["perks", "혜택 포인트"],
   ["sources", "회의록", "기록"],
   ["daily", "데일리 스크럼"],
   ["archive", "보관함"],
@@ -174,10 +175,10 @@ function updateMenu() {
   updateToday();
   const financeScreen = state.screen === "finance";
   const personal = memberScreenIds.includes(state.screen);
-  $("new").hidden = financeScreen || personal || ["daily", "news", "pulse", "approvals", "goals", "investor", "kudos", "rewards", "design"].includes(state.screen);
+  $("new").hidden = financeScreen || personal || ["daily", "news", "pulse", "approvals", "goals", "investor", "kudos", "rewards", "design", "perks"].includes(state.screen);
   $("financeAction").hidden = !financeScreen || !finance.ready() || state.loading;
   $("financeAction").innerHTML = $("financeAction").hidden ? "" : finance.toolbar();
-  $("weekPicker").hidden = financeScreen || personal || ["pulse", "approvals", "goals", "investor", "kudos", "rewards", "design"].includes(state.screen);
+  $("weekPicker").hidden = financeScreen || personal || ["pulse", "approvals", "goals", "investor", "kudos", "rewards", "design", "perks"].includes(state.screen);
   document.querySelector('[data-roadmap="open"]').hidden = member;
   $("new").disabled = !state.data || state.loading;
   $("new").textContent = ["summary", "mine"].includes(state.screen) ? "\uFF0B 태스크 추가" : state.screen === "sources" ? "\uFF0B 회의록 추가" : "\uFF0B 기록 추가";
@@ -539,6 +540,7 @@ function render() {
     kudos: kudosView,
     rewards: rewardsView,
     design: designView,
+    perks: perksView,
     parts: () => boards(current, true),
     people: () => boards(current, false),
     compare: () => compare(current, old),
@@ -811,6 +813,8 @@ function loadCurrentExtras() {
   if (homeScreen() && !state.data.partial && !state.loading) refresh();
   if (state.screen === "settings" && isManager()) workspaceTools.loadQueue();
   if (state.screen === "kudos") loadRecognition(true);
+  if (state.screen === "perks") loadPerks(true);
+  if (state.screen === "rewards" && isManager()) loadRewards(true);
   if (["approvals", "pulse", "investor"].includes(state.screen) && isManager()) finance.load();
   if (state.screen === "approvals" && isManager()) {
     workspaceTools.loadQueue();

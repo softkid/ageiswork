@@ -82,7 +82,7 @@ function kudosView() {
       ${r.kudos.length ? `<ul class="kudos-list">${r.kudos.slice(0, 20).map(kudosItem).join("")}</ul>` : '<p class="meta">첫 칭찬 카드를 보내 보세요.</p>'}</section>` +
     `<section class="home-card"><header><h2>팀 배지</h2></header>${team.length ? `<div class="badge-shelf">${team.map((a) => badgeChip(a.badge, 0, periodLabel(a))).join("")}</div>` : '<p class="meta">팀 모두가 한 주 동안 체크인하거나 마일스톤을 달성하면 팀 배지가 생겨요.</p>'}</section>` +
     `<section class="home-card"><header><h2>팀원 배지</h2><span class="meta">이름순</span></header><ul class="shelf-list">${shelves}</ul></section>` +
-    `<details class="home-card badge-guide"><summary>배지는 어떻게 받나요?</summary><p class="meta">로그인 횟수나 기록 개수가 아니라, 약속을 지키고 함께 일한 결과로 받아요.</p><ul>${guide}</ul></details>`;
+    `<details class="home-card badge-guide"><summary>배지는 어떻게 받나요?</summary><p class="meta">로그인 횟수나 기록 개수가 아니라, 약속을 지키고 함께 일한 결과로 받아요.</p><ul>${guide}</ul></details>` + retroSection();
 }
 
 // ── 나 탭: 내 배지와 받은 칭찬 ──
@@ -97,7 +97,7 @@ function myRecognitionSection() {
   return `<section class="home-card"><header><h2>내 배지</h2>${button("칭찬·배지 보기", 'data-go="kudos"', "small ghost")}</header>
     <div class="badge-shelf">${shelf || '<span class="meta">태스크를 마감 안에 끝내거나 협업 요청을 마무리하면 배지가 생겨요.</span>'}</div>
     ${received.length ? `<h3 class="setup-sub">받은 칭찬 ${received.length}장</h3><ul class="kudos-list">${received.slice(0, 3).map(kudosItem).join("")}</ul>` : ""}
-    <div class="row">${button("동료 칭찬하기", 'data-kudos-new="1"', "small")}</div></section>`;
+    ${myPointsLine()}<div class="row">${button("동료 칭찬하기", 'data-kudos-new="1"', "small")}</div></section>`;
 }
 
 // ── 홈: 새 배지 축하 카드 ──

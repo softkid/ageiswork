@@ -14,6 +14,7 @@ import * as goals from './rpc/goals.js';
 import * as share from './rpc/share.js';
 import * as recognition from './rpc/recognition.js';
 import * as rewards from './rpc/rewards.js';
+import * as perks from './rpc/perks.js';
 
 const RPC = {
   gs_snapshot: workspace.gs_snapshot,
@@ -22,6 +23,7 @@ const RPC = {
   gs_share_links: share.gs_share_links,
   gs_recognition: recognition.gs_recognition,
   gs_rewards: rewards.gs_rewards,
+  gs_perks: perks.gs_perks,
   gs_suggestions: suggestions.gs_suggestions,
   gs_project_snapshot: workspace.gs_project_snapshot,
   gs_save_directory: workspace.gs_save_directory,

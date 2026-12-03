@@ -445,7 +445,7 @@ await rejects(rpc(owner, 'gs_rewards', { input: { action: 'save_settings', versi
 rw = await rpc(owner, 'gs_rewards', { input: { action: 'save_settings', version: rw.settings.version, period_label: '2026 하반기', target_revenue: 1000000000, actual_revenue: 800000000, net_profit: 200000000, pool_percent: 10, equity_pool_percent: 5, valuation: 10000000000, show_team: true } });
 assert.deepEqual([rw.money.achievement, rw.money.pool, rw.money.pool_at_target, rw.money.team_equity_value], [0.8, 20000000, 25000000, 500000000]);
 const teamView = await rpc(bob, 'gs_rewards', { input: { action: 'summary' } });
-assert.deepEqual(Object.keys(teamView).sort(), ['achievement', 'period_label', 'pool', 'pool_at_target', 'shown', 'team_equity_value']);
+assert.deepEqual(Object.keys(teamView).sort(), ['achievement', 'base_percent', 'next_tier', 'period_label', 'pool', 'pool_at_target', 'pool_percent_now', 'shown', 'team_equity_value', 'tiers']);
 const computed = await rpc(owner, 'gs_rewards', { input: { action: 'compute', from: shift(todaySeoul, -30), to: todaySeoul } });
 const bobRowScore = computed.rows.find((r) => r.member_id === slot.id);
 assert.ok(bobRowScore.score > 0 && bobRowScore.detail.tasks >= 3 && bobRowScore.detail.kudos >= 1, 'auto score counts tasks and kudos');
@@ -469,6 +469,65 @@ await rejects(rpc(owner, 'gs_rewards', { input: { action: 'delete_round', id: ro
 rw = await rpc(owner, 'gs_rewards', { input: { action: 'save_settings', version: rw.settings.version, pool_percent: 10, show_team: false } });
 assert.deepEqual(await rpc(bob, 'gs_rewards', { input: { action: 'summary' } }), { shown: false });
 step('V3.2 rewards: manager-only shares, adjust with reasons, confirm freezes, members see team totals only');
+// V3.4 incentives: bonus tiers (F20), vesting (F19), perks (F17), quarterly retro (F18)
+rw = await rpc(owner, 'gs_rewards', { input: { action: 'get' } });
+rw = await rpc(owner, 'gs_rewards', { input: { action: 'save_settings', version: rw.settings.version, target_revenue: 1000000000, actual_revenue: 800000000, net_profit: 200000000, pool_percent: 5, show_team: true } });
+await rejects(rpc(bob, 'gs_rewards', { input: { action: 'save_incentives', version: rw.settings.version } }), '42501');
+await rejects(rpc(owner, 'gs_rewards', { input: { action: 'save_incentives', version: rw.settings.version, tiers: [{ at: 80, percent: 12 }, { at: 100, percent: 8 }] } }), '22023'); // must not decrease
+await rejects(rpc(owner, 'gs_rewards', { input: { action: 'save_incentives', version: rw.settings.version, vest_months: 12, vest_cliff: 13 } }), '22023');
+rw = await rpc(owner, 'gs_rewards', { input: { action: 'save_incentives', version: rw.settings.version, tiers: [{ at: 100, percent: 12 }, { at: 80, percent: 8 }, { at: 120, percent: 15 }],
+  points_kudos: 10, points_badge: 20, vest_units: 10000, vest_unit: '주', vest_months: 12, vest_cliff: 0 } });
+assert.deepEqual(rw.settings.tiers.map((t) => t.at), [80, 100, 120]);
+assert.equal(rw.money.pool_percent_now, 8, 'achievement 80% → tier 8%');
+assert.equal(rw.money.pool, 16000000);
+assert.deepEqual([rw.money.next_tier.at, rw.money.next_tier.revenue_gap, rw.money.next_tier.pool], [100, 200000000, 30000000]);
+// the confirmed round above was confirmed before vesting existed → no grants; a new round grants by share
+rw = await rpc(owner, 'gs_rewards', { input: { action: 'get' } });
+assert.equal(rw.vesting.length, 0);
+const vestRound = await rpc(owner, 'gs_rewards', { input: { action: 'save_round', label: '베스팅 라운드', from: shift(todaySeoul, -30), to: shift(todaySeoul, -62 + 1), rows: adjusted, confirm: true } }).catch((e) => e);
+assert.equal(vestRound.code, '22023', 'end before start is rejected');
+await rpc(owner, 'gs_rewards', { input: { action: 'save_round', label: '베스팅 라운드', from: shift(todaySeoul, -100), to: shift(todaySeoul, -70), rows: adjusted.map((r) => ({ ...r, reason: r.reason || '이전 분기 기준' })), confirm: true } });
+rw = await rpc(owner, 'gs_rewards', { input: { action: 'get' } });
+const bobVest = rw.vesting.find((v) => v.member_id === slot.id);
+assert.equal(bobVest.granted, Math.round(10000 * mover.final_pct / 100));
+assert.equal(bobVest.vested, Math.floor(bobVest.granted * 2 / 12), 'two whole months vested');
+assert.ok(bobVest.next_day > todaySeoul);
+// members still see only team totals, now with the tier ladder
+const teamTiers = await rpc(bob, 'gs_rewards', { input: { action: 'summary' } });
+assert.deepEqual([teamTiers.pool_percent_now, teamTiers.base_percent, teamTiers.tiers.length, teamTiers.next_tier.at], [8, 5, 3, 100]);
+assert.equal(teamTiers.rows, undefined);
+step('V3.4 bonus tiers (ascending, effective rate, next-tier gap) and vesting from confirmed rounds');
+// perks
+await rejects(rpc(bob, 'gs_perks', { input: { action: 'save_perk', title: '반차', cost: 10 } }), '42501');
+const perk = await rpc(owner, 'gs_perks', { input: { action: 'save_perk', title: '학습비 5만원', description: '책·강의', cost: 20 } });
+const pricey = await rpc(owner, 'gs_perks', { input: { action: 'save_perk', title: '장비 예산', cost: 100000 } });
+let pb = await rpc(bob, 'gs_perks', { input: { action: 'board' } });
+assert.ok(pb.points.earned >= 10 && pb.points.kudos >= 1 && pb.points.badges >= 3, 'kudos and badges earn points');
+assert.equal(pb.everyone, undefined, 'members do not see everyone\'s points');
+await rejects(rpc(bob, 'gs_perks', { input: { action: 'request', perk_id: pricey.id } }), '55000');
+const perkReq = await rpc(bob, 'gs_perks', { input: { action: 'request', perk_id: perk.id, note: '타입스크립트 책' } });
+await rejects(rpc(bob, 'gs_perks', { input: { action: 'request', perk_id: perk.id } }), '55000'); // one pending per perk
+pb = await rpc(bob, 'gs_perks', { input: { action: 'board' } });
+assert.equal(pb.points.held, 20);
+await rejects(rpc(bob, 'gs_perks', { input: { action: 'decide', id: perkReq.id, version: perkReq.version, approve: true } }), '42501');
+await rejects(rpc(owner, 'gs_perks', { input: { action: 'decide', id: perkReq.id, version: perkReq.version, approve: false } }), '22023'); // reason required
+const ob = await rpc(owner, 'gs_perks', { input: { action: 'board' } });
+assert.ok(ob.requests.some((r) => r.id === perkReq.id && r.status === 'pending') && ob.everyone.some((p) => p.member_id === slot.id));
+await rpc(owner, 'gs_perks', { input: { action: 'decide', id: perkReq.id, version: perkReq.version, approve: true } });
+pb = await rpc(bob, 'gs_perks', { input: { action: 'board' } });
+assert.deepEqual([pb.points.held, pb.points.spent], [0, 20]);
+const req2 = await rpc(bob, 'gs_perks', { input: { action: 'request', perk_id: perk.id } });
+await rejects(rpc(owner, 'gs_perks', { input: { action: 'cancel', id: req2.id } }), '42501');
+await rpc(bob, 'gs_perks', { input: { action: 'cancel', id: req2.id } });
+assert.equal((await rpc(bob, 'gs_perks', { input: { action: 'board' } })).points.held, 0);
+await rpc(owner, 'gs_perks', { input: { action: 'save_perk', id: perk.id, version: perk.version, title: perk.title, cost: 20, active: false } });
+assert.ok(!(await rpc(bob, 'gs_perks', { input: { action: 'board' } })).perks.some((p) => p.id === perk.id), 'hidden perks are not listed to members');
+await rejects(rpc(bob, 'gs_perks', { input: { action: 'request', perk_id: perk.id } }), 'P0002');
+step('V3.4 perks: points from kudos and badges, request holds points, approve/reject/cancel rights, hidden perks');
+const retro = await rpc(bob, 'gs_recognition', { input: { action: 'retro', from: shift(todaySeoul, -90), to: todaySeoul } });
+assert.ok(retro.kudos.length >= 2 && retro.awards.some((a) => a.member_id === slot.id));
+await rejects(rpc(bob, 'gs_recognition', { input: { action: 'retro', from: todaySeoul, to: shift(todaySeoul, -1) } }), '22007');
+step('V3.4 quarterly retro: cards and badges of a period');
 if (process.env.STALL_E2E === '1') {
   const escalated = (await rpc(bob, 'gs_home')).home.suggestions.find((x) => x.kind === 'stalled' && x.target_id === ownersTask.id);
   assert.ok(escalated && escalated.payload.escalated && escalated.payload.assignee === ownerHome.viewer.id, 'stalled task escalates to the part lead');

@@ -3,7 +3,7 @@
 // collaboration asks, unblocking issues, steady check-ins — not raw activity like logins or
 // record counts, which are easy to game. There is no leaderboard: badges are shown per person
 // in name order, and team badges celebrate shared results.
-import { all, first, run, stmt, nowIso, uuid, text, seoulDate, monday, fail, denied, notFound, commit } from '../lib.js';
+import { all, first, run, stmt, nowIso, uuid, text, seoulDate, monday, isDate, fail, denied, notFound, commit } from '../lib.js';
 import { TASK } from './records.js';
 
 export const STICKERS = ['thanks', 'helper', 'collab', 'fast', 'quality', 'idea', 'owner'];
@@ -97,6 +97,16 @@ export async function gs_recognition(ctx, { input = {} }) {
       first(db, 'SELECT COUNT(*) AS n FROM kudos WHERE from_member = ? AND created_at >= ?', ctx.me, seoulStart(seoulDate()))
     ]);
     return { kudos: kudos.map(kudosJson), awards: awards.map(awardJson), kudos_left_today: Math.max(0, KUDOS_PER_DAY - sentToday.n) };
+  }
+  if (input.action === 'retro') {
+    // F18 quarterly retro: every card and badge in a period (anyone — the board is team-visible).
+    if (!isDate(input.from) || !isDate(input.to) || input.to < input.from) fail('기간을 확인해 주세요.', '22007');
+    const end = new Date(Date.parse(`${input.to}T00:00:00+09:00`) + 864e5).toISOString();
+    const [kudos, awards] = await Promise.all([
+      all(db, 'SELECT * FROM kudos WHERE deleted_at IS NULL AND created_at >= ? AND created_at < ? ORDER BY created_at', seoulStart(input.from), end),
+      all(db, 'SELECT * FROM badge_awards WHERE awarded_at >= ? AND awarded_at < ? ORDER BY awarded_at', seoulStart(input.from), end)
+    ]);
+    return { from: input.from, to: input.to, kudos: kudos.map(kudosJson), awards: awards.map(awardJson) };
   }
   if (input.action === 'kudos') {
     const to = await first(db, 'SELECT id FROM members WHERE id = ? AND active = 1', input.to);

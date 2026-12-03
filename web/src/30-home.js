@@ -16,6 +16,7 @@ var teamScreens = [
   ["parts", "파트별 보드"],
   ["people", "팀원별 업무"],
   ["kudos", "칭찬·배지"],
+  ["perks", "혜택 포인트"],
   ["daily", "데일리 스크럼"],
   ["sources", "회의록"],
   ["finance", "지출 요청·회계"],

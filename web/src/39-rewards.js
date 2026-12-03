@@ -60,7 +60,7 @@ function rewardMoneyCard() {
       ${moneyStat("목표 매출", moneyShort(s.target_revenue), "", money(s.target_revenue))}
       ${moneyStat("실제 매출", moneyShort(s.actual_revenue), ach == null ? "" : `목표의 ${ach}%`, money(s.actual_revenue))}
       ${moneyStat("순이익", moneyShort(s.net_profit), m.margin == null ? "" : `순이익률 ${pctLabel(m.margin)}`, money(s.net_profit))}
-      ${moneyStat(`분배 재원 (순이익의 ${s.pool_percent}%)`, moneyShort(m.pool), m.pool_at_target != null && m.pool_at_target > (m.pool || 0) ? `목표를 채우면 ${moneyShort(m.pool_at_target)}` : "", money(m.pool))}
+      ${moneyStat(`분배 재원 (순이익의 ${m.pool_percent_now ?? s.pool_percent}%)`, moneyShort(m.pool), m.pool_at_target != null && m.pool_at_target > (m.pool || 0) ? `목표를 채우면 ${moneyShort(m.pool_at_target)}` : "", money(m.pool))}
       ${m.team_equity_value != null ? moneyStat(`팀 지분 가치 (지분 ${s.equity_pool_percent}%)`, moneyShort(m.team_equity_value), `기업 가치 ${moneyShort(s.valuation)} 기준`, money(m.team_equity_value)) : ""}
     </div>${ach == null ? "" : `<p class="meta"><span class="load-bar" style="--w:${Math.min(100, ach)}%"><b>${ach}%</b></span> 목표 매출 달성률</p>`}`
     : '<p class="meta">목표 매출, 실제 매출, 순이익과 분배 비율을 넣으면 팀이 만든 금전적 가치와 분배 재원을 보여 줘요.</p>'}
@@ -140,7 +140,7 @@ function rewardsView() {
   }
   if (rewardsData.error) return hero("성과 보상", "팀이 만든 가치와 각자의 기여를 함께 봐요.") + empty(rewardsData.error);
   return hero("성과 보상", "목표 대비 성과로 분배 재원을 보고, 기록된 기여를 바탕으로 지분을 나눠요. 사람별 수치는 관리자만 봐요.", false, "오늘 " + dateLabel(today())) +
-    rewardMoneyCard() + rewardRoundCard() + rewardHistory() +
+    rewardMoneyCard() + incentiveCard() + rewardRoundCard() + rewardHistory() +
     `<p class="meta reward-note">기여 지분과 금액은 분배를 논의하기 위한 참고 수치예요. 법적 지분이나 확정된 지급액이 아니에요.</p>`;
 }
 
@@ -153,6 +153,7 @@ function teamRewardSection() {
   if (ach == null && t.pool == null && t.team_equity_value == null) return "";
   return `<section class="home-card team-reward"><header><h2>우리 팀이 만든 가치${t.period_label ? ` · ${esc(t.period_label)}` : ""}</h2></header>
     <div class="reward-stats">${ach == null ? "" : moneyStat("목표 매출 달성률", `${ach}%`)}${t.pool == null ? "" : moneyStat("팀 분배 재원", moneyShort(t.pool), t.pool_at_target != null && t.pool_at_target > t.pool ? `목표를 채우면 ${moneyShort(t.pool_at_target)}` : "", money(t.pool))}${t.team_equity_value == null ? "" : moneyStat("팀 지분 가치", moneyShort(t.team_equity_value), "", money(t.team_equity_value))}</div>
+    ${t.tiers?.length ? tierLadder(t, t.tiers, t.base_percent ?? 0) : ""}
     <p class="meta">팀 전체 합계예요. 함께 목표에 가까워질수록 재원이 커져요.</p></section>`;
 }
 
@@ -163,6 +164,7 @@ function readRange() {
 async function rewardAction(control) {
   const act = control.dataset.reward;
   if (act === "settings") return editRewardSettings();
+  if (act === "incentives") return editIncentives();
   if (act === "close") { rewardsDraft = null; return render(); }
   if (act === "reset") { rewardsDraft.rows.forEach((r) => Object.assign(r, { final_pct: r.auto_pct, reason: "" })); return render(); }
   if (act === "normalize") {
