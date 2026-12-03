@@ -420,6 +420,41 @@ for (const b of ['first_done', 'on_time', 'fast_finisher']) assert.ok(bobBadges.
 const again = (await rpc(bob, 'gs_home')).home.badges.filter((a) => a.member_id === slot.id && a.badge === 'on_time');
 assert.equal(again.length, 1, 'a badge is awarded once per period');
 step('V3.2 recognition: thank-you cards (rules, daily limit, delete rights), badges once per period');
+const shift = (d, n) => new Date(Date.parse(`${d}T12:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
+// V3.2 performance rewards (F15): manager-only shares and amounts; members see team totals only.
+await rejects(rpc(bob, 'gs_rewards', { input: { action: 'get' } }), '42501');
+await rejects(rpc(bob, 'gs_rewards', { input: { action: 'compute', from: todaySeoul, to: todaySeoul } }), '42501');
+let rw = await rpc(owner, 'gs_rewards', { input: { action: 'get' } });
+assert.equal(rw.money.pool, null);
+await rejects(rpc(owner, 'gs_rewards', { input: { action: 'save_settings', version: rw.settings.version, pool_percent: 120 } }), '22023');
+await rejects(rpc(owner, 'gs_rewards', { input: { action: 'save_settings', version: rw.settings.version - 1, pool_percent: 10 } }), '40001');
+rw = await rpc(owner, 'gs_rewards', { input: { action: 'save_settings', version: rw.settings.version, period_label: '2026 하반기', target_revenue: 1000000000, actual_revenue: 800000000, net_profit: 200000000, pool_percent: 10, equity_pool_percent: 5, valuation: 10000000000, show_team: true } });
+assert.deepEqual([rw.money.achievement, rw.money.pool, rw.money.pool_at_target, rw.money.team_equity_value], [0.8, 20000000, 25000000, 500000000]);
+const teamView = await rpc(bob, 'gs_rewards', { input: { action: 'summary' } });
+assert.deepEqual(Object.keys(teamView).sort(), ['achievement', 'period_label', 'pool', 'pool_at_target', 'shown', 'team_equity_value']);
+const computed = await rpc(owner, 'gs_rewards', { input: { action: 'compute', from: shift(todaySeoul, -30), to: todaySeoul } });
+const bobRowScore = computed.rows.find((r) => r.member_id === slot.id);
+assert.ok(bobRowScore.score > 0 && bobRowScore.detail.tasks >= 3 && bobRowScore.detail.kudos >= 1, 'auto score counts tasks and kudos');
+const pctSum = computed.rows.reduce((t, r) => t + r.pct, 0);
+assert.ok(Math.abs(pctSum - 100) <= 0.5);
+const adjusted = computed.rows.map((r) => ({ member_id: r.member_id, final_pct: r.pct, reason: '' }));
+const mover = adjusted.find((r) => r.member_id === slot.id);
+const peer = adjusted.find((r) => r.member_id !== slot.id && r.final_pct >= 1);
+mover.final_pct = Math.round((mover.final_pct + 1) * 10) / 10;
+peer.final_pct = Math.round((peer.final_pct - 1) * 10) / 10;
+await rejects(rpc(owner, 'gs_rewards', { input: { action: 'save_round', label: '하반기', from: shift(todaySeoul, -30), to: todaySeoul, rows: adjusted } }), '22023'); // reasons missing
+mover.reason = '기록 밖 리뷰 지원'; peer.reason = '휴가 기간 반영';
+await rejects(rpc(owner, 'gs_rewards', { input: { action: 'save_round', label: '하반기', from: shift(todaySeoul, -30), to: todaySeoul, rows: adjusted.map((r) => r === mover ? { ...r, final_pct: r.final_pct + 5 } : r) } }), '22023'); // sum ≠ 100
+let round = await rpc(owner, 'gs_rewards', { input: { action: 'save_round', label: '하반기', from: shift(todaySeoul, -30), to: todaySeoul, rows: adjusted } });
+assert.equal(round.status, 'draft');
+round = await rpc(owner, 'gs_rewards', { input: { action: 'save_round', id: round.id, version: round.version, label: '하반기 확정', from: shift(todaySeoul, -30), to: todaySeoul, rows: adjusted, confirm: true } });
+assert.equal(round.status, 'confirmed');
+assert.equal(round.money.pool, 20000000);
+await rejects(rpc(owner, 'gs_rewards', { input: { action: 'save_round', id: round.id, version: round.version, label: 'x', from: todaySeoul, to: todaySeoul, rows: adjusted } }), '55000');
+await rejects(rpc(owner, 'gs_rewards', { input: { action: 'delete_round', id: round.id } }), '55000');
+rw = await rpc(owner, 'gs_rewards', { input: { action: 'save_settings', version: rw.settings.version, pool_percent: 10, show_team: false } });
+assert.deepEqual(await rpc(bob, 'gs_rewards', { input: { action: 'summary' } }), { shown: false });
+step('V3.2 rewards: manager-only shares, adjust with reasons, confirm freezes, members see team totals only');
 if (process.env.STALL_E2E === '1') {
   const escalated = (await rpc(bob, 'gs_home')).home.suggestions.find((x) => x.kind === 'stalled' && x.target_id === ownersTask.id);
   assert.ok(escalated && escalated.payload.escalated && escalated.payload.assignee === ownerHome.viewer.id, 'stalled task escalates to the part lead');

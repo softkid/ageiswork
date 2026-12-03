@@ -924,3 +924,21 @@ td:first-child { min-width: 98px; }
 @media (max-width: 720px) { .shelf-row, .badge-guide li { grid-template-columns: 1fr; } }
 #fields .sticker-set { grid-column: 1 / -1; }
 #fields .sticker-option { display: inline-flex; flex-direction: row; align-items: center; gap: 5px; margin: 0; padding: 6px 12px; min-height: 40px; font-weight: 500; }
+/* V3.2 · 성과 보상 */
+.reward-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 6px 0 10px; }
+.reward-stat { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 6px; background: var(--field); }
+.reward-stat strong { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.reward-range { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin-bottom: 12px; }
+.reward-range label { display: flex; flex-direction: column; gap: 4px; min-width: 140px; }
+.reward-range label:first-child { flex: 1 1 220px; }
+.reward-table { width: 100%; border-collapse: collapse; }
+.reward-table th, .reward-table td { padding: 8px; border-bottom: 1px solid var(--line, #333); text-align: left; vertical-align: top; }
+.reward-table th[scope="row"] .meta, .reward-table td .meta { display: block; font-weight: 400; }
+.reward-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.reward-table input[type="number"] { width: 84px; text-align: right; }
+.reward-table input:not([type]) { width: 100%; min-width: 140px; }
+.reward-sum[data-ok="false"] { color: var(--warn, #E0A050); font-weight: 600; }
+.reward-history { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.reward-history summary { cursor: pointer; padding: 6px 0; }
+.reward-weights { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; }
+.reward-note { margin-top: 4px; }
