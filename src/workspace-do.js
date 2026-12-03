@@ -8,6 +8,7 @@ import { json, nowIso, uuid, all, first } from './lib.js';
 import { handleRpc, handleStorage, rpcError } from './api.js';
 import * as share from './rpc/share.js';
 import * as launch from './rpc/launch.js';
+import * as myrecord from './rpc/myrecord.js';
 import * as push from './rpc/push.js';
 import m0001 from '../migrations/0001_init.sql';
 import m0002 from '../migrations/0002_v2_setup.sql';
@@ -30,6 +31,7 @@ import m0021 from '../migrations/0021_imports.sql';
 import m0022 from '../migrations/0022_launch.sql';
 import m0023 from '../migrations/0023_lang.sql';
 import m0024 from '../migrations/0024_my_record.sql';
+import m0025 from '../migrations/0025_verify.sql';
 
 // Workspace schema = the single-team migrations 0001–0014 (0015+ are platform-only, D1).
 // Add new workspace migrations here as well as in migrations/ (they run in D1 for 'main').
@@ -54,7 +56,8 @@ export const WORKSPACE_MIGRATIONS = [
   ['0021_imports.sql', m0021],
   ['0022_launch.sql', m0022],
   ['0023_lang.sql', m0023],
-  ['0024_my_record.sql', m0024]
+  ['0024_my_record.sql', m0024],
+  ['0025_verify.sql', m0025]
 ];
 
 // Durable Object SQLite runs foreign keys on and rejects PRAGMA / explicit transactions.
@@ -85,7 +88,7 @@ export class WorkspaceDO extends DurableObject {
   }
 
   envFor(id) {
-    return { ...this.env, DB: this.db, PLATFORM_DB: this.env.DB, WORKSPACE_ID: id, SHARE_PREFIX: `/share/w/${id}/`, OPTOUT_PREFIX: `/optout/w/${id}/` };
+    return { ...this.env, DB: this.db, PLATFORM_DB: this.env.DB, WORKSPACE_ID: id, SHARE_PREFIX: `/share/w/${id}/`, OPTOUT_PREFIX: `/optout/w/${id}/`, VERIFY_PREFIX: `/verify/w/${id}/` };
   }
 
   // Internal requests only (the Worker is the sole caller): x-pulse-workspace = workspace id,
@@ -101,6 +104,7 @@ export class WorkspaceDO extends DurableObject {
     if (path.startsWith('/storage/v1/')) return handleStorage(request, env, path.slice('/storage/v1/'.length), user);
     if (path.startsWith('/share/w/')) return share.handleShare(request, env, path.split('/').pop());
     if (path.startsWith('/optout/w/')) return launch.handleOptout(request, env, path.split('/').pop());
+    if (path.startsWith('/verify/w/')) return myrecord.handleVerify(request, env, path.split('/').pop());
     if (path === '/_init') return this.init(await request.json(), env);
     if (path === '/_stats') return json(await this.stats());
     if (path === '/_digest') {

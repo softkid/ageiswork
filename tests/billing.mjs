@@ -186,7 +186,10 @@ try {
   await rpc(pm, 'gs_recognition', { input: { action: 'board' } });
   // v5 F1: members keep reading and exporting their own record; policy changes are writes.
   assert.ok((await rpc(pm, 'gs_my_record', { input: { action: 'list' } })).items.some((i) => i.title === 'before'));
+  const mine = await rpc(pm, 'gs_my_record', { input: { action: 'list' } });
   await rpc(pm, 'gs_my_record', { input: { action: 'log', count: 1, formats: ['md'] } });
+  assert.equal((await rpc(pm, 'gs_my_record', { input: { action: 'seal', ids: [mine.items[0].id], formats: ['md'] } })).items.length, 1);
+  await rejects(rpc(pm, 'gs_my_record', { input: { action: 'seal', ids: [mine.items[0].id], formats: ['md'], link: true } }), 'PT402');
   await rejects(rpc(pm, 'gs_my_record', { input: { action: 'policy', meetings: 'all', names: 'show' } }), 'PT402');
   await rejects(rpc(pm, 'gs_save_record', { input: task('after') }), 'PT402');
   await rejects(rpc(pm, 'gs_recognition', { input: { action: 'kudos', to: snap.viewer.id, sticker: 'thanks', message: 'x' } }), 'PT402');

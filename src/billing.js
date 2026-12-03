@@ -85,7 +85,10 @@ function isRead(kind, name, args, method) {
   if (kind === 'storage') return method === 'GET' || method === 'HEAD';
   if (READ_RPC.has(name)) return true;
   // My record (v5): reading and logging an export stay open, like the backup export.
-  if (name === 'gs_my_record') return ['list', 'log', undefined].includes(args?.input?.action);
+  if (name === 'gs_my_record') {
+    const a = args?.input?.action;
+    return ['list', 'log', 'links', undefined].includes(a) || (a === 'seal' && !args?.input?.link);
+  }
   const action = args?.input?.action ?? args?.action;
   return ['gs_goals', 'gs_share_links', 'gs_recognition', 'gs_rewards', 'gs_perks', 'gs_push', 'gs_suggestions', 'gs_import', 'gs_launch'].includes(name) && READ_ACTIONS.has(action);
 }

@@ -835,7 +835,7 @@ function loadCurrentExtras() {
   if (state.screen === "opportunities") loadOpportunities(true);
   if (state.screen === "import" && isManager()) loadImports(true);
   if (state.screen === "launch" && isManager()) loadLaunch(true);
-  if (state.screen === "myrecord") { loadMyRecord(true); if (isManager()) mrLog = null; }
+  if (state.screen === "myrecord") { loadMyRecord(true); mrLinks = null; mrLog = null; }
   if (usesScrum() && !state.scrumData && !state.scrumError) refresh();
   // Back on a member tab with full data: reload through gs_home (suggestions, fresh counts).
   if (homeScreen() && !state.data.partial && !state.loading) refresh();

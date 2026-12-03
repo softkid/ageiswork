@@ -287,11 +287,17 @@
  "{0} 근거가 있는 기록만": [
   "web/src/51-myrecord.js"
  ],
+ "{0} 기록이 이 내보내기에 있어요.": [
+  "src/rpc/myrecord.js"
+ ],
  "{0} 기여 지분": [
   "web/src/39-rewards.js"
  ],
  "{0} 기준": [
   "web/src/35-runway.js"
+ ],
+ "{0} 님이 {1}에 확인했어요": [
+  "src/rpc/myrecord.js"
  ],
  "{0} 단계": [
   "src/rpc/launch.js",
@@ -1108,6 +1114,7 @@
   "web/src/30-home.js"
  ],
  "Link unavailable · 열 수 없는 링크": [
+  "src/rpc/myrecord.js",
   "src/rpc/share.js"
  ],
  "next_stage: 다음 단계로 넘어가도 된다고 판단할 기준 2~4개.": [
@@ -1159,6 +1166,9 @@
  "POST만 지원해요.": [
   "src/api.js",
   "src/index.js"
+ ],
+ "PR-… 참조 번호 또는 SHA-256": [
+  "src/rpc/myrecord.js"
  ],
  "PR·커밋 링크 첨부": [
   "web/src/21-v2.js"
@@ -1235,6 +1245,12 @@
  ],
  "Sysnal Pulse에서 내보낸 기록이에요. ID로 원래 기록과 변경 이력을 찾을 수 있어요.": [
   "web/src/51-myrecord.js"
+ ],
+ "Sysnal Pulse에서 내보낸 기록이에요. 참조 번호(PR-…)와 SHA-256을 검증 페이지에서 확인할 수 있어요.": [
+  "web/src/51-myrecord.js"
+ ],
+ "Sysnal Pulse에서 내보낼 때의 기록이에요. SHA-256은 각 기록의 내보낸 항목으로 계산했어요. 내보낸 파일의 값과 비교해 보세요. {0}까지 열 수 있어요.": [
+  "src/rpc/myrecord.js"
  ],
  "Team의 모든 기능": [
   "web/src/44-billing.js"
@@ -1482,6 +1498,33 @@
  ],
  "검정 바탕과 노란 포인트. 저시력·발표 화면처럼 잘 보여야 할 때 써요.": [
   "web/src/40-themes.js"
+ ],
+ "검증 링크": [
+  "web/src/51-myrecord.js"
+ ],
+ "검증 링크 함께 만들기": [
+  "web/src/51-myrecord.js"
+ ],
+ "검증 링크가 만료되었거나 해지되었어요. 보낸 분께 새 링크를 요청해 주세요.": [
+  "src/rpc/myrecord.js"
+ ],
+ "검증 링크를 만들어 파일에 넣고 복사했어요.": [
+  "web/src/51-myrecord.js"
+ ],
+ "검증 링크를 찾을 수 없어요.": [
+  "src/rpc/myrecord.js"
+ ],
+ "검증 링크를 함께 만들면 내보낸 파일의 각 기록에 참조 번호(PR-…)와 SHA-256이 붙고, 받는 사람은 로그인 없이 공개 페이지에서 기록이 실제로 있었는지 확인할 수 있어요. 링크는 180일 뒤 만료되고 언제든 해지할 수 있어요. 관리자가 팀으로 확인하면 페이지에 표시돼요.": [
+  "web/src/51-myrecord.js"
+ ],
+ "검증 링크를 해지했어요.": [
+  "web/src/51-myrecord.js"
+ ],
+ "검증 페이지": [
+  "web/src/51-myrecord.js"
+ ],
+ "검증된 업무 기록": [
+  "src/rpc/myrecord.js"
  ],
  "검토 중": [
   "web/src/41-incentives.js"
@@ -2079,6 +2122,7 @@
  ],
  "기간": [
   "src/rpc/goals.js",
+  "src/rpc/myrecord.js",
   "web/src/51-myrecord.js"
  ],
  "기간 · 선택": [
@@ -2113,6 +2157,7 @@
   "web/src/41-incentives.js"
  ],
  "기록": [
+  "src/rpc/myrecord.js",
   "web/src/17-finance.js",
   "web/src/20-app.js",
   "web/src/39-rewards.js",
@@ -2152,6 +2197,9 @@
  ],
  "기록 추가": [
   "public/app/index.html"
+ ],
+ "기록 확인하기": [
+  "src/rpc/myrecord.js"
  ],
  "기록된 결과에 주는 점수예요. 기획·리뷰·채용처럼 기록에 남지 않는 일은 확정할 때 조정해 주세요.": [
   "web/src/39-rewards.js"
@@ -2424,6 +2472,7 @@
  ],
  "날짜": [
   "src/lib.js",
+  "src/rpc/myrecord.js",
   "web/src/17-finance.js"
  ],
  "날짜 열기": [
@@ -2447,6 +2496,9 @@
   "src/rpc/rewards.js",
   "web/src/01-shared.js",
   "web/src/46-product.js"
+ ],
+ "내 검증 링크": [
+  "web/src/51-myrecord.js"
  ],
  "내 기록": [
   "web/src/20-app.js",
@@ -2527,7 +2579,7 @@
  "내가 한 일을 골라 PDF·Markdown·HTML·CSV로 내보내요. 포트폴리오·이력서·회고의 근거로 쓸 수 있어요.": [
   "web/src/51-myrecord.js"
  ],
- "내보내기 기록": [
+ "내보내기 기록과 검증 링크": [
   "web/src/51-myrecord.js"
  ],
  "내보내기 정책": [
@@ -2542,6 +2594,9 @@
  "내보내지 않음": [
   "web/src/51-myrecord.js"
  ],
+ "내보낸 날": [
+  "src/rpc/myrecord.js"
+ ],
  "내보낸 시각": [
   "web/src/51-myrecord.js"
  ],
@@ -2551,6 +2606,9 @@
  "내보낼 기록을 골라 주세요.": [
   "src/rpc/myrecord.js",
   "web/src/51-myrecord.js"
+ ],
+ "내보낼 기록을 찾을 수 없어요. 새로고침 후 다시 골라 주세요.": [
+  "src/rpc/myrecord.js"
  ],
  "내용": [
   "src/importers.js",
@@ -2962,6 +3020,7 @@
   "web/src/49-import.js"
  ],
  "데일리 스크럼": [
+  "src/rpc/myrecord.js",
   "web/src/12-scrum.js",
   "web/src/20-app.js",
   "web/src/30-home.js",
@@ -3210,6 +3269,9 @@
  "링크 있음": [
   "web/src/32-admin.js"
  ],
+ "링크 해지": [
+  "web/src/51-myrecord.js"
+ ],
  "링크: {0}": [
   "src/rpc/product.js"
  ],
@@ -3446,7 +3508,8 @@
   "web/src/49-import.js"
  ],
  "만료": [
-  "web/src/37-investor.js"
+  "web/src/37-investor.js",
+  "web/src/51-myrecord.js"
  ],
  "말로 입력": [
   "web/src/45-easy.js"
@@ -4012,6 +4075,7 @@
   "src/rpc/finance.js"
  ],
  "배지": [
+  "src/rpc/myrecord.js",
   "web/src/41-incentives.js",
   "web/src/51-myrecord.js"
  ],
@@ -4547,6 +4611,7 @@
  ],
  "상태": [
   "src/importers.js",
+  "src/rpc/myrecord.js",
   "src/rpc/opportunity.js",
   "src/rpc/records.js",
   "web/src/01-shared.js",
@@ -5203,6 +5268,9 @@
  "아직 등록한 투자자가 없어요.": [
   "web/src/50-launch.js"
  ],
+ "아직 만든 검증 링크가 없어요.": [
+  "web/src/51-myrecord.js"
+ ],
  "아직 목표가 없어요.": [
   "web/src/36-goals.js"
  ],
@@ -5229,6 +5297,9 @@
  ],
  "아직 진행 중": [
   "web/src/12-scrum.js"
+ ],
+ "아직 팀의 확인을 받지 않았어요": [
+  "src/rpc/myrecord.js"
  ],
  "아직 혜택이 없어요. 기본 혜택으로 시작하고 고쳐 써도 돼요.": [
   "web/src/41-incentives.js"
@@ -5540,8 +5611,14 @@
  "열 맞추기": [
   "web/src/49-import.js"
  ],
+ "열람": [
+  "web/src/51-myrecord.js"
+ ],
  "열람 가능한 증빙": [
   "web/src/17-finance.js"
+ ],
+ "열람 기한": [
+  "src/rpc/myrecord.js"
  ],
  "열람할 수 있는 증빙이 없어요.": [
   "web/src/17-finance.js"
@@ -5557,6 +5634,9 @@
  ],
  "열린 태스크 기준": [
   "web/src/32-admin.js"
+ ],
+ "열림": [
+  "web/src/51-myrecord.js"
  ],
  "영구 삭제": [
   "src/rpc/finance.js",
@@ -6211,6 +6291,9 @@
  "의견 (선택)": [
   "web/src/17-finance.js"
  ],
+ "이 검증 링크를 해지할까요? 받은 사람은 더 이상 열 수 없어요.": [
+  "web/src/51-myrecord.js"
+ ],
  "이 결제 주기로는 준비 중이에요.": [
   "web/src/44-billing.js"
  ],
@@ -6302,6 +6385,9 @@
  ],
  "이 중 정체 {0}건": [
   "web/src/32-admin.js"
+ ],
+ "이 참조 번호나 해시를 가진 기록이 이 내보내기에 없어요.": [
+  "src/rpc/myrecord.js"
  ],
  "이 초안을 지울까요?": [
   "web/src/39-rewards.js"
@@ -7744,6 +7830,7 @@
  "진행 중": [
   "src/importers.js",
   "src/rpc/ai.js",
+  "src/rpc/myrecord.js",
   "src/rpc/records.js",
   "src/rpc/suggestions.js",
   "web/src/01-shared.js",
@@ -7813,6 +7900,9 @@
  ],
  "참석자 · 선택": [
   "web/src/14-meetings.js"
+ ],
+ "참조 번호": [
+  "src/rpc/myrecord.js"
  ],
  "창업대회·경진대회": [
   "web/src/48-opportunity.js"
@@ -8137,6 +8227,7 @@
   "src/rpc/recognition.js"
  ],
  "칭찬 카드": [
+  "src/rpc/myrecord.js",
   "web/src/38-recognition.js",
   "web/src/41-incentives.js",
   "web/src/42-push.js",
@@ -8359,6 +8450,7 @@
  "팀": [
   "src/importers.js",
   "src/rpc/launch.js",
+  "src/rpc/myrecord.js",
   "src/rpc/opportunity.js"
  ],
  "팀 공용 예산": [
@@ -8468,6 +8560,12 @@
  ],
  "팀 화면의 색, 모양, 글꼴을 템플릿으로 골라요. 템플릿을 누르면 바로 미리볼 수 있어요.": [
   "web/src/40-themes.js"
+ ],
+ "팀 확인": [
+  "web/src/51-myrecord.js"
+ ],
+ "팀 확인 전": [
+  "web/src/51-myrecord.js"
  ],
  "팀 회의록 전체": [
   "web/src/51-myrecord.js"
@@ -8610,6 +8708,12 @@
  ],
  "팀원이 없어요.": [
   "web/src/43-platform.js"
+ ],
+ "팀으로 확인": [
+  "web/src/51-myrecord.js"
+ ],
+ "팀으로 확인했어요. 검증 페이지에 표시돼요.": [
+  "web/src/51-myrecord.js"
  ],
  "팀의 결과물을 MVP · BETA · PRODUCT 단계로 기록하고, AI가 시장 관점에서 피드백해요. 피드백은 팀 모두에게 공유돼요.": [
   "web/src/46-product.js"
@@ -9004,7 +9108,8 @@
   "web/src/21-v2.js"
  ],
  "해지": [
-  "web/src/43-platform.js"
+  "web/src/43-platform.js",
+  "web/src/51-myrecord.js"
  ],
  "해지 예정일": [
   "web/src/44-billing.js"
@@ -9213,6 +9318,7 @@
   "web/src/40-themes.js"
  ],
  "확인": [
+  "src/rpc/myrecord.js",
   "web/src/17-finance.js",
   "web/src/38-recognition.js"
  ],
@@ -9222,11 +9328,17 @@
  "확인 문구를 정확히 입력해 주세요.": [
   "src/rpc/finance.js"
  ],
+ "확인 취소": [
+  "web/src/51-myrecord.js"
+ ],
  "확인 필요": [
   "web/src/17-finance.js"
  ],
  "확인된 항목": [
   "web/src/20-app.js"
+ ],
+ "확인을 취소했어요.": [
+  "web/src/51-myrecord.js"
  ],
  "확인할 가입 요청이 없어요.": [
   "web/src/19-workspace-tools.js"

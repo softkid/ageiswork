@@ -1,6 +1,6 @@
 # Sysnal Pulse v5 — own your work: personal archive, proof of work, project end
 
-Status: **V5-F1 and V5-F3 shipped in v3.17.0**; F2, F4, F5 proposed. Input: a reference workspace's "personal archive"
+Status: **V5-F1 and V5-F3 shipped in v3.17.0, V5-F2 in v3.18.0**; F4, F5 proposed. Input: a reference workspace's "personal archive"
 announcement (personal record archive, filtered selection, PDF / Markdown / HTML / CSV export with
 record IDs, usage rhythm, archive mode after the project). This document keeps what fits Pulse, turns
 it into a global product feature, and drops what does not.
@@ -72,6 +72,13 @@ Screen **My record** (`/app/#myrecord`, every member; under Me).
 - The workspace owner can **endorse** an export (one click: "Confirmed by <owner>, <team>") — the
   page shows it. Owners can revoke links.
 - Plan: verification pages on paid plans; plain exports on every plan (keeps members whole).
+- Built (v3.18.0): `gs_my_record` `seal` returns `PR-` + 10 hex of SHA-256(`ref:<id>`) and a SHA-256 over
+  `['pulse-record-1', id, kind, role, title, status, start, due, done_at, date, evidence, link]`, computed
+  on the server; `link: true` stores a `verify_links` row (token hash, items with ref / hash / title /
+  status / date, 180 days). `/verify/<token>` (and `/verify/w/<workspace>/<token>`) is noindex, takes
+  `?q=` (reference or ≥ 12 hex of a hash). Managers `endorse` (or withdraw); the member or a manager
+  `revoke`s. Links need a writable workspace (trial or any paid plan); sealed plain exports also work
+  while read-only.
 
 ## V5-F3 — Export policy and privacy
 

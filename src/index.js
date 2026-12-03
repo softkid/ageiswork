@@ -5,6 +5,7 @@ import { handleAuth, currentUser, cleanupAuth } from './auth.js';
 import { CORS, handleRpc, handleStorage } from './api.js';
 import * as share from './rpc/share.js';
 import * as launch from './rpc/launch.js';
+import * as myrecord from './rpc/myrecord.js';
 import * as push from './rpc/push.js';
 import { gs_platform, resolveWorkspace, afterCall, callWorkspace, platformError } from './platform.js';
 import { syncOpportunities } from './opportunities.js';
@@ -83,6 +84,19 @@ export default {
       } catch (error) {
         console.error(error);
         return new Response('일시적인 오류예요. 잠시 후 다시 열어 주세요.', { status: 500, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+      }
+    }
+
+    // Verified work record (PRD-v5 F2): public, read-only, expiring; ?q= checks a record reference or hash.
+    if (path.startsWith('/verify/')) {
+      try {
+        const method = request.method === 'HEAD' ? 'HEAD' : request.method === 'GET' ? 'GET' : request.method;
+        const m = /^\/verify\/w\/([0-9a-f-]{36})\/([A-Za-z0-9_-]{20,64})$/.exec(path);
+        if (m) return await callWorkspace(env, m[1], path + url.search, { method });
+        return await myrecord.handleVerify(new Request(request.url, { method }), env, path.slice('/verify/'.length));
+      } catch (error) {
+        console.error(error);
+        return new Response('Temporary error. Please try again.', { status: 500, headers: { 'content-type': 'text/plain; charset=utf-8' } });
       }
     }
 

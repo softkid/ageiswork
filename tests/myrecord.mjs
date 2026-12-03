@@ -119,4 +119,57 @@ assert.deepEqual(log.exports[0].formats, ['md', 'csv']);
 assert.equal(log.policy.meetings, 'none');
 step('exports are logged and visible to managers');
 
+// V5-F2 verifiable export: references + hashes computed on the server, a public verification page.
+await rejects(my(mina, { action: 'seal', ids: [], formats: ['md'] }), '22023');
+await rejects(my(mina, { action: 'seal', ids: [secret.id], formats: ['md'] }), '22023'); // keep-private: not hers to export
+const plain = await my(mina, { action: 'seal', ids: [shared.id, 'unknown'], formats: ['csv'] });
+assert.equal(plain.items.length, 1);
+assert.match(plain.items[0].ref, /^PR-[0-9A-F]{10}$/);
+assert.match(plain.items[0].hash, /^[0-9a-f]{64}$/);
+assert.equal(plain.link, null);
+const again = await my(mina, { action: 'seal', ids: [shared.id], formats: ['md'] });
+assert.deepEqual(again.items, plain.items, 'same record, same reference and hash');
+const sealed = await my(mina, { action: 'seal', ids: [shared.id, daily.id], formats: ['pdf'], link: true, lang: 'en' });
+assert.equal(sealed.items.length, 2);
+assert.ok(sealed.link.path.includes('/verify/'));
+assert.equal(sealed.link.status, 'active');
+const pageUrl = BASE + sealed.link.path;
+let res = await fetch(pageUrl);
+assert.equal(res.status, 200);
+assert.equal(res.headers.get('x-robots-tag'), 'noindex, nofollow');
+let html = await res.text();
+assert.match(html, /Verified work record/);
+assert.match(html, /Mina/);
+assert.match(html, /Build swap flow/);
+assert.ok(html.includes(plain.items[0].ref) && html.includes(plain.items[0].hash));
+assert.match(html, /Not confirmed by the team yet/);
+assert.ok(!html.includes('Owner'), 'no teammate names on the page');
+html = await (await fetch(`${pageUrl}?q=${plain.items[0].ref.toLowerCase()}`)).text();
+assert.match(html, /is part of this record/);
+html = await (await fetch(`${pageUrl}?q=${plain.items[0].hash.slice(0, 16)}`)).text();
+assert.match(html, /is part of this record/);
+html = await (await fetch(`${pageUrl}?q=PR-0000000000`)).text();
+assert.match(html, /No record with this reference/);
+step('seal: stable PR references and SHA-256; public verification page with lookup, noindex, no teammate names');
+
+await rejects(my(mina, { action: 'endorse', id: sealed.link.id }), '42501');
+await my(owner, { action: 'endorse', id: sealed.link.id });
+html = await (await fetch(pageUrl)).text();
+assert.match(html, /Confirmed by Owner on/);
+let links = (await my(mina, { action: 'links' })).links;
+assert.equal(links.length, 1);
+assert.equal(links[0].endorsed_name, 'Owner');
+assert.ok(links[0].views >= 4);
+assert.equal((await my(owner, { action: 'exports' })).links.length, 1);
+await my(owner, { action: 'endorse', id: sealed.link.id, on: false });
+assert.match(await (await fetch(pageUrl)).text(), /Not confirmed by the team yet/);
+await my(mina, { action: 'revoke', id: sealed.link.id });
+res = await fetch(pageUrl);
+assert.equal(res.status, 404);
+assert.equal((await fetch(BASE + '/verify/not-a-real-token-at-all-xxxxxxxx')).status, 404);
+links = (await my(mina, { action: 'links' })).links;
+assert.equal(links[0].status, 'revoked');
+assert.ok((await my(owner, { action: 'exports' })).exports.some((e) => e.link_id === sealed.link.id));
+step('endorse (managers), withdraw, revoke (owner of the link) → 404; links listed and logged');
+
 console.log('My record tests passed.');

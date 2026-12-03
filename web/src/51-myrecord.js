@@ -10,6 +10,11 @@ var mrFilter = { from: "", to: "", part: "", milestone: "", status: "", type: ""
 var mrPick = new Set();
 var mrPreview = false;
 var mrLog = null;
+var mrLinks = null;
+var mrLinkOn = false;
+// Set while one export is built: { [id]: { ref, hash } } and the verification URL (v5 F2).
+var mrSeal = null;
+var mrRef = (item) => mrSeal?.items[item.id];
 // Record types shown as filters (several kinds collapse into one).
 var MR_TYPES = [
   ["task", "태스크"], ["decision", "주요 결정"], ["issue", "미해결 이슈"], ["meeting", "회의록"],
@@ -31,6 +36,14 @@ async function loadMyRecord(force = false) {
     mrData = await rpc("gs_my_record", { input: { action: "list" } });
   } catch (error) {
     mrData = { error: error.message };
+  }
+  if (state.screen === "myrecord") render();
+}
+async function loadMrLinks() {
+  try {
+    mrLinks = (await rpc("gs_my_record", { input: { action: "links" } })).links;
+  } catch (error) {
+    mrLinks = [];
   }
   if (state.screen === "myrecord") render();
 }
@@ -115,7 +128,8 @@ function mrMeta(items) {
       [t("워크스페이스"), d.workspace.brand || d.workspace.title],
       [t("기간"), mrPeriod(items)],
       [t("기록 수"), mrCount(items.length)],
-      [t("내보낸 시각"), timeOf(new Date().toISOString())]
+      [t("내보낸 시각"), timeOf(new Date().toISOString())],
+      [t("검증 페이지"), mrSeal?.url || ""]
     ].filter(([, v]) => v)
   };
 }
@@ -128,21 +142,26 @@ function mrMarkdown(items) {
   for (const [label, list] of mrSections(items)) {
     lines.push(`## ${label} (${list.length})`, "");
     for (const item of list) {
-      lines.push(`### ${mrTitle(item).replace(/\n/g, " ")}`, "", `\`ID ${item.id}\``, "");
+      const sealed = mrRef(item);
+      lines.push(`### ${mrTitle(item).replace(/\n/g, " ")}`, "", `\`${sealed ? `${sealed.ref} · ` : ""}ID ${item.id}\``, "");
+      if (sealed) lines.push(`- **SHA-256**: \`${sealed.hash}\``);
       for (const [k, v] of mrFacts(item)) lines.push(v.includes("\n") ? `- **${k}**:\n${v.split("\n").map((l) => `  ${l}`).join("\n")}` : `- **${k}**: ${v}`);
       if (item.history?.length) lines.push(`- **${t("기록 변경 이력")}**:`, ...item.history.map((h) => `  - ${mrHistoryLine(h)}`));
       lines.push("");
     }
   }
-  lines.push("---", `${t("Sysnal Pulse에서 내보낸 기록이에요. ID로 원래 기록과 변경 이력을 찾을 수 있어요.")}`);
+  lines.push("---", mrFoot());
   return lines.join("\n");
 }
+var mrFoot = () => mrSeal?.url
+  ? t("Sysnal Pulse에서 내보낸 기록이에요. 참조 번호(PR-…)와 SHA-256을 검증 페이지에서 확인할 수 있어요.")
+  : t("Sysnal Pulse에서 내보낸 기록이에요. ID로 원래 기록과 변경 이력을 찾을 수 있어요.");
 function mrHtmlBody(items) {
   const m = mrMeta(items);
-  const card = (item) => `<article class="mr-item"><h3>${esc(mrTitle(item))}</h3><p class="mr-id">ID ${esc(item.id)}</p><dl>${mrFacts(item).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v).replace(/\n/g, "<br>")}</dd>`).join("")}</dl>${item.history?.length ? `<details open><summary>${esc(t("기록 변경 이력"))}</summary><ul>${item.history.map((h) => `<li>${esc(mrHistoryLine(h))}</li>`).join("")}</ul></details>` : ""}</article>`;
+  const card = (item) => `<article class="mr-item"><h3>${esc(mrTitle(item))}</h3><p class="mr-id">${mrRef(item) ? `${esc(mrRef(item).ref)} · ` : ""}ID ${esc(item.id)}${mrRef(item) ? `<br>SHA-256 ${esc(mrRef(item).hash)}` : ""}</p><dl>${mrFacts(item).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v).replace(/\n/g, "<br>")}</dd>`).join("")}</dl>${item.history?.length ? `<details open><summary>${esc(t("기록 변경 이력"))}</summary><ul>${item.history.map((h) => `<li>${esc(mrHistoryLine(h))}</li>`).join("")}</ul></details>` : ""}</article>`;
   return `<header class="mr-cover"><h1>${esc(m.title)}</h1><dl>${m.lines.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl></header>
     ${mrSections(items).map(([label, list]) => `<section><h2>${esc(label)} <small>${list.length}</small></h2>${list.map(card).join("")}</section>`).join("")}
-    <footer class="mr-foot">${esc(t("Sysnal Pulse에서 내보낸 기록이에요. ID로 원래 기록과 변경 이력을 찾을 수 있어요."))}</footer>`;
+    <footer class="mr-foot">${esc(mrFoot())}</footer>`;
 }
 var MR_CSS = "body{font:15px/1.55 system-ui,-apple-system,'Segoe UI',sans-serif;color:#1d2433;max-width:820px;margin:32px auto;padding:0 16px}h1{font-size:1.6rem;margin:0 0 8px}h2{font-size:1.2rem;border-bottom:2px solid #1d2433;padding-bottom:4px;margin-top:32px}h2 small{color:#667;font-weight:400}h3{font-size:1.02rem;margin:0}.mr-item{border:1px solid #d6dae3;border-radius:8px;padding:12px 14px;margin:12px 0;break-inside:avoid}.mr-id{font:12px ui-monospace,monospace;color:#667;margin:2px 0 8px}dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 12px;margin:0}dt{color:#667}dd{margin:0;overflow-wrap:anywhere}.mr-cover dl{margin-top:8px}details{margin-top:8px;font-size:.9rem;color:#445}ul{margin:4px 0;padding-left:18px}.mr-foot{margin-top:32px;color:#667;font-size:.85rem}";
 function mrHtml(items) {
@@ -151,10 +170,10 @@ function mrHtml(items) {
 }
 var mrCsvCell = (v) => /[",\n\r]/.test(v = String(v ?? "")) ? `"${v.replace(/"/g, '""')}"` : v;
 function mrCsv(items) {
-  const head = ["id", "type", "title", "role", "status", "part", "milestone", "start", "due", "done_at", "date", "evidence", "link", "note", "history"];
-  const rows = items.map((item) => [item.id, mrType(item), mrTitle(item), item.role, item.status ? t(item.status) : "", mrPart(item.part), mrMilestone(item.milestoneId)?.title || "", item.start || "", item.due || "",
+  const head = ["ref", "hash", "id", "type", "title", "role", "status", "part", "milestone", "start", "due", "done_at", "date", "evidence", "link", "note", "history", "url"];
+  const rows = items.map((item) => [mrRef(item)?.ref || "", mrRef(item)?.hash || "", item.id, mrType(item), mrTitle(item), item.role, item.status ? t(item.status) : "", mrPart(item.part), mrMilestone(item.milestoneId)?.title || "", item.start || "", item.due || "",
     item.done_at ? seoulDate(item.done_at) : "", item.date || "", item.evidence || "", item.link || "",
-    [item.note, ...Object.entries(item.fields || {}).map(([k, v]) => `${t(MR_STANDUP[k] || k)}: ${v}`)].filter(Boolean).join("\n"), (item.history || []).map(mrHistoryLine).join("\n")]);
+    [item.note, ...Object.entries(item.fields || {}).map(([k, v]) => `${t(MR_STANDUP[k] || k)}: ${v}`)].filter(Boolean).join("\n"), (item.history || []).map(mrHistoryLine).join("\n"), mrSeal?.url || ""]);
   return "﻿" + [head, ...rows].map((r) => r.map(mrCsvCell).join(",")).join("\r\n");
 }
 function mrFileName(ext) {
@@ -179,16 +198,29 @@ function mrPrint(items) {
 async function mrExport(format) {
   const items = mrSelected();
   if (!items.length) return flash("내보낼 기록을 골라 주세요.");
+  let r;
   try {
-    await rpc("gs_my_record", { input: { action: "log", count: items.length, formats: [format], filters: { ...mrFilter } } });
+    r = await rpc("gs_my_record", { input: { action: "seal", ids: items.map((i) => i.id), formats: [format], filters: { ...mrFilter }, link: mrLinkOn, lang: LANG } });
   } catch (error) {
     return flash(error.message);
   }
-  if (format === "pdf") return mrPrint(items);
-  if (format === "md") download(new Blob([mrMarkdown(items)], { type: "text/markdown;charset=utf-8" }), mrFileName("md"));
-  if (format === "html") download(new Blob([mrHtml(items)], { type: "text/html;charset=utf-8" }), mrFileName("html"));
-  if (format === "csv") download(new Blob([mrCsv(items)], { type: "text/csv;charset=utf-8" }), mrFileName("csv"));
-  flash(`${items.length}건을 내보냈어요.`);
+  mrSeal = { items: Object.fromEntries(r.items.map((x) => [x.id, x])), url: r.link ? location.origin + r.link.path : "" };
+  try {
+    if (format === "pdf") mrPrint(items);
+    if (format === "md") download(new Blob([mrMarkdown(items)], { type: "text/markdown;charset=utf-8" }), mrFileName("md"));
+    if (format === "html") download(new Blob([mrHtml(items)], { type: "text/html;charset=utf-8" }), mrFileName("html"));
+    if (format === "csv") download(new Blob([mrCsv(items)], { type: "text/csv;charset=utf-8" }), mrFileName("csv"));
+  } finally {
+    const url = mrSeal.url;
+    mrSeal = null;
+    if (url) {
+      mrLinkOn = false;
+      await navigator.clipboard?.writeText(url).catch(() => {});
+      flash("검증 링크를 만들어 파일에 넣고 복사했어요.");
+      loadMrLinks();
+      if (mrLog) loadMrLog();
+    } else if (format !== "pdf") flash(`${items.length}건을 내보냈어요.`);
+  }
 }
 
 function myRecordView() {
@@ -220,13 +252,29 @@ function myRecordView() {
     <span class="meta">${esc(t("선택함"))} ${picked.length} / ${list.length}${picked.length ? ` · ${esc(mrPeriod(picked))}` : ""}</span>
     <div class="row">${button(picked.length === list.length && list.length ? "선택 해제" : "보이는 기록 모두 선택", `data-mr="all" ${list.length ? "" : "disabled"}`, "small")}
     ${button(mrPreview ? "미리 보기 닫기" : "미리 보기", `data-mr="preview" ${picked.length ? "" : "disabled"}`, "small")}
+    <label class="inline-check"><input type="checkbox" data-mr-link ${mrLinkOn ? "checked" : ""}> 검증 링크 함께 만들기</label>
     ${[["pdf", "PDF"], ["md", "Markdown"], ["html", "HTML"], ["csv", "CSV"]].map(([id, label]) => button(label, `data-mr-export="${id}" ${picked.length ? "" : "disabled"}`, id === "pdf" ? "small primary" : "small")).join("")}</div></div>`;
   const preview = mrPreview && picked.length ? `<section class="panel mr-preview"><div class="mr-print" data-raw>${mrHtmlBody(picked)}</div></section>` : "";
   const policyNote = `<p class="meta">${esc(t("내가 맡거나 함께한 기록만 담겨요. 다른 팀원의 이름은 워크스페이스 정책에 따라 숨겨지고, 예산·투자자 자료는 넣지 않아요. '개인 기록 내보내기에서 제외'로 표시한 기록도 빠져요."))} ${esc(t("회의록"))}: ${esc(t(MR_POLICY_MEETINGS[d.policy.meetings]))}</p>`;
   return hero("내 기록", "내가 한 일을 골라 PDF·Markdown·HTML·CSV로 내보내요. 포트폴리오·이력서·회고의 근거로 쓸 수 있어요.", false, mrCount(d.items.length)) +
     policyNote + filters + bar + preview +
     `<section class="panel">${list.length ? `<ul class="mr-list">${rows}</ul>` : empty(d.items.length ? "조건에 맞는 기록이 없어요." : "아직 내 기록이 없어요. 태스크를 맡거나 스크럼을 쓰면 여기에 쌓여요.")}</section>` +
-    (isManager() ? mrPolicyView() : "");
+    mrLinksView() + (isManager() ? mrPolicyView() : "");
+}
+var MR_LINK_STATUS = { active: "열림", expired: "만료", revoked: "해지" };
+function mrLinkLine(l, manage) {
+  const endorsed = l.endorsed_at ? `${t("팀 확인")} · <span data-raw>${esc(l.endorsed_name)}</span>` : esc(t("팀 확인 전"));
+  const acts = l.status === "active" ? [
+    manage ? (l.endorsed_at ? button("확인 취소", `data-mr-link-act="unendorse" data-id="${esc(l.id)}"`, "small ghost") : button("팀으로 확인", `data-mr-link-act="endorse" data-id="${esc(l.id)}"`, "small")) : "",
+    button("링크 해지", `data-mr-link-act="revoke" data-id="${esc(l.id)}"`, "small ghost")
+  ].join("") : "";
+  return `<li>${manage ? `<span data-raw>${esc(l.member)}</span> · ` : ""}${esc(timeOf(l.created_at))} · ${esc(mrCount(l.count))} · ${esc(t(MR_LINK_STATUS[l.status]))} · ${esc(t("열람"))} ${l.views} · ${endorsed}${l.status === "active" ? ` · ${esc(t("열람 기한"))} ${esc(dateLabel(l.expires_at.slice(0, 10)))}` : ""} <span class="row">${acts}</span></li>`;
+}
+function mrLinksView() {
+  if (mrLinks === null) { loadMrLinks(); return ""; }
+  return `<section class="panel"><div class="section-title"><h2>내 검증 링크</h2></div>
+    <p class="meta">검증 링크를 함께 만들면 내보낸 파일의 각 기록에 참조 번호(PR-…)와 SHA-256이 붙고, 받는 사람은 로그인 없이 공개 페이지에서 기록이 실제로 있었는지 확인할 수 있어요. 링크는 180일 뒤 만료되고 언제든 해지할 수 있어요. 관리자가 팀으로 확인하면 페이지에 표시돼요.</p>
+    ${mrLinks.length ? `<ul class="mr-log">${mrLinks.map((l) => mrLinkLine(l, false)).join("")}</ul>` : empty("아직 만든 검증 링크가 없어요.")}</section>`;
 }
 function mrPolicyView() {
   const p = mrData.policy;
@@ -239,7 +287,8 @@ function mrPolicyView() {
       <label>변경 이력의 다른 팀원 이름${sel("names", MR_POLICY_NAMES, p.names)}</label>
       ${button("정책 저장", 'type="submit"', "small primary")}
     </form>
-    <details class="mr-log-box" ${mrLog ? "open" : ""}><summary data-mr="log">내보내기 기록</summary>${log || `<p class="meta">불러오는 중이에요.</p>`}</details></section>`;
+    <details class="mr-log-box" ${mrLog ? "open" : ""}><summary data-mr="log">내보내기 기록과 검증 링크</summary>${log || `<p class="meta">불러오는 중이에요.</p>`}
+    ${mrLog?.links?.length ? `<h3>검증 링크</h3><ul class="mr-log">${mrLog.links.map((l) => mrLinkLine(l, true)).join("")}</ul>` : ""}</details></section>`;
 }
 
 document.addEventListener("input", (event) => {
@@ -257,6 +306,7 @@ document.addEventListener("input", (event) => {
 });
 document.addEventListener("change", (event) => {
   if (state.screen !== "myrecord") return;
+  if (event.target.matches("[data-mr-link]")) { mrLinkOn = event.target.checked; return; }
   const box = event.target.closest("[data-mr-pick]");
   if (!box) return;
   if (box.checked) mrPick.add(box.dataset.mrPick);
@@ -279,6 +329,8 @@ document.addEventListener("submit", async (event) => {
 });
 document.addEventListener("click", (event) => {
   if (state.screen !== "myrecord" || !mrData || mrData.error) return;
+  const linkAct = event.target.closest("[data-mr-link-act]");
+  if (linkAct) return mrLinkAction(linkAct);
   const exp = event.target.closest("[data-mr-export]");
   if (exp) return mrExport(exp.dataset.mrExport);
   const control = event.target.closest("[data-mr]");
@@ -293,3 +345,17 @@ document.addEventListener("click", (event) => {
   if (act === "preview") { mrPreview = !mrPreview; return render(); }
   if (act === "log" && !mrLog) loadMrLog();
 });
+
+async function mrLinkAction(control) {
+  const act = control.dataset.mrLinkAct;
+  if (act === "revoke" && !confirm("이 검증 링크를 해지할까요? 받은 사람은 더 이상 열 수 없어요.")) return;
+  control.disabled = true;
+  try {
+    await rpc("gs_my_record", { input: act === "revoke" ? { action: "revoke", id: control.dataset.id } : { action: "endorse", id: control.dataset.id, on: act === "endorse" } });
+    flash(act === "revoke" ? "검증 링크를 해지했어요." : act === "endorse" ? "팀으로 확인했어요. 검증 페이지에 표시돼요." : "확인을 취소했어요.");
+    await Promise.all([loadMrLinks(), isManager() && mrLog ? loadMrLog() : null]);
+  } catch (error) {
+    flash(error.message);
+    control.disabled = false;
+  }
+}

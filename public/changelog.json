@@ -206,6 +206,24 @@
  },
  "releases": [
   {
+   "version": "3.18.0",
+   "date": "2026-12-03",
+   "title": "검증할 수 있는 업무 기록",
+   "notes": [
+    "내 기록을 내보낼 때 기록마다 참조 번호(PR-…)와 SHA-256이 붙어요. 서버가 저장된 기록으로 계산해요.",
+    "'검증 링크 함께 만들기'를 고르면 로그인 없이 열리는 공개 검증 페이지가 생겨요. 받는 사람이 참조 번호나 해시로 기록을 확인할 수 있어요. 180일 뒤 만료되고 언제든 해지할 수 있어요.",
+    "관리자는 검증 링크를 '팀으로 확인'할 수 있고, 검증 페이지에 확인한 사람과 날짜가 표시돼요."
+   ],
+   "en": {
+    "title": "Verifiable work records",
+    "notes": [
+     "Exports from My record now give every record a reference (PR-…) and a SHA-256, computed on the server from the stored records.",
+     "Tick 'Also create a verification link' for a public page — no login — where readers check records by reference or hash. Links expire after 180 days and can be revoked any time.",
+     "Managers can confirm a link for the team; the verification page shows who confirmed it and when."
+    ]
+   }
+  },
+  {
    "version": "3.17.0",
    "date": "2026-12-03",
    "title": "내 기록 내보내기",
