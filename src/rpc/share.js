@@ -29,10 +29,11 @@ export async function gs_share_links(ctx, { input = {} }) {
     const now = new Date();
     const row = {
       id: uuid(), token_hash: await sha256(token), kind: 'investor_update', title, body, created_by: ctx.me,
-      created_at: now.toISOString(), expires_at: new Date(now.getTime() + days * 864e5).toISOString(), revoked_at: null, views: 0, last_viewed_at: null
+      created_at: now.toISOString(), expires_at: new Date(now.getTime() + days * 864e5).toISOString(), revoked_at: null, views: 0, last_viewed_at: null,
+      lang: ctx.lang === 'en' ? 'en' : 'ko'
     };
-    await run(db, 'INSERT INTO share_links (id, token_hash, kind, title, body, created_by, created_at, expires_at) VALUES (?,?,?,?,?,?,?,?)',
-      row.id, row.token_hash, row.kind, row.title, row.body, row.created_by, row.created_at, row.expires_at);
+    await run(db, 'INSERT INTO share_links (id, token_hash, kind, title, body, created_by, created_at, expires_at, lang) VALUES (?,?,?,?,?,?,?,?,?)',
+      row.id, row.token_hash, row.kind, row.title, row.body, row.created_by, row.created_at, row.expires_at, row.lang);
     // The token is returned once; it cannot be looked up again.
     return { ...linkJson(row), path: `${ctx.env.SHARE_PREFIX || '/share/'}${token}` };
   }
@@ -77,19 +78,25 @@ main{max-width:720px;margin:0 auto;padding:40px 20px 64px}.kicker{color:#B4A8AD;
 h1{font-size:1.7rem;line-height:1.3;margin:6px 0 24px}h2{font-size:1.05rem;margin:28px 0 8px;color:#C58A91}
 ul{padding-left:20px;margin:0 0 12px}li{margin:4px 0}p{margin:0 0 12px}footer{margin-top:40px;color:#B4A8AD;font-size:.8rem;border-top:1px solid #3D363C;padding-top:12px}
 @media (prefers-color-scheme: light){body{background:#FAF8F6;color:#221E22}.kicker,footer{color:#6B5F65}h2{color:#7B3339}}`;
-const page = (title, inner, status = 200) => new Response(`<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>${esc(title)}</title><style>${STYLE}</style></head><body><main>${inner}</main></body></html>`, { status, headers: PAGE_HEADERS });
+const page = (title, inner, status = 200, lang = 'ko') => new Response(`<!doctype html><html lang="${lang === 'en' ? 'en' : 'ko'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>${esc(title)}</title><style>${STYLE}</style></head><body><main>${inner}</main></body></html>`, { status, headers: PAGE_HEADERS });
 
-// GET /share/<token>
+// GET /share/<token>. The page chrome follows the language the update was published in; a link
+// that cannot be opened says so in both languages (its language is unknown).
+const SHARE_WORDS = {
+  ko: { shared: (d) => `${d} 공유`, footer: (d) => `읽기 전용 공유 페이지예요. ${d}까지 열 수 있어요.`, date: (iso) => iso.slice(0, 10).replaceAll('-', '.') },
+  en: { shared: (d) => `Shared ${d}`, footer: (d) => `Read-only page, open until ${d}.`, date: (iso) => new Date(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'Asia/Seoul' }) }
+};
 export async function handleShare(request, env, token) {
-  if (request.method !== 'GET' && request.method !== 'HEAD') return page('지원하지 않는 요청', '<h1>지원하지 않는 요청이에요.</h1>', 405);
-  const gone = page('열 수 없는 링크', '<h1>열 수 없는 링크예요</h1><p>링크가 만료되었거나 공유가 중지되었어요. 보낸 분께 새 링크를 요청해 주세요.</p>', 404);
+  if (request.method !== 'GET' && request.method !== 'HEAD') return page('Not supported · 지원하지 않는 요청', '<h1>Not supported.</h1><p>지원하지 않는 요청이에요.</p>', 405);
+  const gone = page('Link unavailable · 열 수 없는 링크', '<h1>This link is no longer available</h1><p>It has expired or sharing was stopped. Ask the sender for a new link.</p><p>링크가 만료되었거나 공유가 중지되었어요. 보낸 분께 새 링크를 요청해 주세요.</p>', 404);
   if (!/^[A-Za-z0-9_-]{20,64}$/.test(token)) return gone;
   const row = await first(env.DB, 'SELECT * FROM share_links WHERE token_hash = ?', await sha256(token));
   const now = nowIso();
   if (!row || row.revoked_at || row.expires_at <= now) return gone;
   if (request.method === 'GET') await run(env.DB, 'UPDATE share_links SET views = views + 1, last_viewed_at = ? WHERE id = ?', now, row.id);
   const ws = await first(env.DB, 'SELECT brand FROM workspace WHERE id = ?', 'main');
-  const published = row.created_at.slice(0, 10).replaceAll('-', '.');
-  return page(row.title, `<p class="kicker">${esc(ws?.brand || '')} · ${esc(published)} 공유</p><h1>${esc(row.title)}</h1>${renderBody(row.body)}
-    <footer>읽기 전용 공유 페이지예요. ${esc(row.expires_at.slice(0, 10).replaceAll('-', '.'))}까지 열 수 있어요.</footer>`);
+  const lang = row.lang === 'en' ? 'en' : 'ko';
+  const W = SHARE_WORDS[lang];
+  return page(row.title, `<p class="kicker">${esc(ws?.brand || '')} · ${esc(W.shared(W.date(row.created_at)))}</p><h1>${esc(row.title)}</h1>${renderBody(row.body)}
+    <footer>${esc(W.footer(W.date(row.expires_at)))}</footer>`, 200, lang);
 }

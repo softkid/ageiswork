@@ -110,3 +110,21 @@ if ("serviceWorker" in navigator) {
     if (event.data?.type === "navigate" && typeof event.data.hash === "string" && /^#[a-z]*$/.test(event.data.hash)) location.hash = event.data.hash;
   });
 }
+
+// v4 · pushes come in the language this device's app runs in. After the language changes (the
+// app reloads), tell the server once for this browser's subscription.
+var pushLangSynced = false;
+async function syncPushLang() {
+  if (pushLangSynced || !pushSupported() || !state.data || typeof Notification === "undefined" || Notification.permission !== "granted") return;
+  pushLangSynced = true;
+  try {
+    const sub = await currentSubscription();
+    if (!sub) return;
+    const key = `${LANG}|${sub.endpoint}`;
+    let last = "";
+    try { last = localStorage.getItem("pulse.pushLang") || ""; } catch {}
+    if (last === key) return;
+    await rpc("gs_push", { input: { action: "lang", endpoint: sub.endpoint } });
+    try { localStorage.setItem("pulse.pushLang", key); } catch {}
+  } catch {}
+}

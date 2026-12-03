@@ -6,7 +6,7 @@ import { all, first, run, stmt, parse, nowIso, uuid, text, optDate, fail, notFou
 import { requireManager } from '../context.js';
 import { loadRecords, TASK } from './records.js';
 import { ask, parseModelJson, modelLabel } from './ai.js';
-import { notifyLater } from '../push.js';
+import { notifyLater, L } from '../push.js';
 
 const STAGE = { mvp: 'MVP', beta: 'BETA', product: 'PRODUCT' };
 const clip = (s, n) => String(s || '').replace(/\s+/g, ' ').trim().slice(0, n);
@@ -154,7 +154,7 @@ export async function gs_presentation(ctx, { input = {} }) {
     const id = uuid();
     await commit(db, [guardNew(db, 'presentations', id), stmt(db, `INSERT INTO presentations (id, title, audience, present_on, period_from, report, slides, source, created_by, created_at, updated_at)
       VALUES (?,?,?,?,?,?,?,?,?,?,?)`, id, title, audience, present_on, period_from, draft.report, JSON.stringify(draft.slides), 'facts', ctx.me, now, now)]);
-    notifyLater(ctx, { to: await teamIds(db), kind: 'product', message: { title: `발표 준비: ${title}`, body: `${present_on} 발표 자료 초안이 만들어졌어요. 함께 확인해 주세요.`, url: '/app/#present', tag: `present-${id}` } });
+    notifyLater(ctx, { to: await teamIds(db), kind: 'product', message: { title: L(`발표 준비: ${title}`, `Presentation prep: ${title}`), body: L(`${present_on} 발표 자료 초안이 만들어졌어요. 함께 확인해 주세요.`, `A draft for the ${present_on} presentation is ready. Take a look together.`), url: '/app/#present', tag: `present-${id}` } });
     return json(await first(db, 'SELECT * FROM presentations WHERE id = ?', id));
   }
   if (!prior) notFound('발표를 찾을 수 없어요.');
@@ -185,7 +185,7 @@ export async function gs_presentation(ctx, { input = {} }) {
   }
   if (action === 'share') {
     await run(db, 'UPDATE presentations SET shared_at = ?, version = version + 1, updated_at = ? WHERE id = ?', now, now, prior.id);
-    notifyLater(ctx, { to: await teamIds(db), kind: 'product', message: { title: `발표 자료 확정: ${prior.title}`, body: `${prior.present_on} 발표 최종 자료가 공유됐어요.`, url: '/app/#present', tag: `present-${prior.id}` } });
+    notifyLater(ctx, { to: await teamIds(db), kind: 'product', message: { title: L(`발표 자료 확정: ${prior.title}`, `Final deck: ${prior.title}`), body: L(`${prior.present_on} 발표 최종 자료가 공유됐어요.`, `The final deck for ${prior.present_on} has been shared.`), url: '/app/#present', tag: `present-${prior.id}` } });
     return json(await first(db, 'SELECT * FROM presentations WHERE id = ?', prior.id));
   }
   if (action === 'archive') {

@@ -6,7 +6,7 @@
 import { all, first, run, stmt, parse, nowIso, uuid, text, url as cleanUrl, oneOf, fail, denied, notFound, conflict, guard, guardNew, commit, seoulDate } from '../lib.js';
 import { requireManager } from '../context.js';
 import { ask, parseModelJson, modelLabel } from './ai.js';
-import { notifyLater } from '../push.js';
+import { notifyLater, L } from '../push.js';
 
 export const STAGES = ['mvp', 'beta', 'product'];
 const STAGE_NAME = { mvp: 'MVP', beta: 'BETA', product: 'PRODUCT' };
@@ -107,7 +107,7 @@ async function save(ctx, input) {
         VALUES (?,?,?,?,?,?,?,?,?,?,?)`, id, v.title, v.stage, v.summary, v.target, v.url, v.market_notes, v.direction, ctx.me, now, now)]);
   if (prior && prior.stage !== v.stage) {
     const to = (await all(ctx.db, 'SELECT id FROM members WHERE active = 1 AND auth_user_id IS NOT NULL')).map((m) => m.id);
-    notifyLater(ctx, { to, kind: 'product', message: { title: `${v.title} · ${STAGE_NAME[v.stage]} 단계`, body: `${ctx.member.name}님이 단계를 ${STAGE_NAME[prior.stage]} → ${STAGE_NAME[v.stage]}로 바꿨어요.`, url: '/app/#product', tag: `product-${id}` } });
+    notifyLater(ctx, { to, kind: 'product', message: { title: L(`${v.title} · ${STAGE_NAME[v.stage]} 단계`, `${v.title} · ${STAGE_NAME[v.stage]} stage`), body: L(`${ctx.member.name}님이 단계를 ${STAGE_NAME[prior.stage]} → ${STAGE_NAME[v.stage]}로 바꿨어요.`, `${ctx.member.name} moved the stage from ${STAGE_NAME[prior.stage]} to ${STAGE_NAME[v.stage]}.`), url: '/app/#product', tag: `product-${id}` } });
   }
   return productJson(await first(ctx.db, 'SELECT * FROM products WHERE id = ?', id));
 }
@@ -157,7 +157,7 @@ async function feedback(ctx, input) {
   const model = modelLabel(ctx.env, answer.provider);
   await run(ctx.db, 'INSERT INTO product_feedback (id, product_id, stage, data, model, created_by, created_at) VALUES (?,?,?,?,?,?,?)', id, p.id, p.stage, JSON.stringify(shaped), model, ctx.me, now);
   const to = (await all(ctx.db, 'SELECT id FROM members WHERE active = 1 AND auth_user_id IS NOT NULL')).map((m) => m.id);
-  notifyLater(ctx, { to, kind: 'product', message: { title: `${p.title} · AI 시장 피드백`, body: shaped.summary.slice(0, 140), url: '/app/#product', tag: `product-fb-${p.id}` } });
+  notifyLater(ctx, { to, kind: 'product', message: { title: L(`${p.title} · AI 시장 피드백`, `${p.title} · AI market feedback`), body: shaped.summary.slice(0, 140), url: '/app/#product', tag: `product-fb-${p.id}` } });
   return feedbackJson(await first(ctx.db, 'SELECT * FROM product_feedback WHERE id = ?', id));
 }
 

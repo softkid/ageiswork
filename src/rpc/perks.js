@@ -5,7 +5,7 @@
 import { all, first, stmt, nowIso, uuid, text, int, fail, denied, notFound, conflict, guard, guardNew, commit } from '../lib.js';
 import { requireManager } from '../context.js';
 import { TEAM } from './recognition.js';
-import { notifyLater, approverIds, pushConfigured } from '../push.js';
+import { notifyLater, approverIds, pushConfigured, L } from '../push.js';
 
 const perkJson = (p) => ({ id: p.id, title: p.title, description: p.description, cost: p.cost, active: Boolean(p.active), version: p.version });
 const requestJson = (r) => ({ id: r.id, member_id: r.member_id, perk_id: r.perk_id, title: r.title, cost: r.cost, note: r.note, status: r.status,
@@ -71,7 +71,7 @@ export async function gs_perks(ctx, { input = {} }) {
       stmt(db, 'INSERT INTO perk_requests (id, member_id, perk_id, title, cost, note, status, created_at) VALUES (?,?,?,?,?,?,?,?)',
         row.id, row.member_id, row.perk_id, row.title, row.cost, row.note, row.status, row.created_at)
     ]);
-    if (pushConfigured(ctx.env)) notifyLater(ctx, { to: await approverIds(db), kind: 'approval', message: { title: `${ctx.member.name}님의 혜택 신청`, body: `${row.title} · ${row.cost}점`, url: '/app/#perks', tag: `perk-${row.id}` } });
+    if (pushConfigured(ctx.env)) notifyLater(ctx, { to: await approverIds(db), kind: 'approval', message: { title: L(`${ctx.member.name}님의 혜택 신청`, `${ctx.member.name} requested a perk`), body: L(`${row.title} · ${row.cost}점`, `${row.title} · ${row.cost} pts`), url: '/app/#perks', tag: `perk-${row.id}` } });
     return requestJson({ ...row, version: 1, reason: '', decided_by: null, decided_at: null });
   }
   if (input.action === 'cancel') {
@@ -111,7 +111,7 @@ export async function gs_perks(ctx, { input = {} }) {
     const now = nowIso();
     await commit(db, [guard(db, 'perk_requests', r.id, r.version),
       stmt(db, 'UPDATE perk_requests SET status = ?, decided_by = ?, decided_at = ?, reason = ?, version = version + 1 WHERE id = ?', approve ? 'approved' : 'rejected', ctx.me, now, reason, r.id)]);
-    notifyLater(ctx, { to: [r.member_id], kind: 'approval', message: { title: approve ? '혜택 신청이 승인됐어요' : '혜택 신청이 반려됐어요', body: approve ? r.title : `${r.title} · ${reason}`, url: '/app/#perks', tag: `perk-${r.id}` } });
+    notifyLater(ctx, { to: [r.member_id], kind: 'approval', message: { title: approve ? L('혜택 신청이 승인됐어요', 'Your perk request was approved') : L('혜택 신청이 반려됐어요', 'Your perk request was declined'), body: approve ? r.title : `${r.title} · ${reason}`, url: '/app/#perks', tag: `perk-${r.id}` } });
     return requestJson({ ...r, status: approve ? 'approved' : 'rejected', decided_by: ctx.me, decided_at: now, reason, version: r.version + 1 });
   }
   fail('지원하지 않는 작업이에요.', '22023');

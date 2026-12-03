@@ -40,8 +40,8 @@ const rpc = async (c, name, args = {}) => {
 const rejects = async (p, code) => { try { await p; } catch (e) { if (code) assert.equal(e.code, code, e.message); return e; } throw new Error('expected failure'); };
 const launch = (c, input) => rpc(c, 'gs_launch', { input });
 // With mail configured, sign-up needs the confirmation link from the (mock) e-mail.
-async function account(email, password) {
-  const c = client();
+async function account(email, password, lang) {
+  const c = lang ? createClient(BASE, 'ageiswork-public', { auth: { persistSession: false, autoRefreshToken: false }, global: { headers: { 'x-pulse-lang': lang } } }) : client();
   const r = await c.auth.signUp({ email, password });
   assert.ifError(r.error);
   if (!r.data.session) {
@@ -141,7 +141,12 @@ try {
   assert.deepEqual([r3.sent, r3.skipped[0].reason], [0, 'opted_out']);
   step('opt-out: button page, POST records it, it sticks');
 
-  const member = await account(`mina-${tag}@example.com`, 'launch-password-2');
+  assert.equal(mails.find((m) => m.to?.[0] === ownerEmail).subject, '[Sysnal Pulse] 가입 확인');
+  const member = await account(`mina-${tag}@example.com`, 'launch-password-2', 'en');
+  const confirmMail = mails.find((m) => m.to?.[0] === `mina-${tag}@example.com`);
+  assert.equal(confirmMail.subject, '[Sysnal Pulse] Confirm your e-mail');
+  assert.match(confirmMail.text, /^Open this link to confirm your sign-up/);
+  step('sign-up e-mail in the app language (KO / EN)');
   await rejects(launch(member, { action: 'list' }), '42501');
   step('members cannot open the launch kit');
   console.log('\nlaunch smoke test passed');

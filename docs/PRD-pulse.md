@@ -149,8 +149,19 @@ switch is in the Me tab and on the sign-in card (reloads the page).
   English (a feature's explicit output language, e.g. application drafts, wins) and the
   presentation facts draft is written in English. The permanent-delete confirmation accepts
   `DELETE` as well as `영구 삭제`.
-- **Not yet in English**: push notifications and e-mails (sent server-side in Korean), server-made
-  record text such as the "방향 유지: …" decision a closed product topic writes.
+- **Push notifications** (v3.16.0, `0023_lang.sql`): each device subscription keeps the language
+  its app runs in (`push_subscriptions.lang`, set on subscribe and re-synced once after the language
+  changes via `gs_push lang`). Server messages are written as `L(ko, en)` (`src/push.js`) and each
+  device gets its own language: assignment, collaboration ask, decision to confirm, spending and
+  perk approvals, kudos, product stage / AI feedback, presentations, test push and the morning
+  due digest. The service worker's fallback title follows the browser language.
+- **E-mails**: sign-up confirmation and password reset follow the app language of the request
+  (`x-pulse-lang`, sent with every call including auth). Launch-kit e-mails use the draft's language.
+- **Public pages**: an investor-update share page keeps the language it was published in
+  (`share_links.lang`): `<html lang>`, the "shared" line and the footer. Expired-link and opt-out
+  pages are bilingual.
+- **Not yet in English**: server-made record text such as the "방향 유지: …" decision a closed
+  product topic writes.
 - **Checking**: an EN-mode Playwright crawl of every screen (single and multi-tenant, setup coach,
   admin console) listed zero Korean text nodes left.
 

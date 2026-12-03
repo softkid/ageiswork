@@ -1,5 +1,5 @@
 // Team budget & expense workflow. Receipts live in R2 (bucket binding RECEIPTS).
-import { notifyLater, approverIds, pushConfigured } from '../push.js';
+import { notifyLater, approverIds, pushConfigured, L } from '../push.js';
 import {
   all, first, stmt, parse, nowIso, uuid, text, optDate, url, int, oneOf, bool, seoulDate,
   fail, denied, conflict, notFound, guard, guardNew, commit
@@ -171,7 +171,7 @@ export async function gs_finance_create(ctx, { input = {} }) {
     if (!p.vendor) fail('구매처를 입력해 주세요.', '22023');
   }
   await commit(f.db, [...savePurchase(f, p, null), event(f, id, 'create', { to: { status: 'pending' }, retrospective: retro })]);
-  if (pushConfigured(ctx.env)) notifyLater(ctx, { to: await approverIds(f.db, { finance: true }), kind: 'approval', message: { title: `${ctx.member.name}님의 지출 승인 요청`, body: p.title || '', url: '/app/#approvals', tag: `purchase-${id}` } });
+  if (pushConfigured(ctx.env)) notifyLater(ctx, { to: await approverIds(f.db, { finance: true }), kind: 'approval', message: { title: L(`${ctx.member.name}님의 지출 승인 요청`, `${ctx.member.name} requested spending approval`), body: p.title || '', url: '/app/#approvals', tag: `purchase-${id}` } });
   return loadPurchase(f, id);
 }
 

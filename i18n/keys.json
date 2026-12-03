@@ -194,14 +194,14 @@
  "(지난주 {0}건)": [
   "web/src/32-admin.js"
  ],
+ "[Sysnal Pulse] 가입 확인": [
+  "src/auth.js"
+ ],
+ "[Sysnal Pulse] 비밀번호 재설정": [
+  "src/auth.js"
+ ],
  "[반려 · {0} · {1}] {2}": [
   "web/src/32-admin.js"
- ],
- "[워크스페이스] 가입 확인": [
-  "src/auth.js"
- ],
- "[워크스페이스] 비밀번호 재설정": [
-  "src/auth.js"
  ],
  "{{name}}님 안녕하세요,": [
   "src/rpc/launch.js"
@@ -214,9 +214,6 @@
  ],
  "{0} · {1} {2}석{3}": [
   "web/src/43-platform.js"
- ],
- "{0} · {1} 공유": [
-  "src/rpc/share.js"
  ],
  "{0} · {1} 단계": [
   "src/rpc/product.js"
@@ -274,6 +271,9 @@
  ],
  "{0} ~ {1} · 초안": [
   "web/src/39-rewards.js"
+ ],
+ "{0} 공유": [
+  "src/rpc/share.js"
  ],
  "{0} 공유 · {1}까지 · 열람 {2}회": [
   "web/src/37-investor.js"
@@ -1094,8 +1094,14 @@
  "Language · 언어": [
   "web/src/30-home.js"
  ],
+ "Link unavailable · 열 수 없는 링크": [
+  "src/rpc/share.js"
+ ],
  "next_stage: 다음 단계로 넘어가도 된다고 판단할 기준 2~4개.": [
   "src/rpc/product.js"
+ ],
+ "Not supported · 지원하지 않는 요청": [
+  "src/rpc/share.js"
  ],
  "Notion 데이터베이스 주소나 ID를 확인해 주세요.": [
   "src/connectors.js"
@@ -5370,12 +5376,6 @@
  "열 맞추기": [
   "web/src/49-import.js"
  ],
- "열 수 없는 링크": [
-  "src/rpc/share.js"
- ],
- "열 수 없는 링크예요": [
-  "src/rpc/share.js"
- ],
  "열람 가능한 증빙": [
   "web/src/17-finance.js"
  ],
@@ -7415,9 +7415,6 @@
  ],
  "지원하지 않는 연결이에요.": [
   "src/rpc/import.js"
- ],
- "지원하지 않는 요청": [
-  "src/rpc/share.js"
  ],
  "지원하지 않는 요청이에요.": [
   "src/api.js",

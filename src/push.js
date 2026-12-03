@@ -90,7 +90,12 @@ export async function sendPush(env, sub, message, { ttl = 86400, urgency = 'norm
   }
 }
 
-// Send `message` ({ title, body, url, tag }) to members' devices, honouring their push_prefs.
+// Text in both languages; each device gets the language its app runs in (push_subscriptions.lang).
+export const L = (ko, en) => ({ ko, en });
+const pick = (v, lang) => (v && typeof v === 'object' ? (lang === 'en' ? v.en : v.ko) ?? v.ko ?? '' : v);
+export const localize = (message, lang) => ({ ...message, title: pick(message.title, lang), body: pick(message.body, lang) });
+
+// Send `message` ({ title, body, url, tag }; title/body may be L(ko, en)) to members' devices, honouring their push_prefs.
 // `force` skips the preference (test pushes). Returns { sent, failed }.
 export async function notify(env, db, { to, kind, message, force = false }) {
   const ids = [...new Set((to || []).filter(Boolean))];
@@ -101,7 +106,7 @@ export async function notify(env, db, { to, kind, message, force = false }) {
   let sent = 0;
   let failed = 0;
   await Promise.all(targets.map(async (s) => {
-    const result = await sendPush(env, s, { ...message, kind });
+    const result = await sendPush(env, s, { ...localize(message, s.lang), kind });
     if (result === 'ok') {
       sent++;
       await db.prepare('UPDATE push_subscriptions SET failures = 0, last_ok_at = ? WHERE id = ?').bind(nowIso(), s.id).run();
@@ -137,12 +142,12 @@ export async function recordPushes(ctx, prior, item) {
   const before = (key) => new Set(prior ? [].concat(prior[key] || []) : []);
   if (item.kind === '태스크') {
     const assigned = [item.person, ...(item.coowners || [])].filter((id) => id && !before('person').has(id) && !before('coowners').has(id));
-    if (assigned.length) notifyLater(ctx, { to: assigned, kind: 'assign', message: { title: `${actor}님이 업무를 맡겼어요`, body: title, url, tag: `assign-${item.id}` } });
+    if (assigned.length) notifyLater(ctx, { to: assigned, kind: 'assign', message: { title: L(`${actor}님이 업무를 맡겼어요`, `${actor} assigned you a task`), body: title, url, tag: `assign-${item.id}` } });
   }
   const asked = (item.collabPeople || []).filter((id) => !before('collabPeople').has(id));
-  if (asked.length && !['확정', '완료', '취소'].includes(item.status)) notifyLater(ctx, { to: asked, kind: 'collab', message: { title: `${actor}님의 협업 요청`, body: title, url: '/app/#inbox', tag: `collab-${item.id}` } });
+  if (asked.length && !['확정', '완료', '취소'].includes(item.status)) notifyLater(ctx, { to: asked, kind: 'collab', message: { title: L(`${actor}님의 협업 요청`, `${actor} asked for your help`), body: title, url: '/app/#inbox', tag: `collab-${item.id}` } });
   if (item.kind === '주요 결정' && item.status === '미확정' && (!prior || prior.status !== '미확정')) {
     const to = await approverIds(ctx.db, { part: item.part });
-    notifyLater(ctx, { to, kind: 'approval', message: { title: '확정을 기다리는 결정', body: title, url: '/app/#approvals', tag: `decision-${item.id}` } });
+    notifyLater(ctx, { to, kind: 'approval', message: { title: L('확정을 기다리는 결정', 'A decision is waiting for you'), body: title, url: '/app/#approvals', tag: `decision-${item.id}` } });
   }
 }

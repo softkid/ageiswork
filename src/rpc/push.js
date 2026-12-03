@@ -1,8 +1,8 @@
 // V3.5 · web push settings (docs/PRD-v3.md F21).
-// input.action: status | subscribe { endpoint, keys: { p256dh, auth }, user_agent } | unsubscribe { endpoint }
+// input.action: status | subscribe { endpoint, keys: { p256dh, auth }, user_agent } | unsubscribe { endpoint } | lang { endpoint }
 //               | prefs { prefs: { kind: bool } } | test
 import { first, all, stmt, parse, nowIso, uuid, text, fail, commit } from '../lib.js';
-import { PUSH_KINDS, pushConfigured, validEndpoint, notify, b64u } from '../push.js';
+import { PUSH_KINDS, pushConfigured, validEndpoint, notify, b64u, L } from '../push.js';
 
 export async function gs_push(ctx, { input = {} }) {
   const db = ctx.db;
@@ -12,6 +12,11 @@ export async function gs_push(ctx, { input = {} }) {
     const me = await first(db, 'SELECT push_prefs FROM members WHERE id = ?', ctx.me);
     const devices = await all(db, 'SELECT endpoint, user_agent, last_ok_at, created_at FROM push_subscriptions WHERE member_id = ? ORDER BY created_at DESC', ctx.me);
     return { configured: pushConfigured(env), public_key: pushConfigured(env) ? env.VAPID_PUBLIC_KEY : null, prefs: prefsOf(me), devices };
+  }
+  // The app's language changed on this device: later pushes follow it.
+  if (input.action === 'lang') {
+    await commit(db, [stmt(db, 'UPDATE push_subscriptions SET lang = ? WHERE endpoint = ? AND member_id = ?', ctx.lang === 'en' ? 'en' : 'ko', String(input.endpoint || ''), ctx.me)]);
+    return { lang: ctx.lang === 'en' ? 'en' : 'ko' };
   }
   if (!pushConfigured(env)) fail('웹 푸시가 아직 설정되지 않았어요. 관리자에게 VAPID 키 설정을 요청해 주세요.', '0A000', 501);
   if (input.action === 'subscribe') {
@@ -27,8 +32,8 @@ export async function gs_push(ctx, { input = {} }) {
     // An endpoint belongs to one browser; re-subscribing (or a different person signing in there) moves it.
     await commit(db, [
       stmt(db, 'DELETE FROM push_subscriptions WHERE endpoint = ?', endpoint),
-      stmt(db, 'INSERT INTO push_subscriptions (id, member_id, endpoint, p256dh, auth, user_agent, created_at) VALUES (?,?,?,?,?,?,?)',
-        uuid(), ctx.me, endpoint, p256dh, auth, text(input.user_agent, 200, { label: '기기' }), nowIso())
+      stmt(db, 'INSERT INTO push_subscriptions (id, member_id, endpoint, p256dh, auth, user_agent, lang, created_at) VALUES (?,?,?,?,?,?,?,?)',
+        uuid(), ctx.me, endpoint, p256dh, auth, text(input.user_agent, 200, { label: '기기' }), ctx.lang === 'en' ? 'en' : 'ko', nowIso())
     ]);
     return { subscribed: true };
   }
@@ -42,7 +47,7 @@ export async function gs_push(ctx, { input = {} }) {
     return { prefs };
   }
   if (input.action === 'test') {
-    const result = await notify(env, db, { to: [ctx.me], kind: 'test', force: true, message: { title: '알림이 잘 와요', body: '이 기기로 업무 알림을 받을 수 있어요.', url: '/app/#home', tag: 'test' } });
+    const result = await notify(env, db, { to: [ctx.me], kind: 'test', force: true, message: { title: L('알림이 잘 와요', 'Notifications work'), body: L('이 기기로 업무 알림을 받을 수 있어요.', 'This device will get your work notifications.'), url: '/app/#home', tag: 'test' } });
     if (!result.sent && !result.failed) fail('이 계정에 알림을 켠 기기가 없어요.', '55000');
     return result;
   }
@@ -70,9 +75,11 @@ export async function sendDueDigest(env, day, tomorrow) {
     if (!fresh.meta?.changes) continue;
     const today = tasks.filter((t) => t.due === day);
     const next = tasks.filter((t) => t.due !== day);
-    const counts = [today.length && `오늘 마감 ${today.length}건`, next.length && `내일 마감 ${next.length}건`].filter(Boolean).join(', ');
+    const counts = L([today.length && `오늘 마감 ${today.length}건`, next.length && `내일 마감 ${next.length}건`].filter(Boolean).join(', '),
+      [today.length && `${today.length} due today`, next.length && `${next.length} due tomorrow`].filter(Boolean).join(', '));
     const lead = (today[0] || next[0]).title;
-    const result = await notify(env, db, { to: [member], kind: 'due', message: { title: counts, body: tasks.length > 1 ? `${lead} 외 ${tasks.length - 1}건` : lead, url: '/app/#home', tag: `due-${day}` } });
+    const body = tasks.length > 1 ? L(`${lead} 외 ${tasks.length - 1}건`, `${lead} and ${tasks.length - 1} more`) : lead;
+    const result = await notify(env, db, { to: [member], kind: 'due', message: { title: counts, body, url: '/app/#home', tag: `due-${day}` } });
     sent += result.sent;
   }
   await db.prepare("DELETE FROM push_sent WHERE sent_at < datetime('now', '-30 days')").run();

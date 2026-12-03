@@ -823,6 +823,7 @@ function go(screen, filters = {}) {
 }
 function loadCurrentExtras() {
   if (!state.data) return;
+  syncPushLang();
   const fin = planAllows("finance");
   if (state.screen === "finance" && fin) finance.load();
   if (state.screen === "billing") loadBilling(true);

@@ -405,6 +405,16 @@ const listed = (await rpc(owner, 'gs_share_links', { input: { action: 'list' } }
 assert.equal(listed.views, 1);
 assert.equal(listed.path, undefined, 'the token is not listed again');
 assert.equal((await fetch(BASE + '/share/' + 'x'.repeat(32))).status, 404);
+assert.ok(html.includes('<html lang="ko">') && html.includes('읽기 전용 공유 페이지'));
+{ // v4: a page published from the English app has an English frame
+  const ownerToken = (await owner.auth.getSession()).data.session.access_token;
+  const enRes = await fetch(`${BASE}/rest/v1/rpc/gs_share_links`, { method: 'POST', headers: { authorization: `Bearer ${ownerToken}`, apikey: 'ageiswork-public', 'content-type': 'application/json', 'x-pulse-lang': 'en' },
+    body: JSON.stringify({ input: { action: 'create', title: `Update ${tag}`, body: 'Summary', days: 7 } }) });
+  const enLink = await enRes.json();
+  const enHtml = await (await fetch(BASE + enLink.path)).text();
+  assert.ok(enHtml.includes('<html lang="en">') && enHtml.includes('Read-only page, open until') && enHtml.includes('Shared '));
+  await rpc(owner, 'gs_share_links', { input: { action: 'revoke', id: enLink.id } });
+}
 await rpc(owner, 'gs_share_links', { input: { action: 'revoke', id: shared.id } });
 pageRes = await fetch(BASE + shared.path);
 assert.equal(pageRes.status, 404);
@@ -623,6 +633,17 @@ if (!pushStatus.configured) {
     await new Promise((r) => setTimeout(r, 1000));
     assert.equal(received.filter((r) => r.path === '/bob').length, 0, 'digest is sent once a day');
   }
+  // v4: pushes follow the device's app language (x-pulse-lang on gs_push lang)
+  const bobToken = (await bob.auth.getSession()).data.session.access_token;
+  const langRes = await fetch(`${BASE}/rest/v1/rpc/gs_push`, { method: 'POST', headers: { authorization: `Bearer ${bobToken}`, apikey: 'ageiswork-public', 'content-type': 'application/json', 'x-pulse-lang': 'en' },
+    body: JSON.stringify({ input: { action: 'lang', endpoint: bobDev.endpoint } }) });
+  assert.deepEqual(await langRes.json(), { lang: 'en' });
+  received.length = 0;
+  await rpc(bob, 'gs_push', { input: { action: 'test' } });
+  assert.equal((await open(bobDev, (await waitFor((r) => r.path === '/bob')).body)).title, 'Notifications work');
+  received.length = 0;
+  await rec({ kind: '태스크', title: `푸시 영어 ${tag}`, person: slot.id, status: '미확정' });
+  assert.match((await open(bobDev, (await waitFor((r) => r.path === '/bob')).body)).title, / assigned you a task$/);
   // expired subscription (410) is removed
   const goneDev = await device('/gone');
   await rpc(bob, 'gs_push', { input: { action: 'subscribe', ...goneDev.sub } });
@@ -631,7 +652,7 @@ if (!pushStatus.configured) {
   await rpc(bob, 'gs_push', { input: { action: 'unsubscribe', endpoint: bobDev.endpoint } });
   assert.equal((await rpc(bob, 'gs_push', { input: { action: 'status' } })).devices.length, 0);
   server.close();
-  step(`V3.5 web push: endpoint/key validation, encrypted payload + VAPID verify, assignment push, prefs, ${digestChecked ? 'daily digest once' : 'digest skipped (no test-scheduled)'}, 410 cleanup`);
+  step(`V3.5 web push: endpoint/key validation, encrypted payload + VAPID verify, assignment push, prefs, English per device, ${digestChecked ? 'daily digest once' : 'digest skipped (no test-scheduled)'}, 410 cleanup`);
 }
 if (process.env.STALL_E2E === '1') {
   const escalated = (await rpc(bob, 'gs_home')).home.suggestions.find((x) => x.kind === 'stalled' && x.target_id === ownersTask.id);

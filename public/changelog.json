@@ -206,6 +206,24 @@
   },
   "releases": [
     {
+      "version": "3.16.0",
+      "date": "2026-12-03",
+      "title": "알림과 메일도 영어로",
+      "notes": [
+        "푸시 알림이 기기마다 앱 언어로 와요. 영어로 쓰는 기기에는 업무 배정, 협업 요청, 승인, 칭찬, 마감 알림이 영어로 가요.",
+        "가입 확인과 비밀번호 재설정 메일도 앱에서 고른 언어로 보내요.",
+        "투자자 업데이트 공유 페이지는 게시한 언어로 보여요."
+      ],
+      "en": {
+        "title": "Notifications and e-mails in English",
+        "notes": [
+          "Push notifications now arrive in each device's app language — assignments, help requests, approvals, kudos and due reminders included.",
+          "Sign-up confirmation and password-reset e-mails follow the language you use in the app.",
+          "Investor update share pages show in the language they were published in."
+        ]
+      }
+    },
+    {
       "version": "3.15.0",
       "date": "2026-12-03",
       "title": "런치 키트: 투자자 메일·사업계획서·IR 자료",

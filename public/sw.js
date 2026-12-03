@@ -44,15 +44,16 @@ self.addEventListener('fetch', (event) => {
 });
 
 // ── Web push (docs/PRD-v3.md F21) ──
+const FALLBACK_TITLE = /^ko\b/i.test(self.navigator?.language || '') ? '새 알림' : 'New notification';
 // Payload: { title, body, url, tag, kind } (encrypted by the Worker, decrypted by the browser).
 self.addEventListener('push', (event) => {
   let data = {};
   try {
     data = event.data ? event.data.json() : {};
   } catch {
-    data = { title: '새 알림', body: event.data ? event.data.text() : '' };
+    data = { title: FALLBACK_TITLE, body: event.data ? event.data.text() : '' };
   }
-  event.waitUntil(self.registration.showNotification(data.title || '새 알림', {
+  event.waitUntil(self.registration.showNotification(data.title || FALLBACK_TITLE, {
     body: data.body || '',
     tag: data.tag || undefined,
     data: { url: data.url || APP },

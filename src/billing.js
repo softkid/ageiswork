@@ -80,7 +80,7 @@ function featureOf(kind, name, args = {}) {
 // Calls allowed while a workspace is read-only (trial ended / subscription ended): reads and export.
 const READ_RPC = new Set(['gs_snapshot', 'gs_home', 'gs_project_snapshot', 'gs_scrum_snapshot', 'gs_scrum_history', 'gs_finance_snapshot',
   'gs_finance_history', 'gs_record', 'gs_export', 'gs_signup_queue']);
-const READ_ACTIONS = new Set(['list', 'board', 'get', 'summary', 'retro', 'status']);  // gs_product board is a read too
+const READ_ACTIONS = new Set(['list', 'board', 'get', 'summary', 'retro', 'status', 'lang']);  // gs_product board is a read too; gs_push lang only records a device's language
 function isRead(kind, name, args, method) {
   if (kind === 'storage') return method === 'GET' || method === 'HEAD';
   if (READ_RPC.has(name)) return true;

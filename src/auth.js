@@ -122,10 +122,18 @@ async function linkEmail(env, request, user, kind, redirectTo) {
     await sha256(token), user.id, kind, now + LINK_TTL, now);
   const origin = new URL(request.url).origin;
   const link = `${origin}/auth/v1/verify?type=${kind === 'confirm' ? 'signup' : 'recovery'}&token=${token}&redirect_to=${encodeURIComponent(safeRedirect(request, redirectTo))}`;
-  const subject = kind === 'confirm' ? '[워크스페이스] 가입 확인' : '[워크스페이스] 비밀번호 재설정';
-  const body = kind === 'confirm'
-    ? `아래 링크를 열어 가입을 확인해 주세요. (24시간 유효)\n\n${link}\n\n가입 확인 후 팀 관리자가 승인하면 접속할 수 있어요.`
-    : `아래 링크를 열어 새 비밀번호를 설정해 주세요. (24시간 유효)\n\n${link}\n\n요청하지 않았다면 이 메일을 무시해 주세요.`;
+  // The app sends its language (x-pulse-lang) with every request, sign-up and reset included.
+  const en = request.headers.get('x-pulse-lang') === 'en';
+  const subject = en
+    ? (kind === 'confirm' ? '[Sysnal Pulse] Confirm your e-mail' : '[Sysnal Pulse] Reset your password')
+    : (kind === 'confirm' ? '[Sysnal Pulse] 가입 확인' : '[Sysnal Pulse] 비밀번호 재설정');
+  const body = en
+    ? (kind === 'confirm'
+      ? `Open this link to confirm your sign-up (valid for 24 hours):\n\n${link}\n\nOnce confirmed, you can sign in as soon as your team admin approves you.`
+      : `Open this link to set a new password (valid for 24 hours):\n\n${link}\n\nIf you didn't ask for this, you can ignore this e-mail.`)
+    : (kind === 'confirm'
+      ? `아래 링크를 열어 가입을 확인해 주세요. (24시간 유효)\n\n${link}\n\n가입 확인 후 팀 관리자가 승인하면 접속할 수 있어요.`
+      : `아래 링크를 열어 새 비밀번호를 설정해 주세요. (24시간 유효)\n\n${link}\n\n요청하지 않았다면 이 메일을 무시해 주세요.`);
   await sendMail(env, user.email, subject, body);
 }
 
