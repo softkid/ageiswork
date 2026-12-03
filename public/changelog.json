@@ -2,16 +2,17 @@
  "roadmap": {
   "building": [
    {
-    "title": "알림 메일 다이제스트",
-    "when": "V4.5",
-    "desc": "마감 임박 업무와 나에게 온 협업 요청을 아침 메일 한 통으로 모아 받아요.",
+    "title": "체크인 알림",
+    "when": "V4.6",
+    "desc": "팀이 정한 체크인 시간에 맞춰 알림을 보내고, 오늘 화면에서 바로 체크인해요.",
     "en": {
-     "title": "Email notification digest",
-     "desc": "Get tasks nearing their due date and collaboration requests sent to you bundled into one morning email."
+     "title": "Check-in reminders",
+     "desc": "Get a reminder at your team's check-in times and check in right from Today."
     }
    }
   ],
-  "planned": [
+  "planned": [],
+  "done": [
    {
     "title": "기록 통합 검색",
     "when": "V4.5",
@@ -20,9 +21,16 @@
      "title": "Unified search across records",
      "desc": "Search tasks, meeting notes, scrums, decisions, and reflections all at once."
     }
-   }
-  ],
-  "done": [
+   },
+   {
+    "title": "알림 메일 다이제스트",
+    "when": "V4.5",
+    "desc": "마감 임박 업무와 나에게 온 협업 요청을 아침 메일 한 통으로 모아 받아요.",
+    "en": {
+     "title": "Email notification digest",
+     "desc": "Get tasks nearing their due date and collaboration requests sent to you bundled into one morning email."
+    }
+   },
    {
     "title": "태스크 의존성",
     "when": "V4.4",
@@ -350,6 +358,28 @@
   ]
  },
  "releases": [
+  {
+   "version": "4.5.0",
+   "date": "2026-12-04",
+   "title": "아침 메일 다이제스트 · 기록 통합 검색",
+   "notes": [
+    "내 정보 › 알림에서 \"아침 메일로 받기\"를 켜면 매일 아침 8시 40분쯤 메일 한 통이 와요.",
+    "마감이 지났거나 오늘·내일 마감인 내 업무, 나에게 온 확인 요청, 내가 확정할 결정, 나를 언급한 댓글을 모아 보여 줘요. 보낼 것이 없는 날은 보내지 않아요.",
+    "메일은 켠 사람이 쓰는 앱 언어(한국어·영어)로 가요.",
+    "기록 › 타임라인 검색창에 두 글자 이상 적으면 업무·결정·이슈·회의록·주간 요약·체크인·댓글·내 회고를 한 번에 찾아요. 검색어가 들어간 부분을 표시하고, 누르면 그 기록으로 가요.",
+    "어디서든 Ctrl K(⌘K)로 검색어를 적고 \"모든 기록에서 찾기\"를 고르면 같은 검색으로 이어져요."
+   ],
+   "en": {
+    "title": "Morning email digest · search across all records",
+    "notes": [
+     "Turn on \"Get a morning email\" in Me › Notifications and get one email every morning around 8:40 (KST).",
+     "It lists your overdue tasks and those due today or tomorrow, requests to check, decisions waiting for you and comments that mention you. No email on days with nothing.",
+     "The email follows the app language you use (Korean or English).",
+     "Type two or more characters in the search box in Records › Timeline to search tasks, decisions, issues, meeting notes, weekly summaries, check-ins, comments and your own reflections at once. Matches are highlighted and open the record.",
+     "Anywhere, press Ctrl K (⌘K), type a word and choose \"Search all records\" to run the same search."
+    ]
+   }
+  },
   {
    "version": "4.4.0",
    "date": "2026-12-04",

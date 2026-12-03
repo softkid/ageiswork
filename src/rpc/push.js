@@ -1,8 +1,9 @@
 // V3.5 · web push settings (docs/PRD-v3.md F21).
 // input.action: status | subscribe { endpoint, keys: { p256dh, auth }, user_agent } | unsubscribe { endpoint } | lang { endpoint }
-//               | prefs { prefs: { kind: bool } } | test
+//               | prefs { prefs: { kind: bool } } | test | digest { on } (V4.5 morning e-mail)
 import { first, all, stmt, parse, nowIso, uuid, text, fail, commit } from '../lib.js';
 import { PUSH_KINDS, pushConfigured, validEndpoint, notify, b64u, L } from '../push.js';
+import { mailReady, sendMail } from '../mail.js';
 
 export async function gs_push(ctx, { input = {} }) {
   const db = ctx.db;
@@ -11,11 +12,25 @@ export async function gs_push(ctx, { input = {} }) {
   if (input.action === 'status') {
     const me = await first(db, 'SELECT push_prefs FROM members WHERE id = ?', ctx.me);
     const devices = await all(db, 'SELECT endpoint, user_agent, last_ok_at, created_at FROM push_subscriptions WHERE member_id = ? ORDER BY created_at DESC', ctx.me);
-    return { configured: pushConfigured(env), public_key: pushConfigured(env) ? env.VAPID_PUBLIC_KEY : null, prefs: prefsOf(me), devices };
+    const raw = parse(me.push_prefs, {});
+    return { configured: pushConfigured(env), public_key: pushConfigured(env) ? env.VAPID_PUBLIC_KEY : null, prefs: prefsOf(me), devices,
+      mail: mailReady(env), digest_email: raw.digest_email === true };
+  }
+  // V4.5: the morning e-mail digest is opt-in, per person, in the language of the app that turned it on.
+  if (input.action === 'digest') {
+    if (!mailReady(env)) fail('이 배포에는 메일 발송이 설정되어 있지 않아요.', '0A000', 501);
+    const me = await first(db, 'SELECT push_prefs, email FROM members WHERE id = ?', ctx.me);
+    if (input.on === true && !me.email) fail('내 정보에 이메일이 없어요.', '22023');
+    const prefs = { ...parse(me.push_prefs, {}), digest_email: input.on === true, digest_lang: ctx.lang === 'en' ? 'en' : 'ko' };
+    await commit(db, [stmt(db, 'UPDATE members SET push_prefs = ? WHERE id = ?', JSON.stringify(prefs), ctx.me)]);
+    return { digest_email: prefs.digest_email };
   }
   // The app's language changed on this device: later pushes follow it.
   if (input.action === 'lang') {
     await commit(db, [stmt(db, 'UPDATE push_subscriptions SET lang = ? WHERE endpoint = ? AND member_id = ?', ctx.lang === 'en' ? 'en' : 'ko', String(input.endpoint || ''), ctx.me)]);
+    const me = await first(db, 'SELECT push_prefs FROM members WHERE id = ?', ctx.me);
+    const raw = parse(me?.push_prefs, {});
+    if (raw.digest_email === true) await commit(db, [stmt(db, 'UPDATE members SET push_prefs = ? WHERE id = ?', JSON.stringify({ ...raw, digest_lang: ctx.lang === 'en' ? 'en' : 'ko' }), ctx.me)]);
     return { lang: ctx.lang === 'en' ? 'en' : 'ko' };
   }
   if (!pushConfigured(env)) fail('웹 푸시가 아직 설정되지 않았어요. 관리자에게 VAPID 키 설정을 요청해 주세요.', '0A000', 501);
@@ -43,7 +58,9 @@ export async function gs_push(ctx, { input = {} }) {
   }
   if (input.action === 'prefs') {
     const prefs = Object.fromEntries(PUSH_KINDS.map((k) => [k, input.prefs?.[k] !== false]));
-    await commit(db, [stmt(db, 'UPDATE members SET push_prefs = ? WHERE id = ?', JSON.stringify(prefs), ctx.me)]);
+    const me = await first(db, 'SELECT push_prefs FROM members WHERE id = ?', ctx.me);
+    const keep = parse(me?.push_prefs, {});
+    await commit(db, [stmt(db, 'UPDATE members SET push_prefs = ? WHERE id = ?', JSON.stringify({ ...prefs, digest_email: keep.digest_email === true, digest_lang: keep.digest_lang || 'ko' }), ctx.me)]);
     return { prefs };
   }
   if (input.action === 'test') {
@@ -55,9 +72,9 @@ export async function gs_push(ctx, { input = {} }) {
 }
 
 // Morning digest (cron): open tasks due today or tomorrow, one push per person per day.
-export async function sendDueDigest(env, day, tomorrow) {
-  if (!pushConfigured(env)) return { sent: 0 };
-  const db = env.DB;
+export async function sendDueDigest(env, day, tomorrow, db = env.DB) {
+  const mailed = await sendMailDigest(env, db, day, tomorrow).catch((error) => { console.error('mail-digest', String(error?.message || error)); return 0; });
+  if (!pushConfigured(env)) return { sent: 0, mailed };
   const rows = await all(db, `SELECT r.id, json_extract(r.data, '$.title') AS title, json_extract(r.data, '$.due') AS due, json_extract(r.data, '$.person') AS person, json_extract(r.data, '$.coowners') AS coowners
     FROM records r WHERE r.deleted_at IS NULL AND r.kind = '태스크' AND json_extract(r.data, '$.status') NOT IN ('완료', '취소')
     AND json_extract(r.data, '$.due') IN (?, ?)`, day, tomorrow);
@@ -83,5 +100,57 @@ export async function sendDueDigest(env, day, tomorrow) {
     sent += result.sent;
   }
   await db.prepare("DELETE FROM push_sent WHERE sent_at < datetime('now', '-30 days')").run();
-  return { sent };
+  return { sent, mailed };
+}
+
+// V4.5 · morning e-mail digest: for each person who turned it on, one mail with what needs them today —
+// my open tasks overdue / due today / tomorrow, collaboration asks, decisions waiting for me, and
+// comments that mention me (last 24h). Nothing to say → no mail. Once per person per day (push_sent).
+const MAIL_TEXT = {
+  ko: { subject: (n) => `[Sysnal Pulse] 오늘 확인할 것 ${n}건`, overdue: '마감 지남', today: '오늘 마감', tomorrow: '내일 마감', asks: '나에게 온 확인 요청', decisions: '확정을 기다리는 결정', mentions: '나를 언급한 댓글', open: '앱에서 열기', off: '이 메일은 내 정보 › 알림에서 끌 수 있어요.', hi: (name) => `${name} 님, 오늘 확인할 것을 모았어요.` },
+  en: { subject: (n) => `[Sysnal Pulse] ${n} things for today`, overdue: 'Overdue', today: 'Due today', tomorrow: 'Due tomorrow', asks: 'Asked to check', decisions: 'Decisions waiting for you', mentions: 'Comments mentioning you', open: 'Open the app', off: 'Turn this e-mail off in Me › Notifications.', hi: (name) => `Hi ${name}, here's what needs you today.` }
+};
+export async function sendMailDigest(env, db, day, tomorrow) {
+  if (!mailReady(env)) return 0;
+  const people = (await all(db, "SELECT id, name, email, access_role, lead_parts, push_prefs FROM members WHERE active = 1 AND email IS NOT NULL AND email <> '' AND auth_user_id IS NOT NULL"))
+    .filter((m) => parse(m.push_prefs, {}).digest_email === true);
+  if (!people.length) return 0;
+  const records = (await all(db, "SELECT id, kind, data, created_by FROM records WHERE deleted_at IS NULL AND kind IN ('태스크', '주요 결정', '미해결 이슈', '협업 확인')"))
+    .map((r) => ({ id: r.id, kind: r.kind, createdBy: r.created_by, ...parse(r.data, {}) }));
+  const since = new Date(Date.now() - 864e5).toISOString();
+  const comments = await all(db, `SELECT c.author, c.body, c.mentions, json_extract(r.data, '$.title') AS title FROM record_comments c JOIN records r ON r.id = c.record_id
+    WHERE c.deleted_at IS NULL AND r.deleted_at IS NULL AND c.created_at >= ?`, since).catch(() => []);
+  const names = new Map((await all(db, 'SELECT id, name FROM members')).map((m) => [m.id, m.name]));
+  const base = String(env.PUBLIC_URL || 'https://pulse.sysnal.com').replace(/\/$/, '');
+  let mailed = 0;
+  for (const m of people) {
+    const lang = parse(m.push_prefs, {}).digest_lang === 'en' ? 'en' : 'ko';
+    const T = MAIL_TEXT[lang];
+    const mine = (r) => r.person === m.id || (r.coowners || []).includes(m.id);
+    const open = (r) => !['완료', '취소', '확정'].includes(r.status);
+    const tasks = records.filter((r) => r.kind === '태스크' && mine(r) && open(r) && r.due);
+    const overdue = tasks.filter((r) => r.due < day);
+    const dueToday = tasks.filter((r) => r.due === day);
+    const dueTomorrow = tasks.filter((r) => r.due === tomorrow);
+    const asks = records.filter((r) => (r.collabPeople || []).includes(m.id) && open(r) && !mine(r));
+    const leads = parse(m.lead_parts, []);
+    const decisions = records.filter((r) => r.kind === '주요 결정' && r.status === '미확정' && r.createdBy !== m.id && (['owner', 'admin'].includes(m.access_role) || leads.includes(r.part)));
+    const mentions = comments.filter((c) => c.author !== m.id && parse(c.mentions, []).includes(m.id));
+    const groups = [[T.overdue, overdue.map((r) => `${r.title} (${r.due})`)], [T.today, dueToday.map((r) => r.title)], [T.tomorrow, dueTomorrow.map((r) => r.title)],
+      [T.asks, asks.map((r) => r.title)], [T.decisions, decisions.map((r) => r.title)], [T.mentions, mentions.map((c) => `${names.get(c.author) || ''}: ${String(c.body).replace(/\s+/g, ' ').slice(0, 140)} — ${c.title || ''}`)]]
+      .filter(([, list]) => list.length);
+    const count = groups.reduce((n, [, list]) => n + list.length, 0);
+    if (!count) continue;
+    const fresh = await db.prepare('INSERT OR IGNORE INTO push_sent (member_id, key, sent_at) VALUES (?, ?, ?)').bind(m.id, `mail:${day}`, nowIso()).run();
+    if (!fresh.meta?.changes) continue;
+    const body = [T.hi(m.name), '', ...groups.flatMap(([title, list]) => [`■ ${title} (${list.length})`, ...list.slice(0, 10).map((line) => `  · ${line}`), ...(list.length > 10 ? [`  · +${list.length - 10}`] : []), '']),
+      `${T.open}: ${base}/app/#home`, '', T.off].join('\n');
+    try {
+      if (await sendMail(env, m.email, T.subject(count), body)) mailed++;
+    } catch (error) {
+      console.error('mail-digest', m.id, String(error?.message || error));
+      await db.prepare('DELETE FROM push_sent WHERE member_id = ? AND key = ?').bind(m.id, `mail:${day}`).run();
+    }
+  }
+  return mailed;
 }

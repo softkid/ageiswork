@@ -132,6 +132,10 @@ function paletteEntries(query) {
     const seen = new Set();
     const records = [...state.project?.tasks || [], ...state.project?.records || [], ...state.data.items || []].filter((r) => !r.deletedAt && !seen.has(r.id) && seen.add(r.id));
     list = list.concat(records.filter((r) => String(r.title || "").toLocaleLowerCase().includes(q)).slice(0, 8).map((r) => ({ label: r.title, hint: r.kind, raw: true, run: () => openRecord(r.id) })));
+    // V4.5: everything else (notes, check-ins, comments, older records) is one Enter away.
+    const typed = query.trim();
+    list = list.slice(0, 19);
+    list.push({ label: `"${typed}" 모든 기록에서 찾기`, hint: "검색", run: () => { search.results = null; go("timeline", { q: typed }); } });
   }
   return list.slice(0, 20);
 }

@@ -320,6 +320,12 @@ button.ring:hover { border-color: var(--success); background: color-mix(in srgb,
 .tl-main .line-title { display: block; width: 100%; }
 .tl-main p { margin: 0; font-size: .82rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tl-item .avatar { margin-top: 3px; }
+/* V4.5 · search across all records */
+.tl-search { flex: 1 1 240px; max-width: 420px; }
+.tl-search input { width: 100%; }
+.search-types { margin-top: -4px; }
+.timeline mark { background: color-mix(in srgb, var(--accent, #5b5bd6) 22%, transparent); color: inherit; border-radius: 3px; padding: 0 1px; }
+.tl-item > .meta:last-child { margin-left: auto; white-space: nowrap; padding-top: 3px; }
 .timeline > .small { margin-top: 4px; }
 
 /* ── side panel (F4) ── */
