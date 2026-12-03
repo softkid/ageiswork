@@ -17,6 +17,9 @@ const partJson = (p) => ({ id: p.id, name: p.name, version: p.version });
 // Team-type presets (PRD-v3 F6): startup / game·content / general.
 export const PRESETS = ['startup', 'game', 'general'];
 const presetOf = (ws) => PRESETS.includes(ws?.preset) ? ws.preset : 'game';
+// UI templates (PRD-v3 F16). Keep in sync with web/src/40-themes.js.
+export const THEMES = ['business', 'slate', 'fresh', 'paper', 'rose', 'contrast'];
+const themeOf = (v, fallback = 'rose') => THEMES.includes(v) ? v : fallback;
 
 // viewer · settings · people · parts — shared by gs_snapshot and gs_home.
 export async function workspaceHeader(ctx) {
@@ -31,7 +34,8 @@ export async function workspaceHeader(ctx) {
     settings: {
       title: ws.title, brand: ws.brand, members_confirm_decisions: Boolean(ws.members_confirm_decisions),
       evidence_policy: ws.evidence_policy || 'strict', setup_done: Boolean(ws.setup_at), ai_enabled: aiEnabled(ctx.env, ws.ai_provider),
-      ai_kinds: { ...defaultKinds(), ...parse(ws.ai_kinds, {}) }, ai_provider: ws.ai_provider || 'auto', preset: presetOf(ws), version: ws.version
+      ai_kinds: { ...defaultKinds(), ...parse(ws.ai_kinds, {}) }, ai_provider: ws.ai_provider || 'auto', preset: presetOf(ws),
+      theme: themeOf(ws.theme), member_theme: THEMES.includes(ws.member_theme) ? ws.member_theme : '', theme_personal: ws.theme_personal !== 0, version: ws.version
     },
     people: people.map((p) => {
       const j = memberJson(p);
@@ -193,6 +197,21 @@ export async function gs_save_settings(ctx, { input = {} }) {
   return {};
 }
 
+// UI templates: admin console, member pages ('' = same as the console), members' own choice.
+export async function gs_save_theme(ctx, { input = {} }) {
+  requireManager(ctx);
+  const ws = await settingsRow(ctx.db);
+  if (input.version != null && Number(input.version) !== ws.version) conflict();
+  const theme = oneOf(input.theme, THEMES, '관리자 화면 템플릿');
+  const member = input.member_theme == null || input.member_theme === '' ? '' : oneOf(input.member_theme, THEMES, '팀원 화면 템플릿');
+  await commit(ctx.db, [
+    guard(ctx.db, 'workspace', 'main', ws.version),
+    stmt(ctx.db, 'UPDATE workspace SET theme = ?, member_theme = ?, theme_personal = ?, version = version + 1, updated_at = ? WHERE id = ?',
+      theme, member, input.personal === false ? 0 : 1, nowIso(), 'main')
+  ]);
+  return { theme, member_theme: member, theme_personal: input.personal !== false, version: ws.version + 1 };
+}
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // First-run setup wizard (PRD F1): owner only, once, before the workspace is used.
@@ -236,6 +255,7 @@ export async function gs_workspace_setup(ctx, { input = {} }) {
   }
 
   const preset = oneOf(input.preset || 'game', PRESETS, '팀 유형');
+  const theme = themeOf(input.theme, 'business');
   // Milestone template (F6): `milestones` (list) or the V2 single `milestone`; blank rows are skipped.
   const rawMs = Array.isArray(input.milestones) ? input.milestones : input.milestone ? [input.milestone] : [];
   if (rawMs.length > 12) fail('마일스톤은 처음에 12개까지 만들 수 있어요.', '22023');
@@ -284,8 +304,8 @@ export async function gs_workspace_setup(ctx, { input = {} }) {
       );
     });
   }
-  statements.push(stmt(db, `UPDATE workspace SET title = ?, brand = ?, members_confirm_decisions = ?, evidence_policy = ?, preset = ?, setup_at = ?,
-    version = version + 1, updated_at = ? WHERE id = 'main'`, title, brand, bool(input.members_confirm_decisions) ? 1 : 0, policy, preset, now, now));
+  statements.push(stmt(db, `UPDATE workspace SET title = ?, brand = ?, members_confirm_decisions = ?, evidence_policy = ?, preset = ?, theme = ?, setup_at = ?,
+    version = version + 1, updated_at = ? WHERE id = 'main'`, title, brand, bool(input.members_confirm_decisions) ? 1 : 0, policy, preset, theme, now, now));
   await commit(db, statements);
   return { title, brand, preset, parts: partNames.length, members: members.length, milestone: milestones.length > 0, milestones: milestones.length };
 }

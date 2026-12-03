@@ -5,7 +5,7 @@ Supabase 백엔드를 **Cloudflare Workers + D1 + R2**로 옮겼고, V2에서 �
 
 | 구성 | 역할 |
 |---|---|
-| **Workers** (`src/`) | 인증(GoTrue 호환), RPC 42종(PostgREST 호환), 영수증 업로드/다운로드, 정적 UI 서빙 |
+| **Workers** (`src/`) | 인증(GoTrue 호환), RPC 43종(PostgREST 호환), 영수증 업로드/다운로드, 정적 UI 서빙 |
 | **D1** (`migrations/`) | 계정·팀원·파트·업무 기록·마일스톤·스크럼·회계 데이터 |
 | **R2** (`RECEIPTS`) | 구매 증빙 파일(PNG/JPG/PDF, 파일당 10 MiB, 비공개) |
 | **Static Assets** (`public/`) | UI (index.html / style.css / app.js) |
@@ -97,6 +97,7 @@ npm run check:build    # public/app.js가 소스와 일치하는지 확인 (CI�
 
 - 파일은 이름 순서(`00-config` … `24-boot`)대로 하나로 합쳐지고, 원래 번들처럼 **한 스코프를 공유**합니다. 다른 파일의 함수·변수를 그대로 쓸 수 있습니다. V3 작업에서 파일별 ES 모듈(import/export)로 하나씩 옮길 예정입니다.
 - `15-fflate.vendor.js`는 ZIP 내보내기에 쓰는 [fflate](https://github.com/101arrowz/fflate)(MIT)의 일부를 그대로 옮긴 것입니다.
+- 화면 색은 `public/style.css`의 디자인 토큰(`--bg`, `--accent`, `--good-text` 등)만 쓰세요. 디자인 템플릿은 `[data-theme="…"]` 블록에서 토큰 값만 바꿉니다. 새 템플릿을 추가하려면 그 블록과 `web/src/40-themes.js`의 `themes`, `src/rpc/workspace.js`의 `THEMES`에 같은 id를 넣으세요.
 - 소스를 바꾸면 `npm run build` 후 `public/app.js`도 함께 커밋하세요. Cloudflare 자동 배포는 커밋된 `public/app.js`를 그대로 씁니다.
 
 ## 릴리스 절차 (업데이트 알림)
@@ -146,13 +147,14 @@ src/
   rpc/rewards.js     성과 보상 (기여 지분 자동 점수 + 관리자 조정·확정, 분배 예상액, 팀 합계)
   rpc/share.js      투자자 업데이트 공유 링크 (gs_share_links, 로그인 없는 읽기 전용 /share/<토큰>)
   rpc/ai.js         AI 보조 (KRAFTON Raon → Workers AI 대비: 회의 후속 업무 제안, 주간 요약 초안, 펄스 핵심 변화)
-migrations/0001_init.sql, 0002_v2_setup.sql (설정·근거 정책), 0003_google_login.sql (Google 계정 연결), 0004_ai_suggestions.sql (AI 제안함), 0005_leads_dri.sql (파트 리드), 0006_preset.sql (팀 유형 프리셋), 0007_runway.sql (런웨이), 0008_goals.sql (스쿼드 목표), 0009_share_links.sql (투자자 업데이트 공유 링크), 0010_recognition.sql (칭찬 카드·배지), 0011_rewards.sql (성과 보상)
+migrations/0001_init.sql, 0002_v2_setup.sql (설정·근거 정책), 0003_google_login.sql (Google 계정 연결), 0004_ai_suggestions.sql (AI 제안함), 0005_leads_dri.sql (파트 리드), 0006_preset.sql (팀 유형 프리셋), 0007_runway.sql (런웨이), 0008_goals.sql (스쿼드 목표), 0009_share_links.sql (투자자 업데이트 공유 링크), 0010_recognition.sql (칭찬 카드·배지), 0011_rewards.sql (성과 보상), 0012_themes.sql (디자인 템플릿)
 web/src/            UI 소스 (빌드: npm run build)
 scripts/build-web.mjs  web/src → public/app.js 빌드·검사
 public/             정적 자산 (app.js는 빌드 결과물)
 tests/e2e.mjs       supabase-js로 전체 흐름 검증
 tests/release-check.mjs  버전·변경 이력·APP_VERSION 일치 검사
 public/changelog.json    변경 이력과 로드맵 (업데이트 알림 데이터)
+public/theme-boot.js     첫 화면 전에 마지막 디자인 템플릿 적용 (깜빡임 방지)
 docs/PRD-v2.md      V2 요구사항
 docs/legacy/        원본 Supabase 스키마 초안과 DB 설계 문서 (참고용)
 ```

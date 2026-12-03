@@ -29,6 +29,7 @@ var screens = [
   ["archive", "보관함"],
   ["finance", "예산\xB7회계 관리", "관리"],
   ["settings", "팀\xB7파트 설정"],
+  ["design", "디자인 템플릿"],
   ["news", "업데이트 소식"]
 ];
 var navGroups = { "펄스": "01 / PULSE", "보드": "02 / BOARDS", "승인함": "03 / APPROVALS", "목표": "04 / GOALS", "기록": "05 / RECORDS", "관리": "06 / ADMIN" };
@@ -154,6 +155,7 @@ function updateToday() {
   label.textContent = dateLabel(date);
 }
 function updateMenu() {
+  applyTheme();
   const member = shellMode() === "member";
   $("nav").innerHTML = (member ? memberNav() : screens.filter(([id]) => id !== "investor" || hasModule("investor"))).map(([id, title, group]) => {
     const heading = group ? `<div class="nav-title" aria-label="${group}">${navGroups[group] || group}</div>` : "";
@@ -172,10 +174,10 @@ function updateMenu() {
   updateToday();
   const financeScreen = state.screen === "finance";
   const personal = memberScreenIds.includes(state.screen);
-  $("new").hidden = financeScreen || personal || ["daily", "news", "pulse", "approvals", "goals", "investor", "kudos", "rewards"].includes(state.screen);
+  $("new").hidden = financeScreen || personal || ["daily", "news", "pulse", "approvals", "goals", "investor", "kudos", "rewards", "design"].includes(state.screen);
   $("financeAction").hidden = !financeScreen || !finance.ready() || state.loading;
   $("financeAction").innerHTML = $("financeAction").hidden ? "" : finance.toolbar();
-  $("weekPicker").hidden = financeScreen || personal || ["pulse", "approvals", "goals", "investor", "kudos", "rewards"].includes(state.screen);
+  $("weekPicker").hidden = financeScreen || personal || ["pulse", "approvals", "goals", "investor", "kudos", "rewards", "design"].includes(state.screen);
   document.querySelector('[data-roadmap="open"]').hidden = member;
   $("new").disabled = !state.data || state.loading;
   $("new").textContent = ["summary", "mine"].includes(state.screen) ? "\uFF0B 태스크 추가" : state.screen === "sources" ? "\uFF0B 회의록 추가" : "\uFF0B 기록 추가";
@@ -536,6 +538,7 @@ function render() {
     investor: investorView,
     kudos: kudosView,
     rewards: rewardsView,
+    design: designView,
     parts: () => boards(current, true),
     people: () => boards(current, false),
     compare: () => compare(current, old),

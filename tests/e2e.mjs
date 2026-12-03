@@ -124,6 +124,20 @@ await rpc(owner, 'gs_save_settings', { input: { title: snap.settings.title, bran
 assert.equal((await rpc(owner, 'gs_home')).settings.preset, 'startup');
 await rpc(owner, 'gs_save_settings', { input: { title: snap.settings.title, brand: snap.settings.brand, evidence_policy: 'strict', preset: 'game' } });
 step('V3.1 preset in settings');
+// V3.3 UI templates (F16): manager-only, console + member template, personal choice switch
+let ws = (await rpc(owner, 'gs_home')).settings;
+assert.ok(['business', 'rose'].includes(ws.theme) && ws.member_theme === '' && ws.theme_personal === true);
+await rejects(rpc(bob, 'gs_save_theme', { input: { theme: 'slate' } }), '42501');
+await rejects(rpc(owner, 'gs_save_theme', { input: { theme: 'neon' } }), '22023');
+await rejects(rpc(owner, 'gs_save_theme', { input: { version: ws.version - 1, theme: 'slate' } }), '40001');
+await rpc(owner, 'gs_save_theme', { input: { version: ws.version, theme: 'slate', member_theme: 'fresh', personal: false } });
+ws = (await rpc(bob, 'gs_home')).settings;
+assert.deepEqual([ws.theme, ws.member_theme, ws.theme_personal], ['slate', 'fresh', false]);
+await rpc(owner, 'gs_save_settings', { input: { title: ws.title, brand: ws.brand } });
+ws = (await rpc(owner, 'gs_home')).settings;
+assert.equal(ws.theme, 'slate', 'saving other settings keeps the template');
+await rpc(owner, 'gs_save_theme', { input: { theme: 'business', member_theme: '', personal: true } });
+step('V3.3 UI templates: manager only, console/member template, personal switch, kept by settings save');
 step('V2 evidence policy: important / off / strict');
 
 const summary = await rpc(owner, 'gs_save_record', { input: { kind: '주간 요약', title: '이번 주 목표', week, status: '미확정', version: 0 } });
