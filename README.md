@@ -202,6 +202,7 @@ src/sqlite-d1.js    Durable Object SQLite를 D1 API처럼 쓰는 어댑터
 src/api.js          RPC 목록과 /rest·/storage 핸들러 (D1 기존 팀 + Durable Object 공용)
 public/app/index.html    앱 셸 (/app/). 서비스 워커는 푸시 구독 유지를 위해 /sw.js(scope /)에 두고 /app/ 요청만 처리
 docs/PRD-v2.md      V2 요구사항
+docs/PRD-v5.md      v5 제안: 개인 기록(My record)·검증 가능한 내보내기·프로젝트 종료 아카이브 (아직 구현 전)
 docs/legacy/        원본 Supabase 스키마 초안과 DB 설계 문서 (참고용)
 ```
 

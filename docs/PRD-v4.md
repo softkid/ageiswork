@@ -17,6 +17,8 @@ Three goals from the PM's request:
 | F8a | Global hackathons (live Devpost feed), program catalog, applications with EN/KO drafts | Done (v3.12.0) |
 | F8b | Launch kit: investor e-mail, business plan, IR material; investor mailing | Done (v3.15.0) |
 | F9 | Import from other tools (files and read-only connectors), mapping review, undo | Done (v3.14.0) |
+| — | Notifications, e-mails and share pages in English | Done (v3.16.0) |
+| Next | Personal archive, proof of work, project end — see `docs/PRD-v5.md` | Proposal |
 
 ## Where writing costs too much today (and what changes)
 
