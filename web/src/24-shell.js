@@ -52,6 +52,7 @@ var screenTitle = (id) => screenNames[id] || (screens.find(([key]) => key === id
 // Space-level counts on the menu: unread notifications + approvals waiting.
 function inboxCount() {
   if (!state.data?.viewer) return 0;
+  loadCommentInbox();
   const unread = inboxItems().filter((item) => item.at > getPref("inboxSeen", "")).length;
   return unread + (screenAllowed("approvals") && state.project ? approvalsCount() : 0);
 }

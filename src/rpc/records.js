@@ -104,6 +104,23 @@ export const assigned = (item, id) => item.person === id || (item.coowners || []
 export const canEdit = (ctx, item) => ctx.manager || item.createdBy === ctx.me || (item.kind === TASK && assigned(item, ctx.me))
   || (Boolean(item.dri) && item.dri === ctx.me) || leadsPart(ctx, item.part);
 export const DRI_KINDS = [TASK, '주요 결정'];
+export const DEP_KINDS = [TASK, '주요 결정'];
+// A dependency is cleared when the task is done (or cancelled) or the decision is confirmed.
+export const depDone = (item) => !item || Boolean(item.deletedAt) || ['완료', '취소'].includes(item.status) || (item.kind === '주요 결정' && item.status === '확정');
+// Whether following blockedBy from `start` ids reaches `target` (a cycle if target would wait on them).
+export function dependsOn(records, start, target) {
+  const byId = new Map(records.map((r) => [r.id, r]));
+  const seen = new Set();
+  const stack = [...start];
+  while (stack.length) {
+    const id = stack.pop();
+    if (id === target) return true;
+    if (seen.has(id)) continue;
+    seen.add(id);
+    stack.push(...(byId.get(id)?.blockedBy || []));
+  }
+  return false;
+}
 
 // Validate client input into a stored body. `prior` is the existing item when editing.
 export function cleanRecord(ctx, input, prior, refs) {
@@ -134,6 +151,8 @@ export function cleanRecord(ctx, input, prior, refs) {
     collabPeople: ids(input.collabPeople, look.people),
     collabParts: ids(input.collabParts, look.parts),
     relatedTasks: ids(input.relatedTasks, taskIds),
+    // V4.4 dependencies (PRD-v3 F10): tasks or decisions that must finish first.
+    blockedBy: isTask ? ids(input.blockedBy, new Set(records.filter((r) => !r.deletedAt && r.id !== prior?.id && DEP_KINDS.includes(r.kind)).map((r) => r.id))).slice(0, 20) : [],
     milestoneId: isTask && input.milestoneId && look.milestones.has(input.milestoneId) ? input.milestoneId : '',
     // Squad goal (PRD-v3 F8). A link to a goal archived later is kept as it was.
     goalId: isTask && input.goalId && (look.goals.has(input.goalId) || input.goalId === prior?.goalId) ? input.goalId : '',
@@ -143,6 +162,7 @@ export function cleanRecord(ctx, input, prior, refs) {
     keepPrivate: input.keepPrivate === true || input.keepPrivate === 'on'
   };
   if (body.start && body.due && body.due < body.start) fail('목표 완료일은 시작일 이후여야 해요.', '22023');
+  if (prior && body.blockedBy.length && dependsOn(records, body.blockedBy, prior.id)) fail('서로 기다리는 업무가 돼요. 먼저 끝나야 하는 일을 다시 골라 주세요.', '22023');
   for (const key of SCRUM_FIELDS[kind] || []) body[key] = text(input[key], 2000);
   if (SCRUM_FIELDS[kind] && (!ctx.manager || !body.person)) body.person = prior?.person && !ctx.manager ? prior.person : body.person || ctx.me;
   if (kind === '회의록') {

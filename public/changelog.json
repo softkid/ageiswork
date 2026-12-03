@@ -2,26 +2,6 @@
  "roadmap": {
   "building": [
    {
-    "title": "태스크 의존성",
-    "when": "V4.4",
-    "desc": "먼저 끝나야 하는 일을 연결하고, 풀리면 \"시작할 수 있어요\" 카드를 띄워요.",
-    "en": {
-     "title": "Task dependencies",
-     "desc": "Link work that has to finish first, and get a \"Ready to start\" card once it's unblocked."
-    }
-   }
-  ],
-  "planned": [
-   {
-    "title": "카드 안 대화",
-    "when": "V4.4",
-    "desc": "태스크·결정 안에서 짧은 댓글과 @멘션, 결정에는 확정 요청까지.",
-    "en": {
-     "title": "Conversations in cards",
-     "desc": "Short comments and @mentions inside tasks and decisions, plus confirmation requests on decisions."
-    }
-   },
-   {
     "title": "알림 메일 다이제스트",
     "when": "V4.5",
     "desc": "마감 임박 업무와 나에게 온 협업 요청을 아침 메일 한 통으로 모아 받아요.",
@@ -29,7 +9,9 @@
      "title": "Email notification digest",
      "desc": "Get tasks nearing their due date and collaboration requests sent to you bundled into one morning email."
     }
-   },
+   }
+  ],
+  "planned": [
    {
     "title": "기록 통합 검색",
     "when": "V4.5",
@@ -41,6 +23,24 @@
    }
   ],
   "done": [
+   {
+    "title": "태스크 의존성",
+    "when": "V4.4",
+    "desc": "먼저 끝나야 하는 일을 연결하고, 풀리면 \"시작할 수 있어요\" 카드를 띄워요.",
+    "en": {
+     "title": "Task dependencies",
+     "desc": "Link work that has to finish first, and get a \"Ready to start\" card once it's unblocked."
+    }
+   },
+   {
+    "title": "카드 안 대화",
+    "when": "V4.4",
+    "desc": "태스크·결정 안에서 짧은 댓글과 @멘션, 결정에는 확정 요청까지.",
+    "en": {
+     "title": "Conversations in cards",
+     "desc": "Short comments and @mentions inside tasks and decisions, plus confirmation requests on decisions."
+    }
+   },
    {
     "title": "옛 디자인 정리",
     "when": "V4.3",
@@ -350,6 +350,24 @@
   ]
  },
  "releases": [
+  {
+   "version": "4.4.0",
+   "date": "2026-12-04",
+   "title": "먼저 끝나야 하는 일 · 카드 안 대화",
+   "notes": [
+    "업무 패널에서 \"먼저 끝나야 하는 일\"로 다른 업무나 결정을 연결해요. 기다리는 업무에는 '대기' 표시가 붙고, 서로 기다리는 연결은 막아요.",
+    "기다리던 일이 끝나거나 결정이 확정되면 담당자에게 \"시작할 수 있어요\" 알림이 가고, 오늘 화면에도 카드로 떠요.",
+    "업무·결정·이슈 패널에서 댓글로 대화해요. @이름으로 알리면 받은함 멘션에 모이고, 확정을 기다리는 결정에는 \"확정 요청\"을 보낼 수 있어요."
+   ],
+   "en": {
+    "title": "Waits on · conversations in cards",
+    "notes": [
+     "Link the tasks or decisions a task waits on from its side panel. Waiting tasks get a 'Waiting' tag, and links that would wait on each other are blocked.",
+     "When everything a task waits on is done, or the decision is confirmed, its assignee gets a \"Ready to start\" notification and a card on Today.",
+     "Comment on tasks, decisions and issues from the side panel. @mention someone and it lands in their Inbox mentions; on a decision waiting for confirmation you can send \"Ask to confirm\"."
+    ]
+   }
+  },
   {
    "version": "4.3.0",
    "date": "2026-12-04",

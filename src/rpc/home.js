@@ -24,13 +24,15 @@ export async function gs_home(ctx) {
     // Every open task in the team: my 지금 할 일, duplicate check on quick add, "기존 태스크 연결".
     all(db, `SELECT * FROM records WHERE deleted_at IS NULL AND kind = ? AND ${STATUS} NOT IN ('완료', '취소') ORDER BY created_at`, TASK),
     // 알림 (recent activity on my work), 나에게 온 요청 (open collaboration asks, records I am DRI of), and decisions
-    // waiting for me to confirm (managers: all; part leads: their parts).
+    // waiting for me to confirm (managers: all; part leads: their parts), and open decisions tasks wait on (V4.4).
     all(db, `SELECT * FROM records WHERE deleted_at IS NULL AND (
         ((${ASSIGNED} OR ${COLLAB}) AND updated_at >= ?2)
         OR (${COLLAB} AND ${STATUS} NOT IN ('확정', '완료', '취소'))
         OR (?3 = 1 AND kind = '주요 결정' AND ${STATUS} = '미확정')
         OR (kind = '주요 결정' AND ${STATUS} = '미확정' AND json_extract(data, '$.part') IN (SELECT value FROM json_each(?4)))
         OR (json_extract(data, '$.dri') = ?1 AND ${STATUS} NOT IN ('확정', '완료', '취소'))
+        OR (kind = '주요 결정' AND ${STATUS} NOT IN ('확정', '취소') AND id IN (
+          SELECT j.value FROM records t, json_each(t.data, '$.blockedBy') j WHERE t.deleted_at IS NULL AND t.kind = '태스크'))
       ) ORDER BY created_at`, me, since, ctx.manager ? 1 : 0, JSON.stringify(ctx.leadParts || [])),
     // Lightweight pickers for the record editor (근거 기록 / 연결 태스크).
     all(db, `SELECT id, kind, week, json_extract(data, '$.title') AS title FROM records

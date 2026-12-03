@@ -33,6 +33,7 @@ import m0023 from '../migrations/0023_lang.sql';
 import m0024 from '../migrations/0024_my_record.sql';
 import m0025 from '../migrations/0025_verify.sql';
 import m0026 from '../migrations/0026_reflections.sql';
+import m0028 from '../migrations/0028_comments.sql';
 
 // Workspace schema = the single-team migrations 0001–0014 (0015+ are platform-only, D1).
 // Add new workspace migrations here as well as in migrations/ (they run in D1 for 'main').
@@ -59,7 +60,8 @@ export const WORKSPACE_MIGRATIONS = [
   ['0023_lang.sql', m0023],
   ['0024_my_record.sql', m0024],
   ['0025_verify.sql', m0025],
-  ['0026_reflections.sql', m0026]
+  ['0026_reflections.sql', m0026],
+  ['0028_comments.sql', m0028]
 ];
 
 // Durable Object SQLite runs foreign keys on and rejects PRAGMA / explicit transactions.

@@ -146,6 +146,21 @@ export async function recordPushes(ctx, prior, item) {
   }
   const asked = (item.collabPeople || []).filter((id) => !before('collabPeople').has(id));
   if (asked.length && !['확정', '완료', '취소'].includes(item.status)) notifyLater(ctx, { to: asked, kind: 'collab', message: { title: L(`${actor}님의 협업 요청`, `${actor} asked for your help`), body: title, url: '/app/#inbox', tag: `collab-${item.id}` } });
+  // V4.4: a task or decision that just finished unblocks tasks waiting on it → "시작할 수 있어요".
+  const finished = (r) => ['완료', '취소'].includes(r?.status) || (r?.kind === '주요 결정' && r?.status === '확정');
+  if (prior && finished(item) && !finished(prior)) {
+    const rows = await ctx.db.prepare("SELECT id, kind, data, deleted_at FROM records WHERE deleted_at IS NULL AND kind = '태스크' AND data LIKE ?").bind(`%${item.id}%`).all();
+    const waiting = (rows.results || []).map((r) => ({ id: r.id, ...JSON.parse(r.data || '{}') })).filter((t) => (t.blockedBy || []).includes(item.id) && !finished(t));
+    if (waiting.length) {
+      const others = await ctx.db.prepare(`SELECT id, kind, data, deleted_at FROM records WHERE id IN (${[...new Set(waiting.flatMap((t) => t.blockedBy))].map(() => '?').join(',')})`).bind(...new Set(waiting.flatMap((t) => t.blockedBy))).all();
+      const state = new Map((others.results || []).map((r) => [r.id, r.deleted_at ? { status: '완료' } : { kind: r.kind, ...JSON.parse(r.data || '{}') }]));
+      state.set(item.id, item);
+      for (const t of waiting) {
+        if (!t.person || !t.blockedBy.every((id) => !state.has(id) || finished(state.get(id)))) continue;
+        notifyLater(ctx, { to: [t.person], kind: 'assign', message: { title: L('시작할 수 있어요', 'Ready to start'), body: t.title || '', url: '/app/#home', tag: `ready-${t.id}` } });
+      }
+    }
+  }
   if (item.kind === '주요 결정' && item.status === '미확정' && (!prior || prior.status !== '미확정')) {
     const to = await approverIds(ctx.db, { part: item.part });
     notifyLater(ctx, { to, kind: 'approval', message: { title: L('확정을 기다리는 결정', 'A decision is waiting for you'), body: title, url: '/app/#approvals', tag: `decision-${item.id}` } });
