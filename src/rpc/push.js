@@ -154,3 +154,39 @@ export async function sendMailDigest(env, db, day, tomorrow) {
   }
   return mailed;
 }
+
+// V4.6 · check-in reminders (docs/PRD-v3.md F13): when the team's morning or evening check-in window
+// opens (scrum settings, KST, weekdays), one push to each member who has not checked in yet. Runs from a
+// 15-minute cron; push_sent makes it once per person, day and phase. Off per person with the 'checkin' kind.
+export const kstClock = (now = new Date()) => {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', weekday: 'short', hour12: false })
+    .formatToParts(now).map((p) => [p.type, p.value]));
+  return { day: `${parts.year}-${parts.month}-${parts.day}`, time: `${parts.hour === '24' ? '00' : parts.hour}:${parts.minute}`, weekend: ['Sat', 'Sun'].includes(parts.weekday) };
+};
+export async function sendCheckinReminders(env, db = env.DB, now = new Date()) {
+  if (!pushConfigured(env)) return { sent: 0 };
+  const clock = kstClock(now);
+  if (clock.weekend) return { sent: 0, weekend: true };
+  const cfg = await first(db, 'SELECT * FROM scrum_settings WHERE id = ?', 'main').catch(() => null);
+  if (!cfg) return { sent: 0 };
+  const open = (start, end) => clock.time >= String(start).slice(0, 5) && clock.time < String(end).slice(0, 5);
+  const phase = open(cfg.morning_start, cfg.morning_end) ? 'morning' : open(cfg.evening_start, cfg.evening_end) ? 'evening' : null;
+  if (!phase) return { sent: 0 };
+  const end = String(phase === 'morning' ? cfg.morning_end : cfg.evening_end).slice(0, 5);
+  // Members who can sign in and have a device; those who already checked in for this phase are skipped.
+  const people = await all(db, `SELECT DISTINCT m.id FROM members m JOIN push_subscriptions s ON s.member_id = m.id
+    WHERE m.active = 1 AND m.auth_user_id IS NOT NULL
+      AND NOT EXISTS (SELECT 1 FROM scrum_entries e WHERE e.member_id = m.id AND e.day = ? AND e.phase = ? AND e.status = 'submitted')`, clock.day, phase);
+  let sent = 0;
+  for (const { id } of people) {
+    const fresh = await db.prepare('INSERT OR IGNORE INTO push_sent (member_id, key, sent_at) VALUES (?, ?, ?)').bind(id, `checkin:${clock.day}:${phase}`, nowIso()).run();
+    if (!fresh.meta?.changes) continue;
+    const message = phase === 'morning'
+      ? { title: L('오전 체크인 시간이에요', 'Time for the morning check-in'), body: L(`오늘 할 일을 한 줄로 적어 주세요. ${end}까지예요.`, `Write today's plan in a line. Open until ${end} (KST).`) }
+      : { title: L('오후 체크인 시간이에요', 'Time for the evening check-in'), body: L(`오늘 한 일을 한 줄로 남겨 주세요. ${end}까지예요.`, `Note what you got done today. Open until ${end} (KST).`) };
+    const r = await notify(env, db, { to: [id], kind: 'checkin', message: { ...message, url: '/app/#home', tag: `checkin-${clock.day}-${phase}` } });
+    sent += r.sent;
+  }
+  return { sent, phase };
+}
+export { pushConfigured };

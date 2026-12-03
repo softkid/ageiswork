@@ -53,7 +53,7 @@
 
   // UTC. 18:17 = daily cleanup of expired tokens / login throttling rows;
   // 23:41 = 08:41 KST morning due-date push digest (src/index.js DUE_DIGEST_CRON).
-  "triggers": { "crons": ["17 18 * * *", "41 23 * * *"] },
+  "triggers": { "crons": ["17 18 * * *", "41 23 * * *", "*/15 * * * *"] },
 
   "vars": {
     // Optional: sender for confirmation / reset mail (requires RESEND_API_KEY secret)

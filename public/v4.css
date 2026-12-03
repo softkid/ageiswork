@@ -415,3 +415,7 @@ button.ring:hover { border-color: var(--success); background: color-mix(in srgb,
   .panel-quick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
   .panel-quick button { min-height: 46px; font-size: 1rem; }
 }
+
+/* V4.6 · check-in window open on Today */
+.checkin-due { margin: 0 0 8px; font-size: .86rem; color: var(--accent); display: flex; gap: 6px; align-items: baseline; }
+.checkin-due span { font-size: .6rem; }

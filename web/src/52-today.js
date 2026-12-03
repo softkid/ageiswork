@@ -38,6 +38,7 @@ function homeView() {
   return offlineBanner() + `<div class="today">
     <p class="today-date">${esc(date)}</p>
     <h1 class="today-greet">${esc(greet)}</h1>
+    ${checkinDue()}
     <div class="composer">
       <label class="sr-only" for="captureText">기록할 내용</label>
       <textarea id="captureText" rows="3" maxlength="4000" placeholder="${esc(placeholder)}">${esc(captureDraft)}</textarea>
@@ -53,6 +54,25 @@ function homeView() {
     ${reflectHomeCard()}
     <p class="today-foot">동그라미를 누르면 완료돼요 · ${/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl "}K로 어디든 이동해요</p>
   </div>`;
+}
+
+// V4.6: inside the team's check-in window (weekdays, KST) and not checked in yet → one line above the box.
+function checkinDue() {
+  const slots = checkinState();
+  if (!slots) return "";
+  const weekday = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Seoul", weekday: "short" }).format(new Date());
+  if (["Sat", "Sun"].includes(weekday)) return "";
+  const now = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date()).replace(/^24/, "00");
+  const settings = state.scrumData?.settings || {};
+  const slot = slots.find((s) => {
+    const start = String(settings[s.phase + "_start"] || "").slice(0, 5);
+    const end = String(settings[s.phase + "_end"] || "").slice(0, 5);
+    return start && end && now >= start && now < end;
+  });
+  if (!slot || slot.row?.status === "submitted") return "";
+  const end = String(settings[slot.phase + "_end"]).slice(0, 5);
+  const text = slot.phase === "morning" ? `오전 체크인 시간이에요 · ${end}까지 · 오늘 할 일을 아래에 적으면 체크인으로 남아요` : `오후 체크인 시간이에요 · ${end}까지 · 오늘 한 일을 아래에 적으면 체크인으로 남아요`;
+  return `<p class="checkin-due" role="status"><span aria-hidden="true">●</span> ${esc(text)}</p>`;
 }
 
 // Managers: four numbers instead of the old Pulse page (each opens the place to act).
