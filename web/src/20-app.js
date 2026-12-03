@@ -149,6 +149,7 @@ function updateMenu() {
   }).join("") + shellSwitch();
   renderTabbar(member);
   $("workspace").classList.toggle("member-shell", member);
+  $("workspace").classList.toggle("offline-mode", Boolean(state.offline));
   $("crumb").textContent = screenTitle(state.screen);
   if ($("week").value !== state.week) $("week").value = state.week;
   const end = shift(state.week, 6);
@@ -185,6 +186,7 @@ async function refresh(showLoading = false, forceRender = false) {
       changed = raw !== state.homeRaw || !state.data?.partial;
       state.homeRaw = raw;
       applyHome(data);
+      saveHome(data);
     } else {
       const [data, portfolio, scrumSnapshot] = await Promise.all([
         api(`/api/workspace?week=${state.week}`),
@@ -213,6 +215,9 @@ async function refresh(showLoading = false, forceRender = false) {
       state.homeRaw = "";
       changed = wasPartial || workspaceChanged || projectChanged || scrumChanged;
     }
+    if (state.offline) changed = true;
+    state.offline = false;
+    state.loadedAt = new Date().toISOString();
     state.loading = false;
     loadChangelog();
     const drafting = $("editor").open || document.activeElement?.closest("#view input,#view textarea,#view select");
@@ -228,6 +233,13 @@ async function refresh(showLoading = false, forceRender = false) {
   } catch (error) {
     if (request !== state.request) return;
     state.loading = false;
+    if (useOfflineHome(error)) {
+      $("boot").hidden = true;
+      $("authView").hidden = true;
+      $("workspace").hidden = false;
+      render();
+      return;
+    }
     if (error.code === "42501") {
       state.data = null;
       resetProjectSession();
@@ -241,9 +253,12 @@ async function refresh(showLoading = false, forceRender = false) {
       $("boot").hidden = true;
       $("authView").hidden = true;
       $("workspace").hidden = false;
-      state.data = null;
+      // Offline: keep the home data (and the tab bar) so the member can go back to it.
+      const offline = isNetworkError(error) && state.data;
+      if (offline) state.offline = true;
+      else state.data = null;
       updateMenu();
-      $("view").innerHTML = panel("기록을 불러오지 못했어요", empty(error.message), button("다시 시도", 'id="retry"'));
+      $("view").innerHTML = panel("기록을 불러오지 못했어요", empty(isNetworkError(error) ? "오프라인이에요. 연결되면 다시 시도해 주세요. 홈 탭에서는 마지막으로 불러온 내 업무를 볼 수 있어요." : error.message), button("다시 시도", 'id="retry"') + (offline ? button("홈으로", 'data-go="home"') : ""));
     } else {
       $("notice").textContent = error.message;
     }

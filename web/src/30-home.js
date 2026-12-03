@@ -68,6 +68,67 @@ function applyHome(data) {
   state.scrumError = "";
 }
 
+// ── Offline: the last home, read-only (docs/PRD-v3.md F2) ──
+// The service worker caches the app shell only; the last gs_home answer is kept per account
+// in this browser and shown when the network is unavailable. Cleared on sign-out.
+var homeCachePrefix = "aw.home.";
+function saveHome(data) {
+  try {
+    if (signedIn) localStorage.setItem(homeCachePrefix + signedIn, JSON.stringify({ at: new Date().toISOString(), data }));
+  } catch {
+  }
+}
+function cachedHome() {
+  try {
+    const saved = signedIn && JSON.parse(localStorage.getItem(homeCachePrefix + signedIn) || "null");
+    return saved?.data?.home && saved.data.viewer ? saved : null;
+  } catch {
+    return null;
+  }
+}
+function clearHomeCache() {
+  try {
+    for (const key of Object.keys(localStorage)) if (key.startsWith(homeCachePrefix)) localStorage.removeItem(key);
+  } catch {
+  }
+}
+// supabase-js reports a failed fetch without a PostgREST error code.
+var isNetworkError = (error) => !navigator.onLine || !error?.code;
+// refresh() failed on a member tab: keep what is on screen, or fall back to the saved home.
+function useOfflineHome(error) {
+  if (!homeScreen() || !isNetworkError(error)) return false;
+  if (!state.data) {
+    const saved = cachedHome();
+    if (!saved) return false;
+    applyHome(saved.data);
+    state.homeRaw = "";
+    state.loadedAt = saved.at;
+  }
+  state.offline = true;
+  return true;
+}
+var offlineMessage = "오프라인에서는 읽기만 할 수 있어요. 연결되면 다시 시도해 주세요.";
+function offlineBanner() {
+  if (!state.offline) return "";
+  const at = state.loadedAt ? relativeTime(state.loadedAt) : "";
+  return `<p class="offline-banner" role="status"><b>오프라인</b> ${at ? esc(at === "방금" ? at : at + "에") + " 불러온 기록을 " : "마지막 기록을 "}읽기 전용으로 보여 줘요. 연결되면 바로 새로 불러올게요.</p>`;
+}
+// Read-only guard for changes while offline (buttons are also hidden by .offline-mode).
+document.addEventListener("click", (event) => {
+  if (!state.offline) return;
+  const control = event.target.closest("[data-quick-status],[data-edit],[data-carry],[data-add],[data-scrum-today],[data-from-advice]");
+  if (!control) return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  flash(offlineMessage);
+}, true);
+document.addEventListener("submit", (event) => {
+  if (!state.offline || event.target.id !== "quickAdd") return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  flash(offlineMessage);
+}, true);
+
 // ── Data helpers ──
 var stalledHours = 24;
 function myOpenTasks() {
@@ -135,7 +196,7 @@ function homeView() {
   const summaryLine = `<div class="home-pulse">${count(todo.length, "할 일", "active")}${count(blocked, "막힘", blocked ? "late" : "")}${count(requests.length, "요청", requests.length ? "wait" : "")}</div>`;
   const todoList = todo.length ? workList(expanded ? todo : todo.slice(0, 5)) + (todo.length > 5 ? button(expanded ? "접기" : `${todo.length - 5}건 더 보기`, `data-home-more="${expanded ? "" : "todo"}"`, "small ghost home-more") : "") : `<p class="empty">맡은 업무가 없어요. 아래 빠른 등록으로 시작해 보세요.</p>`;
   const checkinBody = checkins ? `<ul class="checkin-list">${checkins.map((slot) => `<li><div><strong>${slot.label}</strong><span class="meta">${esc(slot.hint)}${slot.window ? " · " + slot.window : ""}</span></div>${slot.row?.status === "submitted" ? badge("작성 완료", "good") : button(slot.row ? "이어 쓰기" : "쓰기", 'data-go="daily" data-scrum-today="1"', "small")}</li>`).join("")}</ul>` : state.scrumError ? empty(state.scrumError) : '<p class="meta">체크인 정보를 불러오는 중이에요.</p>';
-  return `<section class="home-hero"><p class="kicker">${esc(dateLabel(now))} · ${esc(state.data.viewer.name)}</p><h1>오늘의 업무</h1>${summaryLine}
+  return offlineBanner() + `<section class="home-hero"><p class="kicker">${esc(dateLabel(now))} · ${esc(state.data.viewer.name)}</p><h1>오늘의 업무</h1>${summaryLine}
     <div class="advice" role="note"><span class="advice-mark" aria-hidden="true">✦</span><p>${esc(advice.text)}</p>${advice.action}</div></section>
     ${section("지금 할 일", todoList, `<span class="meta">${todo.length}건</span>`)}
     ${requests.length ? section("나에게 온 요청", workList(requests.slice(0, 5), "", { quick: false }), `<span class="meta">${requests.length}건</span>`) : ""}
@@ -146,7 +207,7 @@ function homeView() {
 // ── 등록 ──
 function addView() {
   const action = (title, desc, attrs, iconName) => `<button type="button" class="add-action" ${attrs}><span class="add-icon" aria-hidden="true">${icon(iconName)}</span><span><strong>${esc(title)}</strong><small>${esc(desc)}</small></span></button>`;
-  return `<section class="home-hero"><h1>무엇을 기록할까요?</h1><p class="meta">할 일은 제목만 적어도 돼요. 나머지는 나중에 채워도 괜찮아요.</p></section>
+  return offlineBanner() + `<section class="home-hero"><h1>무엇을 기록할까요?</h1><p class="meta">할 일은 제목만 적어도 돼요. 나머지는 나중에 채워도 괜찮아요.</p></section>
     <section class="home-card"><header><h2>할 일</h2></header>${quickAddForm()}</section>
     <div class="add-grid">
       ${action("오늘 체크인", "오전 목표 · 오후 결과 공유", 'data-go="daily" data-scrum-today="1"', "daily")}
@@ -192,7 +253,7 @@ function inboxView() {
   if (items[0]) setPref("inboxSeen", items[0].at);
   queueMicrotask(() => renderTabbar(shellMode() === "member"));
   const row = (entry) => `<li class="inbox-row ${entry.at > lastSeen ? "unread" : ""}"><div class="inbox-meta"><span>${esc(entry.why)}</span><time datetime="${esc(entry.at)}" title="${esc(timeOf(entry.at))}">${esc(relativeTime(entry.at))}</time></div><ul class="work-list">${workRow(entry.item)}</ul></li>`;
-  return `<section class="home-hero"><h1>알림</h1><p class="meta">최근 2주 동안 내 업무에 생긴 변화와 나에게 온 요청이에요.</p></section>` + (items.length ? `<ul class="inbox-list">${items.map(row).join("")}</ul>` : panel("새 알림이 없어요", empty("누군가 나에게 업무를 배정하거나 확인을 요청하면 여기에 모여요.")));
+  return offlineBanner() + `<section class="home-hero"><h1>알림</h1><p class="meta">최근 2주 동안 내 업무에 생긴 변화와 나에게 온 요청이에요.</p></section>` + (items.length ? `<ul class="inbox-list">${items.map(row).join("")}</ul>` : panel("새 알림이 없어요", empty("누군가 나에게 업무를 배정하거나 확인을 요청하면 여기에 모여요.")));
 }
 
 // ── 나 ──

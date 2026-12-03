@@ -41,7 +41,9 @@ auth.onAuthStateChange((event, session) => {
       return;
     }
     if (!session) {
+      if (event === "SIGNED_OUT") clearHomeCache();
       signedIn = null;
+      state.offline = false;
       state.data = null;
       state.request++;
       state.loading = false;
@@ -71,7 +73,13 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
   window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {
   }));
 }
-window.addEventListener("offline", () => flash("오프라인 상태예요. 연결되면 다시 불러올게요."));
+window.addEventListener("offline", () => {
+  flash("오프라인 상태예요. 연결되면 다시 불러올게요.");
+  if (state.data && homeScreen()) {
+    state.offline = true;
+    render();
+  }
+});
 window.addEventListener("online", () => {
   flash("다시 연결됐어요.");
   if (signedIn && safeToSync()) refresh();

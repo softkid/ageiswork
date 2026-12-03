@@ -771,3 +771,14 @@ td:first-child { min-width: 98px; }
   .home-card .work-actions button { min-height: 36px; }
   .add-grid { grid-template-columns: 1fr; }
 }
+
+/* V3 · offline: last home, read-only (docs/PRD-v3.md F2) */
+.offline-banner { margin: 0 0 12px; padding: 10px 12px; border: 1px solid var(--line, #3a3a3a); border-radius: 10px; font-size: 13px; line-height: 1.5; }
+.offline-banner b { margin-right: 6px; }
+.offline-mode .work-actions,
+.offline-mode .quick-add,
+.offline-mode .quick-help,
+.offline-mode .advice .button,
+.offline-mode .advice button,
+.offline-mode .checkin-list button,
+.offline-mode .add-grid { display: none; }
