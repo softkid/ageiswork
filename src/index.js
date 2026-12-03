@@ -127,7 +127,7 @@ export default {
       const tomorrow = new Date(Date.parse(`${day}T12:00:00Z`) + 864e5).toISOString().slice(0, 10);
       await push.sendDueDigest(env, day, tomorrow);
       // Each workspace Durable Object sends its own digest.
-      const { results } = await env.DB.prepare("SELECT id FROM workspaces WHERE storage = 'do' AND status = 'active'").all().catch(() => ({ results: [] }));
+      const { results } = await env.DB.prepare("SELECT id FROM workspaces WHERE storage = 'do' AND status = 'active' AND archived_at IS NULL").all().catch(() => ({ results: [] }));
       for (const { id } of results) {
         await callWorkspace(env, id, '/_digest', { body: JSON.stringify({ day, tomorrow }) }).catch((error) => console.error('digest', id, error));
       }

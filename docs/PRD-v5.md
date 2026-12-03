@@ -1,6 +1,6 @@
 # Sysnal Pulse v5 — own your work: personal archive, proof of work, project end
 
-Status: **V5-F1 and V5-F3 shipped in v3.17.0, V5-F2 in v3.18.0, V5-F4 in v3.19.0**; F5 proposed. Input: a reference workspace's "personal archive"
+Status: **all shipped** — V5-F1 and V5-F3 in v3.17.0, V5-F2 in v3.18.0, V5-F4 in v3.19.0, V5-F5 in v3.20.0. Input: a reference workspace's "personal archive"
 announcement (personal record archive, filtered selection, PDF / Markdown / HTML / CSV export with
 record IDs, usage rhythm, archive mode after the project). This document keeps what fits Pulse, turns
 it into a global product feature, and drops what does not.
@@ -115,6 +115,13 @@ Screen **My record** (`/app/#myrecord`, every member; under Me).
 - **Archive plan** (Polar): a low monthly or one-time price keeps an archived workspace online for
   members; without it the workspace stays readable for 90 days, then only the owner's backup remains.
 - **Reopen** by the owner (back to the previous plan).
+- Built (v3.20.0): `workspaces.archived_at` (migration 0027, D1 registry; multi-tenant workspaces).
+  `gs_platform` `end_project` (owner, types the workspace name) / `reopen`. Entitlement states
+  `archived` (90 days, or while an `archive` subscription is live: reads and exports pass `isRead`,
+  writes PT402) and `closed` (owner reads and backup only, others PT410). Archive plan = Polar product
+  `POLAR_PRODUCTS.archive.{month,year}`, flat ($5 / $48), 1 seat, checkout only for an archived
+  workspace with no live subscription; seat sync skips it. The due digest skips archived workspaces.
+  Reopening does not restore a paid plan by itself. Banner: "Export your record before <date>".
 
 ## Rollout
 

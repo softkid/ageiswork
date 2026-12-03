@@ -1,6 +1,6 @@
 // Billing smoke test (docs/PRD-pulse.md P3) against a running Worker and a local mock Polar API.
 // The Worker needs (in .dev.vars): POLAR_API_URL=http://127.0.0.1:8799, POLAR_ACCESS_TOKEN=…,
-// POLAR_WEBHOOK_SECRET=whsec_…, POLAR_PRODUCTS='{"team":{"month":"prod_team_m",…},"growth":{"month":"prod_growth_m",…},…}',
+// POLAR_WEBHOOK_SECRET=whsec_…, POLAR_PRODUCTS='{"team":{"month":"prod_team_m",…},"growth":{"month":"prod_growth_m",…},…,"archive":{"month":"prod_archive_m","year":"prod_archive_y"}}',
 // PLATFORM_ADMINS=root@example.com. Run with the same POLAR_WEBHOOK_SECRET in the environment:
 //   POLAR_WEBHOOK_SECRET=whsec_… node tests/billing.mjs
 import { createClient } from '@supabase/supabase-js';
@@ -218,6 +218,54 @@ try {
   const ext = await rpc(admin, 'gs_platform', { action: 'admin_trial', id: ws.id, days: 7 });
   assert.ok(Date.parse(ext.trial_ends_at) > Date.now() + 20 * 864e5);
   step('resubscribe restores writes (team plan, finance gated); admin console plan / MRR / trial extension');
+
+  // 10. v5 F5: end the project → archive mode; Archive plan keeps it online; reopen.
+  const lateName = me.workspaces.find((x) => x.id === late.id).name;
+  await rejects(rpc(pm, 'gs_platform', { action: 'reopen', id: late.id }), '55000');
+  await rejects(rpc(pm, 'gs_platform', { action: 'end_project', id: late.id, confirm: 'wrong' }), '22023');
+  const ended = await rpc(pm, 'gs_platform', { action: 'end_project', id: late.id, confirm: lateName });
+  assert.ok(ended.archived_at);
+  assert.ok(Date.parse(ended.archive_until) > Date.now() + 89 * 864e5);
+  await rejects(rpc(pm, 'gs_platform', { action: 'end_project', id: late.id, confirm: lateName }), '55000');
+  me = await rpc(pm, 'gs_platform', { action: 'me' });
+  w = me.workspaces.find((x) => x.id === late.id);
+  assert.deepEqual([w.access, w.features], ['archived', []]);
+  assert.ok(w.archived_at && w.archive_until);
+  assert.ok((await rpc(pm, 'gs_snapshot', { week_start: week })).items.some((i) => i.title === 'after'));
+  assert.ok((await rpc(pm, 'gs_export')).records.length >= 2);
+  const rec = await rpc(pm, 'gs_my_record', { input: { action: 'list' } });
+  await rpc(pm, 'gs_my_record', { input: { action: 'seal', ids: [rec.items[0].id], formats: ['pdf'] } });
+  await rejects(rpc(pm, 'gs_save_record', { input: task('archived') }), 'PT402');
+  await rejects(rpc(pm, 'gs_my_record', { input: { action: 'seal', ids: [rec.items[0].id], formats: ['pdf'], link: true } }), 'PT402');
+  // Still on Team: Archive checkout waits until that subscription ends.
+  await rejects(rpc(pm, 'gs_platform', { action: 'checkout', id: late.id, plan: 'archive', interval: 'year' }), '55000');
+  await rejects(rpc(pm, 'gs_platform', { action: 'checkout', id: ws.id, plan: 'archive', interval: 'year' }), '22023'); // not archived
+  await hook({ type: 'subscription.canceled', data: subscription(late.id, { id: 'sub_late_' + tag, product_id: 'prod_team_y', seats: 1, status: 'canceled', current_period_end: new Date(Date.now() - 864e5).toISOString(), modified_at: new Date().toISOString() }) });
+  const archiveCheckout = await rpc(pm, 'gs_platform', { action: 'checkout', id: late.id, plan: 'archive', interval: 'year' });
+  assert.ok(archiveCheckout.url);
+  const archCall = calls.findLast((c) => c.path === '/v1/checkouts/');
+  assert.deepEqual([archCall.body.products, archCall.body.seats], [['prod_archive_y'], 1]);
+  await hook({ type: 'subscription.created', data: subscription(late.id, { id: 'sub_arch_' + tag, product_id: 'prod_archive_y', seats: 1, modified_at: new Date(Date.now() + 1000).toISOString() }) });
+  me = await rpc(pm, 'gs_platform', { action: 'me' });
+  w = me.workspaces.find((x) => x.id === late.id);
+  assert.deepEqual([w.plan, w.access, w.archive_until], ['archive', 'archived', null]);
+  const archInfo = await rpc(pm, 'gs_platform', { action: 'billing', id: late.id });
+  assert.equal(archInfo.archive.year, 48);
+  assert.equal(archInfo.archive.available.year, true);
+  await rpc(pm, 'gs_platform', { action: 'reopen', id: late.id });
+  me = await rpc(pm, 'gs_platform', { action: 'me' });
+  w = me.workspaces.find((x) => x.id === late.id);
+  assert.equal(w.access, 'read_only', 'the Archive plan alone does not reopen writing');
+  assert.equal(w.archived_at, null);
+  // After 90 days without the Archive plan the workspace is closed: the owner keeps the backup only.
+  const { entitlement, checkAccess } = await import('../src/billing.js');
+  const old = { id: 'x', storage: 'do', plan: 'team', archived_at: new Date(Date.now() - 91 * 864e5).toISOString() };
+  assert.equal(entitlement(old).state, 'closed');
+  assert.equal(entitlement({ ...old, archived_at: new Date(Date.now() - 89 * 864e5).toISOString() }).state, 'archived');
+  checkAccess({ ...old, role: 'owner' }, { kind: 'rpc', name: 'gs_export' });
+  assert.throws(() => checkAccess({ ...old, role: 'member' }, { kind: 'rpc', name: 'gs_export' }), (e) => e.code === 'PT410');
+  assert.throws(() => checkAccess({ ...old, role: 'owner' }, { kind: 'rpc', name: 'gs_save_record' }), (e) => e.code === 'PT410');
+  step('project end: archive mode (reads, exports ok; writes PT402), Archive plan (flat, 1 seat), reopen, closed after 90 days');
 
   console.log('\nAll billing checks passed.');
 } finally {

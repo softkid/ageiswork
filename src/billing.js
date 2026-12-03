@@ -17,6 +17,9 @@ export const PLANS = {
   scale: { name: 'Scale', month: 22, year: 18, features: ['finance', 'investor', 'ai', 'rewards', 'perks'] }
 };
 export const ALL_FEATURES = ['finance', 'investor', 'ai', 'rewards', 'perks'];
+// v5 F5: a flat price (per workspace, not per member) that keeps an ended project online, read-only.
+export const ARCHIVE_PLAN = { name: 'Archive', month: 5, year: 48 };
+export const ARCHIVE_GRACE_DAYS = 90;
 const FEATURE_PLAN = { finance: 'Growth', investor: 'Growth', ai: 'Growth', rewards: 'Scale', perks: 'Scale' };
 
 export const products = (env) => parse(env.POLAR_PRODUCTS || '', {}) || {};
@@ -24,7 +27,7 @@ export const billingConfigured = (env) => Boolean(env.POLAR_ACCESS_TOKEN && Obje
 const productOf = (env, plan, interval) => products(env)?.[plan]?.[interval] || '';
 function planOfProduct(env, productId) {
   for (const [plan, byInterval] of Object.entries(products(env))) {
-    for (const [interval, id] of Object.entries(byInterval || {})) if (id === productId && PLANS[plan]) return { plan, interval };
+    for (const [interval, id] of Object.entries(byInterval || {})) if (id === productId && (PLANS[plan] || plan === 'archive')) return { plan, interval };
   }
   return null;
 }
@@ -62,6 +65,13 @@ export function entitlement(row, now = Date.now()) {
   if (!row || row.storage === 'legacy' || row.plan === 'legacy') return { state: 'active', plan: 'legacy', features: ALL_FEATURES };
   const status = row.subscription_status;
   const paidUntil = row.current_period_end ? Date.parse(row.current_period_end) : 0;
+  // v5 F5: an ended project is archived (read-only) for 90 days or while the Archive plan is paid; then closed.
+  if (row.archived_at) {
+    const archivePaid = row.plan === 'archive' && row.polar_subscription_id && (['active', 'trialing', 'past_due'].includes(status) || (status === 'canceled' && paidUntil > now));
+    const until = Date.parse(row.archived_at) + ARCHIVE_GRACE_DAYS * 864e5;
+    if (archivePaid || now < until) return { state: 'archived', plan: row.plan, features: [], archive_until: archivePaid ? null : new Date(until).toISOString() };
+    return { state: 'closed', plan: row.plan, features: [], archive_until: new Date(until).toISOString() };
+  }
   if (row.polar_subscription_id && PLANS[row.plan] && (['active', 'trialing', 'past_due'].includes(status) || (status === 'canceled' && paidUntil > now))) {
     return { state: status === 'past_due' ? 'past_due' : 'active', plan: row.plan, features: PLANS[row.plan].features };
   }
@@ -99,6 +109,14 @@ function isRead(kind, name, args, method) {
 export function checkAccess(row, { kind, name = '', args = {}, method = 'POST' }) {
   if (!row) return;
   const ent = entitlement(row);
+  if (ent.state === 'archived') {
+    if (isRead(kind, name, args, method)) return;
+    fail('프로젝트가 끝나 보관 중이에요. 읽기와 내보내기만 할 수 있어요.', 'PT402', 402);
+  }
+  if (ent.state === 'closed') {
+    if (row.role === 'owner' && isRead(kind, name, args, method)) return;
+    fail('보관 기간이 끝났어요. 워크스페이스 소유자만 백업을 받을 수 있어요.', 'PT410', 403);
+  }
   if (ent.state === 'read_only') {
     if (isRead(kind, name, args, method)) return;
     fail(row.polar_subscription_id
@@ -128,6 +146,9 @@ export function billingInfo(env, row) {
     current_period_end: row.current_period_end || null,
     cancel_at_period_end: Boolean(row.cancel_at_period_end),
     subscribed: subscribed(row),
+    archived_at: row.archived_at || null,
+    archive_until: ent.archive_until || null,
+    archive: { ...ARCHIVE_PLAN, available: { month: Boolean(productOf(env, 'archive', 'month')), year: Boolean(productOf(env, 'archive', 'year')) } },
     plans: Object.entries(PLANS).map(([id, p]) => ({ id, name: p.name, month: p.month, year: p.year, features: p.features,
       available: { month: Boolean(productOf(env, id, 'month')), year: Boolean(productOf(env, id, 'year')) } }))
   };
@@ -135,14 +156,14 @@ export function billingInfo(env, row) {
 
 export async function createCheckout(env, row, user, { plan, interval, origin }) {
   if (!billingConfigured(env)) fail('아직 결제가 설정되지 않았어요.', '0A000');
-  if (!PLANS[plan] || !['month', 'year'].includes(interval)) fail('요금제를 다시 선택해 주세요.', '22023');
+  if (!(PLANS[plan] || (plan === 'archive' && row.archived_at)) || !['month', 'year'].includes(interval)) fail('요금제를 다시 선택해 주세요.', '22023');
   const product = productOf(env, plan, interval);
   if (!product) fail('이 요금제는 아직 판매하지 않아요.', '0A000');
   if (subscribed(row)) fail('이미 구독 중이에요. 결제 관리에서 요금제를 바꿀 수 있어요.', '55000');
   const back = `${origin}/app/#billing`;
   const checkout = await polar(env, 'POST', '/v1/checkouts/', {
     products: [product],
-    seats: seatsFor(row),
+    seats: plan === 'archive' ? 1 : seatsFor(row),
     external_customer_id: row.id,
     customer_email: user.email,
     metadata: { workspace_id: row.id, plan, interval },
@@ -165,7 +186,7 @@ export async function customerPortal(env, row, { origin }) {
 export async function syncSeats(env, id) {
   if (!billingConfigured(env)) return;
   const row = await first(env.DB, 'SELECT * FROM workspaces WHERE id = ?', id);
-  if (!row || row.storage !== 'do' || !subscribed(row)) return;
+  if (!row || row.storage !== 'do' || !subscribed(row) || row.plan === 'archive') return;
   const seats = seatsFor(row);
   if (seats === row.seats) return;
   await polar(env, 'PATCH', `/v1/subscriptions/${encodeURIComponent(row.polar_subscription_id)}`, { seats, proration_behavior: 'prorate' });

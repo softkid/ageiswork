@@ -76,7 +76,8 @@ const workspaceJson = (w) => {
   const ent = entitlement(w);
   return {
     id: w.id, name: w.name || w.brand || '새 워크스페이스', brand: w.brand, role: w.role, status: w.status,
-    plan: ent.plan, access: ent.state, features: ent.features, trial_ends_at: w.trial_ends_at, storage: w.storage, setup: Boolean(w.setup_at)
+    plan: ent.plan, access: ent.state, features: ent.features, trial_ends_at: w.trial_ends_at, storage: w.storage, setup: Boolean(w.setup_at),
+    archived_at: w.archived_at || null, archive_until: ent.archive_until || null
   };
 };
 
@@ -150,12 +151,24 @@ export async function gs_platform(env, user, args = {}, origin = '') {
   }
 
   // ── Billing (workspace owner) ──
-  if (['billing', 'checkout', 'portal'].includes(action)) {
+  if (['billing', 'checkout', 'portal', 'end_project', 'reopen'].includes(action)) {
     const ws = (await workspacesFor(env, user)).find((w) => w.id === String(args.id || ''));
     if (!ws || ws.storage !== 'do') fail('워크스페이스를 찾을 수 없어요.', 'P0002', 404);
     if (ws.role !== 'owner') denied('워크스페이스 소유자만 요금제를 관리할 수 있어요.');
     const base = env.PUBLIC_URL || origin;
     if (action === 'billing') return billingInfo(env, ws);
+    // v5 F5: end the project (archive mode) or reopen it.
+    if (action === 'end_project') {
+      if (ws.archived_at) fail('이미 끝난 프로젝트예요.', '55000');
+      if (args.confirm !== (ws.name || ws.brand)) fail('확인을 위해 워크스페이스 이름을 정확히 입력해 주세요.', '22023');
+      await run(env.DB, 'UPDATE workspaces SET archived_at = ?, archived_by = ?, updated_at = ? WHERE id = ?', nowIso(), user.id, nowIso(), ws.id);
+      return billingInfo(env, { ...ws, archived_at: nowIso() });
+    }
+    if (action === 'reopen') {
+      if (!ws.archived_at) fail('끝난 프로젝트가 아니에요.', '55000');
+      await run(env.DB, 'UPDATE workspaces SET archived_at = NULL, archived_by = NULL, updated_at = ? WHERE id = ?', nowIso(), ws.id);
+      return billingInfo(env, { ...ws, archived_at: null });
+    }
     if (action === 'checkout') return createCheckout(env, ws, user, { plan: args.plan, interval: args.interval, origin: base });
     return customerPortal(env, ws, { origin: base });
   }

@@ -206,6 +206,24 @@
  },
  "releases": [
   {
+   "version": "3.20.0",
+   "date": "2026-12-03",
+   "title": "프로젝트 끝내기와 보관 모드",
+   "notes": [
+    "워크스페이스 소유자는 요금제·결제 화면에서 프로젝트를 끝낼 수 있어요. 끝내면 읽기 전용 보관 모드가 되고, 새 기록·알림·AI는 멈추지만 읽기와 내 기록 내보내기·전체 백업은 계속돼요.",
+    "팀원 모두 90일 동안 보관된 프로젝트를 열 수 있고, 화면 위 안내에서 바로 내 기록을 내보낼 수 있어요.",
+    "Archive 요금제(워크스페이스당 월 $5 또는 연 $48)로 더 오래 보관할 수 있고, 언제든 다시 열 수 있어요."
+   ],
+   "en": {
+    "title": "End a project and keep it archived",
+    "notes": [
+     "Workspace owners can end a project from Plan & billing. It becomes a read-only archive: no new records, notifications or AI, while reading, My record exports and the full backup keep working.",
+     "Everyone can open the archived project for 90 days, with a banner that takes them straight to exporting their record.",
+     "The Archive plan ($5/month or $48/year per workspace) keeps it online longer, and you can reopen it any time."
+    ]
+   }
+  },
+  {
    "version": "3.19.0",
    "date": "2026-12-03",
    "title": "주간 회고와 마일스톤 사례",

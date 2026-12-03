@@ -60,8 +60,8 @@ npm run deploy
 
 ### Polar 결제 (docs/PRD-pulse.md P3)
 
-1. Polar(먼저 `sandbox.polar.sh`에서 시험)에서 상품 Team · Growth · Scale을 월간·연간으로 만들고, 가격은 **좌석(seat) 기반**으로 정합니다(팀원 1명당 $8/$6, $15/$12, $22/$18).
-2. 상품 ID를 `wrangler.jsonc`의 `POLAR_PRODUCTS`에 JSON으로 넣습니다: `{"team":{"month":"…","year":"…"},"growth":{…},"scale":{…}}`. 비어 있으면 결제 화면에 "결제 준비 중"이 보이고 체험만 동작합니다.
+1. Polar(먼저 `sandbox.polar.sh`에서 시험)에서 상품 Team · Growth · Scale을 월간·연간으로 만들고, 가격은 **좌석(seat) 기반**으로 정합니다(팀원 1명당 $8/$6, $15/$12, $22/$18). 끝난 프로젝트 보관용 **Archive** 상품(워크스페이스당 정액 $5/월, $48/년, 좌석 1)도 만듭니다.
+2. 상품 ID를 `wrangler.jsonc`의 `POLAR_PRODUCTS`에 JSON으로 넣습니다: `{"team":{"month":"…","year":"…"},"growth":{…},"scale":{…},"archive":{"month":"…","year":"…"}}`. 비어 있으면 결제 화면에 "결제 준비 중"이 보이고 체험만 동작합니다.
 3. 조직 액세스 토큰을 `POLAR_ACCESS_TOKEN` 시크릿으로 넣습니다.
 4. 웹훅 엔드포인트 `https://pulse.sysnal.com/billing/polar/webhook`을 등록하고(이벤트: `subscription.*`), 서명 시크릿을 `POLAR_WEBHOOK_SECRET` 시크릿으로 넣습니다.
 5. 마이그레이션 `0016_billing.sql`을 적용합니다(`npm run db:migrate:remote`).
@@ -179,7 +179,7 @@ src/
   rpc/push.js        웹 푸시 설정·테스트, 아침 마감 알림 (발송·암호화는 src/push.js)
   rpc/share.js      투자자 업데이트 공유 링크 (gs_share_links, 로그인 없는 읽기 전용 /share/<토큰>)
   rpc/ai.js         AI 보조 (KRAFTON Raon → Workers AI 대비: 회의 후속 업무 제안, 주간 요약 초안, 펄스 핵심 변화)
-migrations/0001_init.sql, 0002_v2_setup.sql (설정·근거 정책), 0003_google_login.sql (Google 계정 연결), 0004_ai_suggestions.sql (AI 제안함), 0005_leads_dri.sql (파트 리드), 0006_preset.sql (팀 유형 프리셋), 0007_runway.sql (런웨이), 0008_goals.sql (스쿼드 목표), 0009_share_links.sql (투자자 업데이트 공유 링크), 0010_recognition.sql (칭찬 카드·배지), 0011_rewards.sql (성과 보상), 0012_themes.sql (디자인 템플릿), 0013_incentives.sql (혜택 포인트·보너스 단계·베스팅), 0014_push.sql (웹 푸시), 0015_platform.sql (플랫폼: 워크스페이스 목록·소속, D1 전용), 0016_billing.sql (Polar 구독·웹훅 기록, D1 전용), 0017_products.sql (제품 단계·AI 시장 피드백·결정을 마친 주제), 0018_presentations.sql (발표 자료), 0019_opportunities.sql (글로벌 해커톤 피드, D1 전용), 0020_opportunity_tracks.sql (팀 지원 현황), 0021_imports.sql (다른 도구에서 가져오기 기록), 0022_launch.sql (런치 키트 문서·투자자·발송 기록), 0023_lang.sql (기기별 알림 언어·공유 페이지 언어), 0024_my_record.sql (내 기록 내보내기 정책·기록), 0025_verify.sql (검증 링크), 0026_reflections.sql (개인 회고)
+migrations/0001_init.sql, 0002_v2_setup.sql (설정·근거 정책), 0003_google_login.sql (Google 계정 연결), 0004_ai_suggestions.sql (AI 제안함), 0005_leads_dri.sql (파트 리드), 0006_preset.sql (팀 유형 프리셋), 0007_runway.sql (런웨이), 0008_goals.sql (스쿼드 목표), 0009_share_links.sql (투자자 업데이트 공유 링크), 0010_recognition.sql (칭찬 카드·배지), 0011_rewards.sql (성과 보상), 0012_themes.sql (디자인 템플릿), 0013_incentives.sql (혜택 포인트·보너스 단계·베스팅), 0014_push.sql (웹 푸시), 0015_platform.sql (플랫폼: 워크스페이스 목록·소속, D1 전용), 0016_billing.sql (Polar 구독·웹훅 기록, D1 전용), 0017_products.sql (제품 단계·AI 시장 피드백·결정을 마친 주제), 0018_presentations.sql (발표 자료), 0019_opportunities.sql (글로벌 해커톤 피드, D1 전용), 0020_opportunity_tracks.sql (팀 지원 현황), 0021_imports.sql (다른 도구에서 가져오기 기록), 0022_launch.sql (런치 키트 문서·투자자·발송 기록), 0023_lang.sql (기기별 알림 언어·공유 페이지 언어), 0024_my_record.sql (내 기록 내보내기 정책·기록), 0025_verify.sql (검증 링크), 0026_reflections.sql (개인 회고), 0027_archive.sql (프로젝트 종료·보관, D1 전용)
 web/src/            UI 소스 (빌드: npm run build)
 scripts/build-web.mjs  web/src → public/app.js 빌드·검사
 scripts/i18n-*.mjs  UI 문자열 추출·필터·영어 사전 빌드 (i18n/en.json → web/src/02-i18n-en.js)
