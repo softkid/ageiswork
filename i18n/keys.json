@@ -350,6 +350,9 @@
  "{0} 알림을 켰어요.": [
   "web/src/42-push.js"
  ],
+ "{0} 연결 끊기": [
+  "web/src/53-work.js"
+ ],
  "{0} 오전": [
   "web/src/12-scrum.js"
  ],
@@ -525,6 +528,10 @@
  "{0}님의 '{1}' 신청을 승인했어요.": [
   "web/src/41-incentives.js"
  ],
+ "{0}님의 댓글": [
+  "src/rpc/comments.js",
+  "web/src/54-inbox.js"
+ ],
  "{0}님의 지출 승인 요청": [
   "src/rpc/finance.js"
  ],
@@ -537,7 +544,11 @@
  "{0}님이 {1}에 확정 · 순이익 {2} · 분배 재원 {3}": [
   "web/src/39-rewards.js"
  ],
+ "{0}님이 결정 확정을 요청했어요": [
+  "src/rpc/comments.js"
+ ],
  "{0}님이 나를 언급했어요": [
+  "src/rpc/comments.js",
   "web/src/54-inbox.js"
  ],
  "{0}님이 나를 최종 책임자(DRI)로 정했어요": [
@@ -548,6 +559,9 @@
  ],
  "{0}님이 단계를 {1} → {2}로 바꿨어요.": [
   "src/rpc/product.js"
+ ],
+ "{0}님이 댓글에서 나를 언급했어요": [
+  "web/src/54-inbox.js"
  ],
  "{0}님이 수정했어요": [
   "web/src/54-inbox.js"
@@ -775,6 +789,9 @@
  ],
  "＋ 마일스톤 추가": [
   "web/src/21-v2.js"
+ ],
+ "＋ 먼저 끝나야 하는 일": [
+  "web/src/53-work.js"
  ],
  "＋ 목표": [
   "web/src/36-goals.js"
@@ -1236,7 +1253,7 @@
  "report: 같은 내용을 소제목과 \"- \" 목록으로 정리한 1500자 이내 진행 보고서(마크다운 없이).": [
   "src/rpc/present.js"
  ],
- "SELECT * FROM records WHERE deleted_at IS NULL AND ( (({0} OR {1}) AND updated_at >= ?2) OR ({2} AND {3} NOT IN ('확정', '완료', '취소')) OR (?3 = 1 AND kind = '주요 결정' AND {4} = '미확정') OR (kind = '주요 결정' AND {5} = '미확정' AND json_extract(data, '$.part') IN (SELECT value FROM json_each(?4))) OR (json_extract(data, '$.dri') = ?1 AND {6} NOT IN ('확정', '완료', '취소')) ) ORDER BY created_at": [
+ "SELECT * FROM records WHERE deleted_at IS NULL AND ( (({0} OR {1}) AND updated_at >= ?2) OR ({2} AND {3} NOT IN ('확정', '완료', '취소')) OR (?3 = 1 AND kind = '주요 결정' AND {4} = '미확정') OR (kind = '주요 결정' AND {5} = '미확정' AND json_extract(data, '$.part') IN (SELECT value FROM json_each(?4))) OR (json_extract(data, '$.dri') = ?1 AND {6} NOT IN ('확정', '완료', '취소')) OR (kind = '주요 결정' AND {7} NOT IN ('확정', '취소') AND id IN ( SELECT j.value FROM records t, json_each(t.data, '$.blockedBy') j WHERE t.deleted_at IS NULL AND t.kind = '태스크')) ) ORDER BY created_at": [
   "src/rpc/home.js"
  ],
  "SELECT * FROM records WHERE deleted_at IS NULL AND kind = ? AND {0} NOT IN ('완료', '취소') ORDER BY created_at": [
@@ -1265,6 +1282,9 @@
  ],
  "SELECT id FROM records WHERE kind = '태스크' AND deleted_at IS NULL": [
   "src/rpc/suggestions.js"
+ ],
+ "SELECT id, kind, data, deleted_at FROM records WHERE deleted_at IS NULL AND kind = '태스크' AND data LIKE ?": [
+  "src/push.js"
  ],
  "SELECT json_extract(data, '$.due') AS due, created_at, updated_at FROM records WHERE deleted_at IS NULL AND kind = ?2 AND {0} = '완료' AND {1} AND updated_at >= ?3": [
   "src/rpc/recognition.js"
@@ -2200,6 +2220,9 @@
  "기다리는 신청이 없어요.": [
   "web/src/41-incentives.js"
  ],
+ "기다리던 일이 끝났어요.": [
+  "web/src/52-today.js"
+ ],
  "기록": [
   "src/rpc/myrecord.js",
   "web/src/17-finance.js",
@@ -2510,6 +2533,9 @@
  "끝난 프로젝트가 아니에요.": [
   "src/platform.js"
  ],
+ "끝남": [
+  "web/src/53-work.js"
+ ],
  "끝내면 읽기 전용 보관 모드가 돼요. 팀원 모두 90일 동안 읽고 내 기록을 내보낼 수 있어요. 진행 중인 요금제 결제는 자동으로 멈추지 않으니 결제 관리에서 Archive로 바꾸거나 해지해 주세요.": [
   "web/src/44-billing.js"
  ],
@@ -2646,6 +2672,9 @@
  ],
  "내가 맡거나 함께한 기록만 담겨요. 다른 팀원의 이름은 워크스페이스 정책에 따라 숨겨지고, 예산·투자자 자료는 넣지 않아요. '개인 기록 내보내기에서 제외'로 표시한 기록도 빠져요.": [
   "web/src/51-myrecord.js"
+ ],
+ "내가 쓴 댓글만 지울 수 있어요.": [
+  "src/rpc/comments.js"
  ],
  "내가 한 일": [
   "web/src/51-myrecord.js"
@@ -2909,6 +2938,7 @@
   "public/app/index.html"
  ],
  "다음 주 우선순위": [
+  "src/rpc/comments.js",
   "src/rpc/myrecord.js",
   "src/rpc/records.js",
   "web/src/01-shared.js",
@@ -3063,6 +3093,9 @@
  "당신은 팀의 주간 운영 회의를 준비하는 PM 비서입니다.": [
   "src/rpc/ai.js"
  ],
+ "대기 {0}": [
+  "web/src/53-work.js"
+ ],
  "대기 {0}건": [
   "web/src/41-incentives.js"
  ],
@@ -3075,11 +3108,28 @@
  "대장 수정": [
   "web/src/17-finance.js"
  ],
+ "대화": [
+  "web/src/53-work.js"
+ ],
  "댓글": [
-  "src/rpc/import.js"
+  "src/rpc/comments.js",
+  "src/rpc/import.js",
+  "web/src/53-work.js"
+ ],
+ "댓글 · @이름으로 알려요": [
+  "web/src/53-work.js"
+ ],
+ "댓글 지우기": [
+  "web/src/53-work.js"
  ],
  "댓글을 메모에 붙이기": [
   "web/src/49-import.js"
+ ],
+ "댓글을 찾을 수 없어요.": [
+  "src/rpc/comments.js"
+ ],
+ "댓글이 너무 많아요. 새 기록으로 이어 주세요.": [
+  "src/rpc/comments.js"
  ],
  "더 설정하기 · 팀원 초대, 운영 규칙, 마일스톤 (선택)": [
   "web/src/21-v2.js"
@@ -3616,6 +3666,12 @@
  "매일의 목표와 진행 상황을 기록합니다.": [
   "web/src/12-scrum.js"
  ],
+ "먼저 끝나야 하는 일": [
+  "web/src/53-work.js"
+ ],
+ "먼저 끝나야 하는 일 추가": [
+  "web/src/53-work.js"
+ ],
  "먼저 초안을 만들어 주세요.": [
   "src/rpc/launch.js"
  ],
@@ -4012,6 +4068,7 @@
  "미해결 이슈": [
   "src/rpc/ai.js",
   "src/rpc/capture.js",
+  "src/rpc/comments.js",
   "src/rpc/import.js",
   "src/rpc/launch.js",
   "src/rpc/myrecord.js",
@@ -4038,6 +4095,7 @@
   "src/push.js",
   "src/rpc/ai.js",
   "src/rpc/capture.js",
+  "src/rpc/comments.js",
   "src/rpc/import.js",
   "src/rpc/records.js",
   "src/rpc/suggestions.js",
@@ -4049,6 +4107,7 @@
   "web/src/30-home.js",
   "web/src/32-admin.js",
   "web/src/49-import.js",
+  "web/src/52-today.js",
   "web/src/53-work.js",
   "web/src/54-inbox.js"
  ],
@@ -4371,7 +4430,8 @@
   "web/src/53-work.js"
  ],
  "보내기": [
-  "web/src/38-recognition.js"
+  "web/src/38-recognition.js",
+  "web/src/53-work.js"
  ],
  "보낸 기록 {0}건": [
   "web/src/50-launch.js"
@@ -4912,6 +4972,9 @@
  "생성한 후속 업무": [
   "web/src/14-meetings.js"
  ],
+ "서로 기다리는 업무가 돼요. 먼저 끝나야 하는 일을 다시 골라 주세요.": [
+  "src/rpc/records.js"
+ ],
  "서버에서 요청을 처리하지 못했어요. 잠시 후 다시 시도해 주세요.": [
   "src/api.js",
   "src/platform.js"
@@ -5260,6 +5323,10 @@
  "시작하기": [
   "web/src/21-v2.js"
  ],
+ "시작할 수 있어요": [
+  "src/push.js",
+  "web/src/52-today.js"
+ ],
  "시장": [
   "src/rpc/launch.js"
  ],
@@ -5508,6 +5575,7 @@
  ],
  "알 수 없는 요청이에요.": [
   "src/platform.js",
+  "src/rpc/comments.js",
   "src/rpc/import.js"
  ],
  "알림": [
@@ -6521,6 +6589,9 @@
  "이 검증 링크를 해지할까요? 받은 사람은 더 이상 열 수 없어요.": [
   "web/src/51-myrecord.js"
  ],
+ "이 결정을 기다리는 일": [
+  "web/src/53-work.js"
+ ],
  "이 결제 주기로는 준비 중이에요.": [
   "web/src/44-billing.js"
  ],
@@ -6553,6 +6624,9 @@
  ],
  "이 기능": [
   "web/src/44-billing.js"
+ ],
+ "이 기록에는 댓글을 달 수 없어요.": [
+  "src/rpc/comments.js"
  ],
  "이 기록을 보관함으로 옮길까요? 나중에 복구할 수 있어요.": [
   "web/src/20-app.js"
@@ -6606,6 +6680,9 @@
  ],
  "이 워크스페이스에 접근할 수 없어요. 워크스페이스를 다시 선택해 주세요.": [
   "src/platform.js"
+ ],
+ "이 일을 기다리는 일": [
+  "web/src/53-work.js"
  ],
  "이 조건의 기록이 없어요.": [
   "web/src/53-work.js"
@@ -7647,6 +7724,7 @@
   "src/push.js",
   "src/rpc/ai.js",
   "src/rpc/capture.js",
+  "src/rpc/comments.js",
   "src/rpc/import.js",
   "src/rpc/launch.js",
   "src/rpc/myrecord.js",
@@ -8545,12 +8623,14 @@
   "src/importers.js",
   "src/push.js",
   "src/rpc/ai.js",
+  "src/rpc/comments.js",
   "src/rpc/records.js",
   "web/src/01-shared.js",
   "web/src/13-project-model.js",
   "web/src/20-app.js",
   "web/src/49-import.js",
-  "web/src/51-myrecord.js"
+  "web/src/51-myrecord.js",
+  "web/src/53-work.js"
  ],
  "태스크 · 실제 개발·운영 업무": [
   "web/src/20-app.js"
@@ -9448,6 +9528,7 @@
  "협업 확인": [
   "src/rpc/ai.js",
   "src/rpc/capture.js",
+  "src/rpc/comments.js",
   "src/rpc/myrecord.js",
   "src/rpc/records.js",
   "src/rpc/suggestions.js",
@@ -9582,6 +9663,7 @@
   "web/src/39-rewards.js",
   "web/src/46-product.js",
   "web/src/49-import.js",
+  "web/src/52-today.js",
   "web/src/53-work.js",
   "web/src/54-inbox.js"
  ],
@@ -9599,14 +9681,26 @@
   "src/rpc/records.js",
   "web/src/20-app.js"
  ],
+ "확정 요청": [
+  "web/src/53-work.js"
+ ],
  "확정을 기다리는 결정": [
   "src/push.js"
+ ],
+ "확정을 기다리는 결정에만 요청할 수 있어요.": [
+  "src/rpc/comments.js"
  ],
  "확정을 기다리는 결정이 없어요.": [
   "web/src/32-admin.js"
  ],
  "확정을 기다리는 결정이에요": [
   "web/src/54-inbox.js"
+ ],
+ "확정을 요청해요.": [
+  "src/rpc/comments.js"
+ ],
+ "확정을 요청했어요.": [
+  "web/src/53-work.js"
  ],
  "확정하려면 근거가 필요해요. 회의·논의 내용을 짧게 남겨 주세요.": [
   "web/src/32-admin.js"

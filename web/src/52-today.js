@@ -25,6 +25,8 @@ function homeView() {
   const todo = [...open].sort((a, b) => score(a) - score(b) || sorters.due(a, b));
   const shown = state.filters.more === "todo" ? todo : todo.slice(0, 7);
   const requests = requestsForMe();
+  // V4.4: my tasks whose blockers are all finished and which have not started yet.
+  const ready = open.filter((item) => (item.blockedBy || []).length && ["미확정", "확정"].includes(item.status) && (item.blockedBy || []).every((id) => depDone(lookupRecord(id))));
   const hour = kstHour();
   const morning = hour >= 5 && hour < 13;
   const greet = morning ? `좋은 아침이에요, ${viewer.name} 님` : `오늘 어땠어요, ${viewer.name} 님?`;
@@ -44,6 +46,7 @@ function homeView() {
     ${captureBlock()}
     ${isManager() ? teamStrip() : ""}
     ${badgeCelebration()}
+    ${ready.length ? section("시작할 수 있어요", ready.length, `<p class="meta">기다리던 일이 끝났어요.</p>` + workList(ready.slice(0, 5), "", { swipe: true })) : ""}
     ${section("내 할 일", todo.length, todo.length ? workList(shown, "", { swipe: true }) : `<p class="empty">맡은 일이 없어요. 위에 적으면 바로 할 일이 돼요.</p>`, more)}
     ${requests.length ? section("확인할 것", requests.length, workList(requests.slice(0, 5), "", { quick: false })) : ""}
     ${suggestionSection()}

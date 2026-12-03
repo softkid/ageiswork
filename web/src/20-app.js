@@ -576,7 +576,7 @@ function edit(item = {}, mode = "new", origin) {
         throw Error("확정 또는 완료의 근거를 기록해 주세요.");
       }
       if (origin) return rpc("gs_link_weekly_task", { input: { summary_id: origin.id, version: origin.version, task: values } });
-      return api("/api/records", { ...values, id: mode === "edit" ? x2.id : void 0, version: mode === "edit" ? x2.version : 0, carryFrom: mode === "carry" ? x2.id : void 0 });
+      return api("/api/records", { blockedBy: mode === "edit" ? x2.blockedBy || [] : [], ...values, id: mode === "edit" ? x2.id : void 0, version: mode === "edit" ? x2.version : 0, carryFrom: mode === "carry" ? x2.id : void 0 });
     }
   );
   if (kind === task) $("editor").dataset.design = "task";

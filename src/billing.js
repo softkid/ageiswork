@@ -101,6 +101,7 @@ function isRead(kind, name, args, method) {
   }
   // Composer (v6): parsing saves nothing.
   if (name === 'gs_capture') return args?.input?.action !== 'apply';
+  if (name === 'gs_comments') return ['list', 'inbox', undefined].includes(args?.input?.action);
   // Reflections: reading and facts-only drafts (nothing is saved) stay open.
   if (name === 'gs_reflection') return ['list', undefined].includes(args?.input?.action) || (args?.input?.action === 'draft' && !args?.input?.ai);
   const action = args?.input?.action ?? args?.action;
