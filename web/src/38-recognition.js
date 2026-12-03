@@ -110,7 +110,7 @@ function badgeCelebration() {
   if (!awards.length) return "";
   const mine = awards.filter((a) => a.member_id !== TEAM_ID);
   const team = awards.filter((a) => a.member_id === TEAM_ID);
-  const line = (a) => `<li>${badgeChip(a.badge)}<span class="meta">${esc(badgeInfo[a.badge]?.[2] || "")} ${esc(periodLabel(a))}</span></li>`;
+  const line = (a) => `<li>${badgeChip(a.badge)}<span class="meta"><span>${esc(badgeInfo[a.badge]?.[2] || "")}</span> <span>${esc(periodLabel(a))}</span></span></li>`;
   return `<section class="home-card badge-new" role="status"><header><h2>${mine.length ? "새 배지를 받았어요" : "팀 배지가 생겼어요"}</h2></header><ul class="badge-new-list">${[...mine, ...team].slice(0, 4).map(line).join("")}</ul>
     <div class="row">${button("확인", `data-badge-seen="${esc(awards[0].awarded_at)}"`, "small primary")}${button("칭찬·배지 보기", 'data-go="kudos"', "small ghost")}</div></section>`;
 }

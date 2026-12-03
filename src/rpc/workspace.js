@@ -5,6 +5,8 @@ import {
 } from '../lib.js';
 import { memberJson, requireManager } from '../context.js';
 import { aiEnabled } from './ai.js';
+import { notifyLater, L } from '../push.js';
+import { milestoneMembers } from './reflection.js';
 import { defaultKinds, SUGGESTION_KINDS } from './suggestions.js';
 import { activeGoals } from './goals.js';
 import { loadRecords, decorate, TASK, SOURCE_KINDS, EVIDENCE_POLICIES } from './records.js';
@@ -116,6 +118,12 @@ export async function gs_milestone_save(ctx, { input = {} }) {
     stmt(ctx.db, 'INSERT INTO milestone_history (milestone_id, actor, happened_at, before, after) VALUES (?,?,?,?,?)',
       id, ctx.me, now, prior ? JSON.stringify(milestoneJson(prior)) : null, JSON.stringify(next))
   ]);
+  // v5 F4: a milestone just met → members with tasks in it are asked to save what they solved.
+  if (next.outcome === 'met' && prior?.outcome !== 'met') {
+    const to = await milestoneMembers(ctx.db, id);
+    notifyLater(ctx, { to, kind: 'reflection', message: { title: L(`마일스톤 "${next.title}" 달성!`, `Milestone "${next.title}" met!`),
+      body: L('내가 해결한 일을 기록으로 남겨 두세요. 내 기록에서 초안을 만들 수 있어요.', 'Save what you solved — draft it from your records in My record.'), url: '/app/#myrecord', tag: `case-${id}` } });
+  }
   return { id, version, ...next };
 }
 

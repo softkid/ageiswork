@@ -218,6 +218,7 @@ function homeView() {
     ${section("지금 할 일", todoList, `<span class="meta">${todo.length}건<span class="swipe-help"> · 밀어서 → 시작·완료, ← 보류</span></span>`)}
     ${requests.length ? section("나에게 온 요청", workList(requests.slice(0, 5), "", { quick: false }), `<span class="meta">${requests.length}건</span>`) : ""}
     ${suggestionSection()}
+    ${reflectHomeCard()}
     ${section("오늘의 체크인", checkinBody)}
     ${section("빠른 등록", quickAddForm())}`;
 }

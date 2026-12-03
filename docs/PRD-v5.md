@@ -1,6 +1,6 @@
 # Sysnal Pulse v5 — own your work: personal archive, proof of work, project end
 
-Status: **V5-F1 and V5-F3 shipped in v3.17.0, V5-F2 in v3.18.0**; F4, F5 proposed. Input: a reference workspace's "personal archive"
+Status: **V5-F1 and V5-F3 shipped in v3.17.0, V5-F2 in v3.18.0, V5-F4 in v3.19.0**; F5 proposed. Input: a reference workspace's "personal archive"
 announcement (personal record archive, filtered selection, PDF / Markdown / HTML / CSV export with
 record IDs, usage rhythm, archive mode after the project). This document keeps what fits Pulse, turns
 it into a global product feature, and drops what does not.
@@ -99,6 +99,12 @@ Screen **My record** (`/app/#myrecord`, every member; under Me).
   and notes, each line linking to record IDs; edit and keep in My record.
 - **Project end**: prompt everyone to export before archive mode (V5-F5).
 - Pushes and e-mails use the device / app language (v3.16.0 rules).
+- Built (v3.19.0): table `reflections` (private, one weekly per week and one case per milestone per
+  member) instead of a record kind, so nothing reaches team screens; RPC `gs_reflection` (`list` with
+  prompts, `draft` weekly / case — facts or `ai: true`, `save`, `remove`). AI actions must cite the
+  member's record ids; lines without a real record are dropped; refs render as PR-… references. Push
+  kind `reflection` when a milestone turns `met`. Reflections appear in My record as type
+  "Reflections". The project-end prompt ships with V5-F5. Team backups do not include reflections.
 
 ## V5-F5 — Project end and archive mode
 

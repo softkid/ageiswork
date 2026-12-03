@@ -4,7 +4,7 @@
 // meeting notes the workspace policy allows, kudos and badges they received — with each record's
 // change history. Finance, investor and launch-kit data are never part of it. Records marked
 // "keep private" are left out. Exports are built in the browser and logged here.
-import { all, first, run, parse, nowIso, uuid, oneOf, fail, notFound } from '../lib.js';
+import { all, first, run, parse, nowIso, uuid, oneOf, fail, notFound, seoulDate as seoulDay } from '../lib.js';
 import { requireManager } from '../context.js';
 import { loadRecords, TASK } from './records.js';
 import { PAGE_HEADERS, STYLE } from './share.js';
@@ -51,7 +51,7 @@ function historyOf(events, current, me, nameOf) {
 async function myRecord(ctx) {
   const db = ctx.db;
   const me = ctx.me;
-  const [policy, records, members, parts, milestones, history, entries, kudos, badges, ws] = await Promise.all([
+  const [policy, records, members, parts, milestones, history, entries, kudos, badges, ws, reflections] = await Promise.all([
     exportPolicy(db),
     loadRecords(db, { includeDeleted: false }),
     all(db, 'SELECT id, name FROM members'),
@@ -61,7 +61,8 @@ async function myRecord(ctx) {
     all(db, "SELECT day, phase, content, updated_at FROM scrum_entries WHERE member_id = ? AND status = 'submitted' ORDER BY day, phase", me),
     all(db, 'SELECT from_member, sticker, message, record_id, created_at FROM kudos WHERE to_member = ? AND deleted_at IS NULL ORDER BY created_at', me),
     all(db, 'SELECT badge, period, awarded_at FROM badge_awards WHERE member_id = ? ORDER BY awarded_at', me),
-    first(db, "SELECT title, brand FROM workspace WHERE id = 'main'")
+    first(db, "SELECT title, brand FROM workspace WHERE id = 'main'"),
+    all(db, 'SELECT * FROM reflections WHERE member_id = ? AND deleted_at IS NULL ORDER BY period', me)
   ]);
   const showNames = policy.names === 'show';
   const memberName = (id) => members.find((m) => m.id === id)?.name || '';
@@ -111,6 +112,14 @@ async function myRecord(ctx) {
     from: nameOf(k.from_member), record_id: k.record_id || '', date: k.created_at.slice(0, 10), created_at: k.created_at, updated_at: k.created_at, part: '', milestoneId: '', status: '', history: [] });
   for (const b of badges) items.push({ id: `badge:${b.badge}:${b.period}`, kind: 'badge', role: 'received', badge: b.badge, period: b.period, title: '', date: b.awarded_at.slice(0, 10),
     created_at: b.awarded_at, updated_at: b.awarded_at, part: '', milestoneId: '', status: '', history: [] });
+  // v5 F4: the member's own reflections (weekly 3 lines, milestone cases).
+  for (const r of reflections) {
+    const body = parse(r.body, {});
+    const parts_ = r.kind === 'weekly' ? ['finished', 'learned', 'blocked'] : ['problem', 'actions', 'result'];
+    items.push({ id: `reflection:${r.id}`, kind: 'reflection', role: 'author', reflection: r.kind, title: clip(r.title, 300), status: '', part: '',
+      milestoneId: r.kind === 'case' ? r.period : '', date: r.kind === 'weekly' ? r.period : seoulDay(r.created_at), created_at: r.created_at, updated_at: r.updated_at,
+      sections: Object.fromEntries(parts_.filter((k) => body[k]).map((k) => [k, clip(body[k], 4000)])), refs: parse(r.refs, []), source: r.source, history: [] });
+  }
   const usedParts = new Set(items.map((i) => i.part).filter(Boolean));
   return {
     me: { id: me, name: ctx.member.name, position: ctx.member.position || '' },

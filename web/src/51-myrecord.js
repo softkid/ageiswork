@@ -18,14 +18,15 @@ var mrRef = (item) => mrSeal?.items[item.id];
 // Record types shown as filters (several kinds collapse into one).
 var MR_TYPES = [
   ["task", "태스크"], ["decision", "주요 결정"], ["issue", "미해결 이슈"], ["meeting", "회의록"],
-  ["standup", "스탠드업"], ["daily", "데일리 스크럼"], ["other", "기타 기록"], ["kudos", "칭찬 카드"], ["badge", "배지"]
+  ["standup", "스탠드업"], ["daily", "데일리 스크럼"], ["other", "기타 기록"], ["reflection", "회고"], ["kudos", "칭찬 카드"], ["badge", "배지"]
 ];
 var mrType = (item) => item.kind === "태스크" ? "task" : item.kind === "주요 결정" ? "decision" : item.kind === "미해결 이슈" ? "issue" : item.kind === "회의록" ? "meeting"
-  : ["오전 스크럼", "저녁 스크럼", "태스크 기록"].includes(item.kind) ? "standup" : ["daily", "kudos", "badge"].includes(item.kind) ? item.kind : "other";
+  : ["오전 스크럼", "저녁 스크럼", "태스크 기록"].includes(item.kind) ? "standup" : ["daily", "kudos", "badge", "reflection"].includes(item.kind) ? item.kind : "other";
 var MR_ROLES = { assignee: "담당", coowner: "공동 담당", dri: "최종 책임자", author: "작성", attendee: "참석", team: "팀 공유", owner: "담당", collaborator: "협업", received: "받음" };
 var MR_ACTIONS = { create: "작성함", edit: "수정함", carry: "이어 씀", ...recordActions };
 var MR_FIELDS = { ...labels, start: "시작일", coowners: "공동 담당", milestoneId: "마일스톤", dri: "최종 책임자" };
 var MR_STANDUP = { goal: "목표", planned: "계획", schedule: "일정", coordination: "조율", done: "한 일", ongoing: "진행 중", delayReason: "지연 사유", incidents: "이슈", nextPlan: "다음 계획" };
+var MR_SECTIONS = { finished: "끝낸 일", learned: "배운 점", blocked: "막힌 일", problem: "문제", actions: "내가 한 일", result: "결과" };
 var MR_MEETING = { agenda: "안건", decisions: "결정 사항", pending: "보류 사항", followup: "후속 조치" };
 var MR_POLICY_MEETINGS = { none: "내보내지 않음", attended: "작성·참석한 회의록만", all: "팀 회의록 전체" };
 var MR_POLICY_NAMES = { hide: "숨김 (\"다른 팀원\"으로 표시)", show: "이름 표시" };
@@ -89,7 +90,7 @@ var mrSelected = () => mrFiltered().filter((item) => mrPick.has(item.id));
 function mrFacts(item) {
   const out = [];
   const add = (label, value) => { if (value != null && value !== "") out.push([t(label), String(value)]); };
-  add("기록 유형", t(MR_TYPES.find(([id]) => id === mrType(item))?.[1] || item.kind));
+  add("기록 유형", item.kind === "reflection" ? t(item.reflection === "weekly" ? "주간 회고" : "마일스톤 사례") : t(MR_TYPES.find(([id]) => id === mrType(item))?.[1] || item.kind));
   add("역할", t(MR_ROLES[item.role] || item.role));
   add("상태", item.status && t(item.status));
   add("우선순위", item.priority && item.priority !== "미지정" ? t(item.priority) : "");
@@ -110,6 +111,7 @@ function mrFacts(item) {
     add("참석", item.meeting.attendees ? `${item.meeting.attendees}` : "");
     for (const k of Object.keys(MR_MEETING)) add(MR_MEETING[k], item.meeting[k]);
   }
+  for (const [k, v] of Object.entries(item.sections || {})) add(MR_SECTIONS[k] || k, v);
   add("내용", item.note);
   return out;
 }
@@ -257,7 +259,7 @@ function myRecordView() {
   const preview = mrPreview && picked.length ? `<section class="panel mr-preview"><div class="mr-print" data-raw>${mrHtmlBody(picked)}</div></section>` : "";
   const policyNote = `<p class="meta">${esc(t("내가 맡거나 함께한 기록만 담겨요. 다른 팀원의 이름은 워크스페이스 정책에 따라 숨겨지고, 예산·투자자 자료는 넣지 않아요. '개인 기록 내보내기에서 제외'로 표시한 기록도 빠져요."))} ${esc(t("회의록"))}: ${esc(t(MR_POLICY_MEETINGS[d.policy.meetings]))}</p>`;
   return hero("내 기록", "내가 한 일을 골라 PDF·Markdown·HTML·CSV로 내보내요. 포트폴리오·이력서·회고의 근거로 쓸 수 있어요.", false, mrCount(d.items.length)) +
-    policyNote + filters + bar + preview +
+    policyNote + mrReflectView() + filters + bar + preview +
     `<section class="panel">${list.length ? `<ul class="mr-list">${rows}</ul>` : empty(d.items.length ? "조건에 맞는 기록이 없어요." : "아직 내 기록이 없어요. 태스크를 맡거나 스크럼을 쓰면 여기에 쌓여요.")}</section>` +
     mrLinksView() + (isManager() ? mrPolicyView() : "");
 }
@@ -359,3 +361,87 @@ async function mrLinkAction(control) {
     control.disabled = false;
   }
 }
+
+// ── v5 F4 · reflections: weekly 3 lines, milestone-end cases (private to the member) ──
+var mrRefl = null;
+async function loadReflections(force = false) {
+  if (mrRefl && !force) return;
+  try {
+    mrRefl = await rpc("gs_reflection", { input: { action: "list" } });
+  } catch (error) {
+    mrRefl = { error: error.message, reflections: [], prompts: { weekly: {}, cases: [] }, milestones: [] };
+  }
+  if (["myrecord", "home"].includes(state.screen)) render();
+}
+var REFLECT_FIELDS = {
+  weekly: [["finished", "끝낸 일"], ["learned", "배운 점"], ["blocked", "막힌 일"]],
+  case: [["problem", "문제"], ["actions", "내가 한 일"], ["result", "결과"]]
+};
+var mrCanAi = () => Boolean(mrRefl?.ai) && aiOn() && planAllows("ai");
+function reflectHomeCard() {
+  if (state.screen === "home" && !mrRefl) { loadReflections(); return ""; }
+  const p = mrRefl?.prompts;
+  if (!p || (!p.weekly?.due && !p.cases?.length)) return "";
+  const lines = [
+    p.weekly.due ? `<li><span>${esc(t("이번 주를 세 줄로 남겨 보세요: 끝낸 일, 배운 점, 막힌 일."))}</span> ${button("주간 회고 쓰기", 'data-reflect="weekly"', "small")}</li>` : "",
+    ...p.cases.map((c) => `<li><span>${esc(t("마일스톤 달성"))} · <strong data-raw>${esc(c.title)}</strong> — ${esc(t("내가 해결한 일을 정리해 두세요."))}</span> ${button("사례 정리", `data-reflect="case" data-milestone="${esc(c.milestone_id)}"`, "small")}</li>`)
+  ].join("");
+  return `<section class="home-card reflect-card"><header><h2>회고</h2><span class="meta">${esc(t("나만 볼 수 있어요"))}</span></header><ul class="reflect-prompts">${lines}</ul></section>`;
+}
+function mrReflectView() {
+  if (!mrRefl) { loadReflections(); return ""; }
+  const p = mrRefl.prompts;
+  const list = mrRefl.reflections.map((r) => `<li><div><strong data-raw>${esc(r.title || (r.kind === "weekly" ? r.period : ""))}</strong>
+      <p class="meta">${esc(t(r.kind === "weekly" ? "주간 회고" : "마일스톤 사례"))} · ${esc(dateLabel(r.kind === "weekly" ? r.period : r.created_at.slice(0, 10)))}${r.source === "ai" ? ` · ${esc(t("AI 초안에서 시작"))}` : ""}</p></div>
+      <div class="row">${button("수정", `data-reflect-edit="${esc(r.id)}"`, "small ghost")}${button("삭제", `data-reflect-remove="${esc(r.id)}"`, "small ghost")}</div></li>`).join("");
+  const cases = (mrRefl.milestones || []).filter((m) => m.reached && !mrRefl.reflections.some((r) => r.kind === "case" && r.period === m.id));
+  return `<section class="panel reflect-panel"><div class="section-title"><h2>회고</h2>${panelActions(p.weekly.written ? "" : button("주간 회고 쓰기", 'data-reflect="weekly"', "small"))}</div>
+    <p class="meta">${esc(t("나만 볼 수 있는 회고예요. 내 기록으로 초안을 채우고, 내보내기에 함께 넣을 수 있어요. AI 초안도 내 기록만 쓰고 근거 번호(PR-…)를 달아요."))}</p>
+    ${cases.length ? `<ul class="reflect-prompts">${cases.map((m) => `<li><span>${esc(t("마일스톤 달성"))} · <strong data-raw>${esc(m.title)}</strong></span> <span class="row">${button("기록으로 초안", `data-reflect="case" data-milestone="${esc(m.id)}"`, "small")}${mrCanAi() ? button("AI 초안", `data-reflect="case" data-milestone="${esc(m.id)}" data-ai="1"`, "small primary") : ""}</span></li>`).join("")}</ul>` : ""}
+    ${list ? `<ul class="reflect-list">${list}</ul>` : ""}</section>`;
+}
+function reflectForm(r) {
+  const fields = REFLECT_FIELDS[r.kind];
+  modal(r.id ? "회고 수정" : r.kind === "weekly" ? "주간 회고" : "마일스톤 사례",
+    field("제목", input("title", r.title || "", 'maxlength="200"')) +
+    fields.map(([k, label]) => `<label class="wide">${esc(label)}<textarea name="${k}" rows="${k === "learned" ? 2 : 5}" maxlength="4000">${esc(r.body?.[k] || "")}</textarea></label>`).join("") +
+    (r.model ? `<p class="meta wide">${esc(t("AI 초안"))} · ${esc(r.model)} — ${esc(t("기록에 없는 내용은 (작성 필요) 자리로 남겨요. 저장 전에 꼭 확인해 주세요."))}</p>` : ""),
+    async (values) => {
+      await rpc("gs_reflection", { input: { action: "save", id: r.id, version: r.version, kind: r.kind, period: r.period, title: values.title, refs: r.refs || [], source: r.source || "manual",
+        body: Object.fromEntries(fields.map(([k]) => [k, values[k] || ""])) } });
+      await Promise.all([loadReflections(true), state.screen === "myrecord" ? loadMyRecord(true) : null]);
+      flash("회고를 저장했어요.");
+      return {};
+    }, "저장");
+}
+async function reflectStart(control) {
+  const kind = control.dataset.reflect;
+  control.disabled = true;
+  const label = control.textContent;
+  if (control.dataset.ai) control.textContent = "AI가 쓰는 중…";
+  try {
+    const draft = await rpc("gs_reflection", { input: { action: "draft", kind, milestone_id: control.dataset.milestone, ai: Boolean(control.dataset.ai) } });
+    reflectForm(draft);
+  } catch (error) {
+    flash(error.message);
+  }
+  control.disabled = false;
+  control.textContent = label;
+}
+document.addEventListener("click", async (event) => {
+  if (!["myrecord", "home"].includes(state.screen)) return;
+  const start = event.target.closest("[data-reflect]");
+  if (start) return reflectStart(start);
+  const edit = event.target.closest("[data-reflect-edit]");
+  if (edit) return reflectForm(mrRefl.reflections.find((r) => r.id === edit.dataset.reflectEdit));
+  const remove = event.target.closest("[data-reflect-remove]");
+  if (remove) {
+    if (!confirm("이 회고를 지울까요?")) return;
+    try {
+      await rpc("gs_reflection", { input: { action: "remove", id: remove.dataset.reflectRemove } });
+      await Promise.all([loadReflections(true), loadMyRecord(true)]);
+    } catch (error) {
+      flash(error.message);
+    }
+  }
+});

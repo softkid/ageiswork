@@ -4,7 +4,7 @@
 // Push is off — notify() is a no-op — until both keys are set.
 import { all, parse, nowIso } from './lib.js';
 
-export const PUSH_KINDS = ['assign', 'collab', 'approval', 'due', 'kudos', 'product'];
+export const PUSH_KINDS = ['assign', 'collab', 'approval', 'due', 'kudos', 'product', 'reflection'];
 const PUSH_HOSTS = /(^|\.)(fcm\.googleapis\.com|push\.services\.mozilla\.com|notify\.windows\.com|push\.apple\.com)$/;
 
 const enc = new TextEncoder();

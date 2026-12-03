@@ -206,6 +206,24 @@
  },
  "releases": [
   {
+   "version": "3.19.0",
+   "date": "2026-12-03",
+   "title": "주간 회고와 마일스톤 사례",
+   "notes": [
+    "금요일부터 홈에 '이번 주를 세 줄로' 카드가 떠요. 끝낸 일·막힌 일은 내 태스크로 미리 채워 줘요.",
+    "마일스톤을 달성하면 그 마일스톤에 태스크가 있던 팀원에게 알림이 가고, '내가 해결한 일'을 문제 → 한 일 → 결과로 정리할 수 있어요. AI 초안(AI 요금제)도 내 기록만 쓰고, 줄마다 근거 기록 번호(PR-…)를 달아요.",
+    "회고는 나만 볼 수 있고, 내 기록 내보내기에 함께 넣을 수 있어요."
+   ],
+   "en": {
+    "title": "Weekly reflections and milestone cases",
+    "notes": [
+     "From Friday, Home shows 'Your week in 3 lines', prefilled with what you finished and what's blocked.",
+     "When a milestone is met, members who had tasks in it get a nudge to save what they solved — Problem → Actions → Result. The AI draft (AI plans) uses only your records and cites them (PR-…) line by line.",
+     "Reflections are private to you and can go into your My record exports."
+    ]
+   }
+  },
+  {
    "version": "3.18.0",
    "date": "2026-12-03",
    "title": "검증할 수 있는 업무 기록",

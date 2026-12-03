@@ -9,7 +9,8 @@ var pushKinds = {
   approval: ["승인 요청·결과", "확정할 결정, 지출·혜택 승인 요청과 그 결과"],
   due: ["마감 임박", "오늘·내일 마감인 업무를 아침 8시 40분쯤 한 번"],
   kudos: ["칭찬 카드", "칭찬 카드를 받으면"],
-  product: ["제품 피드백", "제품에 대한 AI 시장 피드백이 도착하면"]
+  product: ["제품 피드백", "제품에 대한 AI 시장 피드백이 도착하면"],
+  reflection: ["마일스톤 회고", "내 태스크가 있는 마일스톤을 달성하면"]
 };
 var pushState = null; // gs_push status + { endpoint } of this browser
 var pushLoading = false;
