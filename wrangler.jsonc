@@ -33,6 +33,16 @@
     }
   ],
 
+  // One SQLite Durable Object per workspace (Sysnal Pulse multi-tenancy, src/workspace-do.js).
+  // The D1 database above is the platform database (accounts, workspace registry) and also
+  // keeps the original team's data as workspace 'main'.
+  "durable_objects": {
+    "bindings": [{ "name": "WORKSPACES", "class_name": "WorkspaceDO" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["WorkspaceDO"] }],
+  // Workspace schema SQL (migrations/*.sql) is bundled as text for the Durable Objects.
+  "rules": [{ "type": "Text", "globs": ["**/*.sql"], "fallthrough": true }],
+
   // R2 receipts (`npx wrangler r2 bucket create ageiswork`)
   "r2_buckets": [
     { "binding": "RECEIPTS", "bucket_name": "ageiswork" }
@@ -57,11 +67,15 @@
     // Web push (docs/PRD-v3.md F21). Public key only — the private key is the VAPID_PRIVATE_KEY secret.
     "VAPID_PUBLIC_KEY": "BLl7ZoTKtXDhecK_GAxY82ElxKOLDBPSuBZdYJl5aI7_bAD3WatCZBKl30zhx88Bz2CqtXtuJ1MRfumdIaHBCFc",
     // Contact for push services (mailto: or https: URL)
-    "VAPID_SUBJECT": "https://pulse.sysnal.com"
+    "VAPID_SUBJECT": "https://pulse.sysnal.com",
+    // "multi": sign-ups create their own workspace (Sysnal Pulse). "single": the original one-team mode
+    // (first account / OWNER_EMAIL claims the team, everyone else waits for approval).
+    "TENANCY": "multi"
   }
   // Secrets (wrangler secret put …): JWT_SECRET (required, 32+ chars), RESEND_API_KEY (optional),
   // GOOGLE_CLIENT_ID + GOOGLE_CLIENT_SECRET (Google sign-in), RAON_API_KEY (KRAFTON Raon AI),
   // VAPID_PRIVATE_KEY (web push; pairs with VAPID_PUBLIC_KEY above),
+  // PLATFORM_ADMINS (comma-separated e-mails that can open the Sysnal Pulse admin console),
   // OWNER_EMAIL (recommended: only this e-mail may claim the owner seat on first sign-up).
   // Set it as a secret or a dashboard variable (kept by keep_vars) so the address is not committed.
 }

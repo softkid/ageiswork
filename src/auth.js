@@ -129,10 +129,16 @@ async function linkEmail(env, request, user, kind, redirectTo) {
   await sendMail(env, user.email, subject, body);
 }
 
+// New accounts join the original team's approval queue only in single-team mode.
+const signupWorkspace = (env) => (env.TENANCY === 'multi' ? null : 'main');
+
 // First account (or OWNER_EMAIL) becomes workspace owner.
 async function bootstrapOwner(env, user) {
   const owner = await first(env.DB, "SELECT id FROM members WHERE access_role = 'owner' AND auth_user_id IS NOT NULL");
   if (owner) return false;
+  // Multi-tenant (Sysnal Pulse): new accounts create their own workspace instead of claiming the
+  // original team, unless OWNER_EMAIL names them.
+  if (env.TENANCY === 'multi' && !env.OWNER_EMAIL) return false;
   if (env.OWNER_EMAIL && env.OWNER_EMAIL.toLowerCase() !== user.email.toLowerCase()) return false;
   const now = nowIso();
   const slot = await first(env.DB, "SELECT id FROM members WHERE access_role = 'owner' AND auth_user_id IS NULL");
@@ -233,8 +239,8 @@ async function googleCallback(request, env, u) {
     || await first(env.DB, 'SELECT * FROM auth_users WHERE email = ?', email);
   if (!user) {
     user = { id: uuid(), email, created_at: stamp, updated_at: stamp, email_confirmed_at: stamp };
-    await run(env.DB, 'INSERT INTO auth_users (id, email, password_hash, email_confirmed_at, google_sub, created_at, updated_at) VALUES (?,?,?,?,?,?,?)',
-      user.id, email, 'google$' + randomToken(), stamp, claims.sub, stamp, stamp);
+    await run(env.DB, 'INSERT INTO auth_users (id, email, password_hash, email_confirmed_at, google_sub, signup_workspace, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?)',
+      user.id, email, 'google$' + randomToken(), stamp, claims.sub, signupWorkspace(env), stamp, stamp);
     await bootstrapOwner(env, user);
   } else {
     // Google verified the address: confirm it and remember the Google account.
@@ -275,8 +281,8 @@ export async function handleAuth(request, env, path) {
     }
     const now = nowIso();
     const user = { id: uuid(), email, created_at: now, updated_at: now, email_confirmed_at: mailEnabled(env) ? null : now };
-    await run(env.DB, 'INSERT INTO auth_users (id, email, password_hash, email_confirmed_at, created_at, updated_at) VALUES (?,?,?,?,?,?)',
-      user.id, email, await hashPassword(password), user.email_confirmed_at, now, now);
+    await run(env.DB, 'INSERT INTO auth_users (id, email, password_hash, email_confirmed_at, signup_workspace, created_at, updated_at) VALUES (?,?,?,?,?,?,?)',
+      user.id, email, await hashPassword(password), user.email_confirmed_at, signupWorkspace(env), now, now);
     await bootstrapOwner(env, user);
     if (mailEnabled(env)) {
       await linkEmail(env, request, user, 'confirm', u.searchParams.get('redirect_to'));

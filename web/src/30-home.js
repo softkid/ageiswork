@@ -78,15 +78,16 @@ function applyHome(data) {
 // The service worker caches the app shell only; the last gs_home answer is kept per account
 // in this browser and shown when the network is unavailable. Cleared on sign-out.
 var homeCachePrefix = "aw.home.";
+var homeCacheKey = () => homeCachePrefix + signedIn + (currentWorkspace ? "." + currentWorkspace : "");
 function saveHome(data) {
   try {
-    if (signedIn) localStorage.setItem(homeCachePrefix + signedIn, JSON.stringify({ at: new Date().toISOString(), data }));
+    if (signedIn) localStorage.setItem(homeCacheKey(), JSON.stringify({ at: new Date().toISOString(), data }));
   } catch {
   }
 }
 function cachedHome() {
   try {
-    const saved = signedIn && JSON.parse(localStorage.getItem(homeCachePrefix + signedIn) || "null");
+    const saved = signedIn && JSON.parse(localStorage.getItem(homeCacheKey()) || "null");
     return saved?.data?.home && saved.data.viewer ? saved : null;
   } catch {
     return null;
@@ -275,6 +276,7 @@ function meView() {
     ${isManager() ? `<section class="home-card"><header><h2>화면 모드</h2></header><p class="meta">관리자 모드에서는 전체 운영 메뉴를, 내 업무 모드에서는 내 일만 간단히 봐요.</p>${shellSwitch()}</section>` : ""}
     ${myRecognitionSection()}
     ${teamRewardSection()}
+    ${workspaceSection()}
     ${pushSection()}
     ${myThemeSection()}
     ${mutedSection()}

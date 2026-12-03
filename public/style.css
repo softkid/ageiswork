@@ -1143,3 +1143,31 @@ td:first-child { min-width: 98px; }
 .push-kinds { display: grid; gap: 8px; margin: 10px 0 0; padding: 10px 12px; border: 1px solid var(--muted-line); border-radius: var(--control-radius); }
 .push-kinds legend { padding: 0 4px; color: var(--muted); font-size: .85rem; }
 .push-kinds .inline-check { align-items: flex-start; }
+
+/* ── Sysnal Pulse platform (docs/PRD-pulse.md P2): workspace switcher + admin console ── */
+.ws-switch { margin: 0 0 14px; }
+.ws-switch select { width: 100%; font-weight: 600; }
+.platform-view { min-height: 100vh; background: var(--bg); }
+.platform-shell { max-width: 1320px; margin: 0 auto; padding: clamp(20px, 4vw, 48px) var(--gutter); }
+.platform-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+.platform-head h1 { margin: 4px 0 6px; font-size: clamp(1.6rem, 3vw, 2.1rem); letter-spacing: var(--heading-tracking); }
+.platform-stats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin-bottom: 20px; }
+.platform-stat { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; display: grid; gap: 2px; }
+.platform-stat span { color: var(--muted); font-size: .82rem; }
+.platform-stat strong { font-size: 1.6rem; font-variant-numeric: tabular-nums; }
+.platform-stat small { color: var(--muted); font-size: .76rem; }
+.platform-search { display: grid; gap: 6px; max-width: 360px; margin-bottom: 14px; font-size: .85rem; color: var(--muted); }
+.platform-table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.platform-table { width: 100%; border-collapse: collapse; font-size: .88rem; min-width: 980px; }
+.platform-table th { text-align: left; font-size: .76rem; font-weight: 650; color: var(--muted); padding: 10px 12px; border-bottom: 1px solid var(--line); background: var(--field); white-space: nowrap; }
+.platform-table td { padding: 12px; border-bottom: 1px solid var(--muted-line); vertical-align: top; }
+.platform-table td small { display: block; color: var(--muted); font-size: .78rem; margin-top: 2px; }
+.platform-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.platform-table tr:last-child td { border-bottom: 0; }
+.platform-actions { white-space: nowrap; text-align: right; }
+.platform-actions button + button { margin-left: 6px; }
+.platform-detail td { background: var(--field); }
+.platform-members { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.platform-members li { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+@media (max-width: 900px) { .platform-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .platform-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

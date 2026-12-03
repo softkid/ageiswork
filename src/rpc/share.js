@@ -34,7 +34,7 @@ export async function gs_share_links(ctx, { input = {} }) {
     await run(db, 'INSERT INTO share_links (id, token_hash, kind, title, body, created_by, created_at, expires_at) VALUES (?,?,?,?,?,?,?,?)',
       row.id, row.token_hash, row.kind, row.title, row.body, row.created_by, row.created_at, row.expires_at);
     // The token is returned once; it cannot be looked up again.
-    return { ...linkJson(row), path: `/share/${token}` };
+    return { ...linkJson(row), path: `${ctx.env.SHARE_PREFIX || '/share/'}${token}` };
   }
   if (input.action === 'revoke') {
     const row = await first(db, 'SELECT * FROM share_links WHERE id = ?', input.id);

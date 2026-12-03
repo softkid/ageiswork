@@ -258,6 +258,7 @@ async function refresh(showLoading = false, forceRender = false) {
       render();
       return;
     }
+    if (workspaceRouteError(error)) return;
     if (error.code === "42501") {
       state.data = null;
       resetProjectSession();

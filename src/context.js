@@ -24,7 +24,7 @@ export async function loadContext(env, user) {
     const slot = await first(db, 'SELECT * FROM members WHERE auth_user_id IS NULL AND active = 1 AND email = ?', user.email);
     if (slot) {
       await run(db, 'UPDATE members SET auth_user_id = ?, updated_at = ? WHERE id = ? AND auth_user_id IS NULL', user.id, nowIso(), slot.id);
-      await run(db, "UPDATE auth_users SET signup_status = 'active' WHERE id = ?", user.id);
+      await run(env.PLATFORM_DB || db, "UPDATE auth_users SET signup_status = 'active' WHERE id = ?", user.id);
       member = { ...slot, auth_user_id: user.id };
     }
   }

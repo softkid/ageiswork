@@ -21,12 +21,14 @@
   <a class="skip" href="#main">본문으로 이동</a>
   <div class="boot" id="boot" role="status"><span class="logo-mark" aria-hidden="true"></span><span class="meta">워크스페이스를 불러오는 중이에요.</span></div>
   <section id="authView" hidden></section>
+  <section id="platformView" class="platform-view" hidden></section>
   <div class="layout" id="workspace" hidden>
     <aside class="rail" aria-label="사이트 메뉴">
       <a class="brand" href="#mine" aria-label="내 업무로 이동">
         <span class="emblem" id="brandMark" aria-hidden="true">W</span>
         <span><strong id="projectTitle">워크스페이스</strong><small id="projectBrand"></small></span>
       </a>
+      <div id="workspaceSwitch" class="ws-switch" hidden></div>
       <nav id="nav"></nav>
       <div class="privacy"><span></span> 비공개 워크스페이스 <a id="appVersion" class="app-version" href="#news" data-go="news" title="업데이트 소식"></a></div><div id="viewer" class="viewer"></div><button id="signOut" class="small ghost" type="button">로그아웃</button>
     </aside>

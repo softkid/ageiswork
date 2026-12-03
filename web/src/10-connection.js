@@ -2,8 +2,17 @@
 // Source restored from the V2 bundle. Files in web/src share one scope (joined in name order by scripts/build-web.mjs).
 
 var config = define_PUBLIC_CONFIG_default;
+// Selected Sysnal Pulse workspace (43-platform.js); sent with every API call.
+var currentWorkspace = "";
+var workspaceFetch = (url, init = {}) => {
+  if (!currentWorkspace) return fetch(url, init);
+  const headers = new Headers(init.headers);
+  headers.set("x-workspace", currentWorkspace);
+  return fetch(url, { ...init, headers });
+};
 var client = createClient(config.fixture ? location.origin : config.url, config.key, {
-  auth: { detectSessionInUrl: true, persistSession: true, autoRefreshToken: true, flowType: "implicit" }
+  auth: { detectSessionInUrl: true, persistSession: true, autoRefreshToken: true, flowType: "implicit" },
+  global: { fetch: workspaceFetch }
 });
 var auth = client.auth;
 var receiptStorage = client.storage.from("gs-finance-receipts");
@@ -49,6 +58,7 @@ function showAuth(mode = "login", notice = "") {
   document.getElementById("boot").hidden = true;
   v.hidden = false;
   document.getElementById("workspace").hidden = true;
+  document.getElementById("platformView").hidden = true;
   recovery = mode === "change";
   const titles = { login: "팀원 로그인", signup: "팀원 가입", reset: "비밀번호 재설정", change: "새 비밀번호 설정", pending: "팀원 승인 대기" };
   const info = { login: "활성화된 팀원 계정으로 접속하세요.", signup: "가입 확인 이메일을 열어 주세요. 팀 관리자가 승인하면 접속할 수 있어요.", reset: "가입한 주소로 재설정 링크를 보냅니다.", change: "새 비밀번호를 입력해 주세요.", pending: "팀 관리자에게 계정 승인 여부를 확인해 주세요." };

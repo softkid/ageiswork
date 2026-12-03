@@ -39,6 +39,7 @@ npx wrangler d1 create ageiswork             # 출력된 database_id를 wrangler
 npx wrangler r2 bucket create ageiswork
 npx wrangler secret put JWT_SECRET           # 32자 이상 랜덤 문자열 (openssl rand -hex 32)
 npx wrangler secret put VAPID_PRIVATE_KEY    # 선택: 웹 푸시 (npx web-push generate-vapid-keys의 Private Key)
+npx wrangler secret put PLATFORM_ADMINS      # Sysnal Pulse 관리자 콘솔을 볼 이메일 (쉼표로 구분)
 npm run db:migrate:remote
 npm run deploy
 ```
@@ -46,6 +47,14 @@ npm run deploy
 현재 설정: 사용자 도메인 `pulse.sysnal.com`(Sysnal Pulse)과 기존 `ageiswork.hahaogames.com` (`routes`, 두 zone 모두 같은 Cloudflare 계정에 있어야 함), D1 `ageiswork`, R2 `ageiswork`, Workers AI 바인딩 `AI`.
 
 웹 푸시: 공개키는 `wrangler.jsonc`의 `VAPID_PUBLIC_KEY`에 있고, 짝이 되는 개인키를 `VAPID_PRIVATE_KEY` 시크릿으로 넣어야 켜집니다. 한 번 정한 키 쌍은 바꾸지 마세요(바꾸면 모든 구독이 무효가 됩니다). 아침 마감 알림은 cron `41 23 * * *`(08:41 KST)로 보냅니다.
+
+### Sysnal Pulse 멀티 테넌시 (docs/PRD-pulse.md)
+
+- 워크스페이스마다 Durable Object(SQLite) 하나에 데이터를 따로 저장합니다(`WORKSPACES` 바인딩, `src/workspace-do.js`). 첫 배포 때 `wrangler deploy`가 Durable Object 클래스를 만듭니다(`migrations` 태그 `v1`).
+- D1은 플랫폼 DB입니다: 계정, 워크스페이스 목록(`workspaces`), 소속(`workspace_users`), 그리고 기존 팀 데이터(워크스페이스 `main`). 마이그레이션 `0015_platform.sql`을 꼭 적용하세요.
+- `TENANCY: "multi"`(wrangler.jsonc)에서는 새 가입자가 자기 워크스페이스를 만들고(14일 체험), 기존 팀의 승인 대기열에 나타나지 않습니다. 기존 팀과 팀원은 그대로 `main`에서 일합니다.
+- 전체 통합 관리자: `PLATFORM_ADMINS` 시크릿에 넣은 이메일로 로그인하면 워크스페이스 선택 메뉴의 **Pulse 관리자 콘솔**(`/app/#platform`)에서 어떤 PM이 어떤 프로젝트를 만들었는지, 팀원 수·기록 수·체험 기간·최근 활동을 보고 워크스페이스를 중지/재개할 수 있어요.
+- 워크스페이스 스키마를 바꿀 때는 `migrations/`에 SQL을 추가하고 `src/workspace-do.js`의 `WORKSPACE_MIGRATIONS`에도 넣으세요.
 
 배포 직후 **바로 본인 계정으로 가입**해 소유자 자리를 차지하세요. 공개 URL이므로 배포 전에 `npx wrangler secret put OWNER_EMAIL`로 소유자 이메일을 먼저 지정해 두는 것을 권장합니다(저장소에 이메일이 남지 않도록 시크릿으로 둡니다).
 
@@ -153,15 +162,20 @@ src/
   rpc/push.js        웹 푸시 설정·테스트, 아침 마감 알림 (발송·암호화는 src/push.js)
   rpc/share.js      투자자 업데이트 공유 링크 (gs_share_links, 로그인 없는 읽기 전용 /share/<토큰>)
   rpc/ai.js         AI 보조 (KRAFTON Raon → Workers AI 대비: 회의 후속 업무 제안, 주간 요약 초안, 펄스 핵심 변화)
-migrations/0001_init.sql, 0002_v2_setup.sql (설정·근거 정책), 0003_google_login.sql (Google 계정 연결), 0004_ai_suggestions.sql (AI 제안함), 0005_leads_dri.sql (파트 리드), 0006_preset.sql (팀 유형 프리셋), 0007_runway.sql (런웨이), 0008_goals.sql (스쿼드 목표), 0009_share_links.sql (투자자 업데이트 공유 링크), 0010_recognition.sql (칭찬 카드·배지), 0011_rewards.sql (성과 보상), 0012_themes.sql (디자인 템플릿), 0013_incentives.sql (혜택 포인트·보너스 단계·베스팅), 0014_push.sql (웹 푸시)
+migrations/0001_init.sql, 0002_v2_setup.sql (설정·근거 정책), 0003_google_login.sql (Google 계정 연결), 0004_ai_suggestions.sql (AI 제안함), 0005_leads_dri.sql (파트 리드), 0006_preset.sql (팀 유형 프리셋), 0007_runway.sql (런웨이), 0008_goals.sql (스쿼드 목표), 0009_share_links.sql (투자자 업데이트 공유 링크), 0010_recognition.sql (칭찬 카드·배지), 0011_rewards.sql (성과 보상), 0012_themes.sql (디자인 템플릿), 0013_incentives.sql (혜택 포인트·보너스 단계·베스팅), 0014_push.sql (웹 푸시), 0015_platform.sql (플랫폼: 워크스페이스 목록·소속, D1 전용)
 web/src/            UI 소스 (빌드: npm run build)
 scripts/build-web.mjs  web/src → public/app.js 빌드·검사
 public/             정적 자산 (app.js는 빌드 결과물)
-tests/e2e.mjs       supabase-js로 전체 흐름 검증
+tests/e2e.mjs       supabase-js로 전체 흐름 검증 (단일 팀 모드)
+tests/tenancy.mjs   멀티 테넌시: 워크스페이스 생성·초대·격리·공유 링크·영수증·관리자 콘솔 (PLATFORM_ADMINS=root@example.com)
 tests/release-check.mjs  버전·변경 이력·APP_VERSION 일치 검사
 public/changelog.json    변경 이력과 로드맵 (업데이트 알림 데이터)
 public/theme-boot.js     첫 화면 전에 마지막 디자인 템플릿 적용 (깜빡임 방지)
 public/index.html, landing.css, landing.js  Sysnal Pulse 소개 페이지 (영어 기본, 한국어 전환; 예전 앱 링크 /#… → /app/#… 자동 이동)
+src/platform.js     워크스페이스 라우팅·생성·관리자 콘솔 (gs_platform)
+src/workspace-do.js 워크스페이스별 Durable Object (SQLite) — src/api.js 핸들러를 그대로 실행
+src/sqlite-d1.js    Durable Object SQLite를 D1 API처럼 쓰는 어댑터
+src/api.js          RPC 목록과 /rest·/storage 핸들러 (D1 기존 팀 + Durable Object 공용)
 public/app/index.html    앱 셸 (/app/). 서비스 워커는 푸시 구독 유지를 위해 /sw.js(scope /)에 두고 /app/ 요청만 처리
 docs/PRD-v2.md      V2 요구사항
 docs/legacy/        원본 Supabase 스키마 초안과 DB 설계 문서 (참고용)

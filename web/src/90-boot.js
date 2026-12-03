@@ -55,6 +55,8 @@ auth.onAuthStateChange((event, session) => {
       rewardsData = rewardsDraft = teamReward = perksData = retroData = pushState = null;
       pushSynced = false;
       if ($("editor").open) $("editor").close();
+      platform = null;
+      $("platformView").hidden = true;
       // Landing page CTAs link to /app/#signup (Start free trial).
       showAuth(location.hash === "#signup" && event !== "SIGNED_OUT" ? "signup" : "login");
       return;
@@ -69,7 +71,7 @@ auth.onAuthStateChange((event, session) => {
       state.badges = [];
       rewardsData = rewardsDraft = teamReward = perksData = retroData = pushState = null;
       pushSynced = false;
-      refresh(true);
+      startWorkspace();
     }
   }, 0);
 });

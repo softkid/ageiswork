@@ -310,10 +310,13 @@ export async function gs_workspace_setup(ctx, { input = {} }) {
   return { title, brand, preset, parts: partNames.length, members: members.length, milestone: milestones.length > 0, milestones: milestones.length };
 }
 
+// Sign-up approval queue: only the original team (D1) has one. Workspaces in their own
+// database invite people by e-mail (team directory) instead.
 export async function gs_signup_queue(ctx) {
   requireManager(ctx);
+  if (ctx.env.WORKSPACE_ID) return [];
   const rows = await all(ctx.db, `SELECT u.id, u.email, u.email_confirmed_at, u.signup_status, u.created_at, m.active AS member_active
-    FROM auth_users u LEFT JOIN members m ON m.auth_user_id = u.id ORDER BY u.created_at DESC`);
+    FROM auth_users u LEFT JOIN members m ON m.auth_user_id = u.id WHERE u.signup_workspace = 'main' OR m.id IS NOT NULL ORDER BY u.created_at DESC`);
   const rank = { pending: 0, rejected: 1, active: 2 };
   return rows.map((r) => ({
     id: r.id,
@@ -326,7 +329,8 @@ export async function gs_signup_queue(ctx) {
 
 export async function gs_signup_decide(ctx, { input = {} }) {
   requireManager(ctx);
-  const user = await first(ctx.db, 'SELECT * FROM auth_users WHERE id = ?', input.user_id);
+  if (ctx.env.WORKSPACE_ID) fail('이 워크스페이스는 팀 설정에서 이메일로 팀원을 초대해요.', '55000');
+  const user = await first(ctx.db, "SELECT * FROM auth_users WHERE id = ? AND signup_workspace = 'main'", input.user_id);
   if (!user) notFound('가입 요청을 찾을 수 없어요.');
   const linked = await first(ctx.db, 'SELECT id FROM members WHERE auth_user_id = ?', user.id);
   if (linked) fail('이미 팀원 자리에 연결된 계정이에요.', '23505');
