@@ -209,6 +209,9 @@
  "{0} — 새 버전이 배포됐어요.": [
   "web/src/22-releases.js"
  ],
+ "{0} — 업무 기록": [
+  "web/src/51-myrecord.js"
+ ],
  "{0} · {1} · 팀원 {2}명{3}{4}": [
   "web/src/44-billing.js"
  ],
@@ -272,11 +275,17 @@
  "{0} ~ {1} · 초안": [
   "web/src/39-rewards.js"
  ],
+ "{0} 개인 기록 내보내기에서 제외 (팀 안에서만 보관)": [
+  "web/src/20-app.js"
+ ],
  "{0} 공유": [
   "src/rpc/share.js"
  ],
  "{0} 공유 · {1}까지 · 열람 {2}회": [
   "web/src/37-investor.js"
+ ],
+ "{0} 근거가 있는 기록만": [
+  "web/src/51-myrecord.js"
  ],
  "{0} 기여 지분": [
   "web/src/39-rewards.js"
@@ -453,7 +462,8 @@
   "web/src/20-app.js",
   "web/src/30-home.js",
   "web/src/31-suggestions.js",
-  "web/src/32-admin.js"
+  "web/src/32-admin.js",
+  "web/src/51-myrecord.js"
  ],
  "{0}건 · {1}": [
   "web/src/17-finance.js"
@@ -473,6 +483,9 @@
  ],
  "{0}건을 가져왔어요.": [
   "web/src/49-import.js"
+ ],
+ "{0}건을 내보냈어요.": [
+  "web/src/51-myrecord.js"
  ],
  "{0}건을 저장했어요.": [
   "web/src/23-ai.js"
@@ -1220,6 +1233,9 @@
  "Sysnal Pulse 관리자만 볼 수 있어요.": [
   "src/platform.js"
  ],
+ "Sysnal Pulse에서 내보낸 기록이에요. ID로 원래 기록과 변경 이력을 찾을 수 있어요.": [
+  "web/src/51-myrecord.js"
+ ],
  "Team의 모든 기능": [
   "web/src/44-billing.js"
  ],
@@ -1451,7 +1467,8 @@
   "web/src/17-finance.js",
   "web/src/20-app.js",
   "web/src/43-platform.js",
-  "web/src/48-opportunity.js"
+  "web/src/48-opportunity.js",
+  "web/src/51-myrecord.js"
  ],
  "검수": [
   "src/rpc/records.js",
@@ -1507,7 +1524,8 @@
   "web/src/32-admin.js"
  ],
  "결정 사항": [
-  "web/src/14-meetings.js"
+  "web/src/14-meetings.js",
+  "web/src/51-myrecord.js"
  ],
  "결정 사항: {0}": [
   "src/rpc/suggestions.js"
@@ -1602,6 +1620,9 @@
  "계정 활성화": [
   "web/src/20-app.js"
  ],
+ "계획": [
+  "web/src/51-myrecord.js"
+ ],
  "고객과 시장": [
   "src/rpc/launch.js"
  ],
@@ -1639,7 +1660,8 @@
   "web/src/20-app.js"
  ],
  "공동 담당": [
-  "web/src/20-app.js"
+  "web/src/20-app.js",
+  "web/src/51-myrecord.js"
  ],
  "공동 담당자": [
   "web/src/20-app.js"
@@ -1998,12 +2020,14 @@
   "web/src/32-admin.js"
  ],
  "근거 링크": [
-  "web/src/01-shared.js"
+  "web/src/01-shared.js",
+  "web/src/51-myrecord.js"
  ],
  "근거 메모": [
   "src/rpc/records.js",
   "web/src/01-shared.js",
-  "web/src/20-app.js"
+  "web/src/20-app.js",
+  "web/src/51-myrecord.js"
  ],
  "근거 메모 (확정·완료에 필요할 수 있어요)": [
   "web/src/19-workspace-tools.js"
@@ -2011,6 +2035,9 @@
  "근거 메모 *": [
   "web/src/21-v2.js",
   "web/src/32-admin.js"
+ ],
+ "근거 있음": [
+  "web/src/51-myrecord.js"
  ],
  "근거 정책": [
   "src/rpc/workspace.js"
@@ -2051,7 +2078,8 @@
   "web/src/20-app.js"
  ],
  "기간": [
-  "src/rpc/goals.js"
+  "src/rpc/goals.js",
+  "web/src/51-myrecord.js"
  ],
  "기간 · 선택": [
   "web/src/36-goals.js"
@@ -2096,6 +2124,12 @@
  "기록 ID": [
   "web/src/17-finance.js"
  ],
+ "기록 변경 이력": [
+  "web/src/51-myrecord.js"
+ ],
+ "기록 수": [
+  "web/src/51-myrecord.js"
+ ],
  "기록 수정": [
   "web/src/20-app.js"
  ],
@@ -2107,7 +2141,8 @@
   "src/rpc/records.js",
   "web/src/01-shared.js",
   "web/src/20-app.js",
-  "web/src/49-import.js"
+  "web/src/49-import.js",
+  "web/src/51-myrecord.js"
  ],
  "기록 정렬": [
   "web/src/20-app.js"
@@ -2163,7 +2198,8 @@
  "기록일": [
   "src/rpc/records.js",
   "web/src/01-shared.js",
-  "web/src/20-app.js"
+  "web/src/20-app.js",
+  "web/src/51-myrecord.js"
  ],
  "기본": [
   "web/src/21-v2.js",
@@ -2296,6 +2332,9 @@
   "web/src/14-meetings.js",
   "web/src/16-finance-model.js"
  ],
+ "기타 기록": [
+  "web/src/51-myrecord.js"
+ ],
  "기타 운영": [
   "src/rpc/records.js",
   "web/src/01-shared.js",
@@ -2306,7 +2345,8 @@
  "기한": [
   "src/importers.js",
   "web/src/01-shared.js",
-  "web/src/20-app.js"
+  "web/src/20-app.js",
+  "web/src/51-myrecord.js"
  ],
  "기한 미정": [
   "web/src/12-scrum.js",
@@ -2354,6 +2394,9 @@
  "끄면 모든 팀원이 팀 템플릿을 그대로 써요.": [
   "web/src/40-themes.js"
  ],
+ "끝": [
+  "web/src/51-myrecord.js"
+ ],
  "끝까지 책임": [
   "web/src/38-recognition.js"
  ],
@@ -2361,7 +2404,8 @@
   "web/src/48-opportunity.js"
  ],
  "나": [
-  "web/src/30-home.js"
+  "web/src/30-home.js",
+  "web/src/51-myrecord.js"
  ],
  "나에게 온 요청": [
   "web/src/30-home.js"
@@ -2403,6 +2447,17 @@
   "src/rpc/rewards.js",
   "web/src/01-shared.js",
   "web/src/46-product.js"
+ ],
+ "내 기록": [
+  "web/src/20-app.js",
+  "web/src/30-home.js",
+  "web/src/51-myrecord.js"
+ ],
+ "내 기록을 불러오는 중이에요.": [
+  "web/src/51-myrecord.js"
+ ],
+ "내 기록을 불러오지 못했어요": [
+  "web/src/51-myrecord.js"
  ],
  "내 미완료": [
   "web/src/21-v2.js"
@@ -2466,8 +2521,36 @@
  "내가 리드인 파트의 결정이 확정을 기다려요": [
   "web/src/30-home.js"
  ],
+ "내가 맡거나 함께한 기록만 담겨요. 다른 팀원의 이름은 워크스페이스 정책에 따라 숨겨지고, 예산·투자자 자료는 넣지 않아요. '개인 기록 내보내기에서 제외'로 표시한 기록도 빠져요.": [
+  "web/src/51-myrecord.js"
+ ],
+ "내가 한 일을 골라 PDF·Markdown·HTML·CSV로 내보내요. 포트폴리오·이력서·회고의 근거로 쓸 수 있어요.": [
+  "web/src/51-myrecord.js"
+ ],
+ "내보내기 기록": [
+  "web/src/51-myrecord.js"
+ ],
+ "내보내기 정책": [
+  "web/src/51-myrecord.js"
+ ],
+ "내보내기 정책을 저장했어요.": [
+  "web/src/51-myrecord.js"
+ ],
+ "내보내기 형식을 골라 주세요.": [
+  "src/rpc/myrecord.js"
+ ],
+ "내보내지 않음": [
+  "web/src/51-myrecord.js"
+ ],
+ "내보낸 시각": [
+  "web/src/51-myrecord.js"
+ ],
  "내보낸 파일을 여기에 끌어다 놓거나 눌러서 고르세요": [
   "web/src/49-import.js"
+ ],
+ "내보낼 기록을 골라 주세요.": [
+  "src/rpc/myrecord.js",
+  "web/src/51-myrecord.js"
  ],
  "내용": [
   "src/importers.js",
@@ -2478,7 +2561,8 @@
   "web/src/12-scrum.js",
   "web/src/14-meetings.js",
   "web/src/23-ai.js",
-  "web/src/31-suggestions.js"
+  "web/src/31-suggestions.js",
+  "web/src/51-myrecord.js"
  ],
  "내용 및 다음 조치 · 선택": [
   "web/src/20-app.js"
@@ -2584,6 +2668,9 @@
  "다른 주의 미완료": [
   "web/src/21-v2.js"
  ],
+ "다른 팀원": [
+  "web/src/51-myrecord.js"
+ ],
  "다른 팀원의 기록에서 내 확인이 필요한 항목이에요.": [
   "web/src/21-v2.js"
  ],
@@ -2648,7 +2735,8 @@
  ],
  "다음 계획": [
   "src/rpc/launch.js",
-  "src/rpc/present.js"
+  "src/rpc/present.js",
+  "web/src/51-myrecord.js"
  ],
  "다음 날": [
   "web/src/12-scrum.js"
@@ -2684,6 +2772,7 @@
   "public/app/index.html"
  ],
  "다음 주 우선순위": [
+  "src/rpc/myrecord.js",
   "src/rpc/records.js",
   "web/src/01-shared.js"
  ],
@@ -2756,7 +2845,8 @@
  "담당": [
   "src/importers.js",
   "web/src/01-shared.js",
-  "web/src/49-import.js"
+  "web/src/49-import.js",
+  "web/src/51-myrecord.js"
  ],
  "담당 {0}": [
   "web/src/45-easy.js"
@@ -2874,7 +2964,8 @@
  "데일리 스크럼": [
   "web/src/12-scrum.js",
   "web/src/20-app.js",
-  "web/src/30-home.js"
+  "web/src/30-home.js",
+  "web/src/51-myrecord.js"
  ],
  "데일리 스크럼 — 목표를 태스크와 연결할 수 있어요.": [
   "web/src/21-v2.js"
@@ -3237,7 +3328,8 @@
   "web/src/34-preset.js",
   "web/src/43-platform.js",
   "web/src/45-easy.js",
-  "web/src/49-import.js"
+  "web/src/49-import.js",
+  "web/src/51-myrecord.js"
  ],
  "마일스톤 · 선택": [
   "web/src/21-v2.js"
@@ -3428,8 +3520,20 @@
  "모두 넘기기": [
   "web/src/31-suggestions.js"
  ],
+ "모든 마일스톤": [
+  "web/src/51-myrecord.js"
+ ],
+ "모든 상태": [
+  "web/src/51-myrecord.js"
+ ],
+ "모든 유형": [
+  "web/src/51-myrecord.js"
+ ],
  "모든 팀원 보기": [
   "web/src/12-scrum.js"
+ ],
+ "모든 파트": [
+  "web/src/51-myrecord.js"
  ],
  "모레": [
   "web/src/45-easy.js"
@@ -3449,7 +3553,8 @@
   "web/src/20-app.js",
   "web/src/30-home.js",
   "web/src/32-admin.js",
-  "web/src/36-goals.js"
+  "web/src/36-goals.js",
+  "web/src/51-myrecord.js"
  ],
  "목표 (한 줄)": [
   "web/src/36-goals.js"
@@ -3645,7 +3750,11 @@
   "web/src/18-project.js"
  ],
  "미리 보기": [
-  "web/src/49-import.js"
+  "web/src/49-import.js",
+  "web/src/51-myrecord.js"
+ ],
+ "미리 보기 닫기": [
+  "web/src/51-myrecord.js"
  ],
  "미리보기": [
   "web/src/17-finance.js",
@@ -3713,7 +3822,8 @@
   "web/src/21-v2.js",
   "web/src/23-ai.js",
   "web/src/31-suggestions.js",
-  "web/src/46-product.js"
+  "web/src/46-product.js",
+  "web/src/51-myrecord.js"
  ],
  "미팅": [
   "web/src/50-launch.js"
@@ -3725,6 +3835,7 @@
   "src/rpc/ai.js",
   "src/rpc/import.js",
   "src/rpc/launch.js",
+  "src/rpc/myrecord.js",
   "src/rpc/present.js",
   "src/rpc/records.js",
   "src/rpc/rewards.js",
@@ -3734,7 +3845,8 @@
   "web/src/21-v2.js",
   "web/src/30-home.js",
   "web/src/32-admin.js",
-  "web/src/49-import.js"
+  "web/src/49-import.js",
+  "web/src/51-myrecord.js"
  ],
  "미해결 이슈 — 담당자와 다음 조치를 적어요.": [
   "web/src/21-v2.js"
@@ -3807,6 +3919,9 @@
  ],
  "받을 알림 · 모든 기기에 적용": [
   "web/src/42-push.js"
+ ],
+ "받음": [
+  "web/src/51-myrecord.js"
  ],
  "발생한 이슈": [
   "web/src/20-app.js"
@@ -3897,7 +4012,8 @@
   "src/rpc/finance.js"
  ],
  "배지": [
-  "web/src/41-incentives.js"
+  "web/src/41-incentives.js",
+  "web/src/51-myrecord.js"
  ],
  "배지 1개": [
   "web/src/41-incentives.js"
@@ -3950,6 +4066,9 @@
  "베타": [
   "web/src/34-preset.js"
  ],
+ "변경": [
+  "web/src/51-myrecord.js"
+ ],
  "변경 사항은 검수 중인 기록에 반영됩니다.": [
   "web/src/17-finance.js"
  ],
@@ -3958,6 +4077,9 @@
  ],
  "변경 이력 ·": [
   "web/src/20-app.js"
+ ],
+ "변경 이력의 다른 팀원 이름{0}": [
+  "web/src/51-myrecord.js"
  ],
  "변경 전": [
   "web/src/12-scrum.js"
@@ -4032,6 +4154,9 @@
  "보낸 기록 {0}건": [
   "web/src/50-launch.js"
  ],
+ "보낸 사람": [
+  "web/src/51-myrecord.js"
+ ],
  "보낸 사람과 관리자만 칭찬 카드를 지울 수 있어요.": [
   "src/rpc/recognition.js"
  ],
@@ -4089,6 +4214,9 @@
   "web/src/32-admin.js",
   "web/src/49-import.js"
  ],
+ "보류 사항": [
+  "web/src/51-myrecord.js"
+ ],
  "보류 중": [
   "web/src/32-admin.js"
  ],
@@ -4103,6 +4231,9 @@
  ],
  "보완 자료 재제출": [
   "web/src/17-finance.js"
+ ],
+ "보이는 기록 모두 선택": [
+  "web/src/51-myrecord.js"
  ],
  "보이는 리스크": [
   "src/rpc/launch.js"
@@ -4216,7 +4347,8 @@
   "web/src/38-recognition.js",
   "web/src/39-rewards.js",
   "web/src/41-incentives.js",
-  "web/src/43-platform.js"
+  "web/src/43-platform.js",
+  "web/src/51-myrecord.js"
  ],
  "불러온 기록을": [
   "web/src/30-home.js"
@@ -4425,7 +4557,8 @@
   "web/src/43-platform.js",
   "web/src/48-opportunity.js",
   "web/src/49-import.js",
-  "web/src/50-launch.js"
+  "web/src/50-launch.js",
+  "web/src/51-myrecord.js"
  ],
  "상태 새로고침": [
   "web/src/44-billing.js"
@@ -4543,7 +4676,8 @@
   "web/src/14-meetings.js",
   "web/src/17-finance.js",
   "web/src/19-workspace-tools.js",
-  "web/src/50-launch.js"
+  "web/src/50-launch.js",
+  "web/src/51-myrecord.js"
  ],
  "선택 승인": [
   "web/src/17-finance.js"
@@ -4557,6 +4691,9 @@
  ],
  "선택 항목 저장": [
   "web/src/23-ai.js"
+ ],
+ "선택 해제": [
+  "web/src/51-myrecord.js"
  ],
  "선택한 {0}명에게 보내기": [
   "web/src/50-launch.js"
@@ -4578,6 +4715,9 @@
  ],
  "선택할 기록이 없어요": [
   "web/src/38-recognition.js"
+ ],
+ "선택함": [
+  "web/src/51-myrecord.js"
  ],
  "설명": [
   "src/importers.js",
@@ -4696,6 +4836,9 @@
  "수정할 태스크를 찾을 수 없어요.": [
   "src/rpc/records.js"
  ],
+ "수정함": [
+  "web/src/51-myrecord.js"
+ ],
  "수치 입력": [
   "web/src/39-rewards.js"
  ],
@@ -4711,6 +4854,9 @@
  ],
  "숨김": [
   "web/src/41-incentives.js"
+ ],
+ "숨김 (\"다른 팀원\"으로 표시)": [
+  "web/src/51-myrecord.js"
  ],
  "스쿼드": [
   "src/importers.js",
@@ -4758,6 +4904,9 @@
  "스타트업": [
   "web/src/34-preset.js",
   "web/src/43-platform.js"
+ ],
+ "스탠드업": [
+  "web/src/51-myrecord.js"
  ],
  "스프린트": [
   "src/importers.js"
@@ -4843,7 +4992,8 @@
  "시작": [
   "src/importers.js",
   "web/src/20-app.js",
-  "web/src/21-v2.js"
+  "web/src/21-v2.js",
+  "web/src/51-myrecord.js"
  ],
  "시작일": [
   "src/importers.js",
@@ -4854,7 +5004,8 @@
   "web/src/17-finance.js",
   "web/src/20-app.js",
   "web/src/39-rewards.js",
-  "web/src/49-import.js"
+  "web/src/49-import.js",
+  "web/src/51-myrecord.js"
  ],
  "시작하기": [
   "web/src/21-v2.js"
@@ -5037,6 +5188,12 @@
  "아직 기록된 릴리스가 없어요.": [
   "web/src/22-releases.js"
  ],
+ "아직 내 기록이 없어요. 태스크를 맡거나 스크럼을 쓰면 여기에 쌓여요.": [
+  "web/src/51-myrecord.js"
+ ],
+ "아직 내보낸 기록이 없어요.": [
+  "web/src/51-myrecord.js"
+ ],
  "아직 동기화하지 않았어요": [
   "web/src/48-opportunity.js"
  ],
@@ -5080,6 +5237,9 @@
   "web/src/01-shared.js",
   "web/src/21-v2.js",
   "web/src/34-preset.js"
+ ],
+ "안건": [
+  "web/src/51-myrecord.js"
  ],
  "안건: {0}": [
   "src/rpc/suggestions.js"
@@ -5227,6 +5387,9 @@
  "업무·스탠드업·주간 현황": [
   "web/src/44-billing.js"
  ],
+ "업무기록": [
+  "web/src/51-myrecord.js"
+ ],
  "업무를 나누는 단위예요. 템플릿을 고른 뒤 자유롭게 고칠 수 있어요.": [
   "web/src/21-v2.js"
  ],
@@ -5288,7 +5451,8 @@
   "web/src/20-app.js"
  ],
  "역할": [
-  "web/src/01-shared.js"
+  "web/src/01-shared.js",
+  "web/src/51-myrecord.js"
  ],
  "역할을 여러 개 지정하려면 쉼표나 줄바꿈으로 구분해 주세요. 이메일은 팀원이 인증한 주소와 일치해야 해요.": [
   "web/src/20-app.js"
@@ -5598,7 +5762,8 @@
   "web/src/20-app.js"
  ],
  "오전": [
-  "web/src/12-scrum.js"
+  "web/src/12-scrum.js",
+  "web/src/51-myrecord.js"
  ],
  "오전 목표 · 오후 결과 공유": [
   "web/src/30-home.js"
@@ -5610,10 +5775,12 @@
   "web/src/12-scrum.js"
  ],
  "오전 스크럼": [
+  "src/rpc/myrecord.js",
   "src/rpc/records.js",
   "web/src/01-shared.js",
   "web/src/11-scrum-model.js",
-  "web/src/20-app.js"
+  "web/src/20-app.js",
+  "web/src/51-myrecord.js"
  ],
  "오전 스크럼 · 개인 업무 공유": [
   "web/src/20-app.js"
@@ -5683,6 +5850,7 @@
   "src/rpc/home.js",
   "src/rpc/import.js",
   "src/rpc/launch.js",
+  "src/rpc/myrecord.js",
   "src/rpc/present.js",
   "src/rpc/records.js",
   "src/rpc/rewards.js",
@@ -5721,7 +5889,8 @@
  ],
  "완료일": [
   "src/importers.js",
-  "src/rpc/records.js"
+  "src/rpc/records.js",
+  "web/src/51-myrecord.js"
  ],
  "외 {0}건": [
   "web/src/32-admin.js",
@@ -5847,7 +6016,8 @@
   "web/src/01-shared.js",
   "web/src/14-meetings.js",
   "web/src/20-app.js",
-  "web/src/49-import.js"
+  "web/src/49-import.js",
+  "web/src/51-myrecord.js"
  ],
  "우선순위 {0}": [
   "web/src/46-product.js"
@@ -5882,7 +6052,8 @@
  "워크스페이스": [
   "public/app/index.html",
   "web/src/30-home.js",
-  "web/src/43-platform.js"
+  "web/src/43-platform.js",
+  "web/src/51-myrecord.js"
  ],
  "워크스페이스 · 프로젝트": [
   "web/src/43-platform.js"
@@ -6178,13 +6349,18 @@
   "web/src/01-shared.js",
   "web/src/21-v2.js",
   "web/src/39-rewards.js",
-  "web/src/50-launch.js"
+  "web/src/50-launch.js",
+  "web/src/51-myrecord.js"
  ],
  "이름 *": [
   "web/src/48-opportunity.js"
  ],
  "이름 또는 활동명": [
   "web/src/20-app.js"
+ ],
+ "이름 표시": [
+  "src/rpc/myrecord.js",
+  "web/src/51-myrecord.js"
  ],
  "이름, 주최, 분야 (예: AI, Web3, Health)": [
   "web/src/48-opportunity.js"
@@ -6354,7 +6530,8 @@
   "web/src/20-app.js"
  ],
  "이슈": [
-  "src/rpc/present.js"
+  "src/rpc/present.js",
+  "web/src/51-myrecord.js"
  ],
  "이슈 {0}": [
   "web/src/39-rewards.js"
@@ -6380,6 +6557,9 @@
  ],
  "이어 쓰기": [
   "web/src/30-home.js"
+ ],
+ "이어 씀": [
+  "web/src/51-myrecord.js"
  ],
  "이어서 고치기": [
   "web/src/39-rewards.js"
@@ -6493,7 +6673,8 @@
   "src/index.js"
  ],
  "일정": [
-  "web/src/17-finance.js"
+  "web/src/17-finance.js",
+  "web/src/51-myrecord.js"
  ],
  "일정 변경 이력 ({0})": [
   "web/src/18-project.js"
@@ -6574,7 +6755,8 @@
  ],
  "작성": [
   "web/src/12-scrum.js",
-  "web/src/20-app.js"
+  "web/src/20-app.js",
+  "web/src/51-myrecord.js"
  ],
  "작성 {0} · 수정 {1} {2}": [
   "web/src/12-scrum.js"
@@ -6591,6 +6773,9 @@
  "작성 중": [
   "web/src/11-scrum-model.js"
  ],
+ "작성·참석한 회의록만": [
+  "web/src/51-myrecord.js"
+ ],
  "작성일": [
   "src/importers.js"
  ],
@@ -6605,6 +6790,9 @@
  ],
  "작성하기": [
   "web/src/12-scrum.js"
+ ],
+ "작성함": [
+  "web/src/51-myrecord.js"
  ],
  "작업": [
   "src/importers.js",
@@ -6633,10 +6821,15 @@
  "재설정 이메일 보내기": [
   "web/src/10-connection.js"
  ],
+ "저녁": [
+  "web/src/51-myrecord.js"
+ ],
  "저녁 스크럼": [
+  "src/rpc/myrecord.js",
   "src/rpc/records.js",
   "web/src/01-shared.js",
-  "web/src/20-app.js"
+  "web/src/20-app.js",
+  "web/src/51-myrecord.js"
  ],
  "저녁 스크럼 · 개인 업무 공유": [
   "web/src/20-app.js"
@@ -6832,6 +7025,9 @@
  "정책": [
   "src/rpc/finance.js"
  ],
+ "정책 저장": [
+  "web/src/51-myrecord.js"
+ ],
  "정체": [
   "src/rpc/ai.js",
   "web/src/32-admin.js"
@@ -6864,6 +7060,9 @@
  ],
  "제목 및 업무 설명 *": [
   "web/src/19-workspace-tools.js"
+ ],
+ "제목 없음": [
+  "web/src/51-myrecord.js"
  ],
  "제목 열이 있는 표면 어떤 것이든 돼요. 열 이름(제목·담당·상태·마감 등)을 알아서 맞추고, 직접 고칠 수 있어요.": [
   "web/src/49-import.js"
@@ -6972,6 +7171,9 @@
  "제품을 찾을 수 없어요.": [
   "src/rpc/product.js"
  ],
+ "조건에 맞는 기록이 없어요.": [
+  "web/src/51-myrecord.js"
+ ],
  "조건에 맞는 작성 기록이 없어요.": [
   "web/src/12-scrum.js"
  ],
@@ -6989,6 +7191,9 @@
  ],
  "조건에 맞는 회의록이 없어요.": [
   "web/src/14-meetings.js"
+ ],
+ "조율": [
+  "web/src/51-myrecord.js"
  ],
  "조정 사유": [
   "src/rpc/rewards.js",
@@ -7070,6 +7275,7 @@
   "web/src/37-investor.js"
  ],
  "주간 요약": [
+  "src/rpc/myrecord.js",
   "src/rpc/records.js",
   "web/src/01-shared.js",
   "web/src/20-app.js",
@@ -7121,6 +7327,7 @@
   "src/rpc/ai.js",
   "src/rpc/import.js",
   "src/rpc/launch.js",
+  "src/rpc/myrecord.js",
   "src/rpc/present.js",
   "src/rpc/records.js",
   "src/rpc/rewards.js",
@@ -7131,7 +7338,8 @@
   "web/src/32-admin.js",
   "web/src/37-investor.js",
   "web/src/46-product.js",
-  "web/src/49-import.js"
+  "web/src/49-import.js",
+  "web/src/51-myrecord.js"
  ],
  "주요 결정 — 확정할 때 근거를 남겨요.": [
   "web/src/21-v2.js"
@@ -7343,6 +7551,9 @@
   "web/src/40-themes.js",
   "web/src/49-import.js"
  ],
+ "지연 사유": [
+  "web/src/51-myrecord.js"
+ ],
  "지연 원인과 다음 조치, 담당 팀원을 정리합니다.": [
   "web/src/20-app.js"
  ],
@@ -7424,6 +7635,7 @@
   "src/rpc/finance.js",
   "src/rpc/goals.js",
   "src/rpc/launch.js",
+  "src/rpc/myrecord.js",
   "src/rpc/opportunity.js",
   "src/rpc/perks.js",
   "src/rpc/present.js",
@@ -7541,7 +7753,8 @@
   "web/src/30-home.js",
   "web/src/32-admin.js",
   "web/src/37-investor.js",
-  "web/src/49-import.js"
+  "web/src/49-import.js",
+  "web/src/51-myrecord.js"
  ],
  "진행 중 태스크": [
   "web/src/20-app.js"
@@ -7594,6 +7807,9 @@
  ],
  "참고 자료 메모": [
   "web/src/14-meetings.js"
+ ],
+ "참석": [
+  "web/src/51-myrecord.js"
  ],
  "참석자 · 선택": [
   "web/src/14-meetings.js"
@@ -7827,6 +8043,9 @@
   "web/src/18-project.js",
   "web/src/50-launch.js"
  ],
+ "최종 책임자": [
+  "web/src/51-myrecord.js"
+ ],
  "최종 책임자(DRI) · 선택": [
   "web/src/20-app.js"
  ],
@@ -7920,7 +8139,8 @@
  "칭찬 카드": [
   "web/src/38-recognition.js",
   "web/src/41-incentives.js",
-  "web/src/42-push.js"
+  "web/src/42-push.js",
+  "web/src/51-myrecord.js"
  ],
  "칭찬 카드 {0}장, 배지 {1}개, 팀 배지 {2}개를 함께 만들었어요.": [
   "web/src/41-incentives.js"
@@ -7990,7 +8210,8 @@
   "web/src/01-shared.js",
   "web/src/13-project-model.js",
   "web/src/20-app.js",
-  "web/src/49-import.js"
+  "web/src/49-import.js",
+  "web/src/51-myrecord.js"
  ],
  "태스크 — 위 빠른 등록에 제목만 적으면 돼요.": [
   "web/src/21-v2.js"
@@ -8012,9 +8233,11 @@
   "web/src/20-app.js"
  ],
  "태스크 기록": [
+  "src/rpc/myrecord.js",
   "src/rpc/records.js",
   "web/src/01-shared.js",
-  "web/src/14-meetings.js"
+  "web/src/14-meetings.js",
+  "web/src/51-myrecord.js"
  ],
  "태스크 만들기": [
   "web/src/14-meetings.js",
@@ -8144,6 +8367,9 @@
  "팀 공용 예산을 표시하려면 지원금 회차 마이그레이션을 먼저 적용해 주세요.": [
   "web/src/17-finance.js"
  ],
+ "팀 공유": [
+  "web/src/51-myrecord.js"
+ ],
  "팀 관리자에게 계정 승인 여부를 확인해 주세요.": [
   "web/src/10-connection.js"
  ],
@@ -8242,6 +8468,9 @@
  ],
  "팀 화면의 색, 모양, 글꼴을 템플릿으로 골라요. 템플릿을 누르면 바로 미리볼 수 있어요.": [
   "web/src/40-themes.js"
+ ],
+ "팀 회의록 전체": [
+  "web/src/51-myrecord.js"
  ],
  "팀·파트 설정": [
   "web/src/20-app.js"
@@ -8370,6 +8599,9 @@
  "팀원을 추가하면 담당 업무를 사람별로 모아 볼 수 있어요.": [
   "web/src/20-app.js"
  ],
+ "팀원이 개인 기록으로 내보낼 수 있는 범위예요. 예산·회계, 투자자, 런치 키트 자료는 언제나 빠져요.": [
+  "web/src/51-myrecord.js"
+ ],
  "팀원이 나 탭에서 자기 화면의 템플릿을 따로 고를 수 있게 하기": [
   "web/src/40-themes.js"
  ],
@@ -8447,7 +8679,8 @@
   "web/src/14-meetings.js",
   "web/src/20-app.js",
   "web/src/34-preset.js",
-  "web/src/49-import.js"
+  "web/src/49-import.js",
+  "web/src/51-myrecord.js"
  ],
  "파트 {0}": [
   "web/src/49-import.js"
@@ -8683,6 +8916,9 @@
  "한 번에 최대 50건을 선택할 수 있어요.": [
   "web/src/17-finance.js"
  ],
+ "한 일": [
+  "web/src/51-myrecord.js"
+ ],
  "한 주 동안 팀원 모두가 체크인을 4번 이상 했어요.": [
   "web/src/38-recognition.js"
  ],
@@ -8727,6 +8963,12 @@
  ],
  "할 일을 입력하고 Enter · 예: @민수 금요일까지 시안 만들기": [
   "web/src/21-v2.js"
+ ],
+ "함께한 사람": [
+  "web/src/51-myrecord.js"
+ ],
+ "함께한 팀원 수": [
+  "web/src/51-myrecord.js"
  ],
  "함수 {0}을(를) 찾을 수 없어요.": [
   "src/api.js"
@@ -8850,6 +9092,9 @@
  "현재 현금과 월 고정비(인건비·임대료 등)를 입력하면 지출 기록과 함께 남은 개월 수를 계산해요.": [
   "web/src/35-runway.js"
  ],
+ "협업": [
+  "web/src/51-myrecord.js"
+ ],
  "협업 · {0}": [
   "web/src/20-app.js"
  ],
@@ -8883,6 +9128,7 @@
  ],
  "협업 확인": [
   "src/rpc/ai.js",
+  "src/rpc/myrecord.js",
   "src/rpc/records.js",
   "src/rpc/suggestions.js",
   "web/src/01-shared.js",
@@ -9137,7 +9383,8 @@
  ],
  "회의 유형": [
   "src/rpc/records.js",
-  "web/src/14-meetings.js"
+  "web/src/14-meetings.js",
+  "web/src/51-myrecord.js"
  ],
  "회의 제목 *": [
   "web/src/14-meetings.js"
@@ -9154,19 +9401,24 @@
   "web/src/31-suggestions.js"
  ],
  "회의록": [
+  "src/rpc/myrecord.js",
   "src/rpc/records.js",
   "src/rpc/suggestions.js",
   "web/src/01-shared.js",
   "web/src/12-scrum.js",
   "web/src/14-meetings.js",
   "web/src/20-app.js",
-  "web/src/30-home.js"
+  "web/src/30-home.js",
+  "web/src/51-myrecord.js"
  ],
  "회의록 — 후속 업무는 기존 태스크에 연결하거나 새로 만들어요.": [
   "web/src/21-v2.js"
  ],
  "회의록 · 문서 (.md)": [
   "web/src/49-import.js"
+ ],
+ "회의록 범위": [
+  "src/rpc/myrecord.js"
  ],
  "회의록 보관": [
   "web/src/14-meetings.js"
@@ -9188,6 +9440,9 @@
  ],
  "회의록·스크럼·태스크 기록": [
   "web/src/20-app.js"
+ ],
+ "회의록{0}": [
+  "web/src/51-myrecord.js"
  ],
  "회의록에 실제로 적힌 실행 항목만 태스크로 만드세요. 추측하거나 지어내지 마세요.": [
   "src/rpc/suggestions.js"
@@ -9238,6 +9493,9 @@
  ],
  "후속 업무": [
   "web/src/14-meetings.js"
+ ],
+ "후속 조치": [
+  "web/src/51-myrecord.js"
  ],
  "후속 조치: {0}": [
   "src/rpc/suggestions.js"

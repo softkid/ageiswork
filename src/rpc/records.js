@@ -138,7 +138,9 @@ export function cleanRecord(ctx, input, prior, refs) {
     // Squad goal (PRD-v3 F8). A link to a goal archived later is kept as it was.
     goalId: isTask && input.goalId && (look.goals.has(input.goalId) || input.goalId === prior?.goalId) ? input.goalId : '',
     // DRI (최종 책임자) for tasks and decisions; empty = the assignee.
-    dri: DRI_KINDS.includes(kind) && input.dri && look.people.has(input.dri) ? input.dri : ''
+    dri: DRI_KINDS.includes(kind) && input.dri && look.people.has(input.dri) ? input.dri : '',
+    // v5 F3: left out of every member's My record export (the full backup still has it).
+    keepPrivate: input.keepPrivate === true || input.keepPrivate === 'on'
   };
   if (body.start && body.due && body.due < body.start) fail('목표 완료일은 시작일 이후여야 해요.', '22023');
   for (const key of SCRUM_FIELDS[kind] || []) body[key] = text(input[key], 2000);

@@ -32,6 +32,7 @@ var screens = [
   ["sources", "회의록", "기록"],
   ["daily", "데일리 스크럼"],
   ["archive", "보관함"],
+  ["myrecord", "내 기록"],
   ["finance", "예산\xB7회계 관리", "관리"],
   ["settings", "팀\xB7파트 설정"],
   ["import", "가져오기"],
@@ -182,10 +183,10 @@ function updateMenu() {
   updateToday();
   const financeScreen = state.screen === "finance";
   const personal = memberScreenIds.includes(state.screen);
-  $("new").hidden = financeScreen || personal || ["daily", "news", "pulse", "approvals", "goals", "investor", "kudos", "rewards", "design", "perks", "billing", "product", "present", "opportunities", "import", "launch"].includes(state.screen) || currentWorkspaceInfo()?.access === "read_only";
+  $("new").hidden = financeScreen || personal || ["daily", "news", "pulse", "approvals", "goals", "investor", "kudos", "rewards", "design", "perks", "billing", "product", "present", "opportunities", "import", "launch", "myrecord"].includes(state.screen) || currentWorkspaceInfo()?.access === "read_only";
   $("financeAction").hidden = !financeScreen || !finance.ready() || state.loading;
   $("financeAction").innerHTML = $("financeAction").hidden ? "" : finance.toolbar();
-  $("weekPicker").hidden = financeScreen || personal || ["pulse", "approvals", "goals", "investor", "kudos", "rewards", "design", "perks", "billing", "product", "present", "opportunities", "import", "launch"].includes(state.screen);
+  $("weekPicker").hidden = financeScreen || personal || ["pulse", "approvals", "goals", "investor", "kudos", "rewards", "design", "perks", "billing", "product", "present", "opportunities", "import", "launch", "myrecord"].includes(state.screen);
   document.querySelector('[data-roadmap="open"]').hidden = member;
   $("new").disabled = !state.data || state.loading;
   $("new").textContent = ["summary", "mine"].includes(state.screen) ? "\uFF0B 태스크 추가" : state.screen === "sources" ? "\uFF0B 회의록 추가" : "\uFF0B 기록 추가";
@@ -556,6 +557,7 @@ function render() {
     opportunities: opportunitiesView,
     import: importView,
     launch: launchView,
+    myrecord: myRecordView,
     parts: () => boards(current, true),
     people: () => boards(current, false),
     compare: () => compare(current, old),
@@ -660,6 +662,7 @@ function edit(item = {}, mode = "new", origin) {
       ${field("근거 메모", input("evidence", x2.evidence, 'maxlength="500"'), true)}
       ${evidenceChips()}
       ${field("관련 자료 링크", input("link", x2.link, 'type="url" maxlength="1000" placeholder="https://"'), true)}
+      <label class="inline-check wide">${check("keepPrivate", x2.keepPrivate)} 개인 기록 내보내기에서 제외 (팀 안에서만 보관)</label>
     </div></details>` + (canArchive ? '<div class="wide">' + button("보관함으로 이동", 'id="archiveRecord"') + "</div>" : ""),
     async (values) => {
       values.week = values.week ? monday(values.week) : null;
@@ -832,6 +835,7 @@ function loadCurrentExtras() {
   if (state.screen === "opportunities") loadOpportunities(true);
   if (state.screen === "import" && isManager()) loadImports(true);
   if (state.screen === "launch" && isManager()) loadLaunch(true);
+  if (state.screen === "myrecord") { loadMyRecord(true); if (isManager()) mrLog = null; }
   if (usesScrum() && !state.scrumData && !state.scrumError) refresh();
   // Back on a member tab with full data: reload through gs_home (suggestions, fresh counts).
   if (homeScreen() && !state.data.partial && !state.loading) refresh();

@@ -20,6 +20,7 @@ import * as present from './rpc/present.js';
 import * as opportunity from './rpc/opportunity.js';
 import * as importer from './rpc/import.js';
 import * as launch from './rpc/launch.js';
+import * as myrecord from './rpc/myrecord.js';
 
 export const RPC = {
   gs_snapshot: workspace.gs_snapshot,
@@ -30,6 +31,7 @@ export const RPC = {
   gs_opportunity: opportunity.gs_opportunity,
   gs_import: importer.gs_import,
   gs_launch: launch.gs_launch,
+  gs_my_record: myrecord.gs_my_record,
   gs_share_links: share.gs_share_links,
   gs_recognition: recognition.gs_recognition,
   gs_rewards: rewards.gs_rewards,

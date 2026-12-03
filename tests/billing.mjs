@@ -184,6 +184,10 @@ try {
   assert.ok((await rpc(pm, 'gs_snapshot', { week_start: week })).items.some((i) => i.title === 'before'));
   assert.ok((await rpc(pm, 'gs_export')).records.length >= 1);
   await rpc(pm, 'gs_recognition', { input: { action: 'board' } });
+  // v5 F1: members keep reading and exporting their own record; policy changes are writes.
+  assert.ok((await rpc(pm, 'gs_my_record', { input: { action: 'list' } })).items.some((i) => i.title === 'before'));
+  await rpc(pm, 'gs_my_record', { input: { action: 'log', count: 1, formats: ['md'] } });
+  await rejects(rpc(pm, 'gs_my_record', { input: { action: 'policy', meetings: 'all', names: 'show' } }), 'PT402');
   await rejects(rpc(pm, 'gs_save_record', { input: task('after') }), 'PT402');
   await rejects(rpc(pm, 'gs_recognition', { input: { action: 'kudos', to: snap.viewer.id, sticker: 'thanks', message: 'x' } }), 'PT402');
   const up = await pm.sb.storage.from('gs-finance-receipts').upload(`x/${crypto.randomUUID()}.png`, new Blob([new Uint8Array([1])]), { contentType: 'image/png' });
@@ -191,7 +195,7 @@ try {
   // Billing still works so the owner can subscribe.
   assert.equal((await rpc(pm, 'gs_platform', { action: 'billing', id: late.id })).access, 'read_only');
   await rpc(pm, 'gs_platform', { action: 'checkout', id: late.id, plan: 'team', interval: 'year' });
-  step('trial over: read-only (reads, export, board ok; writes and uploads PT402), checkout still possible');
+  step('trial over: read-only (reads, export, my record, board ok; writes and uploads PT402), checkout still possible');
 
   // 9. Subscribing again restores writing; admin console shows plan, MRR, trial extension
   await hook({ type: 'subscription.created', data: subscription(late.id, { id: 'sub_late_' + tag, product_id: 'prod_team_y', seats: 1 }) });

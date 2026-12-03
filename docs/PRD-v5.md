@@ -1,6 +1,6 @@
 # Sysnal Pulse v5 — own your work: personal archive, proof of work, project end
 
-Status: **proposal** (nothing built yet). Input: a reference workspace's "personal archive"
+Status: **V5-F1 and V5-F3 shipped in v3.17.0**; F2, F4, F5 proposed. Input: a reference workspace's "personal archive"
 announcement (personal record archive, filtered selection, PDF / Markdown / HTML / CSV export with
 record IDs, usage rhythm, archive mode after the project). This document keeps what fits Pulse, turns
 it into a global product feature, and drops what does not.
@@ -58,8 +58,9 @@ Screen **My record** (`/app/#myrecord`, every member; under Me).
   - **CSV**: UTF-8 with BOM, one row per record (`id, type, title, status, part, milestone, due,
     done_at, evidence, link, url, hash`).
 - **Language**: export labels follow the app language (EN / KO); content stays as written.
-- RPC `gs_my_record` (`list` with filters, `export` → server builds Markdown / CSV / HTML so the
-  hash and verification data are consistent; PDF = browser print of the HTML).
+- RPC `gs_my_record` (`list` returns all of the member's items, filtered in the browser; `log` records
+  each export; `policy` / `exports` for managers). v3.17.0 builds Markdown / HTML / CSV in the browser;
+  PDF = browser print. V5-F2 moves hashing to the server so verification data stay consistent.
 
 ## V5-F2 — Verifiable export (proof of work)
 

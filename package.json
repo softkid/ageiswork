@@ -1,6 +1,6 @@
 {
   "name": "ageiswork",
-  "version": "3.16.0",
+  "version": "3.17.0",
   "description": "Gentle Six 협업 워크스페이스 — Cloudflare Workers + D1 + R2",
   "scripts": {
     "dev": "wrangler dev",
@@ -17,7 +17,8 @@
     "build": "node scripts/build-web.mjs",
     "check:build": "node scripts/build-web.mjs --check",
     "i18n": "node scripts/i18n-extract.mjs && node scripts/i18n-build.mjs",
-    "check:i18n": "node scripts/i18n-extract.mjs --check"
+    "check:i18n": "node scripts/i18n-extract.mjs --check",
+    "test:myrecord": "node tests/myrecord.mjs"
   },
   "license": "UNLICENSED",
   "devDependencies": {

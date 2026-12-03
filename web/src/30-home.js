@@ -12,6 +12,7 @@ var memberTabs = [
 var memberScreenIds = memberTabs.map(([id]) => id);
 // Read-only-ish team screens members can still open from 나 (and from the desktop rail).
 var teamScreens = [
+  ["myrecord", "내 기록"],
   ["summary", "주간 현황"],
   ["parts", "파트별 보드"],
   ["people", "팀원별 업무"],
