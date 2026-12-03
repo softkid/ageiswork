@@ -83,7 +83,15 @@ function workRow(item, { quick = true, swipe = false } = {}) {
     swipeable = swipe && !["완료", "취소"].includes(item.status);
   }
   if (editable) actions.push(button("수정", `data-edit="${esc(item.id)}" aria-label="${esc(item.title)} 수정"`, "small ghost", "edit"));
-  return `<li class="work-row${swipeable ? " swipe" : ""}">${badge(item.status, badgeStyles[item.status])}<div class="work-main"><button type="button" class="work-title" data-view-source="${esc(item.id)}">${esc(item.title)}</button><span class="meta">${esc(meta.join(" · "))}</span></div>${due}<div class="work-actions">${actions.join("")}</div></li>`;
+  return `<li class="work-row${swipeable ? " swipe" : ""}">${statusMark(item, editable)}<div class="work-main"><button type="button" class="work-title" data-view-source="${esc(item.id)}">${esc(item.title)}</button><span class="meta">${esc(meta.join(" · "))}</span></div>${due}<div class="work-actions">${actions.join("")}</div></li>`;
+}
+// V6: a task's status is a ring (empty → half → full); clicking an open ring marks it done.
+var ringTones = { "완료": "good", "진행 중": "active", "지연": "late", "보류": "wait", "취소": "cancel", "미확정": "draft", "확정": "" };
+function statusMark(item, editable = canEdit(item)) {
+  if (item.kind !== task) return badge(item.status, badgeStyles[item.status]);
+  const tone = ringTones[item.status] ?? "";
+  if (editable && !["완료", "취소"].includes(item.status)) return `<button type="button" class="ring s-${tone}" data-quick-status="${esc(item.id)}" data-to="완료" title="${esc(item.status)} · 누르면 완료" aria-label="${esc(item.title)} 완료로 변경"></button>`;
+  return `<span class="ring s-${tone}" role="img" title="${esc(item.status)}" aria-label="${esc(item.status)}"></span>`;
 }
 var workList = (items, message = "등록된 업무가 없어요.", opts) => items.length ? `<ul class="work-list">${items.map((item) => workRow(item, opts)).join("")}</ul>` : empty(message);
 var kanbanColumns = ["미확정", "확정", "진행 중", "지연", "보류", "완료"];

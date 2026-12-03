@@ -68,7 +68,7 @@ var icon = (name) => `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor"
 var screenKinds = { summary: "주간 요약", issues: "미해결 이슈", collab: "협업 확인", priorities: priorityKind, sources: "회의록" };
 var state = {
   week: monday(today()),
-  screen: "pulse",
+  screen: "home",
   data: null,
   project: null,
   projectError: "",
@@ -164,17 +164,15 @@ function updateToday() {
 }
 function updateMenu() {
   applyTheme();
-  const member = shellMode() === "member";
-  $("nav").innerHTML = (member ? memberNav() : screens.filter(([id]) => (id !== "investor" || hasModule("investor")) && screenOn(id))).map(([id, title, group]) => {
-    const heading = group ? `<div class="nav-title" aria-label="${group}">${navGroups[group] || group}</div>` : "";
-    return heading + `<a class="nav-link" data-go="${id}" href="#${id}" ${state.screen === id ? 'aria-current="page"' : ""}>
-      <span class="nav-icon" aria-hidden="true">${icon(id)}</span>${title}${id === "approvals" && state.data?.viewer && approvalsCount() ? `<b class="nav-badge" aria-label="대기 ${approvalsCount()}건">${approvalsCount()}</b>` : ""}</a>`;
-  }).join("") + shellSwitch();
-  renderTabbar(member);
+  renderNav();
+  renderTabbar();
   renderPlanBar();
-  $("workspace").classList.toggle("member-shell", member);
+  $("workspace").classList.add("member-shell");
   $("workspace").classList.toggle("offline-mode", Boolean(state.offline));
-  $("crumb").textContent = screenTitle(state.screen);
+  const place = spaceOf(state.screen);
+  $("crumbSpace").textContent = place.title;
+  $("crumbSpace").hidden = place.screens.length < 2 || place.id === "today";
+  $("crumb").textContent = place.id === "today" ? place.title : screenTitle(state.screen);
   if ($("week").value !== state.week) $("week").value = state.week;
   const end = shift(state.week, 6);
   const offset = state.week.slice(0, 4) === end.slice(0, 4) ? 5 : 0;
@@ -187,7 +185,7 @@ function updateMenu() {
   $("financeAction").hidden = !financeScreen || !finance.ready() || state.loading;
   $("financeAction").innerHTML = $("financeAction").hidden ? "" : finance.toolbar();
   $("weekPicker").hidden = financeScreen || personal || ["pulse", "approvals", "goals", "investor", "kudos", "rewards", "design", "perks", "billing", "product", "present", "opportunities", "import", "launch", "myrecord"].includes(state.screen);
-  document.querySelector('[data-roadmap="open"]').hidden = member;
+  document.querySelector('[data-roadmap="open"]').hidden = true;
   $("new").disabled = !state.data || state.loading;
   $("new").textContent = ["summary", "mine"].includes(state.screen) ? "\uFF0B 태스크 추가" : state.screen === "sources" ? "\uFF0B 회의록 추가" : "\uFF0B 기록 추가";
 }
@@ -569,8 +567,9 @@ function render() {
   };
   $("viewer").textContent = state.data.viewer.name + " \xB7 " + roleLabel(state.data.viewer);
   const scroll = window.scrollY;
-  $("view").innerHTML = !screenOn(state.screen) ? state.screen === "billing" ? panel("요금제·결제", empty("워크스페이스 소유자만 요금제를 바꿀 수 있어요.")) : planLockedView(state.screen)
-    : views[state.screen]?.() ?? kindsView(current, state.screen);
+  if (!screenAllowed(state.screen) && screenOn(state.screen) && state.screen !== "billing") state.screen = "home";
+  $("view").innerHTML = spaceTabs() + (!screenOn(state.screen) ? state.screen === "billing" ? panel("요금제·결제", empty("워크스페이스 소유자만 요금제를 바꿀 수 있어요.")) : planLockedView(state.screen)
+    : views[state.screen]?.() ?? kindsView(current, state.screen));
   if (state.screen === "daily") window.scrollTo(0, scroll);
   state.renderedDate = today();
   state.needsRender = false;
@@ -807,8 +806,7 @@ async function exportBackup() {
 }
 function readHash() {
   const id = location.hash.slice(1);
-  if (id === "mine") return "home";
-  if (screens.some(([screen]) => screen === id) || memberScreenIds.includes(id)) return id;
+  if (screens.some(([screen]) => screen === id) || memberScreenIds.includes(id) || ["mine", "me"].includes(id)) return id;
   return "home";
 }
 function go(screen, filters = {}) {

@@ -4,12 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#FFFFFF">
+  <meta name="theme-color" content="#F7F7F5">
   <meta name="description" content="Sysnal Pulse — weekly operations, team tasks, meetings and rewards in one workspace.">
   <title>Sysnal Pulse</title>
   <script src="/theme-boot.js"></script>
   <link href="/style.css" rel="stylesheet">
   <link href="/loader.css" rel="stylesheet">
+  <link href="/v4.css" rel="stylesheet">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="/icons/icon-192.png">
@@ -25,17 +26,22 @@
   <section id="platformView" class="platform-view" hidden></section>
   <div class="layout" id="workspace" hidden>
     <aside class="rail" aria-label="사이트 메뉴">
-      <a class="brand" href="#mine" aria-label="내 업무로 이동">
-        <span class="emblem" id="brandMark" aria-hidden="true">W</span>
+      <a class="brand" href="#home" data-go="home" aria-label="오늘로 이동">
+        <span class="emblem" id="brandMark" aria-hidden="true" data-raw>W</span>
         <span><strong id="projectTitle">워크스페이스</strong><small id="projectBrand"></small></span>
       </a>
       <div id="workspaceSwitch" class="ws-switch" hidden></div>
-      <nav id="nav"></nav>
-      <div class="privacy"><span></span> 비공개 워크스페이스 <a id="appVersion" class="app-version" href="#news" data-go="news" title="업데이트 소식"></a></div><div id="viewer" class="viewer"></div><button id="signOut" class="small ghost" type="button">로그아웃</button>
+      <nav id="nav" aria-label="메뉴"></nav>
+      <div class="rail-foot">
+        <nav id="navBottom" aria-label="설정"></nav>
+        <a class="viewer-link" href="#me" data-go="me"><span id="viewer" class="viewer"></span></a>
+        <div class="privacy"><span></span> 비공개 워크스페이스 <a id="appVersion" class="app-version" href="#news" data-go="news" title="업데이트 소식"></a></div>
+        <button id="signOut" class="small ghost" type="button">로그아웃</button>
+      </div>
     </aside>
     <main id="main">
       <header class="top">
-        <div class="crumb">프로젝트 운영 <span aria-hidden="true">/</span> <strong id="crumb">주간 현황</strong></div>
+        <div class="crumb"><span id="crumbSpace"></span><strong id="crumb">오늘</strong></div>
         <div class="actions">
           <div class="header-dates">
             <div class="weekpicker" id="weekPicker" role="group" aria-labelledby="weekLabel">
@@ -71,6 +77,10 @@
     </main>
     <nav id="tabbar" class="tabbar" aria-label="하단 메뉴" hidden></nav>
   </div>
+  <dialog id="palette" class="palette" aria-label="검색 · 이동">
+    <input id="paletteInput" type="search" role="combobox" aria-expanded="true" aria-controls="paletteList" autocomplete="off" placeholder="화면, 기록, 할 일을 찾거나 실행해요">
+    <ul id="paletteList" role="listbox"></ul>
+  </dialog>
   <dialog id="roadmap" aria-labelledby="roadmapTitle">
     <header class="dialog-heading">
       <div><span class="section-code">PROJECT &amp; MILESTONES</span><h2 id="roadmapTitle">프로젝트 로드맵</h2></div>

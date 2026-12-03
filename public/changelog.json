@@ -2,12 +2,12 @@
  "roadmap": {
   "building": [
    {
-    "title": "새 디자인 · 한 문장 기록",
-    "when": "V4.0",
-    "desc": "메뉴를 오늘·받은함·작업·기록으로 줄이고, 말하듯 한 문장 적으면 AI가 업무·체크인·근거로 나눠 기록해요.",
+    "title": "작업 화면 통합 · 오른쪽 패널",
+    "when": "V4.1",
+    "desc": "내 작업·팀 현황·이슈·협업을 한 작업 화면의 보기로 합치고, 목록과 보드를 오가며, 업무를 누르면 오른쪽 패널에서 한 줄로 업데이트해요.",
     "en": {
-     "title": "New design · one-sentence records",
-     "desc": "A simpler app with four places — Today, Inbox, Work, Records — and one box: write a sentence and AI files it as tasks, check-ins and evidence."
+     "title": "One Work view · side panel",
+     "desc": "My work, team status, issues and collaboration become views of one Work screen with list and board layouts. Click a task to update it in one line from a side panel."
     }
    }
   ],
@@ -50,6 +50,15 @@
    }
   ],
   "done": [
+   {
+    "title": "새 디자인 · 한 문장 기록",
+    "when": "V4.0",
+    "desc": "메뉴를 오늘·받은함·작업·기록으로 줄이고, 말하듯 한 문장 적으면 AI가 업무·체크인·근거로 나눠 기록해요.",
+    "en": {
+     "title": "New design · one-sentence records",
+     "desc": "A simpler app with four places — Today, Inbox, Work, Records — and one box: write a sentence and AI files it as tasks, check-ins and evidence."
+    }
+   },
    {
     "title": "프로젝트 끝내기 · 보관 모드",
     "when": "V3.20",
@@ -323,6 +332,26 @@
   ]
  },
  "releases": [
+  {
+   "version": "4.0.0",
+   "date": "2026-12-04",
+   "title": "새 디자인 · 한 문장으로 기록",
+   "notes": [
+    "화면을 처음부터 다시 만들었어요. 밝은 화면과 어두운 화면 중 고르거나 기기 설정을 따를 수 있고, 강조 색도 여섯 가지 중에서 골라요. 설정 › 화면에서 바꿔요.",
+    "메뉴를 오늘·받은함·작업·기록·목표·출시·팀으로 줄였어요. ⌘K(Windows는 Ctrl+K)로 화면과 기록을 바로 찾아 이동해요.",
+    "오늘 화면에 입력창 하나만 두었어요. \"결제 오류 고쳤고 PR 214 머지했어\"처럼 말하듯 적으면 AI가 업무 완료·새 할 일·근거·체크인으로 나눠 보여 주고, 고른 것만 한 번에 저장해요. AI를 쓰지 않는 팀은 규칙으로 정리해요.",
+    "업무 앞 동그라미를 누르면 바로 완료돼요. 관리자는 오늘 화면에서 열린 업무·마감 지남·멈춤·확정 대기를 숫자로 봐요."
+   ],
+   "en": {
+    "title": "New design · log work in one sentence",
+    "notes": [
+     "The app is redesigned from scratch. Choose light, dark or match your device, plus one of six accent colors, in Settings › Appearance.",
+     "The menu is down to Today, Inbox, Work, Records, Goals & launch and Team. Press ⌘K (Ctrl+K on Windows) to jump to any screen or record.",
+     "Today has a single box. Write it the way you'd say it — \"fixed the payment bug and merged PR 214\" — and AI shows the completed tasks, new tasks, evidence and check-in it found. Save the ones you keep in one go. Teams without AI get the same flow sorted by rules.",
+     "Click the circle in front of a task to complete it. Managers see open, overdue, stalled and awaiting-confirmation counts on Today."
+    ]
+   }
+  },
   {
    "version": "3.21.0",
    "date": "2026-12-04",

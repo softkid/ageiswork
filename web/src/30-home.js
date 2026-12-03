@@ -37,34 +37,12 @@ Object.assign(iconPaths, {
   opportunities: "M10 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16Z M2 10h16 M10 2c2.5 2.5 2.5 13.5 0 16 M10 2c-2.5 2.5-2.5 13.5 0 16"
 });
 
-// "member" | "admin". Members are always "member"; managers default to the admin console.
-function shellMode() {
-  if (!state.data?.viewer || !isManager()) return "member";
-  return getPref("shell", "admin") === "member" ? "member" : "admin";
-}
-function setShell(mode) {
-  setPref("shell", mode);
-  go(mode === "member" ? "home" : "pulse");
-  flash(mode === "member" ? "내 업무 모드로 바꿨어요." : "관리자 모드로 바꿨어요.");
-}
-// Part leads also get 승인함 (PRD-v3 F4/F5).
-var teamScreenList = () => [...isLead() ? [["approvals", "승인함"], ...goalsOn() ? [["goals", "목표"]] : []] : [], ...teamScreens.filter(([id]) => screenOn(id)), ...ownsBilling() ? [["billing", "요금제·결제"]] : []];
-var memberNav = () => [...memberTabs.map(([id, title]) => [id, title]), ...teamScreenList().map(([id, title], i2) => [id, title, i2 === 0 ? "TEAM" : void 0])];
-var screenTitle = (id) => (memberTabs.find(([key]) => key === id) || screens.find(([key]) => key === id) || teamScreens.find(([key]) => key === id) || [id, "워크스페이스"])[1];
-function shellSwitch() {
-  if (!state.data?.viewer || !isManager()) return "";
-  const member = shellMode() === "member";
-  return `<button type="button" class="small shell-switch" data-shell="${member ? "admin" : "member"}">${member ? "관리자 모드로" : "내 업무 모드로"}</button>`;
-}
-function renderTabbar(member) {
-  const bar = $("tabbar");
-  const show = member && Boolean(state.data?.settings?.setup_done);
-  bar.hidden = !show;
-  if (!show) return;
-  const unread = inboxItems().filter((item) => item.at > getPref("inboxSeen", "")).length;
-  bar.innerHTML = memberTabs.map(([id, title]) => `<a href="#${id}" data-go="${id}" class="tab" ${state.screen === id ? 'aria-current="page"' : ""}>
-    <span aria-hidden="true">${icon(id)}</span><span>${esc(title)}</span>${id === "inbox" && unread ? `<b class="tab-badge" aria-label="새 알림 ${unread}건">${unread > 9 ? "9+" : unread}</b>` : ""}</a>`).join("");
-}
+// V6: one shell for everyone (docs/PRD-v6.md). The old admin console / member mode switch is gone;
+// shellMode() stays for code that still asks.
+var shellMode = () => "member";
+var shellSwitch = () => "";
+// Part leads also get 승인 (PRD-v3 F5); kept for the 나 screen's list of team screens.
+var teamScreenList = () => spaces.filter((s) => !s.bottom && s.id !== "today" && s.id !== "inbox").flatMap((s) => spaceScreens(s)).filter((id) => id !== "mine").map((id) => [id, screenTitle(id)]);
 
 // ── gs_home ──
 // The member tabs load from one RPC with only my work; any other screen needs the full snapshots.
@@ -131,7 +109,7 @@ function offlineBanner() {
 // Read-only guard for changes while offline (buttons are also hidden by .offline-mode).
 document.addEventListener("click", (event) => {
   if (!state.offline) return;
-  const control = event.target.closest("[data-quick-status],[data-edit],[data-carry],[data-add],[data-scrum-today],[data-from-advice],[data-sugg],[data-sugg-unmute]");
+  const control = event.target.closest("[data-quick-status],[data-edit],[data-carry],[data-add],[data-scrum-today],[data-from-advice],[data-sugg],[data-sugg-unmute],[data-capture]");
   if (!control) return;
   event.preventDefault();
   event.stopImmediatePropagation();
@@ -185,43 +163,7 @@ function homeAdvice(open, overdue, stalled, checkins) {
   return { text: `오늘 할 일 ${open.length}건이에요. 마감이 가까운 것부터 처리해 볼까요?`, action: "" };
 }
 
-// ── 홈 ──
-function homeView() {
-  const now = today();
-  const open = myOpenTasks();
-  const daysLeft = (item) => deadline(item.due, now, item.status).days;
-  const overdue = open.filter((item) => daysLeft(item) !== null && daysLeft(item) < 0);
-  const stalled = open.filter((item) => stalledDays(item) > 0).sort((a, b) => stalledDays(b) - stalledDays(a));
-  // 지금 할 일: overdue → due soon → blocked/stalled → this week → rest; max 5 (+ more).
-  const score = (item) => {
-    const days = daysLeft(item);
-    if (days !== null && days < 0) return 0;
-    if (days !== null && days <= 3) return 1;
-    if (["지연", "보류"].includes(item.status) || stalledDays(item)) return 2;
-    if (item.week === monday(now)) return 3;
-    return 4;
-  };
-  const todo = [...open].sort((a, b) => score(a) - score(b) || sorters.due(a, b));
-  const requests = requestsForMe();
-  const checkins = checkinState();
-  const advice = homeAdvice(open, overdue, stalled, checkins);
-  const expanded = state.filters.more === "todo";
-  const section = (title, body, extra = "") => `<section class="home-card"><header><h2>${esc(title)}</h2>${extra}</header>${body}</section>`;
-  const count = (n, label, tone) => `<span class="pulse-chip ${tone}"><b>${n}</b> ${label}</span>`;
-  const blocked = open.filter((item) => ["지연", "보류"].includes(item.status) || stalledDays(item)).length;
-  const summaryLine = `<div class="home-pulse">${count(todo.length, "할 일", "active")}${count(blocked, "막힘", blocked ? "late" : "")}${count(requests.length, "요청", requests.length ? "wait" : "")}</div>`;
-  const todoList = todo.length ? workList(expanded ? todo : todo.slice(0, 5), "", { swipe: true }) + (todo.length > 5 ? button(expanded ? "접기" : `${todo.length - 5}건 더 보기`, `data-home-more="${expanded ? "" : "todo"}"`, "small ghost home-more") : "") : `<p class="empty">맡은 업무가 없어요. 아래 빠른 등록으로 시작해 보세요.</p>`;
-  const checkinBody = checkins ? `<ul class="checkin-list">${checkins.map((slot) => `<li><div><strong>${slot.label}</strong><span class="meta">${esc(slot.hint)}${slot.window ? " · " + slot.window : ""}</span></div>${slot.row?.status === "submitted" ? badge("작성 완료", "good") : button(slot.row ? "이어 쓰기" : "쓰기", 'data-go="daily" data-scrum-today="1"', "small")}</li>`).join("")}</ul>` : state.scrumError ? empty(state.scrumError) : '<p class="meta">체크인 정보를 불러오는 중이에요.</p>';
-  return offlineBanner() + `<section class="home-hero"><p class="kicker">${esc(dateLabel(now))} · ${esc(state.data.viewer.name)}</p><h1>오늘의 업무</h1>${summaryLine}
-    <div class="advice" role="note"><span class="advice-mark" aria-hidden="true">✦</span><p>${esc(advice.text)}</p>${advice.action}</div></section>
-    ${badgeCelebration()}
-    ${section("지금 할 일", todoList, `<span class="meta">${todo.length}건<span class="swipe-help"> · 밀어서 → 시작·완료, ← 보류</span></span>`)}
-    ${requests.length ? section("나에게 온 요청", workList(requests.slice(0, 5), "", { quick: false }), `<span class="meta">${requests.length}건</span>`) : ""}
-    ${suggestionSection()}
-    ${reflectHomeCard()}
-    ${section("오늘의 체크인", checkinBody)}
-    ${section("빠른 등록", quickAddForm())}`;
-}
+// ── 홈 ── (V6 오늘: web/src/52-today.js)
 
 // ── 등록 ──
 function addView() {
@@ -272,7 +214,7 @@ function inboxView() {
   const items = inboxItems();
   const lastSeen = getPref("inboxSeen", "");
   if (items[0]) setPref("inboxSeen", items[0].at);
-  queueMicrotask(() => renderTabbar(shellMode() === "member"));
+  queueMicrotask(() => { renderTabbar(); renderNav(); });
   const row = (entry) => `<li class="inbox-row ${entry.at > lastSeen ? "unread" : ""}"><div class="inbox-meta"><span>${esc(entry.why)}</span><time datetime="${esc(entry.at)}" title="${esc(timeOf(entry.at))}">${esc(relativeTime(entry.at))}</time></div><ul class="work-list">${workRow(entry.item)}</ul></li>`;
   return offlineBanner() + `<section class="home-hero"><h1>알림</h1><p class="meta">최근 2주 동안 내 업무에 생긴 변화와 나에게 온 요청이에요.</p></section>` + (items.length ? `<ul class="inbox-list">${items.map(row).join("")}</ul>` : panel("새 알림이 없어요", empty("누군가 나에게 업무를 배정하거나 확인을 요청하면 여기에 모여요.")));
 }

@@ -22,6 +22,7 @@ import * as importer from './rpc/import.js';
 import * as launch from './rpc/launch.js';
 import * as myrecord from './rpc/myrecord.js';
 import * as reflection from './rpc/reflection.js';
+import * as capture from './rpc/capture.js';
 
 export const RPC = {
   gs_snapshot: workspace.gs_snapshot,
@@ -34,6 +35,7 @@ export const RPC = {
   gs_launch: launch.gs_launch,
   gs_my_record: myrecord.gs_my_record,
   gs_reflection: reflection.gs_reflection,
+  gs_capture: capture.gs_capture,
   gs_share_links: share.gs_share_links,
   gs_recognition: recognition.gs_recognition,
   gs_rewards: rewards.gs_rewards,

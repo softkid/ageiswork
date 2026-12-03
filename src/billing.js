@@ -83,7 +83,7 @@ export function entitlement(row, now = Date.now()) {
 function featureOf(kind, name, args = {}) {
   if (kind === 'storage') return 'finance';
   if (name === 'gs_product') return (args?.input?.action ?? args?.action) === 'feedback' ? 'ai' : null;
-  if (name === 'gs_presentation' || name === 'gs_opportunity' || name === 'gs_import' || name === 'gs_launch' || name === 'gs_reflection') return args?.input?.ai ? 'ai' : null;
+  if (name === 'gs_presentation' || name === 'gs_opportunity' || name === 'gs_import' || name === 'gs_launch' || name === 'gs_reflection' || name === 'gs_capture') return args?.input?.ai ? 'ai' : null;
   if (name.startsWith('gs_finance_')) return 'finance';
   return { gs_share_links: 'investor', gs_ai_assist: 'ai', gs_rewards: 'rewards', gs_perks: 'perks' }[name] || null;
 }
@@ -99,6 +99,8 @@ function isRead(kind, name, args, method) {
     const a = args?.input?.action;
     return ['list', 'log', 'links', undefined].includes(a) || (a === 'seal' && !args?.input?.link);
   }
+  // Composer (v6): parsing saves nothing.
+  if (name === 'gs_capture') return args?.input?.action !== 'apply';
   // Reflections: reading and facts-only drafts (nothing is saved) stay open.
   if (name === 'gs_reflection') return ['list', undefined].includes(args?.input?.action) || (args?.input?.action === 'draft' && !args?.input?.ai);
   const action = args?.input?.action ?? args?.action;

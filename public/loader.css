@@ -23,7 +23,7 @@
 .sx-small .sx-text { animation-delay: .4s; }
 
 /* dark templates: the navy wordmark turns light */
-[data-theme="slate"] .sx-word, [data-theme="rose"] .sx-word, [data-theme="contrast"] .sx-word { filter: brightness(0) invert(.9); }
+[data-theme="dark"] .sx-word { filter: brightness(0) invert(.9); }
 .sx-on-dark .sx-word { filter: brightness(0) invert(.9); }
 @media (prefers-color-scheme: dark) { .sx-dark-auto .sx-word { filter: brightness(0) invert(.9); } }
 
