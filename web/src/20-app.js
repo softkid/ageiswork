@@ -21,6 +21,7 @@ var screens = [
   ["approvals", "승인함", "승인함"],
   ["goals", "마일스톤", "목표"],
   ["priorities", priorityKind],
+  ["investor", "투자자 업데이트"],
   ["sources", "회의록", "기록"],
   ["daily", "데일리 스크럼"],
   ["archive", "보관함"],
@@ -152,7 +153,7 @@ function updateToday() {
 }
 function updateMenu() {
   const member = shellMode() === "member";
-  $("nav").innerHTML = (member ? memberNav() : screens).map(([id, title, group]) => {
+  $("nav").innerHTML = (member ? memberNav() : screens.filter(([id]) => id !== "investor" || hasModule("investor"))).map(([id, title, group]) => {
     const heading = group ? `<div class="nav-title" aria-label="${group}">${navGroups[group] || group}</div>` : "";
     return heading + `<a class="nav-link" data-go="${id}" href="#${id}" ${state.screen === id ? 'aria-current="page"' : ""}>
       <span class="nav-icon" aria-hidden="true">${icon(id)}</span>${title}${id === "approvals" && state.data?.viewer && approvalsCount() ? `<b class="nav-badge" aria-label="대기 ${approvalsCount()}건">${approvalsCount()}</b>` : ""}</a>`;
@@ -169,10 +170,10 @@ function updateMenu() {
   updateToday();
   const financeScreen = state.screen === "finance";
   const personal = memberScreenIds.includes(state.screen);
-  $("new").hidden = financeScreen || personal || ["daily", "news", "pulse", "approvals", "goals"].includes(state.screen);
+  $("new").hidden = financeScreen || personal || ["daily", "news", "pulse", "approvals", "goals", "investor"].includes(state.screen);
   $("financeAction").hidden = !financeScreen || !finance.ready() || state.loading;
   $("financeAction").innerHTML = $("financeAction").hidden ? "" : finance.toolbar();
-  $("weekPicker").hidden = financeScreen || personal || ["pulse", "approvals", "goals"].includes(state.screen);
+  $("weekPicker").hidden = financeScreen || personal || ["pulse", "approvals", "goals", "investor"].includes(state.screen);
   document.querySelector('[data-roadmap="open"]').hidden = member;
   $("new").disabled = !state.data || state.loading;
   $("new").textContent = ["summary", "mine"].includes(state.screen) ? "\uFF0B 태스크 추가" : state.screen === "sources" ? "\uFF0B 회의록 추가" : "\uFF0B 기록 추가";
@@ -240,7 +241,7 @@ async function refresh(showLoading = false, forceRender = false) {
       if (state.screen === "finance") await finance.load(showLoading || forceRender);
       if (state.screen === "settings" && isManager()) await workspaceTools.loadQueue();
       if (state.screen === "approvals" && isManager()) await Promise.all([finance.load(showLoading || forceRender), workspaceTools.loadQueue()]);
-      if (state.screen === "pulse" && isManager()) await finance.load(showLoading || forceRender);
+      if (["pulse", "investor"].includes(state.screen) && isManager()) await finance.load(showLoading || forceRender);
     }
   } catch (error) {
     if (request !== state.request) return;
@@ -530,6 +531,7 @@ function render() {
     pulse: pulseView,
     approvals: approvalsView,
     goals: goalsView,
+    investor: investorView,
     parts: () => boards(current, true),
     people: () => boards(current, false),
     compare: () => compare(current, old),
@@ -801,7 +803,7 @@ function loadCurrentExtras() {
   // Back on a member tab with full data: reload through gs_home (suggestions, fresh counts).
   if (homeScreen() && !state.data.partial && !state.loading) refresh();
   if (state.screen === "settings" && isManager()) workspaceTools.loadQueue();
-  if (["approvals", "pulse"].includes(state.screen) && isManager()) finance.load();
+  if (["approvals", "pulse", "investor"].includes(state.screen) && isManager()) finance.load();
   if (state.screen === "approvals" && isManager()) {
     workspaceTools.loadQueue();
   }

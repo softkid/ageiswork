@@ -5,7 +5,8 @@
 Object.assign(iconPaths, {
   pulse: "M2 10h4l2-5 4 10 2-5h4",
   approvals: "M4 4h12v12H4z M7 10l2 2 4-4",
-  goals: "M10 17a7 7 0 1 0 0-14 7 7 0 0 0 0 14Z M10 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"
+  goals: "M10 17a7 7 0 1 0 0-14 7 7 0 0 0 0 14Z M10 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z",
+  investor: "M4 16V4h9l3 3v9z M7 9h6M7 12h6 M13 4v3h3"
 });
 
 // ── shared selectors ──

@@ -11,11 +11,13 @@ import * as ai from './rpc/ai.js';
 import * as home from './rpc/home.js';
 import * as suggestions from './rpc/suggestions.js';
 import * as goals from './rpc/goals.js';
+import * as share from './rpc/share.js';
 
 const RPC = {
   gs_snapshot: workspace.gs_snapshot,
   gs_home: home.gs_home,
   gs_goals: goals.gs_goals,
+  gs_share_links: share.gs_share_links,
   gs_suggestions: suggestions.gs_suggestions,
   gs_project_snapshot: workspace.gs_project_snapshot,
   gs_save_directory: workspace.gs_save_directory,
@@ -200,6 +202,15 @@ export default {
     if (path.startsWith('/rest/v1/')) return json({ code: 'PGRST', message: '직접 테이블 접근은 지원하지 않아요. RPC를 사용해 주세요.' }, 404);
     if (path.startsWith('/storage/v1/')) return handleStorage(request, env, path.slice('/storage/v1/'.length));
     if (path === '/healthz') return json({ ok: true });
+    // Investor update pages (PRD-v3 F9): public, read-only, expiring.
+    if (path.startsWith('/share/')) {
+      try {
+        return await share.handleShare(request, env, path.slice('/share/'.length));
+      } catch (error) {
+        console.error(error);
+        return new Response('일시적인 오류예요. 잠시 후 다시 열어 주세요.', { status: 500, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+      }
+    }
 
     const response = await env.ASSETS.fetch(request);
     const headers = new Headers(response.headers);

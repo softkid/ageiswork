@@ -1,9 +1,9 @@
 // Service worker: installable app + offline fallback for the app shell (docs/PRD-v3.md F2).
 // Network-first for everything it handles, so a new deploy is never served stale;
-// the cache is only used when the network is unavailable. API traffic is never cached.
+// the cache is only used when the network is unavailable. API traffic and public share pages (/share/…) are never cached.
 const CACHE = 'aw-shell-v1';
 const SHELL = ['/', '/style.css', '/app.js', '/favicon.svg', '/manifest.webmanifest', '/icons/icon-192.png'];
-const BYPASS = /^\/(auth|rest|storage)\/|^\/healthz$|^\/changelog\.json$|^\/sw\.js$/;
+const BYPASS = /^\/(auth|rest|storage|share)\/|^\/healthz$|^\/changelog\.json$|^\/sw\.js$/;
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting()));

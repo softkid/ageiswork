@@ -372,6 +372,32 @@ const keptLink = await rpc(owner, 'gs_save_record', { input: { ...goalTask, prio
 assert.equal(keptLink.goalId, goalA.id, 'link to an archived goal is kept');
 assert.equal((await rec({ kind: '태스크', title: `보관 목표 새 연결 ${tag}`, goalId: goalA.id })).goalId, '', 'no new links to an archived goal');
 step('V3.1 squad goals: lead/manager only, metrics, task link, archive keeps links');
+
+// V3.1 investor update links (F9): manager only, public read-only page, escaped, revocable
+await rejects(rpc(bob, 'gs_share_links', { input: { action: 'list' } }), '42501');
+await rejects(rpc(owner, 'gs_share_links', { input: { action: 'create', title: 't', body: 'b', days: 91 } }), '22023');
+await rejects(rpc(owner, 'gs_share_links', { input: { action: 'create', title: 't', body: '' } }), '22023');
+const shared = await rpc(owner, 'gs_share_links', { input: { action: 'create', title: `업데이트 ${tag}`, body: '요약 <script>alert(1)</script>\n\n## 지표\n- WAU 150명', days: 7 } });
+assert.match(shared.path, /^\/share\/[A-Za-z0-9_-]{32}$/);
+assert.equal(shared.status, 'active');
+let pageRes = await fetch(BASE + shared.path);
+let html = await pageRes.text();
+assert.equal(pageRes.status, 200);
+assert.ok(html.includes(`업데이트 ${tag}`) && html.includes('<h2>지표</h2>') && html.includes('<li>WAU 150명</li>'));
+assert.ok(!html.includes('<script>') && html.includes('&lt;script&gt;'), 'body is escaped');
+assert.match(pageRes.headers.get('content-security-policy'), /default-src 'none'/);
+assert.equal(pageRes.headers.get('x-robots-tag'), 'noindex, nofollow');
+const listed = (await rpc(owner, 'gs_share_links', { input: { action: 'list' } })).find((l) => l.id === shared.id);
+assert.equal(listed.views, 1);
+assert.equal(listed.path, undefined, 'the token is not listed again');
+assert.equal((await fetch(BASE + '/share/' + 'x'.repeat(32))).status, 404);
+await rpc(owner, 'gs_share_links', { input: { action: 'revoke', id: shared.id } });
+pageRes = await fetch(BASE + shared.path);
+assert.equal(pageRes.status, 404);
+assert.ok(!(await pageRes.text()).includes(`업데이트 ${tag}`));
+if (process.env.AI_E2E !== '1') await rejects(rpc(owner, 'gs_ai_assist', { input: { action: 'investor_update', facts: '이번 주 3건 완료' } }), '0A000');
+await rejects(rpc(bob, 'gs_ai_assist', { input: { action: 'investor_update', facts: 'x' } }), '42501');
+step('V3.1 investor update links: manager only, escaped public page, views, revoke');
 if (process.env.STALL_E2E === '1') {
   const escalated = (await rpc(bob, 'gs_home')).home.suggestions.find((x) => x.kind === 'stalled' && x.target_id === ownersTask.id);
   assert.ok(escalated && escalated.payload.escalated && escalated.payload.assignee === ownerHome.viewer.id, 'stalled task escalates to the part lead');

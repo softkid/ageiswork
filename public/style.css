@@ -885,3 +885,13 @@ td:first-child { min-width: 98px; }
 .goal-progress .load-bar { width: 110px; flex: none; }
 .goal-metric-row { grid-template-columns: 2fr 1fr 1fr .7fr; margin-bottom: 6px; }
 @media (max-width: 720px) { .goal-metric-row { grid-template-columns: 1fr 1fr 1fr; } .goal-metric-row input[name="m_name"] { grid-column: 1 / -1; } }
+
+/* V3.1 · investor update (docs/PRD-v3.md F9) */
+.investor-form { display: grid; gap: 10px; }
+.investor-form textarea { width: 100%; min-height: 320px; font: .95rem/1.6 ui-monospace, "SFMono-Regular", Menlo, monospace; }
+.investor-fresh { display: grid; gap: 8px; margin: 0 0 12px; padding: 10px 12px; border: 1px solid #2F6B57; border-radius: 10px; }
+.investor-fresh input { width: 100%; }
+.investor-form label { display: grid; gap: 4px; }
+.investor-form input:not([type=checkbox]), .investor-form select { width: 100%; }
+.investor-form .row label { min-width: 160px; }
+.investor-fresh .primary { justify-self: start; }
