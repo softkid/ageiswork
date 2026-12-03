@@ -782,3 +782,21 @@ td:first-child { min-width: 98px; }
 .offline-mode .advice button,
 .offline-mode .checkin-list button,
 .offline-mode .add-grid { display: none; }
+
+/* V3 · AI 제안함 (docs/PRD-v3.md F3) */
+.sugg-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 10px; }
+.sugg-card { border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: grid; gap: 8px; }
+.sugg-card p { margin: 0; line-height: 1.5; }
+.sugg-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sugg-goals { margin: 0; padding-left: 18px; display: grid; gap: 2px; }
+.sugg-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.sugg-actions button { min-height: 44px; }
+.sugg-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; }
+.sugg-foot .sugg-evidence { min-height: 32px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.link-button { margin-left: auto; background: none; border: 0; padding: 6px 0; color: inherit; opacity: .7; text-decoration: underline; cursor: pointer; font: inherit; }
+.settings-ai { display: grid; gap: 6px; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.settings-ai legend { padding: 0 4px; font-weight: 600; }
+.offline-mode .sugg-actions, .offline-mode .sugg-foot .link-button { display: none; }
+#fields .settings-ai .settings-ai-row { display: flex; align-items: flex-start; gap: 10px; margin: 0; padding: 4px 0; }
+#fields .settings-ai .settings-ai-row input { width: auto; margin-top: 3px; flex: none; }
+#fields .settings-ai .settings-ai-row span { display: grid; gap: 2px; }

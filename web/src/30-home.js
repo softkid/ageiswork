@@ -66,6 +66,7 @@ function applyHome(data) {
   state.projectError = "";
   state.scrumData = { records: home.checkin.records, shared: [], archived: [], settings: home.checkin.settings, partial: true };
   state.scrumError = "";
+  state.suggestions = home.suggestions || [];
 }
 
 // ── Offline: the last home, read-only (docs/PRD-v3.md F2) ──
@@ -116,7 +117,7 @@ function offlineBanner() {
 // Read-only guard for changes while offline (buttons are also hidden by .offline-mode).
 document.addEventListener("click", (event) => {
   if (!state.offline) return;
-  const control = event.target.closest("[data-quick-status],[data-edit],[data-carry],[data-add],[data-scrum-today],[data-from-advice]");
+  const control = event.target.closest("[data-quick-status],[data-edit],[data-carry],[data-add],[data-scrum-today],[data-from-advice],[data-sugg],[data-sugg-unmute]");
   if (!control) return;
   event.preventDefault();
   event.stopImmediatePropagation();
@@ -200,6 +201,7 @@ function homeView() {
     <div class="advice" role="note"><span class="advice-mark" aria-hidden="true">✦</span><p>${esc(advice.text)}</p>${advice.action}</div></section>
     ${section("지금 할 일", todoList, `<span class="meta">${todo.length}건</span>`)}
     ${requests.length ? section("나에게 온 요청", workList(requests.slice(0, 5), "", { quick: false }), `<span class="meta">${requests.length}건</span>`) : ""}
+    ${suggestionSection()}
     ${section("오늘의 체크인", checkinBody)}
     ${section("빠른 등록", quickAddForm())}`;
 }
@@ -263,6 +265,7 @@ function meView() {
   const links = teamScreens.map(([id, title]) => `<li><a href="#${id}" data-go="${id}"><span aria-hidden="true">${icon(id)}</span>${esc(title)}</a></li>`).join("");
   return `<section class="home-hero me-hero"><span class="me-mark" aria-hidden="true">${esc(monogram(viewer.name))}</span><div><h1>${esc(viewer.name)}</h1><p class="meta">${esc([person.position, roleName[viewer.role], person.email].filter(Boolean).join(" · "))}</p></div></section>
     ${isManager() ? `<section class="home-card"><header><h2>화면 모드</h2></header><p class="meta">관리자 모드에서는 전체 운영 메뉴를, 내 업무 모드에서는 내 일만 간단히 봐요.</p>${shellSwitch()}</section>` : ""}
+    ${mutedSection()}
     <section class="home-card"><header><h2>팀 화면</h2></header><ul class="me-links">${links}</ul></section>
     <section class="home-card"><header><h2>앱</h2></header><p class="meta">버전 v${esc(APP_VERSION)} · 휴대폰에서는 브라우저 메뉴의 "홈 화면에 추가"로 앱처럼 쓸 수 있어요.</p>
       <div class="row">${button("업데이트 소식", 'data-go="news"', "small")}${button("로그아웃", 'id="signOutMe"', "small ghost")}</div></section>`;

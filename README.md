@@ -5,7 +5,7 @@ Supabase 백엔드를 **Cloudflare Workers + D1 + R2**로 옮겼고, V2에서 �
 
 | 구성 | 역할 |
 |---|---|
-| **Workers** (`src/`) | 인증(GoTrue 호환), RPC 36종(PostgREST 호환), 영수증 업로드/다운로드, 정적 UI 서빙 |
+| **Workers** (`src/`) | 인증(GoTrue 호환), RPC 37종(PostgREST 호환), 영수증 업로드/다운로드, 정적 UI 서빙 |
 | **D1** (`migrations/`) | 계정·팀원·파트·업무 기록·마일스톤·스크럼·회계 데이터 |
 | **R2** (`RECEIPTS`) | 구매 증빙 파일(PNG/JPG/PDF, 파일당 10 MiB, 비공개) |
 | **Static Assets** (`public/`) | UI (index.html / style.css / app.js) |
@@ -68,6 +68,16 @@ GitHub Actions로 배포하려면 저장소 Secrets에 `CLOUDFLARE_API_TOKEN`, `
 - **Workers AI**: `"ai": { "binding": "AI" }`. Raon 키가 없거나 Raon이 실패·한도 초과일 때 자동으로 이어서 처리합니다.
 - `vars.AI_PROVIDER`: `auto`(기본) / `raon` / `workers`. 모델은 `RAON_MODEL`, `AI_MODEL`로 바꿀 수 있습니다.
 
+**AI 제안함 (V3)**: 제안은 `ai_suggestions`에 쌓이고, 받는 사람이 홈의 "AI 제안" 카드에서 적용·고쳐서 적용·넘기기를 고르기 전까지 아무 기록도 바꾸지 않습니다. 적용하면 일반 수정과 같은 이력이 남고 `via`에 제안 ID가 기록됩니다.
+
+| 제안 | 만드는 방식 | 언제 |
+|---|---|---|
+| 정체 감지 | 규칙 | 진행 중인 내 태스크가 24시간 넘게 그대로일 때, 홈을 열면 (`vars.STALL_HOURS`로 조정) |
+| 회의 후속 업무 | AI | 새 회의록 저장 시 백그라운드로, 또는 회의록의 AI 버튼 |
+| 체크인 정리 | 규칙 | 오후 체크인을 제출했는데 미완료 목표가 있을 때 |
+
+관리자는 프로젝트 설정에서 유형별로 끄거나 `Workers AI만 사용`(기록을 KRAFTON API로 보내지 않음)을 고를 수 있고, 팀원은 "이런 제안은 그만 보기"로 숨길 수 있습니다(나 탭에서 다시 켜기).
+
 AI 보조 버튼은 둘 중 하나라도 연결되어 있으면 나타나고, 팀원당 시간당 30회로 제한됩니다. AI는 초안만 만들고 저장은 사용자가 확인한 뒤에 합니다. 로컬 `wrangler dev`에서도 AI 바인딩은 원격 Workers AI를 호출하므로 요금이 발생할 수 있어요.
 
 ### 메일(선택)
@@ -127,9 +137,10 @@ src/
   rpc/workspace.js  스냅샷, 팀원/파트, 설정, 마일스톤, 가입 승인, 전체 백업
   rpc/scrum.js      데일리 스크럼, 안건/이슈, 운영 설정, 이력
   rpc/finance.js    예산·지급 회차·구매 신청/승인/정산·증빙·구독·회계 권한
-  rpc/home.js       팀원 홈 한 번에 (gs_home: 내 열린 업무·요청·알림·오늘 체크인)
+  rpc/home.js       팀원 홈 한 번에 (gs_home: 내 열린 업무·요청·알림·오늘 체크인·AI 제안)
+  rpc/suggestions.js AI 제안함 (정체 감지·회의 후속 업무·체크인 정리, 적용·넘기기·그만 보기)
   rpc/ai.js         AI 보조 (KRAFTON Raon → Workers AI 대비: 회의 후속 업무 제안, 주간 요약 초안)
-migrations/0001_init.sql, 0002_v2_setup.sql (설정·근거 정책), 0003_google_login.sql (Google 계정 연결)
+migrations/0001_init.sql, 0002_v2_setup.sql (설정·근거 정책), 0003_google_login.sql (Google 계정 연결), 0004_ai_suggestions.sql (AI 제안함)
 web/src/            UI 소스 (빌드: npm run build)
 scripts/build-web.mjs  web/src → public/app.js 빌드·검사
 public/             정적 자산 (app.js는 빌드 결과물)

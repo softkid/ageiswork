@@ -24167,8 +24167,15 @@ function editSettings() {
   const settings = state.data.settings;
   modal(
     "프로젝트 설정",
-    field("프로젝트 이름", input("title", settings.title, 'required maxlength="80"'), true) + field("팀 이름", input("brand", settings.brand, 'required maxlength="60"'), true) + field("완료·확정 근거 정책", select("evidence_policy", evidencePolicies, settings.evidence_policy || "strict"), true) + field("일반 팀원의 주요 결정 확정 허용", check("members_confirm_decisions", settings.members_confirm_decisions), true),
-    (values) => rpc("gs_save_settings", { input: { ...values, members_confirm_decisions: values.members_confirm_decisions === "on" } })
+    field("프로젝트 이름", input("title", settings.title, 'required maxlength="80"'), true) + field("팀 이름", input("brand", settings.brand, 'required maxlength="60"'), true) + field("완료·확정 근거 정책", select("evidence_policy", evidencePolicies, settings.evidence_policy || "strict"), true) + field("일반 팀원의 주요 결정 확정 허용", check("members_confirm_decisions", settings.members_confirm_decisions), true) + `<fieldset class="wide settings-ai"><legend>AI 제안함</legend><p class="meta">제안은 받는 사람이 고르기 전까지 기록을 바꾸지 않아요.</p>${Object.entries(suggestionKinds).map(([kind, info]) => `<label class="settings-ai-row">${check("ai_kind_" + kind, settings.ai_kinds?.[kind] !== false)}<span><strong>${esc(info.label)}</strong><small class="meta">${esc(info.desc)}</small></span></label>`).join("")}</fieldset>` + field("AI 사용 범위", select("ai_provider", [{ id: "auto", name: "KRAFTON Raon 우선, 안 되면 Workers AI" }, { id: "workers", name: "Workers AI만 사용 (기록을 KRAFTON API로 보내지 않음)" }], settings.ai_provider || "auto"), true),
+    (values) => rpc("gs_save_settings", { input: {
+      title: values.title,
+      brand: values.brand,
+      evidence_policy: values.evidence_policy,
+      members_confirm_decisions: values.members_confirm_decisions === "on",
+      ai_kinds: Object.fromEntries(Object.keys(suggestionKinds).map((kind) => [kind, values["ai_kind_" + kind] === "on"])),
+      ai_provider: values.ai_provider
+    } })
   );
 }
 function showEditorError(message) {
@@ -24208,6 +24215,7 @@ function loadCurrentExtras() {
   if (!state.data) return;
   if (state.screen === "finance") finance.load();
   if (usesScrum() && !state.scrumData && !state.scrumError) refresh();
+  if (homeScreen() && !state.data.partial && !state.loading) refresh();
   if (state.screen === "settings" && isManager()) workspaceTools.loadQueue();
 }
 window.addEventListener("popstate", () => {
@@ -24885,51 +24893,35 @@ async function aiMeetingTasks(id) {
   modal("AI 후속 업무 제안", '<p class="wide meta" role="status">AI가 회의록을 읽고 후속 업무를 찾는 중이에요…</p>');
   let result;
   try {
-    result = await rpc("gs_ai_assist", { input: { action: "meeting_tasks", record_id: id } });
+    result = await rpc("gs_suggestions", { input: { action: "meeting", record_id: id } });
   } catch (error) {
     if ($("editor").open) modal("AI 제안을 받지 못했어요", `<p class="wide">${esc(error.message)}</p>`);
     return;
   }
   if (!$("editor").open) return;
-  const linked = new Set(meeting.relatedTasks || []);
-  const rows = result.tasks.filter((row) => !linked.has(row.existing_task_id));
-  if (!rows.length) return modal("AI 후속 업무 제안", '<p class="wide">회의록에서 새 실행 항목을 찾지 못했어요. 필요하면 후속 태스크를 직접 만들어 주세요.</p>');
-  const week = monday(recordDate(meeting) || today());
+  const rows = result.suggestions || [];
+  if (!rows.length) return modal("AI 후속 업무 제안", `<p class="wide">${result.cached ? "이 회의록 버전의 제안은 이미 처리했어요. 회의록을 고치면 다시 제안받을 수 있어요." : "회의록에서 새 실행 항목을 찾지 못했어요. 필요하면 후속 태스크를 직접 만들어 주세요."}</p>`);
+  const people = state.data.people.filter((person) => person.active);
   modal(
     "AI 후속 업무 제안",
-    '<p class="meta wide">AI가 회의록에서 찾은 초안이에요. 확인하고 고친 뒤 저장해 주세요. 이미 있는 태스크와 같은 항목은 새로 만들지 않고 연결만 해요.</p>' + rows.map((row, i2) => `<fieldset class="wide ai-suggestion"><legend><label class="inline-check"><input type="checkbox" name="pick" value="${i2}" checked> ${row.existing_task_id ? "기존 태스크에 연결" : "새 태스크로 만들기"}</label></legend>${field("제목", input("title" + i2, row.title, `maxlength="160" ${row.existing_task_id ? "readonly" : ""}`), true)}${row.existing_task_id ? "" : field("담당자", select("person" + i2, state.data.people, row.person, "미지정")) + field("마감일", input("due" + i2, row.due, 'type="date"')) + field("내용", area("note" + i2, row.note, 12e3), true)}</fieldset>`).join("") + `<p class="meta wide">AI 초안 · ${esc(result.model)}</p>`,
+    '<p class="meta wide">AI가 회의록에서 찾은 초안이에요. 확인하고 고친 뒤 저장해 주세요. 이미 있는 태스크와 같은 항목은 새로 만들지 않고 연결만 해요. 선택하지 않은 항목은 넘겨요.</p>' + rows.map((row, i2) => {
+      const p = row.payload;
+      return `<fieldset class="wide ai-suggestion"><legend><label class="inline-check"><input type="checkbox" name="pick" value="${i2}" checked> ${p.existing_task_id ? "기존 태스크에 연결" : "새 태스크로 만들기"}</label></legend>${field("제목", input("title" + i2, p.existing_task_id ? p.existing_title || p.title : p.title, `maxlength="160" ${p.existing_task_id ? "readonly" : ""}`), true)}${p.existing_task_id ? "" : field("담당자", select("person" + i2, people, p.person, "미지정")) + field("마감일", input("due" + i2, p.due, 'type="date"')) + field("내용", area("note" + i2, p.note, 12e3), true)}</fieldset>`;
+    }).join("") + `<p class="meta wide">AI 초안 · ${esc(rows[0].model)}</p>`,
     async (values, form) => {
-      const picks = form.getAll("pick").map(Number);
-      if (!picks.length) throw Error("저장할 항목을 하나 이상 선택해 주세요.");
-      let version5 = meeting.version, saved = 0;
+      const picks = new Set(form.getAll("pick").map(Number));
+      let done = 0;
       try {
-        for (const i2 of picks) {
-          const row = rows[i2];
-          if (row.existing_task_id) {
-            await rpc("gs_record_link_task", { input: { record_id: meeting.id, version: version5, task_id: row.existing_task_id } });
-            version5++;
-          } else {
-            const person = values["person" + i2] || "";
-            await rpc("gs_meeting_task_create", { input: { meeting_id: meeting.id, task: {
-              title: values["title" + i2],
-              note: values["note" + i2],
-              person,
-              part: inferPart(person),
-              due: values["due" + i2] || "",
-              week,
-              status: "미확정",
-              priority: "미지정",
-              milestoneId: "",
-              workType: "개발",
-              category: "개발"
-            } } });
-          }
-          saved++;
+        for (const [i2, row] of rows.entries()) {
+          const edits = row.payload.existing_task_id ? {} : { title: values["title" + i2], person: values["person" + i2] || "", due: values["due" + i2] || "", note: values["note" + i2] || "" };
+          await rpc("gs_suggestions", { input: picks.has(i2) ? { action: "apply", id: row.id, ...edits } : { action: "dismiss", id: row.id } });
+          done++;
         }
       } catch (error) {
-        if (saved) await refresh(false, true);
-        throw Error(saved ? `${saved}건을 저장한 뒤 멈췄어요: ${error.message}` : error.message);
+        if (done) await refresh(false, true);
+        throw Error(done ? `${done}건을 처리한 뒤 멈췄어요: ${error.message}` : error.message);
       }
+      flash(picks.size ? `${picks.size}건을 저장했어요.` : "제안을 모두 넘겼어요.");
       return {};
     },
     "선택 항목 저장"
@@ -25005,6 +24997,7 @@ function applyHome(data) {
   state.projectError = "";
   state.scrumData = { records: home.checkin.records, shared: [], archived: [], settings: home.checkin.settings, partial: true };
   state.scrumError = "";
+  state.suggestions = home.suggestions || [];
 }
 var homeCachePrefix = "aw.home.";
 function saveHome(data) {
@@ -25048,7 +25041,7 @@ function offlineBanner() {
 }
 document.addEventListener("click", (event) => {
   if (!state.offline) return;
-  const control = event.target.closest("[data-quick-status],[data-edit],[data-carry],[data-add],[data-scrum-today],[data-from-advice]");
+  const control = event.target.closest("[data-quick-status],[data-edit],[data-carry],[data-add],[data-scrum-today],[data-from-advice],[data-sugg],[data-sugg-unmute]");
   if (!control) return;
   event.preventDefault();
   event.stopImmediatePropagation();
@@ -25125,6 +25118,7 @@ function homeView() {
     <div class="advice" role="note"><span class="advice-mark" aria-hidden="true">✦</span><p>${esc(advice.text)}</p>${advice.action}</div></section>
     ${section("지금 할 일", todoList, `<span class="meta">${todo.length}건</span>`)}
     ${requests.length ? section("나에게 온 요청", workList(requests.slice(0, 5), "", { quick: false }), `<span class="meta">${requests.length}건</span>`) : ""}
+    ${suggestionSection()}
     ${section("오늘의 체크인", checkinBody)}
     ${section("빠른 등록", quickAddForm())}`;
 }
@@ -25181,6 +25175,7 @@ function meView() {
   const links = teamScreens.map(([id, title]) => `<li><a href="#${id}" data-go="${id}"><span aria-hidden="true">${icon(id)}</span>${esc(title)}</a></li>`).join("");
   return `<section class="home-hero me-hero"><span class="me-mark" aria-hidden="true">${esc(monogram(viewer.name))}</span><div><h1>${esc(viewer.name)}</h1><p class="meta">${esc([person.position, roleName[viewer.role], person.email].filter(Boolean).join(" · "))}</p></div></section>
     ${isManager() ? `<section class="home-card"><header><h2>화면 모드</h2></header><p class="meta">관리자 모드에서는 전체 운영 메뉴를, 내 업무 모드에서는 내 일만 간단히 봐요.</p>${shellSwitch()}</section>` : ""}
+    ${mutedSection()}
     <section class="home-card"><header><h2>팀 화면</h2></header><ul class="me-links">${links}</ul></section>
     <section class="home-card"><header><h2>앱</h2></header><p class="meta">버전 v${esc(APP_VERSION)} · 휴대폰에서는 브라우저 메뉴의 "홈 화면에 추가"로 앱처럼 쓸 수 있어요.</p>
       <div class="row">${button("업데이트 소식", 'data-go="news"', "small")}${button("로그아웃", 'id="signOutMe"', "small ghost")}</div></section>`;
@@ -25194,6 +25189,154 @@ document.addEventListener("click", async (event) => {
     state.filters = { ...state.filters, more: control.dataset.homeMore };
     render();
   }
+});
+var suggestionKinds = {
+  stalled: { label: "정체 감지", desc: "진행 중인데 하루 넘게 변화가 없는 내 업무" },
+  meeting_followup: { label: "회의 후속 업무", desc: "회의록에서 AI가 찾은 할 일" },
+  checkin_carry: { label: "체크인 정리", desc: "오후 체크인의 미완료 목표를 다음 날로" }
+};
+var mySuggestions = () => (state.suggestions || []).filter((s) => !(state.data?.viewer?.ai_muted || []).includes(s.kind));
+var modelName = (model) => model === "rule" ? "규칙 기반" : `AI · ${model}`;
+function suggestionCard(s) {
+  const p = s.payload || {};
+  const act = (label, action, style = "small ghost") => button(label, `data-sugg="${esc(s.id)}" data-sugg-act="${action}"`, style);
+  let body = "", actions = [];
+  if (s.kind === "stalled") {
+    body = `<p><strong>${esc(p.title)}</strong>이(가) ${esc(String(p.days || 1))}일째 그대로예요. 막혔다면 이렇게 해 볼까요?</p>`;
+    actions = [act("이슈로 올리기", "issue", "small primary"), act("마감 조정", "due"), act("도움 요청", "help")];
+  } else if (s.kind === "meeting_followup") {
+    const meta = [p.person ? groupName(state.data.people, p.person, "") : "", p.due ? `마감 ${dateLabel(p.due)}` : ""].filter(Boolean).join(" · ");
+    body = p.existing_task_id ? `<p>회의록의 할 일 <strong>${esc(p.title)}</strong>은(는) 이미 있는 태스크 '${esc(p.existing_title || p.title)}'와 같아요. 회의록에 연결할까요?</p>` : `<p><strong>${esc(p.title)}</strong>${meta ? ` <span class="meta">${esc(meta)}</span>` : ""}</p>${p.note ? `<p class="meta">${esc(p.note)}</p>` : ""}`;
+    actions = p.existing_task_id ? [act("연결", "apply", "small primary")] : [act("태스크로 만들기", "apply", "small primary"), act("고쳐서 만들기", "edit")];
+  } else if (s.kind === "checkin_carry") {
+    body = `<p>${esc(dateLabel(p.from_day))} 오후 체크인에서 끝내지 못한 목표 ${(p.goals || []).length}개를 ${esc(dateLabel(p.to_day))} 오전 체크인으로 넘길까요?</p><ul class="sugg-goals">${(p.goals || []).map((g) => `<li>${esc(g.text)} <span class="meta">${g.outcome === "partial" ? "부분 달성" : "미달성"}</span></li>`).join("")}</ul>`;
+    actions = [act("모두 넘기기", "apply", "small primary"), ...(p.goals || []).length > 1 ? [act("골라서 넘기기", "edit")] : []];
+  }
+  const evidence = (s.evidence || []).map((e) => e.type === "record" ? button(e.title || "근거 기록", `data-view-source="${esc(e.id)}" title="${esc(e.why || "")}"`, "small ghost sugg-evidence") : button(e.title || "근거", `data-go="daily" title="${esc(e.why || "")}"`, "small ghost sugg-evidence")).join("");
+  return `<li class="sugg-card"><div class="sugg-head">${badge(suggestionKinds[s.kind]?.label || s.kind, "active")}<span class="meta">${esc(modelName(s.model))}</span></div>${body}
+    <div class="sugg-actions">${actions.join("")}${act("넘기기", "dismiss")}</div>
+    <div class="sugg-foot"><span class="meta">근거</span>${evidence}<button type="button" class="link-button" data-sugg="${esc(s.id)}" data-sugg-act="mute">이런 제안은 그만 보기</button></div></li>`;
+}
+function suggestionSection() {
+  const list = mySuggestions();
+  if (!list.length) return "";
+  const expanded = state.filters.more === "sugg";
+  const shown = expanded ? list : list.slice(0, 5);
+  const more = list.length > 5 ? button(expanded ? "접기" : `${list.length - 5}건 더 보기`, `data-home-more="${expanded ? "" : "sugg"}"`, "small ghost home-more") : "";
+  return `<section class="home-card sugg-section"><header><h2>AI 제안</h2><span class="meta">${list.length}건</span></header>
+    <p class="meta">제안은 내가 고르기 전까지 아무것도 바꾸지 않아요.</p><ul class="sugg-list">${shown.map(suggestionCard).join("")}</ul>${more}</section>`;
+}
+async function suggestionRpc(input2, message) {
+  const result = await rpc("gs_suggestions", { input: input2 });
+  if (message) flash(message);
+  return result;
+}
+function dropSuggestion(id) {
+  state.suggestions = (state.suggestions || []).filter((s) => s.id !== id);
+  render();
+}
+async function quickSuggestion(control, input2, message) {
+  if (saving) return;
+  saving = control.disabled = true;
+  try {
+    await suggestionRpc(input2, message);
+    dropSuggestion(input2.id);
+  } catch (error) {
+    modal("제안을 처리하지 못했어요", `<p class="wide">${esc(error.message)}</p>`);
+  } finally {
+    saving = control.disabled = false;
+  }
+  await refresh(false, true);
+}
+function openSuggestion(control) {
+  const s = (state.suggestions || []).find((entry) => entry.id === control.dataset.sugg);
+  if (!s) return;
+  const p = s.payload || {};
+  const action = control.dataset.suggAct;
+  const apply = (extra, message) => async () => {
+    await suggestionRpc({ action: "apply", id: s.id, ...extra }, message);
+    dropSuggestion(s.id);
+    return {};
+  };
+  if (action === "dismiss") return quickSuggestion(control, { action: "dismiss", id: s.id }, "제안을 넘겼어요.");
+  if (action === "mute") return quickSuggestion(control, { action: "mute", kind: s.kind }, `'${suggestionKinds[s.kind]?.label}' 제안을 더 보지 않아요. 나 탭에서 다시 켤 수 있어요.`).then(() => {
+    if (state.data?.viewer) state.data.viewer.ai_muted = [.../* @__PURE__ */ new Set([...state.data.viewer.ai_muted || [], s.kind])];
+  });
+  if (s.kind === "stalled") {
+    const lead = `<p class="wide"><strong>${esc(p.title)}</strong> · ${esc(String(p.days || 1))}일째 변화 없음</p>`;
+    if (action === "issue") return modal(
+      "이슈로 올리기",
+      lead + field("이슈 제목", input("title", `막힘: ${p.title}`, 'required maxlength="160"'), true) + field("막힌 점", area("note", "", 4e3), true),
+      async (values) => apply({ choice: "issue", title: values.title, note: values.note }, "이슈로 올렸어요.")(),
+      "이슈 올리기"
+    );
+    if (action === "due") return modal(
+      "마감 조정",
+      lead + field("새 마감일", input("due", "", `type="date" required min="${today()}"`)),
+      async (values) => apply({ choice: "due", due: values.due }, "마감을 바꿨어요.")(),
+      "마감 바꾸기"
+    );
+    if (action === "help") {
+      const people = state.data.people.filter((person) => person.active && person.id !== state.data.viewer.id);
+      return modal(
+        "도움 요청",
+        lead + field("요청 제목", input("title", `도움 요청: ${p.title}`, 'required maxlength="160"'), true) + field("도와줄 팀원", multiple("collabPeople", people, []), true) + field("요청 내용", area("note", "", 4e3), true),
+        async (values) => {
+          if (!values.collabPeople.length) throw Error("도와줄 팀원을 한 명 이상 골라 주세요.");
+          return apply({ choice: "help", title: values.title, note: values.note, people: values.collabPeople }, "도움을 요청했어요.")();
+        },
+        "요청 보내기"
+      );
+    }
+  }
+  if (s.kind === "meeting_followup") {
+    if (action === "apply") return quickSuggestion(control, { action: "apply", id: s.id }, p.existing_task_id ? "회의록에 태스크를 연결했어요." : `'${p.title}' 태스크를 만들었어요.`);
+    if (action === "edit") return modal(
+      "고쳐서 태스크 만들기",
+      field("제목", input("title", p.title, 'required maxlength="160"'), true) + field("담당자", select("person", state.data.people.filter((person) => person.active), p.person, "미지정")) + field("마감일", input("due", p.due, 'type="date"')) + field("내용", area("note", p.note, 12e3), true) + `<p class="meta wide">${esc(modelName(s.model))} 초안</p>`,
+      async (values) => apply({ title: values.title, person: values.person, due: values.due, note: values.note }, `'${values.title}' 태스크를 만들었어요.`)(),
+      "태스크 만들기"
+    );
+  }
+  if (s.kind === "checkin_carry") {
+    if (action === "apply") return quickSuggestion(control, { action: "apply", id: s.id }, `${dateLabel(p.to_day)} 오전 체크인에 목표를 넘겼어요.`);
+    if (action === "edit") return modal(
+      "골라서 넘기기",
+      `<p class="meta wide">${esc(dateLabel(p.to_day))} 오전 체크인(작성 중)에 추가돼요.</p>` + (p.goals || []).map((g) => `<label class="inline-check wide"><input type="checkbox" name="goal" value="${esc(g.id)}" checked> ${esc(g.text)}</label>`).join(""),
+      async (values, form) => {
+        const goalIds = form.getAll("goal");
+        if (!goalIds.length) throw Error("넘길 목표를 하나 이상 골라 주세요.");
+        return apply({ goal_ids: goalIds }, `${dateLabel(p.to_day)} 오전 체크인에 목표를 넘겼어요.`)();
+      },
+      "넘기기"
+    );
+  }
+}
+function mutedSection() {
+  const muted = state.data.viewer.ai_muted || [];
+  const rows = Object.entries(suggestionKinds).map(([kind, info]) => {
+    const off = state.data.settings.ai_kinds?.[kind] === false;
+    const control = off ? badge("관리자가 꺼 둠") : kind === "meeting_followup" && !aiOn() ? badge("AI 연결 필요") : muted.includes(kind) ? button("다시 보기", `data-sugg-unmute="${kind}"`, "small") : badge("받는 중", "good");
+    return `<li><div><strong>${esc(info.label)}</strong><span class="meta">${esc(info.desc)}</span></div>${control}</li>`;
+  }).join("");
+  return `<section class="home-card"><header><h2>AI 제안</h2></header><ul class="checkin-list">${rows}</ul></section>`;
+}
+document.addEventListener("click", async (event) => {
+  const control = event.target.closest("[data-sugg],[data-sugg-unmute]");
+  if (!control) return;
+  if (control.dataset.suggUnmute) {
+    const kind = control.dataset.suggUnmute;
+    try {
+      const result = await suggestionRpc({ action: "unmute", kind }, `'${suggestionKinds[kind]?.label}' 제안을 다시 받아요.`);
+      state.data.viewer.ai_muted = result.muted;
+      render();
+      await refresh(false, true);
+    } catch (error) {
+      flash(error.message);
+    }
+    return;
+  }
+  openSuggestion(control);
 });
 function resetProjectSession() {
   state.project = null;

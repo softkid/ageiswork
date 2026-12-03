@@ -161,9 +161,10 @@ async function confirmGuard(ctx, kind, status, prior) {
   if (!ws.members_confirm_decisions) denied('주요 결정 확정은 관리자만 할 수 있어요.');
 }
 
-const historyStmt = (db, recordId, action, actor, before) =>
-  stmt(db, 'INSERT INTO record_history (record_id, action, actor, happened_at, before_payload) VALUES (?,?,?,?,?)',
-    recordId, action, actor, nowIso(), before ? JSON.stringify(before) : null);
+// `via` = the AI suggestion an applied change came from (docs/PRD-v3.md F3), else null.
+const historyStmt = (db, recordId, action, actor, before, via = null) =>
+  stmt(db, 'INSERT INTO record_history (record_id, action, actor, happened_at, before_payload, via) VALUES (?,?,?,?,?,?)',
+    recordId, action, actor, nowIso(), before ? JSON.stringify(before) : null, via);
 
 // Returns { item, statements } — the caller executes statements in one batch.
 export async function prepareSave(ctx, input, refs, extra = {}) {
@@ -190,7 +191,7 @@ export async function prepareSave(ctx, input, refs, extra = {}) {
         guard(db, 'records', prior.id, prior.version),
         stmt(db, `UPDATE records SET kind = ?, week = ?, data = ?, version = ?, updated_by = ?, updated_at = ? WHERE id = ? AND version = ?`,
           kind, week, JSON.stringify(body), version, ctx.me, now, prior.id, prior.version),
-        historyStmt(db, prior.id, 'edit', ctx.me, bodyOf(prior))
+        historyStmt(db, prior.id, 'edit', ctx.me, bodyOf(prior), ctx.via)
       ]
     };
   }
@@ -212,12 +213,12 @@ export async function prepareSave(ctx, input, refs, extra = {}) {
       guardNew(db, 'records', id),
       stmt(db, `INSERT INTO records (id, kind, week, series, data, version, created_by, created_at, updated_by, updated_at)
         VALUES (?,?,?,?,?,1,?,?,?,?)`, id, kind, week, series, JSON.stringify(body), ctx.me, now, ctx.me, now),
-      historyStmt(db, id, action, ctx.me, null)
+      historyStmt(db, id, action, ctx.me, null, ctx.via)
     ]
   };
 }
 
-async function refsFor(ctx) {
+export async function refsFor(ctx) {
   const [records, look] = await Promise.all([loadRecords(ctx.db), lookups(ctx.db)]);
   return { records, look };
 }
@@ -237,7 +238,7 @@ export async function gs_record(ctx, { record_id }) {
   const byId = new Map(records.map((r) => [r.id, r]));
   const item = byId.get(record_id);
   if (!item) notFound();
-  const history = await all(ctx.db, 'SELECT action, actor, happened_at, before_payload FROM record_history WHERE record_id = ? ORDER BY id DESC', record_id);
+  const history = await all(ctx.db, 'SELECT action, actor, happened_at, before_payload, via FROM record_history WHERE record_id = ? ORDER BY id DESC', record_id);
   return { ...decorate([item], byId)[0], history: history.map((h) => ({ ...h, before_payload: parse(h.before_payload) })) };
 }
 
@@ -311,9 +312,16 @@ export async function gs_record_link_task(ctx, { input = {} }) {
   const refs = await refsFor(ctx);
   const record = refs.records.find((r) => r.id === input.record_id && !r.deletedAt);
   if (!record || record.kind === TASK) notFound('연결할 기록을 찾을 수 없어요.');
-  if (!canEdit(ctx, record)) denied('이 기록을 수정할 권한이 없어요.');
   if (Number(input.version) !== record.version) conflict();
-  const task = refs.records.find((r) => r.id === input.task_id && r.kind === TASK && !r.deletedAt);
+  const { statements, result } = linkTaskStatements(ctx, refs, record, input.task_id);
+  await commit(ctx, statements);
+  return result;
+}
+
+// Statements that add `taskId` to record.relatedTasks (and adopt the record as the task's source).
+export function linkTaskStatements(ctx, refs, record, taskId) {
+  if (!canEdit(ctx, record)) denied('이 기록을 수정할 권한이 없어요.');
+  const task = refs.records.find((r) => r.id === taskId && r.kind === TASK && !r.deletedAt);
   if (!task) notFound('연결할 태스크를 찾을 수 없어요.');
   const related = record.relatedTasks || [];
   if (related.includes(task.id)) fail('이미 연결된 태스크예요.', '23505');
@@ -322,7 +330,7 @@ export async function gs_record_link_task(ctx, { input = {} }) {
     guard(ctx.db, 'records', record.id, record.version),
     stmt(ctx.db, 'UPDATE records SET data = ?, version = version + 1, updated_by = ?, updated_at = ? WHERE id = ? AND version = ?',
       JSON.stringify({ ...bodyOf(record), relatedTasks: [...related, task.id] }), ctx.me, now, record.id, record.version),
-    historyStmt(ctx.db, record.id, 'link', ctx.me, bodyOf(record))
+    historyStmt(ctx.db, record.id, 'link', ctx.me, bodyOf(record), ctx.via)
   ];
   const adoptSource = !task.source && canEdit(ctx, task);
   if (adoptSource) {
@@ -330,11 +338,10 @@ export async function gs_record_link_task(ctx, { input = {} }) {
       guard(ctx.db, 'records', task.id, task.version),
       stmt(ctx.db, 'UPDATE records SET data = ?, version = version + 1, updated_by = ?, updated_at = ? WHERE id = ? AND version = ?',
         JSON.stringify({ ...bodyOf(task), source: record.id }), ctx.me, now, task.id, task.version),
-      historyStmt(ctx.db, task.id, 'link', ctx.me, bodyOf(task))
+      historyStmt(ctx.db, task.id, 'link', ctx.me, bodyOf(task), ctx.via)
     );
   }
-  await commit(ctx, statements);
-  return { record_id: record.id, task_id: task.id, source_set: adoptSource };
+  return { statements, result: { record_id: record.id, task_id: task.id, source_set: adoptSource } };
 }
 
 export async function gs_task_batch(ctx, { input = {} }) {

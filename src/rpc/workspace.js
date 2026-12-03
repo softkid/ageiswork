@@ -5,6 +5,7 @@ import {
 } from '../lib.js';
 import { memberJson, requireManager } from '../context.js';
 import { aiEnabled } from './ai.js';
+import { defaultKinds, SUGGESTION_KINDS } from './suggestions.js';
 import { loadRecords, decorate, TASK, SOURCE_KINDS, EVIDENCE_POLICIES } from './records.js';
 
 async function settingsRow(db) {
@@ -21,10 +22,11 @@ export async function workspaceHeader(ctx) {
     all(ctx.db, 'SELECT * FROM parts WHERE active = 1 ORDER BY sort_order, name')
   ]);
   return {
-    viewer: { id: ctx.me, name: ctx.member.name, role: ctx.role, manager: ctx.manager },
+    viewer: { id: ctx.me, name: ctx.member.name, role: ctx.role, manager: ctx.manager, ai_muted: parse(ctx.member.ai_muted, []) },
     settings: {
       title: ws.title, brand: ws.brand, members_confirm_decisions: Boolean(ws.members_confirm_decisions),
-      evidence_policy: ws.evidence_policy || 'strict', setup_done: Boolean(ws.setup_at), ai_enabled: aiEnabled(ctx.env), version: ws.version
+      evidence_policy: ws.evidence_policy || 'strict', setup_done: Boolean(ws.setup_at), ai_enabled: aiEnabled(ctx.env, ws.ai_provider),
+      ai_kinds: { ...defaultKinds(), ...parse(ws.ai_kinds, {}) }, ai_provider: ws.ai_provider || 'auto', version: ws.version
     },
     people: people.map((p) => {
       const j = memberJson(p);
@@ -168,9 +170,14 @@ export async function gs_save_settings(ctx, { input = {} }) {
   const policy = input.evidence_policy == null || input.evidence_policy === ''
     ? ws.evidence_policy
     : oneOf(input.evidence_policy, EVIDENCE_POLICIES, '근거 정책');
-  await commit(ctx.db, [stmt(ctx.db, 'UPDATE workspace SET title = ?, brand = ?, members_confirm_decisions = ?, evidence_policy = ?, version = version + 1, updated_at = ? WHERE id = ?',
+  // AI 제안함 switches (PRD-v3 F3) — kept as they are when not sent.
+  const kinds = input.ai_kinds && typeof input.ai_kinds === 'object'
+    ? JSON.stringify(Object.fromEntries(SUGGESTION_KINDS.map((k) => [k, input.ai_kinds[k] !== false])))
+    : ws.ai_kinds;
+  const provider = input.ai_provider == null || input.ai_provider === '' ? ws.ai_provider : oneOf(input.ai_provider, ['auto', 'workers'], 'AI 사용 범위');
+  await commit(ctx.db, [stmt(ctx.db, 'UPDATE workspace SET title = ?, brand = ?, members_confirm_decisions = ?, evidence_policy = ?, ai_kinds = ?, ai_provider = ?, version = version + 1, updated_at = ? WHERE id = ?',
     text(input.title, 80, { required: true, label: '프로젝트 이름' }), text(input.brand, 60, { required: true, label: '팀 이름' }),
-    bool(input.members_confirm_decisions) ? 1 : 0, policy, nowIso(), 'main')]);
+    bool(input.members_confirm_decisions) ? 1 : 0, policy, kinds, provider, nowIso(), 'main')]);
   return {};
 }
 

@@ -145,14 +145,17 @@ if (process.env.AI_E2E === '1') {
     type: 'planning', time: '14:00', agenda: '로그인 화면 개편, 결제 오류 대응',
     decisions: '로그인 화면은 다음 주까지 시안을 확정한다.', pending: '',
     followup: `- Bob: 결제 오류 로그 분석 후 원인 공유\n- 로그인 화면 시안 작성\n- ${loose.title} 계속 진행`, attendees: [slot.id], sharedIds: [] } } });
+  // Meeting follow-ups land in the suggestion inbox (PRD-v3 F3); asking again reuses them.
   const sug = await rpc(owner, 'gs_ai_assist', { input: { action: 'meeting_tasks', record_id: rich.id } });
-  assert.ok(Array.isArray(sug.tasks) && sug.tasks.length >= 1, 'expected AI suggestions');
-  assert.ok(sug.tasks.every((t) => t.title && t.title.length <= 160));
-  console.log('   AI suggestions:', sug.tasks.map((t) => `${t.title}${t.person ? ' @' + t.person.slice(0, 4) : ''}${t.existing_task_id ? ' (기존)' : ''}`).join(' | '));
+  assert.ok(Array.isArray(sug.suggestions) && sug.suggestions.length >= 1, 'expected AI suggestions');
+  assert.ok(sug.suggestions.every((x) => x.kind === 'meeting_followup' && x.payload.title && x.payload.title.length <= 160 && x.evidence[0].id === rich.id));
+  console.log('   AI suggestions:', sug.suggestions.map((x) => `${x.payload.title}${x.payload.existing_task_id ? ' (기존)' : ''}`).join(' | '));
+  const again = await rpc(owner, 'gs_suggestions', { input: { action: 'meeting', record_id: rich.id } });
+  assert.equal(again.cached, true);
   const brief = await rpc(owner, 'gs_ai_assist', { input: { action: 'weekly_brief', week } });
   assert.ok(brief.note.length > 0);
   assert.match(sug.model, /^(KRAFTON Raon|Workers AI) · /);
-  step(`V2 AI assist via ${sug.model} (${sug.tasks.length} suggestions, brief ${brief.note.length} chars)`);
+  step(`V2 AI assist via ${sug.model} (${sug.suggestions.length} suggestions, brief ${brief.note.length} chars)`);
 }
 await rejects(rpc(owner, 'gs_ai_assist', { input: { action: 'nope' } }), '22023');
 
@@ -235,6 +238,68 @@ assert.ok(idSet(ownerHome.home.records).has(homeDecision.id), 'managers get deci
 assert.ok(idSet(ownerHome.home.tasks).has(homeTodo.id), 'open team tasks (duplicate check on quick add)');
 assert.ok(!idSet(ownerHome.home.tasks).has(homeOtherDone.id), 'done tasks not mine are left out');
 step('V3 gs_home: my open tasks, requests, decisions (managers), check-ins, pickers');
+
+// V3 · AI 제안함 (PRD-v3 F3): suggestions are applied / dismissed by a person, with audit `via`
+assert.deepEqual(ownerHome.settings.ai_kinds, { stalled: true, meeting_followup: true, checkin_carry: true });
+assert.ok(Array.isArray(ownerHome.home.suggestions));
+// checkin_carry: unfinished goals in a submitted evening check-in → carry to the next workday
+const g1 = crypto.randomUUID(), g2 = crypto.randomUUID();
+await rpc(owner, 'gs_daily_scrum_save', { input: { day: today, phase: 'morning', member_id: ownerHome.viewer.id, version: 0, status: 'submitted', content: { goals: [
+  { id: g1, text: `이월할 목표 ${tag}`, schedule: '', taskId: homeTodo.id, checklist: [] }, { id: g2, text: '끝낸 목표', schedule: '', taskId: '', checklist: [] }] } } });
+await rpc(owner, 'gs_daily_scrum_save', { input: { day: today, phase: 'evening', member_id: ownerHome.viewer.id, version: 0, status: 'submitted', content: {
+  results: [{ goalId: g1, outcome: 'partial', note: '반쯤' }, { goalId: g2, outcome: 'met', note: '' }], additional: '', issues: '', next: [] } } });
+let ownerSugs = await rpc(owner, 'gs_suggestions', { input: { action: 'list' } });
+const carry = ownerSugs.find((x) => x.kind === 'checkin_carry');
+assert.ok(carry, 'checkin_carry suggestion');
+assert.equal(carry.model, 'rule');
+assert.deepEqual(carry.payload.goals.map((g) => g.text), [`이월할 목표 ${tag}`]);
+assert.ok(carry.payload.to_day > today);
+await rejects(rpc(bob, 'gs_suggestions', { input: { action: 'apply', id: carry.id } }), '42501');
+const applied = await rpc(owner, 'gs_suggestions', { input: { action: 'apply', id: carry.id } });
+assert.equal(applied.status, 'applied');
+await rejects(rpc(owner, 'gs_suggestions', { input: { action: 'apply', id: carry.id } }), '55000');
+const scAfter = await rpc(owner, 'gs_scrum_snapshot');
+const nextMorning = scAfter.records.find((x) => x.day === carry.payload.to_day && x.phase === 'morning' && x.member_id === ownerHome.viewer.id);
+assert.equal(nextMorning.status, 'draft');
+assert.ok(nextMorning.content.goals.some((g) => g.text === `이월할 목표 ${tag}` && g.taskId === homeTodo.id && g.origin.startsWith('carry:')));
+assert.equal((await rpc(owner, 'gs_scrum_history', { record_topic: 'daily', record_entity: nextMorning.id }))[0].via, carry.id);
+// switched off by a manager → no new suggestion; settings saves without ai_kinds keep the switches
+await rpc(owner, 'gs_save_settings', { input: { title: snap.settings.title, brand: snap.settings.brand, evidence_policy: 'strict', ai_kinds: { checkin_carry: false }, ai_provider: 'workers' } });
+await rpc(owner, 'gs_save_settings', { input: { title: snap.settings.title, brand: snap.settings.brand, evidence_policy: 'strict' } });
+const offSettings = (await rpc(owner, 'gs_home')).settings;
+assert.deepEqual([offSettings.ai_kinds.checkin_carry, offSettings.ai_kinds.stalled, offSettings.ai_provider], [false, true, 'workers']);
+await rejects(rpc(owner, 'gs_save_settings', { input: { title: 'a', brand: 'b', ai_provider: 'raon-only' } }), '22023');
+await rpc(owner, 'gs_save_settings', { input: { title: snap.settings.title, brand: snap.settings.brand, ai_kinds: { checkin_carry: true }, ai_provider: 'auto' } });
+// meeting follow-ups need AI
+if (process.env.AI_E2E !== '1') await rejects(rpc(owner, 'gs_suggestions', { input: { action: 'meeting', record_id: meeting.id } }), '0A000');
+// stalled (server started with STALL_HOURS=0): issue / help / dismiss / mute
+if (process.env.STALL_E2E === '1') {
+  const homeNow = (await rpc(bob, 'gs_home')).home.tasks.find((x) => x.id === homeTodo.id);
+  await rpc(bob, 'gs_save_record', { input: { ...homeNow, status: '진행 중' } });
+  let bobSugs = (await rpc(bob, 'gs_home')).home.suggestions;
+  const stalled = bobSugs.find((x) => x.kind === 'stalled' && x.target_id === homeTodo.id);
+  assert.ok(stalled, 'stalled suggestion for my 진행 중 task');
+  assert.equal(stalled.evidence[0].id, homeTodo.id);
+  await rejects(rpc(bob, 'gs_suggestions', { input: { action: 'apply', id: stalled.id, choice: 'help', people: [] } }), '22023');
+  const issue = await rpc(bob, 'gs_suggestions', { input: { action: 'apply', id: stalled.id, choice: 'issue', note: '디자인 확정 대기' } });
+  assert.equal(issue.status, 'applied');
+  const issueRec = await rpc(bob, 'gs_record', { record_id: issue.result.record_id });
+  assert.deepEqual([issueRec.kind, issueRec.relatedTasks, issueRec.person, issueRec.history[0].via], ['미해결 이슈', [homeTodo.id], slot.id, stalled.id]);
+  // the task changes → the next stalled suggestion is new; dismiss it, then mute the kind
+  const t2 = (await rpc(bob, 'gs_home')).home.tasks.find((x) => x.id === homeTodo.id);
+  await rpc(bob, 'gs_save_record', { input: { ...t2, note: '메모 추가' } });
+  bobSugs = (await rpc(bob, 'gs_home')).home.suggestions;
+  const again = bobSugs.find((x) => x.kind === 'stalled' && x.target_id === homeTodo.id);
+  assert.ok(again && again.id !== stalled.id);
+  await rpc(bob, 'gs_suggestions', { input: { action: 'dismiss', id: again.id } });
+  assert.ok(!(await rpc(bob, 'gs_home')).home.suggestions.some((x) => x.id === again.id));
+  await rpc(bob, 'gs_suggestions', { input: { action: 'mute', kind: 'stalled' } });
+  assert.deepEqual((await rpc(bob, 'gs_home')).viewer.ai_muted, ['stalled']);
+  await rpc(bob, 'gs_suggestions', { input: { action: 'unmute', kind: 'stalled' } });
+  step('V3 AI 제안함: check-in carry, stalled (issue / dismiss / mute), switches, audit via');
+} else {
+  step('V3 AI 제안함: check-in carry, switches, audit via (stalled: set STALL_E2E=1 with STALL_HOURS=0)');
+}
 
 // finance
 let fin = await rpc(owner, 'gs_finance_snapshot');

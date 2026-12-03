@@ -4,6 +4,7 @@
 import { all, first, parse, seoulDate, monday } from '../lib.js';
 import { rowToItem, decorate, TASK, SOURCE_KINDS } from './records.js';
 import { workspaceHeader, milestoneJson } from './workspace.js';
+import { syncMine } from './suggestions.js';
 
 export const INBOX_DAYS = 14;
 
@@ -40,6 +41,8 @@ export async function gs_home(ctx) {
   const items = [...rows.values()].map(rowToItem);
   const byId = await linkTargets(db, items);
   const decorated = decorate(items, byId);
+  // AI 제안함 (F3): stalled-task suggestions are created / expired here for the viewer.
+  const suggestions = await syncMine(ctx, decorated.filter((item) => item.kind === TASK && !['완료', '취소'].includes(item.status)));
 
   return {
     ...header,
@@ -51,6 +54,7 @@ export async function gs_home(ctx) {
       tasks: decorated.filter((item) => item.kind === TASK),
       records: decorated.filter((item) => item.kind !== TASK),
       milestones: milestones.map(milestoneJson),
+      suggestions,
       checkin: {
         records: entries.map((e) => ({
           id: e.id, day: e.day, member_id: e.member_id, phase: e.phase, status: e.status,
