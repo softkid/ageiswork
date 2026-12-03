@@ -1,4 +1,6 @@
 // Weekly operations records: tasks, decisions, issues, meetings, summaries …
+import { recordPushes } from '../push.js';
+import { leadsPart } from '../context.js';
 import {
   all, first, stmt, parse, nowIso, uuid, text, optDate, url, oneOf, ids, monday, isDate,
   fail, denied, conflict, notFound, guard, guardNew, commit as commitBatch
@@ -79,24 +81,29 @@ export function decorate(items, byId) {
 }
 
 export async function lookups(db) {
-  const [people, parts, milestones, shared, ws] = await Promise.all([
+  const [people, parts, milestones, shared, ws, goals] = await Promise.all([
     all(db, 'SELECT id, auth_user_id, access_role, active FROM members'),
     all(db, 'SELECT id FROM parts'),
     all(db, 'SELECT id FROM milestones'),
     all(db, 'SELECT id FROM scrum_shared'),
-    first(db, 'SELECT evidence_policy FROM workspace WHERE id = ?', 'main')
+    first(db, 'SELECT evidence_policy FROM workspace WHERE id = ?', 'main'),
+    all(db, 'SELECT id, archived_at FROM goals')
   ]);
   return {
     evidencePolicy: ws?.evidence_policy || 'strict',
     people: new Set(people.map((p) => p.id)),
     parts: new Set(parts.map((p) => p.id)),
     milestones: new Set(milestones.map((m) => m.id)),
+    goals: new Set(goals.filter((g) => !g.archived_at).map((g) => g.id)),
     shared: new Set(shared.map((s) => s.id))
   };
 }
 
 export const assigned = (item, id) => item.person === id || (item.coowners || []).includes(id);
-export const canEdit = (ctx, item) => ctx.manager || item.createdBy === ctx.me || (item.kind === TASK && assigned(item, ctx.me));
+// Managers, the author, the assignee (tasks), the DRI, and the lead of the record's part (PRD-v3 F5).
+export const canEdit = (ctx, item) => ctx.manager || item.createdBy === ctx.me || (item.kind === TASK && assigned(item, ctx.me))
+  || (Boolean(item.dri) && item.dri === ctx.me) || leadsPart(ctx, item.part);
+export const DRI_KINDS = [TASK, '주요 결정'];
 
 // Validate client input into a stored body. `prior` is the existing item when editing.
 export function cleanRecord(ctx, input, prior, refs) {
@@ -127,7 +134,13 @@ export function cleanRecord(ctx, input, prior, refs) {
     collabPeople: ids(input.collabPeople, look.people),
     collabParts: ids(input.collabParts, look.parts),
     relatedTasks: ids(input.relatedTasks, taskIds),
-    milestoneId: isTask && input.milestoneId && look.milestones.has(input.milestoneId) ? input.milestoneId : ''
+    milestoneId: isTask && input.milestoneId && look.milestones.has(input.milestoneId) ? input.milestoneId : '',
+    // Squad goal (PRD-v3 F8). A link to a goal archived later is kept as it was.
+    goalId: isTask && input.goalId && (look.goals.has(input.goalId) || input.goalId === prior?.goalId) ? input.goalId : '',
+    // DRI (최종 책임자) for tasks and decisions; empty = the assignee.
+    dri: DRI_KINDS.includes(kind) && input.dri && look.people.has(input.dri) ? input.dri : '',
+    // v5 F3: left out of every member's My record export (the full backup still has it).
+    keepPrivate: input.keepPrivate === true || input.keepPrivate === 'on'
   };
   if (body.start && body.due && body.due < body.start) fail('목표 완료일은 시작일 이후여야 해요.', '22023');
   for (const key of SCRUM_FIELDS[kind] || []) body[key] = text(input[key], 2000);
@@ -155,15 +168,18 @@ export function cleanRecord(ctx, input, prior, refs) {
   return { kind, week, body };
 }
 
-async function confirmGuard(ctx, kind, status, prior) {
+async function confirmGuard(ctx, kind, status, prior, part) {
   if (kind !== '주요 결정' || status !== '확정' || prior?.status === '확정' || ctx.manager) return;
+  // Part leads confirm decisions of their parts (both before and after this save).
+  if (leadsPart(ctx, part) && (!prior || leadsPart(ctx, prior.part))) return;
   const ws = await first(ctx.db, 'SELECT members_confirm_decisions FROM workspace WHERE id = ?', 'main');
   if (!ws.members_confirm_decisions) denied('주요 결정 확정은 관리자만 할 수 있어요.');
 }
 
-const historyStmt = (db, recordId, action, actor, before) =>
-  stmt(db, 'INSERT INTO record_history (record_id, action, actor, happened_at, before_payload) VALUES (?,?,?,?,?)',
-    recordId, action, actor, nowIso(), before ? JSON.stringify(before) : null);
+// `via` = the AI suggestion an applied change came from (docs/PRD-v3.md F3), else null.
+const historyStmt = (db, recordId, action, actor, before, via = null) =>
+  stmt(db, 'INSERT INTO record_history (record_id, action, actor, happened_at, before_payload, via) VALUES (?,?,?,?,?,?)',
+    recordId, action, actor, nowIso(), before ? JSON.stringify(before) : null, via);
 
 // Returns { item, statements } — the caller executes statements in one batch.
 export async function prepareSave(ctx, input, refs, extra = {}) {
@@ -180,7 +196,7 @@ export async function prepareSave(ctx, input, refs, extra = {}) {
   }
   const { kind, week, body } = cleanRecord(ctx, input, prior, refs);
   Object.assign(body, extra.body || {});
-  await confirmGuard(ctx, kind, body.status, prior);
+  await confirmGuard(ctx, kind, body.status, prior, body.part);
   if (prior) {
     const version = prior.version + 1;
     const item = { ...body, id: prior.id, kind, week, series: prior.series, version, createdBy: prior.createdBy, createdAt: prior.createdAt, updatedBy: ctx.me, updatedAt: now };
@@ -190,7 +206,7 @@ export async function prepareSave(ctx, input, refs, extra = {}) {
         guard(db, 'records', prior.id, prior.version),
         stmt(db, `UPDATE records SET kind = ?, week = ?, data = ?, version = ?, updated_by = ?, updated_at = ? WHERE id = ? AND version = ?`,
           kind, week, JSON.stringify(body), version, ctx.me, now, prior.id, prior.version),
-        historyStmt(db, prior.id, 'edit', ctx.me, bodyOf(prior))
+        historyStmt(db, prior.id, 'edit', ctx.me, bodyOf(prior), ctx.via)
       ]
     };
   }
@@ -212,12 +228,12 @@ export async function prepareSave(ctx, input, refs, extra = {}) {
       guardNew(db, 'records', id),
       stmt(db, `INSERT INTO records (id, kind, week, series, data, version, created_by, created_at, updated_by, updated_at)
         VALUES (?,?,?,?,?,1,?,?,?,?)`, id, kind, week, series, JSON.stringify(body), ctx.me, now, ctx.me, now),
-      historyStmt(db, id, action, ctx.me, null)
+      historyStmt(db, id, action, ctx.me, null, ctx.via)
     ]
   };
 }
 
-async function refsFor(ctx) {
+export async function refsFor(ctx) {
   const [records, look] = await Promise.all([loadRecords(ctx.db), lookups(ctx.db)]);
   return { records, look };
 }
@@ -227,8 +243,10 @@ const commit = (ctx, statements) => commitBatch(ctx.db, statements);
 // ── RPCs ──
 export async function gs_save_record(ctx, { input = {} }) {
   const refs = await refsFor(ctx);
+  const prior = input.id ? refs.records.find((r) => r.id === input.id) || null : null;
   const { item, statements } = await prepareSave(ctx, input, refs);
   await commit(ctx, statements);
+  await recordPushes(ctx, prior, item).catch((e) => console.error('push', e));
   return item;
 }
 
@@ -237,7 +255,7 @@ export async function gs_record(ctx, { record_id }) {
   const byId = new Map(records.map((r) => [r.id, r]));
   const item = byId.get(record_id);
   if (!item) notFound();
-  const history = await all(ctx.db, 'SELECT action, actor, happened_at, before_payload FROM record_history WHERE record_id = ? ORDER BY id DESC', record_id);
+  const history = await all(ctx.db, 'SELECT action, actor, happened_at, before_payload, via FROM record_history WHERE record_id = ? ORDER BY id DESC', record_id);
   return { ...decorate([item], byId)[0], history: history.map((h) => ({ ...h, before_payload: parse(h.before_payload) })) };
 }
 
@@ -311,9 +329,16 @@ export async function gs_record_link_task(ctx, { input = {} }) {
   const refs = await refsFor(ctx);
   const record = refs.records.find((r) => r.id === input.record_id && !r.deletedAt);
   if (!record || record.kind === TASK) notFound('연결할 기록을 찾을 수 없어요.');
-  if (!canEdit(ctx, record)) denied('이 기록을 수정할 권한이 없어요.');
   if (Number(input.version) !== record.version) conflict();
-  const task = refs.records.find((r) => r.id === input.task_id && r.kind === TASK && !r.deletedAt);
+  const { statements, result } = linkTaskStatements(ctx, refs, record, input.task_id);
+  await commit(ctx, statements);
+  return result;
+}
+
+// Statements that add `taskId` to record.relatedTasks (and adopt the record as the task's source).
+export function linkTaskStatements(ctx, refs, record, taskId) {
+  if (!canEdit(ctx, record)) denied('이 기록을 수정할 권한이 없어요.');
+  const task = refs.records.find((r) => r.id === taskId && r.kind === TASK && !r.deletedAt);
   if (!task) notFound('연결할 태스크를 찾을 수 없어요.');
   const related = record.relatedTasks || [];
   if (related.includes(task.id)) fail('이미 연결된 태스크예요.', '23505');
@@ -322,7 +347,7 @@ export async function gs_record_link_task(ctx, { input = {} }) {
     guard(ctx.db, 'records', record.id, record.version),
     stmt(ctx.db, 'UPDATE records SET data = ?, version = version + 1, updated_by = ?, updated_at = ? WHERE id = ? AND version = ?',
       JSON.stringify({ ...bodyOf(record), relatedTasks: [...related, task.id] }), ctx.me, now, record.id, record.version),
-    historyStmt(ctx.db, record.id, 'link', ctx.me, bodyOf(record))
+    historyStmt(ctx.db, record.id, 'link', ctx.me, bodyOf(record), ctx.via)
   ];
   const adoptSource = !task.source && canEdit(ctx, task);
   if (adoptSource) {
@@ -330,11 +355,10 @@ export async function gs_record_link_task(ctx, { input = {} }) {
       guard(ctx.db, 'records', task.id, task.version),
       stmt(ctx.db, 'UPDATE records SET data = ?, version = version + 1, updated_by = ?, updated_at = ? WHERE id = ? AND version = ?',
         JSON.stringify({ ...bodyOf(task), source: record.id }), ctx.me, now, task.id, task.version),
-      historyStmt(ctx.db, task.id, 'link', ctx.me, bodyOf(task))
+      historyStmt(ctx.db, task.id, 'link', ctx.me, bodyOf(task), ctx.via)
     );
   }
-  await commit(ctx, statements);
-  return { record_id: record.id, task_id: task.id, source_set: adoptSource };
+  return { statements, result: { record_id: record.id, task_id: task.id, source_set: adoptSource } };
 }
 
 export async function gs_task_batch(ctx, { input = {} }) {

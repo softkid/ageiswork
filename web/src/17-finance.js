@@ -40,7 +40,7 @@ var purchaseActions = {
 };
 var managedActions = /* @__PURE__ */ new Set(["approve", "hold", "reject", "revise", "settle", "refund"]);
 var number = new Intl.NumberFormat("ko-KR");
-var money = (value) => value == null ? "\u2014" : number.format(value) + "원";
+var money = (value) => value == null ? "\u2014" : isEn() ? "₩" + number.format(value) : number.format(value) + "원";
 var choices = (dictionary) => Object.entries(dictionary).map(([id, name]) => ({ id, name }));
 var canUpload = (purchase, manager) => !purchase.retired_kind && (["purchased", "awaiting", "revise"].includes(purchase.status) || manager && ["review", "settled"].includes(purchase.status));
 var recordActions = {
@@ -320,7 +320,7 @@ function initFinance(ui) {
     if (!data) return panel2("예산\xB7회계 관리", empty2(error || "회계 기록을 불러오는 중이에요."), error ? financeButton("다시 시도", "refresh") : "");
     const views = { overview, requests, receipts, assets, subscriptions, settlement, retired };
     return `<section class="hero"><div class="section-code">FINANCE / BUDGET CONTROL</div><h1>예산\xB7회계 관리</h1><p>${teamFund} \xB7 구매 신청부터 증빙 제출과 정산까지 관리합니다.</p></section>
-      ${stats()}<p class="meta finance-balance-note">현재 가용 예산은 누적 지급액에서, 전체 프로젝트 잔여 예산은 총 지원 예정액에서 실제 지출과 미집행 승인액을 뺀 금액입니다. 승인 대기 신청액에는 보류 건이 포함됩니다.</p><nav class="finance-tabs" aria-label="회계 메뉴">${Object.entries(data.manager && data.retired ? { ...tabs, retired: "삭제\xB7보관" } : tabs).map(([id, label]) => button2(label, `data-finance="tab" data-fid="${id}" aria-pressed="${id === activeTab}"`)).join("")}</nav>${views[activeTab]()}`;
+      ${hasModule("runway") ? runwayCard(data) : ""}${stats()}<p class="meta finance-balance-note">현재 가용 예산은 누적 지급액에서, 전체 프로젝트 잔여 예산은 총 지원 예정액에서 실제 지출과 미집행 승인액을 뺀 금액입니다. 승인 대기 신청액에는 보류 건이 포함됩니다.</p><nav class="finance-tabs" aria-label="회계 메뉴">${Object.entries(data.manager && data.retired ? { ...tabs, retired: "삭제\xB7보관" } : tabs).map(([id, label]) => button2(label, `data-finance="tab" data-fid="${id}" aria-pressed="${id === activeTab}"`)).join("")}</nav>${views[activeTab]()}`;
   }
   async function load(force = false) {
     const id = ++request;
@@ -470,7 +470,7 @@ function initFinance(ui) {
       ["라이선스", esc2(p.license || "\u2014")],
       ["비고", esc2(p.notes || "\u2014")],
       ["처리 사유", esc2(p.reason || "\u2014")],
-      ["승인", p.approved_at ? esc2(name(p.approved_by)) + " \xB7 " + esc2(new Date(p.approved_at).toLocaleString("ko-KR", { timeZone: "Asia/Seoul" })) : "\u2014"],
+      ["승인", p.approved_at ? esc2(name(p.approved_by)) + " \xB7 " + esc2(new Date(p.approved_at).toLocaleString(LOCALE, { timeZone: "Asia/Seoul" })) : "\u2014"],
       ["증빙 제출", p.submitted_at ? esc2(name(p.submitted_by)) + " \xB7 " + esc2(shortDate(p.submitted_at)) : "\u2014"],
       ["정산", esc2(p.settled_at ? shortDate(p.settled_at) : "\u2014")]
     ];
@@ -546,7 +546,7 @@ function initFinance(ui) {
       [{ id: "test", name: "테스트" }, { id: "misentry", name: "오등록" }],
       "",
       "유형 선택"
-    ).replace("<select ", "<select required "), true) + field2("확인 문구 \xB7 영구 삭제 *", input2("confirm", "", 'required pattern="영구 삭제" autocomplete="off"'), true) : "");
+    ).replace("<select ", "<select required "), true) + field2("확인 문구 \xB7 영구 삭제 *", input2("confirm", "", `required pattern="(영구 삭제|DELETE)" autocomplete="off" placeholder="${isEn() ? "DELETE" : "영구 삭제"}"`), true) : "");
     modal2(
       recordActions[action],
       form,
@@ -890,7 +890,7 @@ function initFinance(ui) {
           budget_category: "예산 분류 수정"
         }[event.action] || event.action),
         esc2(name(event.actor)),
-        esc2(new Date(event.occurred_at).toLocaleString("ko-KR", { timeZone: "Asia/Seoul" })),
+        esc2(new Date(event.occurred_at).toLocaleString(LOCALE, { timeZone: "Asia/Seoul" })),
         esc2(event.action === "budget_category" ? budgetCategories[event.detail.to] : event.detail.reason || event.detail.to?.reason || financeStatus[event.detail.to?.status] || "\u2014")
       ])) + "</div>");
     }
@@ -913,5 +913,8 @@ function initFinance(ui) {
     selectedExpenses.clear();
     render2();
   }
-  return { view, load, reset, act, backup, applyFilters, ready: () => Boolean(data), toolbar: () => financeButton("\uFF0B 지출 사전 신청", "new", "", "primary") };
+  // 승인함 (PRD-v3 F4): requests waiting for a finance manager's decision.
+  const canApprove = () => Boolean(data?.manager);
+  const pendingApprovals = () => canApprove() ? data.purchases.filter((p) => !p.retired_kind && reviewable.has(p.status)) : [];
+  return { view, load, reset, act, backup, applyFilters, canApprove, pendingApprovals, ready: () => Boolean(data), snapshot: () => data, toolbar: () => financeButton("\uFF0B 지출 사전 신청", "new", "", "primary") };
 }

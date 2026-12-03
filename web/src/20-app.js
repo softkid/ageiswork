@@ -8,23 +8,39 @@ var dateLabel = (value) => value?.replaceAll("-", ".");
 var range = (week) => `${dateLabel(week)} \u2013 ${dateLabel(shift(week, 6)).slice(5)}`;
 var find = (items, id) => items.find((item) => id === item.id);
 var groupName = (items, id, fallback = "미지정") => find(items, id)?.name || fallback;
+// Admin console: 6 groups (docs/PRD-v3.md F4) — 펄스 / 보드 / 승인함 / 목표 / 기록 / 관리.
 var screens = [
-  ["home", "홈 \xB7 내 업무", "주간 운영"],
-  ["summary", "주간 현황"],
+  ["pulse", "펄스", "펄스"],
+  ["home", "홈 \xB7 내 업무"],
+  ["summary", "주간 현황", "보드"],
   ["parts", "파트별 보드"],
   ["people", "팀원별 업무"],
   ["issues", "미해결 이슈"],
   ["collab", "협업 확인"],
-  ["priorities", priorityKind],
   ["compare", "지난주 비교"],
-  ["finance", "예산\xB7회계 관리", "회계"],
-  ["daily", "데일리 스크럼", "기록 및 설정"],
-  ["sources", "회의록"],
+  ["approvals", "승인함", "승인함"],
+  ["goals", "마일스톤", "목표"],
+  ["product", "제품·시장 피드백"],
+  ["present", "발표 자료"],
+  ["opportunities", "글로벌 해커톤·기회"],
+  ["launch", "런치 키트"],
+  ["priorities", priorityKind],
+  ["investor", "투자자 업데이트"],
+  ["kudos", "칭찬·배지"],
+  ["rewards", "성과 보상"],
+  ["perks", "혜택 포인트"],
+  ["sources", "회의록", "기록"],
+  ["daily", "데일리 스크럼"],
   ["archive", "보관함"],
+  ["myrecord", "내 기록"],
+  ["finance", "예산\xB7회계 관리", "관리"],
   ["settings", "팀\xB7파트 설정"],
+  ["import", "가져오기"],
+  ["design", "디자인 템플릿"],
+  ["billing", "요금제·결제"],
   ["news", "업데이트 소식"]
 ];
-var navGroups = { "주간 운영": "01 / OPERATIONS", "회계": "02 / FINANCE", "기록 및 설정": "03 / WORKSPACE" };
+var navGroups = { "펄스": "01 / PULSE", "보드": "02 / BOARDS", "승인함": "03 / APPROVALS", "목표": "04 / GOALS", "기록": "05 / RECORDS", "관리": "06 / ADMIN" };
 var iconPaths = {
   mine: "M10 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z M4 17v-1.5a6 6 0 0 1 12 0V17 M13.5 12.5l1.5 1.5 3-3",
   news: "M4 4h10v12H5a1 1 0 0 1-1-1z M14 7h2v8a1 1 0 0 1-2 0 M7 7h4m-4 3h4m-4 3h2",
@@ -52,7 +68,7 @@ var icon = (name) => `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor"
 var screenKinds = { summary: "주간 요약", issues: "미해결 이슈", collab: "협업 확인", priorities: priorityKind, sources: "회의록" };
 var state = {
   week: monday(today()),
-  screen: "summary",
+  screen: "pulse",
   data: null,
   project: null,
   projectError: "",
@@ -116,13 +132,19 @@ var previousWeek = () => shift(state.week, -7);
 var taskCount = (items, status) => items.filter((x2) => x2.status === status).length;
 var isManager = () => state.data?.viewer?.manager;
 var nameOf = (id) => groupName(state.data.people, id, "미기록");
-var timeOf = (value) => value ? new Date(value).toLocaleString("ko-KR", { timeZone: "Asia/Seoul" }) : "미기록";
+var timeOf = (value) => value ? new Date(value).toLocaleString(LOCALE, { timeZone: "Asia/Seoul" }) : "미기록";
 var typeOf = taskType;
 var lookupRecord = (id) => find(state.data.items, id) || find(state.project?.tasks || [], id) || find(state.project?.records || [], id);
 var unclosed = (item) => !["확정", "완료", "취소"].includes(item.status);
 var assigned = (item, id) => item.person === id || item.coowners?.includes(id);
-var canEdit = (item) => isManager() || item.createdBy === state.data.viewer.id || item.kind === task && assigned(item, state.data.viewer.id);
+// Mirrors the server (src/rpc/records.js canEdit): + DRI and the lead of the record's part (PRD-v3 F5).
+var leadsPart = (part) => Boolean(part) && (state.data?.viewer?.lead_parts || []).includes(part);
+var isLead = () => (state.data?.viewer?.lead_parts || []).length > 0;
+var canEdit = (item) => isManager() || item.createdBy === state.data.viewer.id || item.kind === task && assigned(item, state.data.viewer.id) || Boolean(item.dri) && item.dri === state.data.viewer.id || leadsPart(item.part);
+var driKinds = ["태스크", "주요 결정"];
 var roleName = { owner: "소유자", admin: "공동 관리자", member: "팀원" };
+// "팀원 · 개발 리드" — a lead is a member (or admin) with lead parts.
+var roleLabel = (entry) => [roleName[entry?.access_role || entry?.role], (entry?.lead_parts || []).length ? entry.lead_parts.map((id) => groupName(state.data.parts, id, "")).filter(Boolean).join("·") + " 리드" : ""].filter(Boolean).join(" · ");
 var scrum = {
   "오전 스크럼": { goal: "금일 작업 목표", planned: "예정 업무", schedule: "예상 일정", coordination: "협업 및 확인 필요 사항" },
   "저녁 스크럼": { done: "금일 완료 업무", ongoing: "진행 중인 업무", delayReason: "미완료 및 지연 사유", incidents: "발생한 이슈", nextPlan: "다음 작업 계획" }
@@ -141,14 +163,17 @@ function updateToday() {
   label.textContent = dateLabel(date);
 }
 function updateMenu() {
+  applyTheme();
   const member = shellMode() === "member";
-  $("nav").innerHTML = (member ? memberNav() : screens).map(([id, title, group]) => {
+  $("nav").innerHTML = (member ? memberNav() : screens.filter(([id]) => (id !== "investor" || hasModule("investor")) && screenOn(id))).map(([id, title, group]) => {
     const heading = group ? `<div class="nav-title" aria-label="${group}">${navGroups[group] || group}</div>` : "";
     return heading + `<a class="nav-link" data-go="${id}" href="#${id}" ${state.screen === id ? 'aria-current="page"' : ""}>
-      <span class="nav-icon" aria-hidden="true">${icon(id)}</span>${title}</a>`;
+      <span class="nav-icon" aria-hidden="true">${icon(id)}</span>${title}${id === "approvals" && state.data?.viewer && approvalsCount() ? `<b class="nav-badge" aria-label="대기 ${approvalsCount()}건">${approvalsCount()}</b>` : ""}</a>`;
   }).join("") + shellSwitch();
   renderTabbar(member);
+  renderPlanBar();
   $("workspace").classList.toggle("member-shell", member);
+  $("workspace").classList.toggle("offline-mode", Boolean(state.offline));
   $("crumb").textContent = screenTitle(state.screen);
   if ($("week").value !== state.week) $("week").value = state.week;
   const end = shift(state.week, 6);
@@ -158,15 +183,15 @@ function updateMenu() {
   updateToday();
   const financeScreen = state.screen === "finance";
   const personal = memberScreenIds.includes(state.screen);
-  $("new").hidden = financeScreen || personal || ["daily", "news"].includes(state.screen);
+  $("new").hidden = financeScreen || personal || ["daily", "news", "pulse", "approvals", "goals", "investor", "kudos", "rewards", "design", "perks", "billing", "product", "present", "opportunities", "import", "launch", "myrecord"].includes(state.screen) || currentWorkspaceInfo()?.access === "read_only";
   $("financeAction").hidden = !financeScreen || !finance.ready() || state.loading;
   $("financeAction").innerHTML = $("financeAction").hidden ? "" : finance.toolbar();
-  $("weekPicker").hidden = financeScreen || personal;
+  $("weekPicker").hidden = financeScreen || personal || ["pulse", "approvals", "goals", "investor", "kudos", "rewards", "design", "perks", "billing", "product", "present", "opportunities", "import", "launch", "myrecord"].includes(state.screen);
   document.querySelector('[data-roadmap="open"]').hidden = member;
   $("new").disabled = !state.data || state.loading;
   $("new").textContent = ["summary", "mine"].includes(state.screen) ? "\uFF0B 태스크 추가" : state.screen === "sources" ? "\uFF0B 회의록 추가" : "\uFF0B 기록 추가";
 }
-var usesScrum = () => ["home", "summary", "daily", "sources", "archive"].includes(state.screen);
+var usesScrum = () => ["summary", "daily", "sources", "archive"].includes(state.screen);
 async function refresh(showLoading = false, forceRender = false) {
   const request = ++state.request;
   if (showLoading) {
@@ -176,40 +201,73 @@ async function refresh(showLoading = false, forceRender = false) {
     updateMenu();
   }
   try {
-    const [data, portfolio, scrumSnapshot] = await Promise.all([
-      api(`/api/workspace?week=${state.week}`),
-      rpc("gs_project_snapshot").then((data2) => ({ data: data2 })).catch((error) => ({ error })),
-      usesScrum() ? rpc("gs_scrum_snapshot").then((data2) => ({ data: data2 })).catch((error) => ({ error })) : null
-    ]);
-    if (request !== state.request) return;
-    const workspaceChanged = JSON.stringify(data) !== JSON.stringify(state.data);
-    const projectError = portfolio.error ? portfolio.error.code === "PGRST202" ? "마이그레이션 008 적용 후 프로젝트 전체 기록을 조회할 수 있어요." : portfolio.error.message : "";
-    const projectChanged = !portfolio.error && JSON.stringify(portfolio.data) !== JSON.stringify(state.project) || projectError !== state.projectError;
-    if (portfolio.data) state.project = portfolio.data;
-    state.projectError = projectError;
-    let scrumChanged = false;
-    if (scrumSnapshot) {
-      const error = scrumSnapshot.error?.code === "PGRST202" ? "마이그레이션 009 적용 후 데일리 스크럼을 사용할 수 있어요." : scrumSnapshot.error?.message || "";
-      scrumChanged = error !== state.scrumError || scrumSnapshot.data && JSON.stringify(scrumSnapshot.data) !== JSON.stringify(state.scrumData);
-      if (scrumSnapshot.data) state.scrumData = scrumSnapshot.data;
-      state.scrumError = error;
+    let changed;
+    if (homeScreen()) {
+      // 홈 · 등록 · 알림 · 나: one RPC (docs/PRD-v3.md §7).
+      const data = await rpc("gs_home");
+      if (request !== state.request) return;
+      const raw = JSON.stringify(data);
+      changed = raw !== state.homeRaw || !state.data?.partial;
+      state.homeRaw = raw;
+      applyHome(data);
+      saveHome(data);
+    } else {
+      const [data, portfolio, scrumSnapshot] = await Promise.all([
+        api(`/api/workspace?week=${state.week}`),
+        rpc("gs_project_snapshot").then((data2) => ({ data: data2 })).catch((error) => ({ error })),
+        usesScrum() ? rpc("gs_scrum_snapshot").then((data2) => ({ data: data2 })).catch((error) => ({ error })) : null
+      ]);
+      if (request !== state.request) return;
+      const wasPartial = Boolean(state.data?.partial);
+      const workspaceChanged = JSON.stringify(data) !== JSON.stringify(state.data);
+      const projectError = portfolio.error ? portfolio.error.code === "PGRST202" ? "마이그레이션 008 적용 후 프로젝트 전체 기록을 조회할 수 있어요." : portfolio.error.message : "";
+      const projectChanged = !portfolio.error && JSON.stringify(portfolio.data) !== JSON.stringify(state.project) || projectError !== state.projectError;
+      if (portfolio.data) state.project = portfolio.data;
+      else if (state.project?.partial) state.project = null;
+      state.projectError = projectError;
+      let scrumChanged = false;
+      if (scrumSnapshot) {
+        const error = scrumSnapshot.error?.code === "PGRST202" ? "마이그레이션 009 적용 후 데일리 스크럼을 사용할 수 있어요." : scrumSnapshot.error?.message || "";
+        scrumChanged = error !== state.scrumError || scrumSnapshot.data && JSON.stringify(scrumSnapshot.data) !== JSON.stringify(state.scrumData);
+        if (scrumSnapshot.data) state.scrumData = scrumSnapshot.data;
+        else if (state.scrumData?.partial) state.scrumData = null;
+        state.scrumError = error;
+      } else if (state.scrumData?.partial) {
+        state.scrumData = null;
+      }
+      state.data = data;
+      state.homeRaw = "";
+      changed = wasPartial || workspaceChanged || projectChanged || scrumChanged;
     }
-    state.data = data;
+    if (state.offline) changed = true;
+    state.offline = false;
+    state.loadedAt = new Date().toISOString();
     state.loading = false;
     loadChangelog();
     const drafting = $("editor").open || document.activeElement?.closest("#view input,#view textarea,#view select");
-    state.needsRender ||= workspaceChanged || projectChanged || scrumChanged || state.renderedDate !== today();
+    state.needsRender ||= changed || state.renderedDate !== today();
     if (showLoading || forceRender || state.needsRender && !drafting) render();
     $("boot").hidden = true;
     $("authView").hidden = true;
     $("workspace").hidden = false;
     if (showLoading || forceRender || !drafting) {
-      if (state.screen === "finance") await finance.load(showLoading || forceRender);
+      const fin = planAllows("finance");
+      if (state.screen === "finance" && fin) await finance.load(showLoading || forceRender);
       if (state.screen === "settings" && isManager()) await workspaceTools.loadQueue();
+      if (state.screen === "approvals" && isManager()) await Promise.all([fin && finance.load(showLoading || forceRender), workspaceTools.loadQueue()]);
+      if (["pulse", "investor"].includes(state.screen) && isManager() && fin) await finance.load(showLoading || forceRender);
     }
   } catch (error) {
     if (request !== state.request) return;
     state.loading = false;
+    if (useOfflineHome(error)) {
+      $("boot").hidden = true;
+      $("authView").hidden = true;
+      $("workspace").hidden = false;
+      render();
+      return;
+    }
+    if (workspaceRouteError(error)) return;
     if (error.code === "42501") {
       state.data = null;
       resetProjectSession();
@@ -223,9 +281,12 @@ async function refresh(showLoading = false, forceRender = false) {
       $("boot").hidden = true;
       $("authView").hidden = true;
       $("workspace").hidden = false;
-      state.data = null;
+      // Offline: keep the home data (and the tab bar) so the member can go back to it.
+      const offline = isNetworkError(error) && state.data;
+      if (offline) state.offline = true;
+      else state.data = null;
       updateMenu();
-      $("view").innerHTML = panel("기록을 불러오지 못했어요", empty(error.message), button("다시 시도", 'id="retry"'));
+      $("view").innerHTML = panel("기록을 불러오지 못했어요", empty(isNetworkError(error) ? "오프라인이에요. 연결되면 다시 시도해 주세요. 홈 탭에서는 마지막으로 불러온 내 업무를 볼 수 있어요." : error.message), button("다시 시도", 'id="retry"') + (offline ? button("홈으로", 'data-go="home"') : ""));
     } else {
       $("notice").textContent = error.message;
     }
@@ -375,9 +436,9 @@ function boards(items, isPart) {
 function compare(current, previous) {
   const oldBySeries = new Map(previous.map((item) => [item.series, item]));
   const newBySeries = new Map(current.map((item) => [item.series, item]));
-  const fields = ["title", "kind", "status", "priority", "part", "person", "category", "workType", "start", "due", "note", "evidence", "link", "source", "coowners", "collabPeople", "collabParts", "relatedTasks", "milestoneId"];
-  const comparisonLabels = { ...labels, workType: "개발\xB7운영 유형", start: "시작일", coowners: "공동 담당", collabPeople: "협업 팀원", collabParts: "협업 파트", relatedTasks: "연결 태스크", milestoneId: "목표 마일스톤" };
-  const value = (key, val) => Array.isArray(val) ? val.map((id) => key === "collabParts" ? groupName(state.data.parts, id) : key === "relatedTasks" ? find(state.data.taskRefs, id)?.title || "연결 태스크" : nameOf(id)).join(", ") || "없음" : key === "milestoneId" ? projectUI.taskName(val) || "미지정" : key === "part" ? groupName(state.data.parts, val) : key === "person" ? groupName(state.data.people, val) : key === "source" ? find(state.data.refs, val)?.title || "없음" : val || "없음";
+  const fields = ["title", "kind", "status", "priority", "part", "person", "category", "workType", "start", "due", "note", "evidence", "link", "source", "coowners", "collabPeople", "collabParts", "relatedTasks", "milestoneId", "goalId"];
+  const comparisonLabels = { ...labels, workType: "개발\xB7운영 유형", start: "시작일", coowners: "공동 담당", collabPeople: "협업 팀원", collabParts: "협업 파트", relatedTasks: "연결 태스크", milestoneId: "목표 마일스톤", goalId: "파트 목표" };
+  const value = (key, val) => Array.isArray(val) ? val.map((id) => key === "collabParts" ? groupName(state.data.parts, id) : key === "relatedTasks" ? find(state.data.taskRefs, id)?.title || "연결 태스크" : nameOf(id)).join(", ") || "없음" : key === "milestoneId" ? projectUI.taskName(val) || "미지정" : key === "goalId" ? (state.data.goals || []).find((g) => g.id === val)?.title || (val ? "보관된 목표" : "미지정") : key === "part" ? groupName(state.data.parts, val) : key === "person" ? groupName(state.data.people, val) : key === "source" ? find(state.data.refs, val)?.title || "없음" : val || "없음";
   const changed = current.flatMap((item) => {
     const old = oldBySeries.get(item.series);
     if (!old) return [];
@@ -401,7 +462,7 @@ function compare(current, previous) {
 function directory() {
   const manage = (kind, title, label) => panel(title, state.data[kind].map((entry) => {
     const team = kind === "people";
-    const detail = team ? [entry.position, entry.operations?.length ? "운영 \xB7 " + entry.operations.join(", ") : "", entry.development?.length ? "개발 \xB7 " + entry.development.join(", ") : "", entry.email || (isManager() ? "이메일 미등록" : ""), roleName[entry.access_role], entry.active ? "활성" : "미활성"].filter(Boolean).join(" / ") : "";
+    const detail = team ? [entry.position, entry.operations?.length ? "운영 \xB7 " + entry.operations.join(", ") : "", entry.development?.length ? "개발 \xB7 " + entry.development.join(", ") : "", entry.email || (isManager() ? "이메일 미등록" : ""), roleLabel(entry), entry.active ? "활성" : "미활성"].filter(Boolean).join(" / ") : "";
     const allowed = isManager() && (!team || state.data.viewer.role === "owner" || entry.access_role === "member");
     return `<div class="item row"><strong>${esc(entry.name)}</strong><span class="meta">${esc(detail)}</span><span class="flex"></span>${allowed ? button("수정", `data-directory="${kind}" data-id="${esc(entry.id)}" aria-label="${esc(entry.name)} 수정"`, "small ghost") : ""}</div>`;
   }).join("") || empty("등록된 항목이 없어요."), isManager() ? button(`\uFF0B ${label} 추가`, `data-directory="${kind}"`) : "");
@@ -482,6 +543,21 @@ function render() {
     mine: myWork,
     news: newsView,
     summary: () => summary(current, old),
+    pulse: pulseView,
+    approvals: approvalsView,
+    goals: goalsView,
+    investor: investorView,
+    kudos: kudosView,
+    rewards: rewardsView,
+    design: designView,
+    perks: perksView,
+    billing: billingView,
+    product: productView,
+    present: presentView,
+    opportunities: opportunitiesView,
+    import: importView,
+    launch: launchView,
+    myrecord: myRecordView,
     parts: () => boards(current, true),
     people: () => boards(current, false),
     compare: () => compare(current, old),
@@ -491,9 +567,10 @@ function render() {
     daily: () => scrumUI.view(() => legacyScrum(current)),
     sources: () => meetingUI.view(current)
   };
-  $("viewer").textContent = state.data.viewer.name + " \xB7 " + roleName[state.data.viewer.role];
+  $("viewer").textContent = state.data.viewer.name + " \xB7 " + roleLabel(state.data.viewer);
   const scroll = window.scrollY;
-  $("view").innerHTML = views[state.screen]?.() ?? kindsView(current, state.screen);
+  $("view").innerHTML = !screenOn(state.screen) ? state.screen === "billing" ? panel("요금제·결제", empty("워크스페이스 소유자만 요금제를 바꿀 수 있어요.")) : planLockedView(state.screen)
+    : views[state.screen]?.() ?? kindsView(current, state.screen);
   if (state.screen === "daily") window.scrollTo(0, scroll);
   state.renderedDate = today();
   state.needsRender = false;
@@ -519,7 +596,7 @@ function modal(title, fields, action, submitLabel = "저장") {
 var check = (key, active, disabled = false) => `<input type="checkbox" name="${key}" ${active ? "checked" : ""} ${disabled ? "disabled" : ""}>`;
 var multiple = (key, entries, values = []) => `<select name="${key}" multiple>${entries.map((x2) => `<option value="${esc(x2.id)}" ${values.includes(x2.id) ? "selected" : ""}>${esc(x2.name)}</option>`).join("")}</select>`;
 var area = (key, value, max = 2e3) => `<textarea name="${key}" maxlength="${max}">${esc(value)}</textarea>`;
-var multiKeys = ["coowners", "collabPeople", "collabParts", "relatedTasks"];
+var multiKeys = ["coowners", "collabPeople", "collabParts", "relatedTasks", "lead_parts"];
 var listNames = (value) => (value || "").split(/[,\n]/).map((x2) => x2.trim()).filter(Boolean);
 function edit(item = {}, mode = "new", origin) {
   const boardPart = state.screen === "parts" ? state.filters.group : state.screen === "people" ? state.filters.cross : "";
@@ -567,8 +644,9 @@ function edit(item = {}, mode = "new", origin) {
   const canArchive = mode === "edit" && (isManager() || x2.createdBy === state.data.viewer.id);
   modal(
     origin ? "주간 요약에서 태스크 만들기" : mode === "edit" ? "기록 수정" : mode === "carry" ? "이번 주에 이어오기" : mode === "duplicate" ? "태스크 복제" : kind + " 추가",
-    (mode === "carry" ? '<p class="meta wide">지난주 기록과 연결됩니다. 이번 주의 상태와 근거를 입력해 주세요.</p>' : "") + (origin ? `<p class="meta wide">원본 요약 \xB7 ${esc(origin.title)}<br>제목, 내용, 담당자와 일정을 가져왔어요. 저장하면 원본에 태스크가 연결됩니다.</p>` : "") + field("제목 *", input("title", x2.title, 'required maxlength="160"'), true) + field("기록 유형", select("kind", kindOptions, x2.kind).replace("<select ", lockedKind ? "<select disabled " : "<select ")) + field("기준 주 (월요일)", input("week", x2.week, `type="date" ${origin || mode === "carry" ? "readonly" : ""}`)) + `<div class="wide"><p class="meta" id="recordKindHint"></p></div>` + field("상태", select("status", taskStatuses, x2.status)) + field("담당 팀원 \xB7 선택", select("person", state.data.people, x2.person, "미지정")) + field("목표 완료일 \xB7 선택", input("due", x2.due, 'type="date"')) + '<p class="meta wide evidence-hint" id="evidenceHint" hidden></p><div class="wide" id="scrumFields"></div>' + field("내용 및 다음 조치 \xB7 선택", area("note", x2.note, 12e3), true) + `<details class="wide record-options"><summary>상세 설정 \xB7 파트, 마일스톤, 우선순위, 협업 및 근거</summary><div class="record-options-grid">
+    (mode === "carry" ? '<p class="meta wide">지난주 기록과 연결됩니다. 이번 주의 상태와 근거를 입력해 주세요.</p>' : "") + (origin ? `<p class="meta wide">원본 요약 \xB7 ${esc(origin.title)}<br>제목, 내용, 담당자와 일정을 가져왔어요. 저장하면 원본에 태스크가 연결됩니다.</p>` : "") + field("제목 *", input("title", x2.title, 'required maxlength="160"'), true) + field("기록 유형", select("kind", kindOptions, x2.kind).replace("<select ", lockedKind ? "<select disabled " : "<select ")) + field("기준 주 (월요일)", input("week", x2.week, `type="date" ${origin || mode === "carry" ? "readonly" : ""}`)) + `<div class="wide"><p class="meta" id="recordKindHint"></p></div>` + field("상태", select("status", taskStatuses, x2.status)) + field("담당 팀원 \xB7 선택", select("person", state.data.people, x2.person, "미지정")) + `<div id="driField">${field("최종 책임자(DRI) \xB7 선택", select("dri", state.data.people.filter((p) => p.active || p.id === x2.dri), x2.dri, "담당 팀원과 같음"))}</div>` + field("목표 완료일 \xB7 선택", input("due", x2.due, 'type="date"')) + '<p class="meta wide evidence-hint" id="evidenceHint" hidden></p><div class="wide" id="scrumFields"></div>' + field("내용 및 다음 조치 \xB7 선택", area("note", x2.note, 12e3), true) + `<details class="wide record-options"><summary>상세 설정 \xB7 파트, 마일스톤${goalsOn() ? ", 목표" : ""}, 우선순위, 협업 및 근거</summary><div class="record-options-grid">
       <div id="taskMilestoneField">${state.project ? field("목표 마일스톤", select("milestoneId", projectUI.milestoneOptions(), x2.milestoneId, "미지정")) : ""}</div>
+      <div id="taskGoalField">${goalsOn() ? field("파트 목표", select("goalId", [...goalOptions(), ...x2.goalId && !goalOptions().some((g) => g.id === x2.goalId) ? [{ id: x2.goalId, name: "보관된 목표" }] : []], x2.goalId, "미지정")) : ""}</div>
       ${field("담당 파트", select("part", state.data.parts, x2.part, "미지정"))}
       ${field("업무 유형", select("workType", ["개발", "운영"], x2.workType))}
       ${field("시작일", input("start", x2.start, 'type="date"'))}
@@ -584,6 +662,7 @@ function edit(item = {}, mode = "new", origin) {
       ${field("근거 메모", input("evidence", x2.evidence, 'maxlength="500"'), true)}
       ${evidenceChips()}
       ${field("관련 자료 링크", input("link", x2.link, 'type="url" maxlength="1000" placeholder="https://"'), true)}
+      <label class="inline-check wide">${check("keepPrivate", x2.keepPrivate)} 개인 기록 내보내기에서 제외 (팀 안에서만 보관)</label>
     </div></details>` + (canArchive ? '<div class="wide">' + button("보관함으로 이동", 'id="archiveRecord"') + "</div>" : ""),
     async (values) => {
       values.week = values.week ? monday(values.week) : null;
@@ -611,6 +690,10 @@ function edit(item = {}, mode = "new", origin) {
     const isTask = kindInput.value === task;
     weekInput.required = !isTask || Boolean(origin) || mode === "carry";
     milestoneField.hidden = !isTask || !state.project;
+    $("taskGoalField").hidden = !isTask;
+    const goalInput = $("taskGoalField").querySelector("select");
+    if (goalInput) goalInput.disabled = !isTask;
+    $("driField").hidden = !driKinds.includes(kindInput.value);
     const milestoneInput = milestoneField.querySelector("select");
     if (milestoneInput) milestoneInput.disabled = !isTask;
     const cancelStatus = Array.from(statusInput.options).find((option) => option.value === "취소");
@@ -679,7 +762,7 @@ function editDirectory(kind, id) {
   const accessEditable = state.data.viewer.role === "owner" && !owner;
   modal(
     (person ? "팀원" : "파트") + (entry ? " 수정" : " 추가"),
-    field("이름 또는 활동명", input("name", entry?.name, 'required maxlength="80"'), true) + (person ? field("계정 이메일", input("email", entry?.email, `type="email" maxlength="254" ${owner ? "readonly" : ""}`), true) + field("팀 내 직책", input("position", entry?.position, 'maxlength="100"')) + field("계정 활성화", check("active", entry?.active, owner)) + field("팀 운영 역할", area("operations", entry?.operations?.join(", ")), true) + field("개발 담당 파트", area("development", entry?.development?.join(", ")), true) + (accessEditable ? field("사이트 권한", select("access_role", [{ id: "member", name: "일반 팀원" }, { id: "admin", name: "공동 관리자" }], entry?.access_role || "member")) : "") + '<p class="meta wide">역할을 여러 개 지정하려면 쉼표나 줄바꿈으로 구분해 주세요. 이메일은 팀원이 인증한 주소와 일치해야 해요.</p>' : ""),
+    field("이름 또는 활동명", input("name", entry?.name, 'required maxlength="80"'), true) + (person ? field("계정 이메일", input("email", entry?.email, `type="email" maxlength="254" ${owner ? "readonly" : ""}`), true) + field("팀 내 직책", input("position", entry?.position, 'maxlength="100"')) + field("계정 활성화", check("active", entry?.active, owner)) + field("팀 운영 역할", area("operations", entry?.operations?.join(", ")), true) + field("개발 담당 파트", area("development", entry?.development?.join(", ")), true) + field("리드로 맡은 파트", multiple("lead_parts", state.data.parts, entry?.lead_parts || []), true) + '<p class="meta wide">리드는 맡은 파트의 주요 결정을 확정하고 그 파트 기록을 수정할 수 있어요. 마일스톤·예산·팀 설정은 관리자만 바꿔요.</p>' + (accessEditable ? field("사이트 권한", select("access_role", [{ id: "member", name: "일반 팀원" }, { id: "admin", name: "공동 관리자" }], entry?.access_role || "member")) : "") + '<p class="meta wide">역할을 여러 개 지정하려면 쉼표나 줄바꿈으로 구분해 주세요. 이메일은 팀원이 인증한 주소와 일치해야 해요.</p>' : ""),
     (values) => api("/api/directory", {
       ...values,
       kind,
@@ -698,8 +781,14 @@ function editSettings() {
   const settings = state.data.settings;
   modal(
     "프로젝트 설정",
-    field("프로젝트 이름", input("title", settings.title, 'required maxlength="80"'), true) + field("팀 이름", input("brand", settings.brand, 'required maxlength="60"'), true) + field("완료·확정 근거 정책", select("evidence_policy", evidencePolicies, settings.evidence_policy || "strict"), true) + field("일반 팀원의 주요 결정 확정 허용", check("members_confirm_decisions", settings.members_confirm_decisions), true),
-    (values) => rpc("gs_save_settings", { input: { ...values, members_confirm_decisions: values.members_confirm_decisions === "on" } })
+    field("팀 유형", select("preset", Object.entries(presets).map(([id, p]) => ({ id, name: `${p.name} — ${p.desc}` })), currentPreset()), true) +
+      field("프로젝트 이름", input("title", settings.title, 'required maxlength="80"'), true) + field("팀 이름", input("brand", settings.brand, 'required maxlength="60"'), true) + field("완료·확정 근거 정책", select("evidence_policy", evidencePolicies, settings.evidence_policy || "strict"), true) + field("일반 팀원의 주요 결정 확정 허용", check("members_confirm_decisions", settings.members_confirm_decisions), true) +
+      `<fieldset class="wide settings-ai"><legend>AI 제안함</legend><p class="meta">제안은 받는 사람이 고르기 전까지 기록을 바꾸지 않아요.</p>${Object.entries(suggestionKinds).map(([kind, info]) => `<label class="settings-ai-row">${check("ai_kind_" + kind, settings.ai_kinds?.[kind] !== false)}<span><strong>${esc(info.label)}</strong><small class="meta">${esc(info.desc)}</small></span></label>`).join("")}</fieldset>` +
+      field("AI 사용 범위", select("ai_provider", [{ id: "auto", name: "KRAFTON Raon 우선, 안 되면 Workers AI" }, { id: "workers", name: "Workers AI만 사용 (기록을 KRAFTON API로 보내지 않음)" }], settings.ai_provider || "auto"), true),
+    (values) => rpc("gs_save_settings", { input: {
+      preset: values.preset, title: values.title, brand: values.brand, evidence_policy: values.evidence_policy, members_confirm_decisions: values.members_confirm_decisions === "on",
+      ai_kinds: Object.fromEntries(Object.keys(suggestionKinds).map((kind) => [kind, values["ai_kind_" + kind] === "on"])), ai_provider: values.ai_provider
+    } })
   );
 }
 function showEditorError(message) {
@@ -726,20 +815,43 @@ function go(screen, filters = {}) {
   state.screen = screen;
   state.filters = filters;
   if (location.hash !== `#${screen}`) history.pushState(null, "", `#${screen}`);
-  render();
-  loadCurrentExtras();
+  if (needsFullData(screen)) {
+    refresh(true);
+  } else {
+    render();
+    loadCurrentExtras();
+  }
   document.querySelector("[aria-current=page]")?.scrollIntoView({ block: "nearest", inline: "nearest" });
   window.scrollTo(0, 0);
 }
 function loadCurrentExtras() {
   if (!state.data) return;
-  if (state.screen === "finance") finance.load();
+  syncPushLang();
+  const fin = planAllows("finance");
+  if (state.screen === "finance" && fin) finance.load();
+  if (state.screen === "billing") loadBilling(true);
+  if (state.screen === "product") loadProducts(true);
+  if (state.screen === "present") loadPresentations(true);
+  if (state.screen === "opportunities") loadOpportunities(true);
+  if (state.screen === "import" && isManager()) loadImports(true);
+  if (state.screen === "launch" && isManager()) loadLaunch(true);
+  if (state.screen === "myrecord") { loadMyRecord(true); loadReflections(true); mrLinks = null; mrLog = null; }
   if (usesScrum() && !state.scrumData && !state.scrumError) refresh();
+  // Back on a member tab with full data: reload through gs_home (suggestions, fresh counts).
+  if (homeScreen() && !state.data.partial && !state.loading) refresh();
   if (state.screen === "settings" && isManager()) workspaceTools.loadQueue();
+  if (state.screen === "kudos") loadRecognition(true);
+  if (state.screen === "perks" && planAllows("perks")) loadPerks(true);
+  if (state.screen === "rewards" && isManager() && planAllows("rewards")) loadRewards(true);
+  if (["approvals", "pulse", "investor"].includes(state.screen) && isManager() && fin) finance.load();
+  if (state.screen === "approvals" && isManager()) {
+    workspaceTools.loadQueue();
+  }
 }
 window.addEventListener("popstate", () => {
   state.screen = readHash();
   state.filters = {};
+  if (needsFullData()) return refresh(true);
   render();
   loadCurrentExtras();
 });
@@ -892,6 +1004,12 @@ document.addEventListener("click", async (event) => {
     const parts = $("setupParts");
     if (parts) parts.value = (partTemplates[d.setupTemplate] || []).join("\n");
     for (const chip of document.querySelectorAll("[data-setup-template]")) chip.setAttribute("aria-pressed", String(chip === button2));
+    return;
+  }
+  if (d.setupAddMilestone) {
+    const rows = $("setupMilestones");
+    if (rows && rows.children.length < 12) rows.insertAdjacentHTML("beforeend", setupMilestoneRow());
+    rows?.lastElementChild?.querySelector("input")?.focus();
     return;
   }
   if (d.setupAddMember) {

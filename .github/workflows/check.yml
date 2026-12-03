@@ -16,6 +16,8 @@ jobs:
       - run: npm ci
       - name: Frontend build is up to date (web/src → public/app.js)
         run: npm run check:build
+      - name: English UI strings (i18n/en.json → web/src/02-i18n-en.js)
+        run: npm run check:i18n
       - name: Release check (version · changelog · APP_VERSION)
         run: node tests/release-check.mjs
       - name: Syntax check

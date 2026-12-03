@@ -414,45 +414,45 @@ function _typeof(o) {
     return o$1 && "function" == typeof Symbol && o$1.constructor === Symbol && o$1 !== Symbol.prototype ? "symbol" : typeof o$1;
   }, _typeof(o);
 }
-function toPrimitive(t, r) {
-  if ("object" != _typeof(t) || !t) return t;
-  var e = t[Symbol.toPrimitive];
+function toPrimitive(t2, r) {
+  if ("object" != _typeof(t2) || !t2) return t2;
+  var e = t2[Symbol.toPrimitive];
   if (void 0 !== e) {
-    var i2 = e.call(t, r || "default");
+    var i2 = e.call(t2, r || "default");
     if ("object" != _typeof(i2)) return i2;
     throw new TypeError("@@toPrimitive must return a primitive value.");
   }
-  return ("string" === r ? String : Number)(t);
+  return ("string" === r ? String : Number)(t2);
 }
-function toPropertyKey(t) {
-  var i2 = toPrimitive(t, "string");
+function toPropertyKey(t2) {
+  var i2 = toPrimitive(t2, "string");
   return "symbol" == _typeof(i2) ? i2 : i2 + "";
 }
-function _defineProperty(e, r, t) {
+function _defineProperty(e, r, t2) {
   return (r = toPropertyKey(r)) in e ? Object.defineProperty(e, r, {
-    value: t,
+    value: t2,
     enumerable: true,
     configurable: true,
     writable: true
-  }) : e[r] = t, e;
+  }) : e[r] = t2, e;
 }
 function ownKeys(e, r) {
-  var t = Object.keys(e);
+  var t2 = Object.keys(e);
   if (Object.getOwnPropertySymbols) {
     var o = Object.getOwnPropertySymbols(e);
     r && (o = o.filter(function(r$1) {
       return Object.getOwnPropertyDescriptor(e, r$1).enumerable;
-    })), t.push.apply(t, o);
+    })), t2.push.apply(t2, o);
   }
-  return t;
+  return t2;
 }
 function _objectSpread2(e) {
   for (var r = 1; r < arguments.length; r++) {
-    var t = null != arguments[r] ? arguments[r] : {};
-    r % 2 ? ownKeys(Object(t), true).forEach(function(r$1) {
-      _defineProperty(e, r$1, t[r$1]);
-    }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function(r$1) {
-      Object.defineProperty(e, r$1, Object.getOwnPropertyDescriptor(t, r$1));
+    var t2 = null != arguments[r] ? arguments[r] : {};
+    r % 2 ? ownKeys(Object(t2), true).forEach(function(r$1) {
+      _defineProperty(e, r$1, t2[r$1]);
+    }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t2)) : ownKeys(Object(t2)).forEach(function(r$1) {
+      Object.defineProperty(e, r$1, Object.getOwnPropertyDescriptor(t2, r$1));
     });
   }
   return e;
@@ -8993,45 +8993,45 @@ function _typeof2(o) {
     return o$1 && "function" == typeof Symbol && o$1.constructor === Symbol && o$1 !== Symbol.prototype ? "symbol" : typeof o$1;
   }, _typeof2(o);
 }
-function toPrimitive2(t, r) {
-  if ("object" != _typeof2(t) || !t) return t;
-  var e = t[Symbol.toPrimitive];
+function toPrimitive2(t2, r) {
+  if ("object" != _typeof2(t2) || !t2) return t2;
+  var e = t2[Symbol.toPrimitive];
   if (void 0 !== e) {
-    var i2 = e.call(t, r || "default");
+    var i2 = e.call(t2, r || "default");
     if ("object" != _typeof2(i2)) return i2;
     throw new TypeError("@@toPrimitive must return a primitive value.");
   }
-  return ("string" === r ? String : Number)(t);
+  return ("string" === r ? String : Number)(t2);
 }
-function toPropertyKey2(t) {
-  var i2 = toPrimitive2(t, "string");
+function toPropertyKey2(t2) {
+  var i2 = toPrimitive2(t2, "string");
   return "symbol" == _typeof2(i2) ? i2 : i2 + "";
 }
-function _defineProperty2(e, r, t) {
+function _defineProperty2(e, r, t2) {
   return (r = toPropertyKey2(r)) in e ? Object.defineProperty(e, r, {
-    value: t,
+    value: t2,
     enumerable: true,
     configurable: true,
     writable: true
-  }) : e[r] = t, e;
+  }) : e[r] = t2, e;
 }
 function ownKeys2(e, r) {
-  var t = Object.keys(e);
+  var t2 = Object.keys(e);
   if (Object.getOwnPropertySymbols) {
     var o = Object.getOwnPropertySymbols(e);
     r && (o = o.filter(function(r$1) {
       return Object.getOwnPropertyDescriptor(e, r$1).enumerable;
-    })), t.push.apply(t, o);
+    })), t2.push.apply(t2, o);
   }
-  return t;
+  return t2;
 }
 function _objectSpread22(e) {
   for (var r = 1; r < arguments.length; r++) {
-    var t = null != arguments[r] ? arguments[r] : {};
-    r % 2 ? ownKeys2(Object(t), true).forEach(function(r$1) {
-      _defineProperty2(e, r$1, t[r$1]);
-    }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys2(Object(t)).forEach(function(r$1) {
-      Object.defineProperty(e, r$1, Object.getOwnPropertyDescriptor(t, r$1));
+    var t2 = null != arguments[r] ? arguments[r] : {};
+    r % 2 ? ownKeys2(Object(t2), true).forEach(function(r$1) {
+      _defineProperty2(e, r$1, t2[r$1]);
+    }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t2)) : ownKeys2(Object(t2)).forEach(function(r$1) {
+      Object.defineProperty(e, r$1, Object.getOwnPropertyDescriptor(t2, r$1));
     });
   }
   return e;
@@ -11992,15 +11992,15 @@ var StorageClient = class extends StorageBucketApi {
 
 // node_modules/@supabase/auth-js/node_modules/tslib/tslib.es6.mjs
 function __rest(s, e) {
-  var t = {};
+  var t2 = {};
   for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
-    t[p] = s[p];
+    t2[p] = s[p];
   if (s != null && typeof Object.getOwnPropertySymbols === "function")
     for (var i2 = 0, p = Object.getOwnPropertySymbols(s); i2 < p.length; i2++) {
       if (e.indexOf(p[i2]) < 0 && Object.prototype.propertyIsEnumerable.call(s, p[i2]))
-        t[p[i2]] = s[p[i2]];
+        t2[p[i2]] = s[p[i2]];
     }
-  return t;
+  return t2;
 }
 
 // node_modules/@supabase/auth-js/dist/module/lib/version.js
@@ -20184,45 +20184,45 @@ function _typeof3(o) {
     return o$1 && "function" == typeof Symbol && o$1.constructor === Symbol && o$1 !== Symbol.prototype ? "symbol" : typeof o$1;
   }, _typeof3(o);
 }
-function toPrimitive3(t, r) {
-  if ("object" != _typeof3(t) || !t) return t;
-  var e = t[Symbol.toPrimitive];
+function toPrimitive3(t2, r) {
+  if ("object" != _typeof3(t2) || !t2) return t2;
+  var e = t2[Symbol.toPrimitive];
   if (void 0 !== e) {
-    var i2 = e.call(t, r || "default");
+    var i2 = e.call(t2, r || "default");
     if ("object" != _typeof3(i2)) return i2;
     throw new TypeError("@@toPrimitive must return a primitive value.");
   }
-  return ("string" === r ? String : Number)(t);
+  return ("string" === r ? String : Number)(t2);
 }
-function toPropertyKey3(t) {
-  var i2 = toPrimitive3(t, "string");
+function toPropertyKey3(t2) {
+  var i2 = toPrimitive3(t2, "string");
   return "symbol" == _typeof3(i2) ? i2 : i2 + "";
 }
-function _defineProperty3(e, r, t) {
+function _defineProperty3(e, r, t2) {
   return (r = toPropertyKey3(r)) in e ? Object.defineProperty(e, r, {
-    value: t,
+    value: t2,
     enumerable: true,
     configurable: true,
     writable: true
-  }) : e[r] = t, e;
+  }) : e[r] = t2, e;
 }
 function ownKeys3(e, r) {
-  var t = Object.keys(e);
+  var t2 = Object.keys(e);
   if (Object.getOwnPropertySymbols) {
     var o = Object.getOwnPropertySymbols(e);
     r && (o = o.filter(function(r$1) {
       return Object.getOwnPropertyDescriptor(e, r$1).enumerable;
-    })), t.push.apply(t, o);
+    })), t2.push.apply(t2, o);
   }
-  return t;
+  return t2;
 }
 function _objectSpread23(e) {
   for (var r = 1; r < arguments.length; r++) {
-    var t = null != arguments[r] ? arguments[r] : {};
-    r % 2 ? ownKeys3(Object(t), true).forEach(function(r$1) {
-      _defineProperty3(e, r$1, t[r$1]);
-    }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys3(Object(t)).forEach(function(r$1) {
-      Object.defineProperty(e, r$1, Object.getOwnPropertyDescriptor(t, r$1));
+    var t2 = null != arguments[r] ? arguments[r] : {};
+    r % 2 ? ownKeys3(Object(t2), true).forEach(function(r$1) {
+      _defineProperty3(e, r$1, t2[r$1]);
+    }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t2)) : ownKeys3(Object(t2)).forEach(function(r$1) {
+      Object.defineProperty(e, r$1, Object.getOwnPropertyDescriptor(t2, r$1));
     });
   }
   return e;
@@ -21002,9 +21002,262 @@ function needsEvidence(item, policy = "strict") {
 }
 var seoulCalendar = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Seoul" });
 var seoulDate = (value = /* @__PURE__ */ new Date()) => seoulCalendar.format(new Date(value));
+var EN = { "- (회의에서 함께 적어요)": "- (fill in together during the meeting)", "- {0} {1}장": "- {0} ×{1}", "- {0}: 받은 칭찬 {1}장, 보낸 칭찬 {2}장{3}": "- {0}: {1} kudos received, {2} kudos sent{3}", "— 개인적으로 연락드린 메일이에요. 더 받고 싶지 않으시면 여기를 눌러 주세요: {0}": "— You're receiving this because we reached out to you personally. If you'd rather not hear from us again: {0}", ", 목표": ", goals", ", 배지 {0}": ", badges {0}", ", 진행률 {0}%": ", {0}% complete", ", 클리프 {0}개월": ", {0}-month cliff", "· {0}일째 변화 없음": "· No change for {0} days", "· {0}회": "· {0} times", "· 100%가 되도록 맞춰 주세요": "· Please make it add up to 100%", "· AI({0})가 열 {1}개, 상태 {2}개를 맞췄어요": "· AI ({0}) matched {1} columns and {2} statuses", "· 건너뜀 {0}명 ({1})": "· skipped {0} ({1})", "· 결제 실패": "· Payment failed", "· 결제 재시도 중": "· Retrying payment", "· 고친 {0}건은 남김": "· kept {0} edited", "· 기존 연결": "· previously linked", "· 라운드당 {0}{1}, {2}개월{3}": "· {0} {1} per round, {2} months{3}", "· 밀어서 → 시작·완료, ← 보류": "· Swipe → start/done, ← on hold", "· 실패 {0}건": "· {0} failed", "· 실패 {0}명": "· {0} failed", "· 열린 {0}건": "· {0} open", "· 완료": "· Done", "· 이미 가져온 {0}건은 건너뛰어요": "· {0} already imported will be skipped", "· 이미 있던 {0}건 건너뜀": "· skipped {0} already there", "· 이전 오전 목표": "· earlier morning goal", "· 제외 {0}건": "· {0} excluded", "· 지출 {0}건": "· {0} expenses", "· 진행률 {0}%": "· {0}% progress", "· 참석": "· Attendees", "· 최종 공유": "· Final shared", "· 최종 공유 {0}": "· Final shared {0}", "· 해지 예정": "· Canceling", "· 회차 미편성 {0}": "· Unscheduled {0}", "'- [ ] 할 일 @담당' 줄은 태스크로, '결정: …' 줄은 주요 결정으로 만들어요.": "'- [ ] to-do @assignee' lines become tasks and 'Decision: …' lines become key decisions.", "'(직접 작성)' 자리가 남아 있어요. 그대로 공유할까요?": "Some '(write your own)' placeholders are still there. Share anyway?", "'{0}' ({1}점)을 신청할게요. 관리자에게 남길 메모가 있으면 적어 주세요.": "Request '{0}' ({1} pts)? Add a note for the admin if you'd like.", "'{0}' 결정을 확정했어요.": "Confirmed decision '{0}'.", "'{0}' 마감 {1}{2}": "'{0}' due {1}{2}", "'{0}' 마일스톤의 마감일을 넣거나 '만들지 않기'를 골라 주세요.": "Add a due date for the '{0}' milestone or choose 'Don't create'.", "'{0}' 마일스톤의 마감일을 입력해 주세요.": "Enter a due date for the '{0}' milestone.", "'{0}' 목표를 보관할까요? 연결된 태스크의 연결은 그대로 남아요.": "Archive the goal '{0}'? Tasks linked to it stay linked.", "'{0}' 제안을 다시 받아요.": "You'll see '{0}' suggestions again.", "'{0}' 제안을 더 보지 않아요. 나 탭에서 다시 켤 수 있어요.": "'{0}' suggestions hidden. You can turn them back on in the Me tab.", "'{0}' 추천은 따르지 않고 지금 방향을 유지해요. 이후 AI 피드백에서 이 주제는 다시 언급되지 않아요. 결정은 팀 결정 기록에도 남아요.": "We'll skip the '{0}' recommendation and keep our current direction. Future AI feedback won't bring up this topic again. The decision is also saved to the team's decision log.", "'{0}' 태스크를 등록했어요.": "Task '{0}' added.", "'{0}' 태스크를 만들었어요.": "Task '{0}' created.", "'{0}' 태스크를 만들었어요. 담당자를 정해 주세요.": "Created task '{0}'. Please assign someone.", "'{0}'가 {1}일째 그대로예요. 막혔다면 이슈로 올려 도움을 받아 보세요.": "'{0}' hasn't changed in {1} days. If you're stuck, raise an issue to get help.", "'{0}'을(를) 관심 분야에 넣었어요.": "Added '{0}' to your interests.", "'{0}'을(를) 지원 목록에서 뺄까요?": "Remove '{0}' from your applications?", "({0}까지)": "(until {0})", "(복사본)": "(copy)", "(설정 전)": "(Not set up)", "(원)": "(KRW)", "(이메일 없음)": "(No email)", "(작성 필요: {0})": "(to fill in: {0})", "(중지됨)": "(Paused)", "(지난주 {0}건)": "({0} last week)", "[Sysnal Pulse] 가입 확인": "[Sysnal Pulse] Confirm your e-mail", "[Sysnal Pulse] 비밀번호 재설정": "[Sysnal Pulse] Reset your password", "[반려 · {0} · {1}] {2}": "[Rejected · {0} · {1}] {2}", "[워크스페이스] 가입 확인": "[Workspace] Confirm your sign-up", "[워크스페이스] 비밀번호 재설정": "[Workspace] Reset your password", "{0} — 새 버전이 배포됐어요.": "{0} — A new version has been released.", "{0} — 업무 기록": "{0} — Work record", "{0} · {1} · 팀원 {2}명{3}{4}": "{0} · {1} · {2} members{3}{4}", "{0} · {1} {2}석{3}": "{0} · {1} · {2} seats{3}", "{0} · {1} 공유": "{0} · Shared by {1}", "{0} · {1}건": "{0} · {1} items", "{0} · {1}점": "{0} · {1} pts", "{0} · 구매 신청부터 증빙 제출과 정산까지 관리합니다.": "{0} · Manage everything from purchase requests to receipt submission and settlement.", "{0} · 목표 {1}": "{0} · target {1}", "{0} · 진행 보고서": "{0} · Progress report", "{0} ({1} 마감, {2}{3})": "{0} (due {1}, {2}{3})", "{0} (이전)": "{0} (old)", "{0} {1} {2}장": "{0} {1} ×{2}", "{0} {1} / 목표 {2}": "{0} {1} / target {2}", "{0} {1}건": "{0} {1}", "{0} → Pulse 상태": "{0} → Pulse status", "{0} → 기록 유형": "{0} → record type", "{0} → 마일스톤": "{0} → milestone", "{0} → 팀원": "{0} → member", "{0} → 파트": "{0} → part", "{0} ~ {1} · 초안": "{0} – {1} · Draft", "{0} 개인 기록 내보내기에서 제외 (팀 안에서만 보관)": "{0} Leave out of personal exports (keep inside the team)", "{0} 공유": "Shared {0}", "{0} 공유 · {1}까지 · 열람 {2}회": "Shared {0} · until {1} · {2} views", "{0} 근거가 있는 기록만": "{0} Only records with evidence", "{0} 기록이 이 내보내기에 있어요.": "{0} is part of this record.", "{0} 기여 지분": "{0} contribution share", "{0} 기준": "As of {0}", "{0} 님이 {1}에 확인했어요": "Confirmed by {0} on {1}", "{0} 단계": "{0} stage", "{0} 단계에서 · {1} · {2} 요청 · {3}": "At {0} stage · {1} · Requested by {2} · {3}", "{0} 마감일": "{0} due date", "{0} 목표 추가": "Add {0} goal", "{0} 발표 자료 초안이 만들어졌어요. 함께 확인해 주세요.": "A draft presentation for {0} has been created. Please review it together.", "{0} 발표 최종 자료가 공유됐어요.": "The final presentation for {0} has been shared.", "{0} 배정 잔여 {1}을 초과합니다.": "Exceeds the remaining {0} allocation of {1}.", "{0} 보류로 변경": "Put {0} on hold", "{0} 선택": "Choose {0}", "{0} 수정": "Edit {0}", "{0} 승인 선택": "Select {0} for approval", "{0} 시간을 확인해 주세요.": "Please check the {0} time.", "{0} 아래 칸에 직접 입력해도 돼요.": "{0} You can also type it in the fields below.", "{0} 알림을 껐어요.": "Turned off {0} notifications.", "{0} 알림을 켰어요.": "Turned on {0} notifications.", "{0} 업무": "{0} tasks", "{0} 업무 미등록": "No {0} tasks yet", "{0} 없음": "No {0}", "{0} 오전": "{0} morning", "{0} 오전 체크인(작성 중)에 추가돼요.": "Will be added to {0} morning check-in (draft).", "{0} 오전 체크인에 목표를 넘겼어요.": "Carried goals over to {0} morning check-in.", "{0} 오후": "{0} afternoon", "{0} 오후 체크인에서 끝내지 못한 목표 {1}개를 {2} 오전 체크인으로 넘길까요?": "Carry {1} unfinished goals from the {0} afternoon check-in over to the {2} morning check-in?", "{0} 완료로 변경": "Mark {0} as done", "{0} 외 {1}건": "{0} and {1} more", "{0} 요금제를 쓰고 있어요.": "You're on the {0} plan.", "{0} 요금제부터 쓸 수 있는 기능이에요. 워크스페이스 소유자가 요금제를 바꿀 수 있어요.": "This feature is available on the {0} plan and up. The workspace owner can change the plan.", "{0} 요청 한도에 걸렸어요. 잠시 후 다시 시도해 주세요.": "{0} rate limit reached. Try again in a moment.", "{0} 응답 오류 ({1})예요.": "{0} returned an error ({1}).", "{0} 이력": "{0} history", "{0} 이메일의 팀원이 이미 있어요.": "A member with the email {0} already exists.", "{0} 이메일이 중복됐어요.": "The email {0} is duplicated.", "{0} 작성 완료": "{0} submitted", "{0} 제안": "{0} suggestion", "{0} 조정 사유": "{0} adjustment reason", "{0} 주": "Week of {0}", "{0} 주간 업데이트 · {1} 주": "{0} weekly update · Week of {1}", "{0} 주간에 배정된 업무예요.": "Tasks assigned to the week of {0}.", "{0} 진행 중으로 변경": "Mark {0} as in progress", "{0} 처리 · 근거 남기기": "Handle {0} · Add evidence", "{0} 초안": "{0} draft", "{0} 추가": "Add {0}", "{0} 캘린더": "{0} calendar", "{0} 형식을 확인해 주세요.": "Please check the format of {0}.", "{0}: 30MB 이하 파일만 올릴 수 있어요.": "{0}: files must be 30 MB or smaller.", "{0}: 알아보지 못한 파일이라 건너뛰었어요.": "{0}: not recognized, skipped.", "{0}: 지원하지 않는 파일이에요 (CSV, XLSX, JSON, ZIP, MD).": "{0}: unsupported file (CSV, XLSX, JSON, ZIP, MD).", "{0}{1}: {2}소식": "{0}{1}: {2}update", "{0}% · {1}/{2}건": "{0}% · {1}/{2} items", "{0}가 접근을 거부했어요. 토큰과 읽기 권한을 확인해 주세요.": "{0} denied access. Check the token and its read permission.", "{0}개": "{0}", "{0}개 라운드": "{0} rounds", "{0}개월": "{0} months", "{0}개월 미만": "Under {0} months", "{0}건": "{0} items", "{0}건 · {1}": "{0} items · {1}", "{0}건 · 기준 주 {1} · 각 제목과 설명을 수정할 수 있어요.": "{0} items · Week of {1} · You can edit each title and description.", "{0}건 · 실제 지출 {1} · 정산 완료 {2} · 미정산 {3}": "{0} items · Actual spend {1} · Settled {2} · Unsettled {3}", "{0}건 가져오기": "Import {0} items", "{0}건 더 보기": "Show {0} more", "{0}건을 가져왔어요.": "Imported {0} items.", "{0}건을 내보냈어요.": "Exported {0} records.", "{0}건을 저장했어요.": "Saved {0} items.", "{0}건을 처리한 뒤 멈췄어요: {1}": "Stopped after processing {0} items: {1}", "{0}까지": "Until {0}", "{0}년 {1}분기": "Q{1} {0}", "{0}는 0~1000 사이 정수로 입력해 주세요.": "{0} must be an integer from 0 to 1000.", "{0}님에게 칭찬 카드를 보냈어요.": "Kudos card sent to {0}.", "{0}님의": "{0}'s", "{0}님의 '{1}' 신청을 승인했어요.": "Approved {0}'s request for '{1}'.", "{0}님의 지출 승인 요청": "Expense approval request from {0}", "{0}님의 협업 요청": "Collaboration request from {0}", "{0}님의 혜택 신청": "Perk request from {0}", "{0}님이 {1}에 확정 · 순이익 {2} · 분배 재원 {3}": "Confirmed by {0} on {1} · Net profit {2} · Reward pool {3}", "{0}님이 나를 최종 책임자(DRI)로 정했어요": "{0} made you the DRI", "{0}님이 나에게 배정했어요": "{0} assigned this to you", "{0}님이 단계를 {1} → {2}로 바꿨어요.": "{0} changed the stage from {1} → {2}.", "{0}님이 맡은 업무를 기한과 상태 순으로 모았어요. 행에서 바로 시작·완료할 수 있어요.": "Tasks assigned to {0}, sorted by due date and status. Start or complete them right from the row.", "{0}님이 수정했어요": "{0} edited this", "{0}님이 업무를 맡겼어요": "{0} assigned you a task", "{0}님이 칭찬 카드를 보냈어요": "{0} sent you a kudos card", "{0}님이 확인을 요청했어요": "{0} requested your review", "{0}로 다듬은 초안이에요. 숫자와 내용을 꼭 확인해 주세요.": "This draft was polished with {0}. Please double-check the numbers and content.", "{0}만원": "{0} × ₩10K", "{0}명{1}": "{0} people{1}", "{0}명에게 보냈어요{1}{2}": "Sent to {0} investors{1}{2}", "{0}번째 단계": "Tier {0}", "{0}번째 마일스톤 제목": "Milestone {0} title", "{0}번째 지표 이름": "Metric {0} name", "{0}번째 지표의 목표 값": "Metric {0} target value", "{0}번째 지표의 현재 값": "Metric {0} current value", "{0}번째 팀원 이름": "Member {0} name", "{0}번째 팀원 이메일": "Member {0} email", "{0}번째 팀원 직책": "Member {0} title", "{0}번째 팀원의 이름을 입력해 주세요.": "Enter a name for member {0}.", "{0}번째 핵심 지표": "Key metric {0}", "{0}보고 기간 {1} ~ {2} · {3} · {4}{5}": "{0}Reporting period {1} – {2} · {3} · {4}{5}", "{0}분 전": "{0}m ago", "{0}시간 전": "{0}h ago", "{0}억원": "{0} × ₩100M", "{0}에 기존 태스크 연결": "Link an existing task to {0}", "{0}에 연결하지 못했어요.": "Couldn't connect to {0}.", "{0}에 연결하지 못했어요. 주소를 확인해 주세요.": "Couldn't connect to {0}. Check the address.", "{0}에 프로젝트를 끝냈어요. {1}까지 팀원 모두 읽고 내보낼 수 있어요.": "Project ended on {0}. Everyone can read and export until {1}.", "{0}에서 찾을 수 없어요. 주소나 ID를 확인해 주세요.": "Not found in {0}. Check the address or ID.", "{0}와 비교합니다. 이어온 기록의 상태와 우선순위 변경을 확인할 수 있어요.": "Comparing with {0}. You can see status and priority changes in carried-over records.", "{0}원": "₩{0}", "{0}월": "{0}", "{0}은 {1} 요금제부터 쓸 수 있어요": "{0} is available on the {1} plan and above", "{0}은(는) {1}자 이내로 입력해 주세요.": "{0} must be {1} characters or fewer.", "{0}은(는) 0~100 사이로 입력해 주세요.": "{0} must be between 0 and 100.", "{0}을(를) 보관함으로 옮길까요?": "Move {0} to the archive?", "{0}을(를) 숫자로 입력해 주세요.": "Please enter {0} as a number.", "{0}을(를) 원 단위 숫자로 입력해 주세요.": "Please enter {0} as a number in KRW.", "{0}을(를) 입력해 주세요.": "Please enter {0}.", "{0}을(를) 확인해 주세요.": "Please check {0}.", "{0}을(를) 활성 팀원 중에서 선택해 주세요.": "Please select {0} from active members.", "{0}의 {1}입니다.{2}": "I'm {1} from {0}.{2}", "{0}의 이메일 주소를 확인해 주세요.": "Check the email address for {0}.", "{0}일 남음": "{0} days left", "{0}일 동안 모든 기능을 무료로 써 볼 수 있어요. 카드 등록은 필요 없어요.": "Try every feature free for {0} days. No card required.", "{0}일 전": "{0}d ago", "{0}일 지남": "{0} days ago", "{0}일째": "{0} days", "{0}일째 대기": "Waiting {0} days", "{0}읽기 전용으로 보여 줘요. 연결되면 바로 새로 불러올게요.": "{0} shown read-only. We'll refresh as soon as you're back online.", "{0}장": "{0} cards", "{0}점": "{0} pts", "{0}점 · {1}{2}": "{0} pts · {1}{2}", "{0}점 더 필요": "{0} more pts needed", "{0}점{1}": "{0} pts{1}", "{0}차 · {1}": "Round {0} · {1}", "{0}차 마감 · {1}": "Round {0} due · {1}", "/ 팀원 / 월": "/ member / month", "/월": "/mo", "# {0} 칭찬·배지 회고": "# {0} kudos & badges retrospective", "## 가장 많이 받은 칭찬": "## Most-received kudos", "## 다음 분기에 이어 갈 것": "## Keep doing next quarter", "## 도움 요청 - (직접 작성)": "## Asks - (write your own)", "## 런웨이 - {0}{1}, 월 번레이트 {2}": "## Runway - {0}{1}, monthly burn {2}", "## 리스크와 대응 - (직접 작성)": "## Risks & mitigations - (write your own)", "## 마일스톤 {0}": "## Milestones {0}", "## 사람별": "## By person", "## 이번 주 결정 {0}": "## Decisions this week {0}", "## 지표 {0}": "## Metrics {0}", "## 팀 배지": "## Team badges", "## 하이라이트 - (직접 작성)": "## Highlights - (write your own)", "＋ {0} 추가": "＋ Add {0}", "＋ 기록 추가": "＋ Add record", "＋ 마일스톤 추가": "＋ Add milestone", "＋ 목표": "＋ Goal", "＋ 목표 추가": "＋ Add goal", "＋ 발표 일정 만들기": "＋ Schedule a presentation", "＋ 새 워크스페이스": "＋ New workspace", "＋ 제품 등록": "＋ Add product", "＋ 지급 회차 추가": "＋ Add payout round", "＋ 지출 사전 신청": "＋ Request expense in advance", "＋ 직접 추가": "＋ Add manually", "＋ 체크리스트": "＋ Checklist", "＋ 추가": "＋ Add", "＋ 태스크": "＋ Task", "＋ 태스크 기록 추가": "＋ Add task record", "＋ 태스크 추가": "＋ Add task", "＋ 투자자 추가": "＋ Add investor", "＋ 팀원 행 추가": "＋ Add member row", "＋ 혜택": "＋ Perk", "＋ 회의록 추가": "＋ Add meeting notes", "■ 듣는 중 · 누르면 멈춤": "■ Listening · Tap to stop", "✅ 완료": "✅ Done", "🎙 말로 입력": "🎙 Voice input", "🔨 진행 중": "🔨 In progress", "🕘 예정": "🕘 Planned", "1. 파일 올리기": "1. Upload files", "1~50건을 선택해 주세요.": "Please select 1–50 items.", "10 MiB 이하의 파일을 첨부해 주세요.": "Please attach a file of 10 MiB or less.", "100%로 맞추기": "Balance to 100%", "10년 이상": "10+ years", "12자 이상 입력해 주세요.": "Enter at least 12 characters.", "14일": "14 days", "2. 또는 도구별 안내 · 바로 연결": "2. Or follow a tool's guide · connect directly", "24시간 정체": "Stalled 24h", "2주 안에 20분 정도 이야기 나눌 수 있을까요? 미리 IR 자료를 보내 드릴게요.": "Would you be open to a 20-minute call in the next two weeks? I can share our deck beforehand.", "30일": "30 days", "7일": "7 days", "90일": "90 days", "AI 및 제작 도구": "AI & production tools", "AI 사용 범위": "AI usage scope", "AI 서비스": "AI services", "AI 설정 도우미 · 선택": "AI setup assistant · Optional", "AI 시장 피드백 받기": "Get AI market feedback", "AI 시장 피드백은 Growth 요금제부터 쓸 수 있어요.": "AI market feedback is available on the Growth plan and above.", "AI 어시스트": "AI assist", "AI 연결 필요": "AI connection required", "AI 요약 보기": "View AI summary", "AI 요청이 너무 많아요. 잠시 후 다시 시도해 주세요.": "Too many AI requests. Please try again shortly.", "AI 응답을 받지 못했어요. 잠시 후 다시 시도해 주세요.": "Didn't get an AI response. Please try again shortly.", "AI 제안": "AI suggestions", "AI 제안을 받지 못했어요": "Couldn't get AI suggestions", "AI 제안함": "AI suggestions", "AI 초안": "AI draft", "AI 초안 · {0}": "AI draft · {0}", "AI 초안에서 시작": "Started from an AI draft", "AI 초안을 만들지 못했어요": "Couldn't create an AI draft", "AI 초안을 불러왔어요. 확인하고 고친 뒤 저장해 주세요.": "AI draft loaded. Review and edit before saving.", "AI 추천 받기": "Get AI suggestions", "AI 추천: {0} 팀 결정 이유: {1}": "AI recommendation: {0} Team's reason: {1}", "AI 후속 업무 제안": "AI follow-up suggestions", "AI(KRAFTON Raon · Workers AI)로 이번 주 기록을 요약한 초안을 만들어요": "Draft a summary of this week's records with AI (KRAFTON Raon · Workers AI)", "AI가 다듬는 중…": "AI is polishing…", "AI가 다시 언급하지 않아요": "AI won't bring this up again", "AI가 발표 자료를 만들지 못했어요. 사실 초안을 그대로 쓰거나 다시 시도해 주세요.": "AI couldn't create the presentation. Use the fact draft as-is or try again.", "AI가 분석 중이에요…": "AI is analyzing…", "AI가 쓰는 중…": "AI is writing…", "AI가 이번 주 기록을 정리하는 중이에요…": "AI is summarizing this week's records…", "AI가 지원서를 만들지 못했어요. 기록 기반 초안을 쓰거나 다시 시도해 주세요.": "AI couldn't create the application. Write a draft from your records or try again.", "AI가 초안을 만들지 못했어요. 기록 기반 초안을 쓰거나 다시 시도해 주세요.": "AI couldn't write the draft. Use the records-based draft or try again.", "AI가 초안을 만들지 못했어요. 다시 시도해 주세요.": "AI couldn't create a draft. Please try again.", "AI가 추천을 만들고 있어요. 10~20초쯤 걸려요.": "AI is generating suggestions. This takes about 10–20 seconds.", "AI가 추천을 만들지 못했어요. 다시 시도하거나 직접 입력해 주세요.": "AI couldn't create suggestions. Please try again or enter them yourself.", "AI가 피드백을 만들지 못했어요. 잠시 후 다시 시도해 주세요.": "AI couldn't generate feedback. Please try again shortly.", "AI가 핵심 변화를 만들지 못했어요. 다시 시도해 주세요.": "AI couldn't summarize the key changes. Please try again.", "AI가 회의록에서 찾은 초안이에요. 확인하고 고친 뒤 저장해 주세요. 이미 있는 태스크와 같은 항목은 새로 만들지 않고 연결만 해요. 선택하지 않은 항목은 넘겨요.": "Drafts AI found in the meeting notes. Review and edit before saving. Items matching existing tasks are linked instead of created. Unselected items are skipped.", "AI가 회의록을 읽고 후속 업무를 찾는 중이에요…": "AI is reading the meeting notes for follow-ups…", "AI로 다듬기": "Polish with AI", "AI로 다듬음": "Polished by AI", "AI로 열과 상태를 맞추기 (알 수 없는 표·상태 이름일 때)": "Use AI to match columns and statuses (for unfamiliar tables or status names)", "AI로 요약": "Summarize with AI", "AI로 지원서 쓰기": "Write application with AI", "AI로 초안 만들기": "Draft with AI", "AI로 후속 업무 찾기": "Find follow-ups with AI", "API 키": "API key", "API 토큰": "API token", "Archive 연간 결제": "Archive, yearly", "Archive 요금제": "Archive plan", "Archive 요금제는 준비 중이에요.": "The Archive plan isn't available yet.", "Archive 요금제로 보관 중이에요. 팀원 모두 읽고 내보낼 수 있어요.": "Kept on the Archive plan. Everyone can read and export.", "Archive 월간 결제": "Archive, monthly", "Asana 프로젝트 주소나 ID를 확인해 주세요.": "Check the Asana project URL or ID.", "Atlassian 계정 이메일": "Atlassian account email", "columns: 각 필드({0})에 해당하는 열 이름을 header에 있는 그대로 고르세요. 없으면 빈 문자열.": "columns: for each field ({0}) pick the matching column name exactly as in header, or an empty string.", "CSV · Excel(.xlsx) · JSON · ZIP(Notion 등) · Markdown — 어떤 도구에서 왔는지 자동으로 알아봐요. 파일은 브라우저에서 읽고, 표 내용만 보내요.": "CSV · Excel (.xlsx) · JSON · ZIP (Notion etc.) · Markdown — we detect which tool it came from. Files are read in your browser and only the table contents are sent.", "CSV 다운로드": "Download CSV", "D-{0} · 마감 임박": "D-{0} · Due soon", "D+{0} · 기한 초과": "D+{0} · Overdue", "Devpost에서 {0}개 동기화": "Synced {0} from Devpost", "Devpost에서 목록을 받지 못했어요. 잠시 후 다시 시도해 주세요.": "Couldn't fetch the list from Devpost. Please try again shortly.", "Git·브랜치": "Git · branches", "Google 로그인이 설정되지 않았어요.": "Google sign-in isn't configured.", "Google 로그인이 취소됐어요.": "Google sign-in was canceled.", "Google 인증 정보를 읽지 못했어요.": "Couldn't read Google credentials.", "Google 인증 정보를 확인하지 못했어요.": "Couldn't verify Google credentials.", "Google 인증 코드가 없어요.": "Google authorization code is missing.", "Google 인증을 완료하지 못했어요. 잠시 후 다시 시도해 주세요.": "Couldn't complete Google authentication. Please try again shortly.", "Google로 계속하기": "Continue with Google", "Growth의 모든 기능": "Everything in Growth", 'iPhone에서는 Safari 공유 메뉴의 "홈 화면에 추가"로 앱을 설치한 뒤, 설치한 앱에서 알림을 켤 수 있어요. (iOS 16.4 이상)': `On iPhone, install the app with "Add to Home Screen" from Safari's share menu, then turn on notifications in the installed app. (iOS 16.4 or later)`, "IR 자료": "Investor deck", "Jira · Trello · Asana · Linear · GitHub · Notion · 엑셀 등에서 업무를 옮겨 와 Pulse에 맞게 다시 만들어요. 원래 도구는 읽기만 해서 그쪽 데이터는 바뀌지 않아요.": "Bring work over from Jira, Trello, Asana, Linear, GitHub, Notion, Excel and more, rebuilt the Pulse way. The original tool is only read, so nothing changes there.", "Jira 사이트": "Jira site", "Jira 사이트는 회사이름.atlassian.net 형식이에요.": "The Jira site looks like yourcompany.atlassian.net.", "JQL · 선택": "JQL · optional", "JWT_SECRET (32자 이상) 시크릿을 설정해 주세요.": "Please set the JWT_SECRET secret (32+ characters).", "K-Startup (창업지원사업)": "K-Startup (startup support programs)", 'Keep every "(to fill in: …)" / "(작성 필요: …)" placeholder where the facts have no answer.': 'Keep every "(to fill in: …)" / "(작성 필요: …)" placeholder where the facts have no answer.', "KRAFTON Raon 우선, 안 되면 Workers AI": "KRAFTON Raon first, fall back to Workers AI", "Language · 언어": "Language · 언어", "Link unavailable · 열 수 없는 링크": "Link unavailable", "Not supported · 지원하지 않는 요청": "Not supported", "Notion 데이터베이스 주소나 ID를 확인해 주세요.": "Check the Notion database URL or ID.", "owner/name 또는 https://github.com/owner/name": "owner/name or https://github.com/owner/name", "PDF 열기": "Open PDF", "PDF로 저장·인쇄": "Save as PDF / Print", "PM (소유자)": "PM (Owner)", "PMF 검증": "PMF validation", "PM을 위한 조언": "Tips for PMs", "PM이 발표일을 정하면 여기에서 자료를 볼 수 있어요.": "Presentations will appear here once the PM sets a presentation date.", "PM이 제품을 등록하면 여기에서 볼 수 있어요.": "Products will appear here once the PM adds them.", "PNG, JPG, JPEG, PDF · 파일당 10 MiB · 구매 건당 최대 30개": "PNG, JPG, JPEG, PDF · 10 MiB per file · Up to 30 per purchase", "PNG, JPG, JPEG, PDF 파일만 첨부할 수 있어요.": "Only PNG, JPG, JPEG, and PDF files can be attached.", "PNG, JPG, JPEG, PDF 파일을 선택해 주세요.": "Select a PNG, JPG, JPEG, or PDF file.", "POST만 지원해요.": "Only POST is supported.", "PR-… 참조 번호 또는 SHA-256": "PR-… reference or SHA-256", "PR·커밋 링크 첨부": "Attach PR or commit link", "Pulse 관리자 콘솔": "Pulse admin console", "Pulse에서": "In Pulse", "QA·협업 확인": "QA · collaboration check", 'required maxlength="160" placeholder="예: 신규 가입자의 첫 주 잔존율 40% 달성"': 'required maxlength="160" placeholder="e.g. Reach 40% first-week retention for new sign-ups"', 'required maxlength="200" placeholder="예: Seoul AI Hackathon 2027"': 'required maxlength="200" placeholder="e.g. Seoul AI Hackathon 2027"', 'required maxlength="60" placeholder="예: 런칭 TF"': 'required maxlength="60" placeholder="e.g. Launch task force"', 'required maxlength="60" placeholder="예: 학습비 5만원"': 'required maxlength="60" placeholder="e.g. ₩50,000 learning stipend"', 'required maxlength="80" placeholder="예: 2027 신규 서비스 런칭"': 'required maxlength="80" placeholder="e.g. 2027 new service launch"', "Settings → Import / Export → Export CSV. 또는 API 키로 연결해요.": "Settings → Import / Export → Export CSV. Or connect with an API key.", "statuses: 주어진 원래 상태 값마다 Pulse 상태({0}) 중 하나를 고르세요. 백로그·아이디어는 미확정, 할 일로 정해진 것은 확정.": "statuses: for each original status pick one Pulse status ({0}). Backlog and ideas are 미확정; agreed to-dos are 확정.", "Sysnal Pulse 관리자만 볼 수 있어요.": "Only Sysnal Pulse admins can view this.", "Sysnal Pulse에서 내보낸 기록이에요. ID로 원래 기록과 변경 이력을 찾을 수 있어요.": "Exported from Sysnal Pulse. Each ID points to the original record and its change history.", "Sysnal Pulse에서 내보낸 기록이에요. 참조 번호(PR-…)와 SHA-256을 검증 페이지에서 확인할 수 있어요.": "Exported from Sysnal Pulse. Check each reference (PR-…) and SHA-256 on the verification page.", "Sysnal Pulse에서 내보낼 때의 기록이에요. SHA-256은 각 기록의 내보낸 항목으로 계산했어요. 내보낸 파일의 값과 비교해 보세요. {0}까지 열 수 있어요.": "Records as they were when exported from Sysnal Pulse. The SHA-256 covers each record's exported fields; compare it with the exported file. This page is open until {0}.", "Team의 모든 기능": "Everything in Team", "Trello API 키": "Trello API key", "Unsubscribe · 수신 거부": "Unsubscribe · 수신 거부", "Workers AI만 사용 (기록을 KRAFTON API로 보내지 않음)": "Workers AI only (records aren't sent to the KRAFTON API)", "ZIP 파일을 읽지 못했어요.": "Couldn't read the ZIP file.", "가입 계정": "Accounts", "가입 승인": "Sign-up approvals", "가입 승인 · 대기": "Signup approvals · Pending", "가입 요청 처리": "Review signup request", "가입 요청을 찾을 수 없어요.": "Join request not found.", "가입 이메일": "Signup email", "가입 이메일 보내기": "Send sign-up email", "가입 확인 이메일을 열어 주세요. 팀 관리자가 승인하면 접속할 수 있어요.": "Open the sign-up confirmation email. You can sign in once a team admin approves you.", "가입한 주소로 재설정 링크를 보냅니다.": "We'll send a reset link to your sign-up email.", "가입한 주소의 메일함에서 재설정 링크를 확인해 주세요.": "Check the inbox of your sign-up email for the reset link.", "가입할 이메일": "Sign-up email", "가장 높은 단계에 도달했어요.": "You've reached the highest tier.", "가장 많이 받은 칭찬: {0}": "Most-received kudos: {0}", "가져오기": "Import", "가져오기 기록": "Import history", "가져오기 완료": "Import complete", "가져오기를 찾을 수 없어요.": "Import not found.", "가져오기를 찾을 수 없어요. 다시 분석해 주세요.": "Import not found. Please analyze again.", "가져오는 중이에요…": "Importing…", "가져오지 않기": "Don't import", "가져온 뒤에도 '되돌리기'로 이번에 만든 기록을 지울 수 있어요 (그 뒤에 고친 기록은 남겨요).": "You can remove what this import created with 'Undo' later (records edited since are kept).", "가져올 새 항목이 없어요.": "Nothing new to import.", "가져올 수 있는 파일이 없어요.": "No importable files.", "가져올 업무를 찾지 못했어요. 제목(이름) 열이 있는 표나 지원하는 도구의 내보내기 파일인지 확인해 주세요.": "No work items found. Check that it's a table with a title (name) column or an export from a supported tool.", "가져올 파일을 선택해 주세요.": "Choose files to import.", "가져옴": "Imported", "가중치는 0~100 사이 숫자로 입력해 주세요.": "Weight must be a number from 0 to 100.", "감사합니다.": "Best,", "값": "Value", "강의": "Courses", "강점": "Strengths", "같게": "Same as admin view", "같은 결제 회차가 이미 신청됐어요.": "This billing cycle has already been requested.", "같은 달성률 기준이 두 번 들어 있어요.": "The same achievement threshold appears twice.", "같은 이름의 파트가 있어요.": "A part with the same name already exists.", "같은 이메일의 팀원이 있어요.": "A member with the same email already exists.", "같은 제목의 열린 태스크가 있어요. 새로 만들기보다 기존 태스크를 이어서 쓰면 기록이 한곳에 모여요.": "There's already an open task with the same title. Continue the existing task instead of creating a new one to keep its records in one place.", "같은 주의 기존 태스크": "Existing tasks in the same week", "같은 주의 태스크를 선택해 주세요.": "Please select tasks from the same week.", "같은 태스크가 중복 선택됐어요.": "The same task was selected more than once.", "같은 템플릿": "as admin view", "같은 팀원이 두 번 들어 있어요.": "The same member appears twice.", "같은 혜택을 이미 신청해 두었어요. 결과를 기다려 주세요.": "You've already requested this perk. Please wait for the result.", "개": "files", "개 목표를 가져왔어요. 수정 후 저장해 주세요.": "goals imported. Edit them, then save.", "개발": "Development", "개발 ·": "Development ·", "개발 담당 파트": "Development part", "개발·운영 유형": "Dev & ops type", "개발·운영 전체": "All dev & ops", "개발·운영 태스크가 선택 주간에 집계돼요.": "Dev & ops tasks are counted for the selected week.", "개요": "Overview", "개인 기록 내보내기에서 제외 (팀 안에서만 보관)": "Leave out of personal exports (keep inside the team)", "개인 배지": "Personal badges", "개인 설정 없이 팀 템플릿을 그대로 보고 있어요.": "You're viewing the team template as-is, without personal settings.", "갱신": "Update", "건": " items", "건 가져올 수 있어요{0}{1}": " items ready to import{0}{1}", "건 승인": "items to approve", "건수": "Count", "건을 만들었어요{0}{1}{2}": " items created{0}{1}{2}", "검색": "Search", "검수": "Review", "검수 완료": "Reviewed", "검수·결정 성격의 업무라 근거가 필요해요. 짧게 남기거나 템플릿을 눌러 주세요.": "This is a review or decision task, so evidence is required. Add a short note or pick a template.", "검정 바탕과 노란 포인트. 저시력·발표 화면처럼 잘 보여야 할 때 써요.": "Black background with yellow accents. For when visibility matters, like low vision or presentation screens.", "검증 링크": "Verification links", "검증 링크 함께 만들기": "Also create a verification link", "검증 링크가 만료되었거나 해지되었어요. 보낸 분께 새 링크를 요청해 주세요.": "This verification link has expired or was revoked. Ask the sender for a new link.", "검증 링크를 만들어 파일에 넣고 복사했어요.": "Verification link created, added to the file and copied.", "검증 링크를 찾을 수 없어요.": "Verification link not found.", "검증 링크를 함께 만들면 내보낸 파일의 각 기록에 참조 번호(PR-…)와 SHA-256이 붙고, 받는 사람은 로그인 없이 공개 페이지에서 기록이 실제로 있었는지 확인할 수 있어요. 링크는 180일 뒤 만료되고 언제든 해지할 수 있어요. 관리자가 팀으로 확인하면 페이지에 표시돼요.": "With a verification link, each record in the file gets a reference (PR-…) and a SHA-256, and readers can check on a public page — no login — that the records really exist. Links expire after 180 days and can be revoked any time. When a manager confirms it for the team, the page says so.", "검증 링크를 해지했어요.": "Verification link revoked.", "검증 페이지": "Verification page", "검증된 업무 기록": "Verified work record", "검토 중": "In review", "검토 중 {0}점": "{0} pts in review", "게임 개발": "Game development", "게임 에셋": "Game assets", "게임·콘텐츠": "Games & content", "결과": "Result", "결과와 내일 할 일": "Results & tomorrow's plan", "결정 {0}": "Decisions {0}", "결정 {0}건 확정 · {1}": "{0} decisions confirmed · {1}", "결정 {0}건{1}": "{0} decisions{1}", "결정 되돌리기": "Undo decision", "결정 반려": "Reject decision", "결정 사항": "Decisions", "결정 책임자": "Decision owner", "결정 확정 · 근거 남기기": "Confirm decision · add evidence", "결정 확정 대기": "Decisions awaiting confirmation", "결정을 보류 상태로 돌리고 사유를 내용에 남겨요. 제안자가 고쳐서 다시 올릴 수 있어요.": "Moves the decision back to on hold and records the reason in its details. The proposer can revise and resubmit it.", "결제 관리 (Polar)": "Manage billing (Polar)", "결제 관리 페이지를 열지 못했어요.": "Couldn't open the billing portal.", "결제 관리에서 Archive로 바꾸기": "Switch to Archive in billing", "결제 관리에서 변경": "Change in billing management", "결제 내역이 없어요. 먼저 요금제를 선택해 주세요.": "No billing history. Please choose a plan first.", "결제 담당 팀원": "Payment member", "결제 담당 팀원 *": "Paying member *", "결제 서비스에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.": "Couldn't connect to the payment service. Please try again shortly.", "결제 서비스에서 요청을 처리하지 못했어요. 잠시 후 다시 시도해 주세요.": "The payment service couldn't process the request. Please try again shortly.", "결제 연동": "Payments integration", "결제 정정": "Correct payment", "결제 주기": "Billing cycle", "결제 준비 중": "Billing coming soon", "결제 페이지를 만들지 못했어요.": "Couldn't create the checkout page.", "결제 회차": "Billing cycle", "결제 회차 신청": "Request billing cycle", "결제·온보딩": "Payments & onboarding", "결제가 기록된 건은 반려·취소할 수 없어요. 환불로 처리해 주세요.": "Purchases with a recorded payment can't be rejected or canceled. Please process a refund instead.", "결제가 기록된 보관 건은 예산 집계와 정산 내보내기에 계속 포함돼요.": "Archived items with recorded payments remain in budget totals and settlement exports.", "결제가 실패해 다시 시도하고 있어요. 결제 수단을 확인해 주세요.": "Payment failed and we're retrying. Please check your payment method.", "결제액": "Amount paid", "경로가 없어요.": "Path not found.", "경쟁·시장 메모": "Competition and market notes", "계정 이메일": "Account email", "계정 활성화": "Activate account", "계획": "Plan", "고객과 시장": "Customers and market", "고객이 겪는 문제를 2~3문장으로": "the problem your customers have, in 2–3 sentences", "고대비": "High contrast", "고마워요": "Thank you", "고정비": "Fixed costs", "고쳐서 만들기": "Edit & create", "고쳐서 태스크 만들기": "Edit & create task", "골라서 넘기기": "Choose what to carry over", "공개 기간": "Visible for", "공개 기간(일)": "Visibility period (days)", "공개 중": "Live", "공동 관리자": "Co-admin", "공동 담당": "Co-assignee", "공동 담당자": "Co-assignees", "공식 페이지": "Official page", "공식 페이지에서 제출": "Submit on official page", "공유 기록을 불러오는 중이에요.": "Loading shared records…", "공유 링크": "Share link", "공유 링크를 만들었어요.": "Share link created.", "공유 링크를 찾을 수 없어요.": "Share link not found.", "공유 이슈": "Shared issue", "공유 중": "Shared", "공유 중지": "Stop sharing", "공유 항목 보관": "Archive shared item", "공유 항목 복원": "Restore shared item", "공유 항목을 찾을 수 없어요.": "Shared item not found.", "공유된 목표가 없어요.": "No shared goals.", "공유를 중지했어요. 이 링크는 더 이상 열리지 않아요.": "Sharing stopped. This link no longer opens.", "공유한 링크": "Shared links", "공유할 이슈": "Issues to share", "공통 담당 팀원": "Shared assignee", "공통 담당 파트": "Shared part", "공통 목표 마일스톤": "Shared target milestone", "공통 업무 분류": "Shared task category", "공통 업무 유형": "Shared task type", "공통 우선순위": "Shared priority", "공통 의견 (선택)": "Shared comment (optional)", "관련 기록 · 선택": "Related record · optional", "관련 자료 링크": "Related links", "관련 자료 링크 · 선택": "Related resource link · Optional", "관련 태스크": "Related task", "관리": "Manage", "관리 상태": "Management status", "관리자": "Admin", "관리자 모드로": "Switch to admin mode", "관리자 모드로 바꿨어요.": "Switched to admin mode.", "관리자 모드에서는 전체 운영 메뉴를, 내 업무 모드에서는 내 일만 간단히 봐요.": "Admin mode shows all operations menus; My tasks mode shows just your own work.", "관리자 콘솔": "Admin console", "관리자 콘솔을 열 수 없어요": "Can't open the admin console", "관리자 화면": "Admin view", "관리자 화면 템플릿": "Admin view template", "관리자 화면과": "Same template", "관리자 화면과 같게": "Same as admin view", "관리자가 꺼 둠": "Turned off by admin", "관리자가 웹 푸시(VAPID 키)를 설정하면 켤 수 있어요.": "Available once an admin sets up web push (VAPID keys).", "관리자가 혜택을 준비하고 있어요.": "The admin is preparing your perk.", "관리자가 회의 후속 업무 제안을 꺼 두었어요.": "An admin has turned off follow-up task suggestions from meetings.", "관리자만 다른 도구의 데이터를 가져올 수 있어요.": "Only admins can import data from other tools.", "관리자만 바꿀 수 있어요.": "Only admins can change this.", "관리자만 볼 수 있어요.": "Only admins can see this.", "관리자만 봐요 · 이름순": "Admins only · by name", "관리자만 쓸 수 있어요.": "Only admins can use this.", "관리자만 처리할 수 있어요.": "Only admins can do this.", "관리자만 투자자 자료와 메일을 다룰 수 있어요.": "Only admins can manage investor material and e-mails.", "관리자에게 요청해 주세요.": "Please ask an admin.", "관리자와 그 스쿼드의 리드만 목표를 정리할 수 있어요.": "Only admins and the squad's lead can organize goals.", "관리자와 그 스쿼드의 리드만 목표를 정할 수 있어요.": "Only admins and the squad's lead can set goals.", "관심": "Interested", "관심 분야 저장": "Save interests", "관심 분야({0})와 맞는 해커톤이 먼저 보여요.": "Hackathons matching your interests ({0}) are shown first.", "교체": "Replace", "교체할 증빙을 찾을 수 없어요.": "Receipt to replace not found.", "구독": "Subscriptions", "구독 결제 회차일": "Billing cycle date", "구독 결제 회차일 *": "Subscription billing date *", "구독 결제 회차일을 입력해 주세요.": "Please enter the billing cycle date.", "구독 상태": "Subscription status", "구독 설정": "Subscription settings", "구독 수정": "Edit subscription", "구독 일정 표시 기간": "Subscription schedule display period", "구독 일정 표시 기간 (일)": "Subscription schedule window (days)", "구독 플랜": "Subscription plan", "구독 플랜 *": "Subscription plan *", "구독 회차": "Subscription cycle", "구독으로 관리": "Manage as subscription", "구독으로 관리할 수 없는 구매 건이에요.": "This purchase can't be managed as a subscription.", "구독을 찾을 수 없어요.": "Subscription not found.", "구독이 끝나 읽기 전용이에요. 워크스페이스 소유자가 요금제를 다시 선택하면 기록할 수 있어요.": "Your subscription has ended, so the workspace is read-only. You can record again once the workspace owner chooses a plan.", "구매 건당 증빙은 30개까지 첨부할 수 있어요.": "You can attach up to 30 receipts per purchase.", "구매 건별 영수증 및 증빙": "Receipts & documents by purchase", "구매 기록을 찾을 수 없어요.": "Purchase record not found.", "구매 담당": "Purchaser", "구매 담당 지정": "Assign purchaser", "구매 담당자": "Purchaser in charge", "구매 담당자 *": "Purchaser *", "구매 링크": "Purchase link", "구매 분류": "Purchase category", "구매 분류 *": "Purchase category *", "구매 분류에 따라 자동 배정": "Auto-assigned by purchase category", "구매 예정 전체": "All planned purchases", "구매 완료": "Purchased", "구매 완료 건 사후 등록": "Register completed purchase retroactively", "구매 완료 건 사후 신청": "Request completed purchase retroactively", "구매 완료 등록": "Record purchase", "구매 항목": "Purchase item", "구매 항목 *": "Purchase item *", "구매·구독 신청": "Purchase & subscription request", "구매·사용 담당": "Purchaser & user", "구매일": "Purchase date", "구매일·금액": "Purchase date & amount", "구매일미기록": "no-purchase-date", "구매자": "Buyer", "구매자별 지출·정산": "Spending & settlement by purchaser", "구매처": "Vendor", "구매처 *": "Vendor *", "구매처를 입력해 주세요.": "Please enter the vendor.", "권한이 없어요.": "You don't have permission.", "규칙 기반": "Rule-based", "규칙 기반 보기": "Rule-based view", "그래도 새로 등록": "Create anyway", "그로스": "Growth", "그룹": "Group", "근거": "Evidence", "근거 {0}": "Evidence {0}", "근거 기록": "Evidence records", "근거 기록:": "Evidence record:", "근거 링크": "Evidence link", "근거 메모": "Evidence notes", "근거 메모 (확정·완료에 필요할 수 있어요)": "Evidence note (may be required to confirm or complete)", "근거 메모 *": "Evidence note *", "근거 있음": "Has evidence", "근거 정책": "Evidence policy", "근거 템플릿": "Evidence templates", "근거가 있는 기록만": "Only records with evidence", "근본 가정을 다시 검토": "Revisit core assumptions", "글로벌 프로그램": "Global programs", "글로벌 해커톤·기회": "Hackathons", "글로벌 해커톤과 프로그램을 불러오는 중이에요.": "Loading global hackathons and programs.", "글피": "In 3 days", "금": "Fri", "금액": "Amount", "금액, 투자 방식, 자금 사용처 3~4가지": "amount, instrument, and the 3–4 biggest uses of funds", "금일 완료 업무": "Tasks done today", "금일 작업 목표": "Today's goals", "기간": "Period", "기간 · 선택": "Period · optional", "기간 안에 마친 태스크(우선순위·마감 준수), 확정한 결정, 해결한 이슈, 마무리한 협업, 받은 칭찬, 체크인으로 참고 점수를 내요. 점수는 출발점일 뿐이에요. 사유를 적어 조정한 뒤 확정해 주세요.": "We calculate a reference score from tasks finished in the period (weighted by priority and on-time delivery), confirmed decisions, resolved issues, completed collaborations, kudos received, and check-ins. The score is just a starting point. Adjust it with a reason, then confirm.", "기간 이름": "Period name", "기간 이름 · 선택": "Period name · optional", "기간 지정": "Custom range", "기간을 확인해 주세요": "Check the date range", "기간을 확인해 주세요.": "Please check the period.", "기기": "Device", "기다리는 신청이 없어요.": "No pending requests.", "기록": "Records", "기록 {0}": "{0} records", "기록 ID": "Record ID", "기록 변경 이력": "Change history", "기록 수": "Records", "기록 수정": "Edit record", "기록 없음": "No records", "기록 유형": "Record type", "기록 정렬": "Sort records", "기록 조회 범위": "Record scope", "기록 추가": "Add record", "기록 확인하기": "Check a record", "기록된 결과에 주는 점수예요. 기획·리뷰·채용처럼 기록에 남지 않는 일은 확정할 때 조정해 주세요.": "Scores reflect recorded results. Adjust for work that doesn't show up in records — like planning, reviews, or hiring — when confirming.", "기록된 변경이 없어요.": "No recorded changes.", "기록만 근거로 만든 요약이에요. 저장되지 않아요.": "A summary based only on your records. It isn't saved.", "기록명": "Record name", "기록에 없는 내용은 (작성 필요) 자리로 남겨요. 저장 전에 꼭 확인해 주세요.": "Anything the records don't show is left as a (to fill in) placeholder. Check it before saving.", "기록에서 자동 생성": "Auto-generated from records", "기록으로 다시 만들기": "Regenerate from records", "기록으로 초안": "Draft from records", "기록으로 초안 만들기": "Draft from records", "기록을 복원할 수 없습니다. 기존 처리 이력과 영구 삭제 사유는 보존됩니다.": "This record can't be restored. Its existing processing history and the permanent deletion reason are kept.", "기록을 불러오는 중이에요.": "Loading records…", "기록을 불러오지 못했어요": "Couldn't load records", "기록을 열지 못했어요": "Couldn't open the record", "기록을 저장했어요.": "Record saved.", "기록을 찾을 수 없어요.": "Record not found.", "기록일": "Record date", "기본": "Basic", "기본 ·": "Default ·", "기본 목록에 다시 표시됩니다.": "It will appear in the default list again.", "기본 분배 비율은 {0}%예요. 달성률이 기준 이상이면 그 단계의 비율을 써요. 비워 두면 단계 없이 기본 비율만 써요.": "The base distribution ratio is {0}%. When achievement meets a tier's threshold, that tier's ratio is used. Leave it blank to use only the base ratio, without tiers.", "기본 혜택 4개를 추가했어요. 팀에 맞게 고쳐 쓰세요.": "Added 4 default perks. Adjust them to fit your team.", "기본 혜택 추가": "Add default perks", "기술": "Technical", "기술 검수": "Technical review", "기술 학습 자료": "Technical learning materials", "기업 가치": "Company valuation", "기업 가치 (원) · 선택": "Company valuation (KRW) · optional", "기업 가치 {0} 기준": "Based on a {0} valuation", "기여 보상과 지급액": "Contribution rewards and payouts", "기여 점수 가중치": "Contribution score weights", "기여 지분": "Contribution equity", "기여 지분 계산": "Calculate contribution shares", "기여 지분 기록을 찾을 수 없어요.": "Contribution equity record not found.", "기여 지분 연동 베스팅": "Contribution-linked vesting", "기여 지분 연동 베스팅{0}": "Contribution-linked vesting{0}", "기여 지분과 금액은 분배를 논의하기 위한 참고 수치예요. 법적 지분이나 확정된 지급액이 아니에요.": "Contribution shares and amounts are reference figures for discussing distribution. They are not legal equity or confirmed payouts.", "기여 지분을 확정할까요? 확정한 뒤에는 고칠 수 없어요.": "Confirm contribution shares? You can't edit them after confirming.", "기여 지분을 확정했어요.": "Contribution shares confirmed.", "기여 지분의 합이 100%가 되어야 해요. (지금 {0}%)": "Contribution equity must total 100%. (Currently {0}%)", "기존 디자인. 진한 로즈 포인트의 다크 톤이에요.": "The original design. A dark theme with deep rose accents.", "기존 스크럼": "Existing scrum", "기존 태스크": "Existing task", "기존 태스크 연결": "Link existing task", "기존 태스크 연결 · {0}": "Link existing task · {0}", "기존 태스크에 연결": "Link to existing task", "기존 팀": "Existing team", "기존 팀은 체험 기간이 없어요.": "Existing teams don't have a trial period.", "기존 회의록": "Existing meeting notes", "기준 주": "Week of", "기준 주 (비우면 미배정)": "Week (leave blank for unassigned)", "기준 주 (월요일)": "Week of (Monday)", "기준 주 {0}에 등록돼요. @이름 · #파트 · 내일/금요일/12/10 처럼 적으면 담당·파트·마감이 채워져요.": "Added to the week of {0}. Type @name · #part · tomorrow/Friday/12/10 to fill in the assignee, part, and due date.", "기준 주가 없는 내 업무예요.": "Your tasks without a week.", "기준 주를 비우면 주차 미배정 업무로 저장돼요.": "If you leave the week blank, the task is saved without a week.", "기준 주를 선택해 주세요.": "Please select a reference week.", "기준 주를 확인해 주세요.": "Please check the reference week.", "기준일 뒤의 지출 기록과 지원금 지급은 자동으로 반영돼요. 통장 잔액이 바뀌면 기준일과 함께 다시 입력해 주세요.": "Expenses and grant payouts recorded after the as-of date are applied automatically. When your bank balance changes, enter it again with a new as-of date.", "기타": "Other", "기타 기록": "Other records", "기타 운영": "Other operations", "기한": "Due date", "기한 미정": "No due date", "기한 지난 태스크 {0}건": "{0} overdue tasks", "기한 지남": "Overdue", "기한 초과": "Overdue", "기한 초과·임박": "Overdue or due soon", "기한이 지난 업무가 {0}건 있어요. 마감을 조정하거나 먼저 끝내 볼까요?": "You have {0} overdue tasks. Adjust the due dates or finish them first?", "기회 보드를 불러오지 못했어요": "Couldn't load the opportunity board", "기획": "Planning", "긴급": "Urgent", "꼼꼼한 마무리": "Meticulous finisher", "끄면 모든 팀원이 팀 템플릿을 그대로 써요.": "When off, all members use the team template as-is.", "끝": "To", "끝까지 책임": "Sees it through", "끝난 지원 {0}건": "{0} closed applications", "끝난 프로젝트가 아니에요.": "This project hasn't ended.", "끝내면 읽기 전용 보관 모드가 돼요. 팀원 모두 90일 동안 읽고 내 기록을 내보낼 수 있어요. 진행 중인 요금제 결제는 자동으로 멈추지 않으니 결제 관리에서 Archive로 바꾸거나 해지해 주세요.": "The workspace becomes a read-only archive. Everyone can read and export their record for 90 days. Your current subscription doesn't stop by itself — switch it to Archive or cancel it in billing.", "끝낸 일": "Finished", "나": "Me", "나만 볼 수 있는 회고예요. 내 기록으로 초안을 채우고, 내보내기에 함께 넣을 수 있어요. AI 초안도 내 기록만 쓰고 근거 번호(PR-…)를 달아요.": "Reflections only you can see. Drafts start from your own records and can go into your exports. AI drafts also use only your records and cite them (PR-…).", "나만 볼 수 있어요": "Only you can see this", "나에게 온 요청": "Requests for me", "나에게 온 제안만 처리할 수 있어요.": "You can only act on suggestions sent to you.", "나에게 온 협업 요청": "Collaboration requests for me", "나에게 협업 요청이 오면": "When someone requests collaboration with me", "나에게는 칭찬 카드를 보낼 수 없어요.": "You can't send a kudos card to yourself.", "날짜": "Date", "날짜 열기": "Open date", "날짜를 확인해 주세요.": "Please check the date.", "남았어요. 달성률 {0}%가 되면 분배 비율이 {1}%로 올라가 재원이 약 {2}이 돼요.": "more revenue. At {0}% of target, the share rises to {1}% and the pool grows to about {2}.", "남은 수량": "Remaining", "남은 일정 없음": "Nothing upcoming", "낮음": "Low", "내 검증 링크": "My verification links", "내 기록": "My record", "내 기록 내보내기": "Export my record", "내 기록을 불러오는 중이에요.": "Loading your record…", "내 기록을 불러오지 못했어요": "Couldn't load your record", "내 미완료": "My incomplete", "내 배지": "My badges", "내 신청": "My requests", "내 신청만 취소할 수 있어요.": "You can only cancel your own requests.", "내 업무": "My tasks", "내 업무 모드로": "Switch to My tasks mode", "내 업무 모드로 바꿨어요.": "Switched to My tasks mode.", "내 업무 보기": "View my tasks", "내 업무로 이동": "Go to my tasks", "내 이름": "My name", "내 이름 *": "Your name *", "내 직책": "My title", "내 직책 · 선택": "Your title · Optional", "내 카드": "My card", "내 태스크가 있는 마일스톤을 달성하면": "When a milestone with your tasks is met", "내 포인트": "My points", "내 화면": "My view", "내 화면 템플릿": "My view template", '내 화면을 "{0}"로 바꿨어요.': 'Your view is now "{0}".', "내가 리드인 파트({0})의 결정이에요.": "A decision for a part you lead ({0}).", "내가 리드인 파트의 결정이 확정을 기다려요": "A decision in a part you lead is awaiting confirmation", "내가 맡거나 함께한 기록만 담겨요. 다른 팀원의 이름은 워크스페이스 정책에 따라 숨겨지고, 예산·투자자 자료는 넣지 않아요. '개인 기록 내보내기에서 제외'로 표시한 기록도 빠져요.": "Only records you own or share are included. Teammates' names follow the workspace policy, and budget or investor data is never included. Records marked 'Leave out of personal exports' are skipped.", "내가 한 일": "Actions", "내가 한 일을 골라 PDF·Markdown·HTML·CSV로 내보내요. 포트폴리오·이력서·회고의 근거로 쓸 수 있어요.": "Pick what you did and export it as PDF, Markdown, HTML or CSV — evidence for your portfolio, résumé or retrospective.", "내가 해결한 일 — {0}": "What I solved — {0}", "내가 해결한 일을 기록으로 남겨 두세요. 내 기록에서 초안을 만들 수 있어요.": "Save what you solved — draft it from your records in My record.", "내가 해결한 일을 정리해 두세요.": "save what you solved.", "내보내기 기록": "Export log", "내보내기 기록과 검증 링크": "Export log and verification links", "내보내기 정책": "Export policy", "내보내기 정책을 저장했어요.": "Export policy saved.", "내보내기 형식을 골라 주세요.": "Choose an export format.", "내보내지 않음": "Not exported", "내보낸 날": "Exported", "내보낸 시각": "Exported at", "내보낸 파일을 여기에 끌어다 놓거나 눌러서 고르세요": "Drop exported files here or click to choose", "내보낼 기록을 골라 주세요.": "Select records to export.", "내보낼 기록을 찾을 수 없어요. 새로고침 후 다시 골라 주세요.": "Couldn't find the records to export. Refresh and select them again.", "내용": "Content", "내용 및 다음 조치 · 선택": "Details & next steps · optional", "내용 요약": "Summary", "내용을 입력해 주세요.": "Please write something.", "내일": "Tomorrow", "내일 마감 {0}건": "{0} due tomorrow", "내일 목표 가져오기": "Import tomorrow's goals", "내일의 목표": "Tomorrow's goals", "넘기기": "Skip", "넘길 목표를 하나 이상 골라 주세요.": "Choose at least one goal to carry over.", "넘길 목표를 하나 이상 선택해 주세요.": "Select at least one goal to carry over.", "논리 삭제": "Soft delete", "논의 내용": "Discussion", "논의 내용과 결정 사항을 누적하고 후속 업무를 연결합니다.": "Log discussions and decisions over time, and link follow-up tasks.", "논의 안건": "Agenda", "논의 예정": "To discuss", "논의 완료": "Discussed", "논의할 내용": "Topics to discuss", "높음": "High", "누구를 위한 것인가요": "Who is it for", "누구에게": "To", "누군가 나에게 업무를 배정하거나 확인을 요청하면 여기에 모여요.": "When someone assigns you a task or requests your review, it shows up here.", "누군가 나에게 태스크를 맡기면": "When someone assigns me a task", "누르면 채워져요": "Tap to fill in", "누적 스크럼 기록": "Scrum history", "누적 지급액": "Total disbursed", "누적 환불 금액": "Total refunded", "누적 환불 금액 (원) *": "Total refunded (KRW) *", "누적 회의록": "Meeting notes history", "다 함께 체크인": "All checked in", "다가오는 구독 일정": "Upcoming subscription dates", "다듬는 중…": "Polishing…", "다른 도구에서 가져오기": "Import from other tools", "다른 사람이 먼저 수정했어요. 새로고침 후 다시 시도해 주세요.": "Someone else edited this first. Please refresh and try again.", "다른 주의 미완료": "Incomplete from other weeks", "다른 팀원": "a teammate", "다른 팀원의 기록에서 내 확인이 필요한 항목이에요.": "Items in other members' records that need your review.", "다른 파일 가져오기": "Import another file", "다른 파트 확인이 필요한 일": "Needs review from another part", "다른 파트·팀원의 확인이 필요한 일": "Needs review from other parts or members", "다른 파트의 확인이 필요한 항목과 합의된 내용을 기록합니다.": "Record items that need another part's confirmation and what was agreed.", "다시 계산": "Recalculate", "다시 공유": "Share again", "다시 보기": "Show again", "다시 시도": "Try again", "다시 언급 안 함": "Don't bring up again", "다시 연결됐어요.": "Reconnected.", "다시 열기": "Reopen", "다시 요약": "Summarize again", "다시 추천": "Suggest again", "다운로드": "Download", "다운로드할 수 있는 증빙이 없어요.": "There are no receipts to download.", "다음": "Next", "다음 결제": "Next payment", "다음 결제일": "Next payment date", "다음 계획": "Next steps", "다음 날": "Next day", "다음 단계까지 매출": "Next tier needs", "다음 단계로 넘어갈 기준": "Criteria to move to the next stage", "다음 달": "Next month", "다음 마감": "Next due", "다음 마일스톤": "Next milestone", "다음 베스팅": "Next vesting", "다음 작업 계획": "Next steps", "다음 주": "Next week", "다음 주 우선순위": "Next week's priorities", "다음 주 우선순위 보기": "View next week's priorities", "다음 주 우선순위 추가": "Add next week's priority", "다음: {0}까지 {1}": "Next: {1} by {0}", "다음주": "Next week", "단계": "Stage", "단계별 분배 비율": "Distribution ratio by tier", "단위": "Unit", "닫기": "Close", "닫기 (Esc)": "Close (Esc)", "달력에서 날짜 선택": "Pick a date from the calendar", "달성": "Met", "달성 상태": "Achievement status", "달성률 {0}%": "{0}% of target", "달성률 %": "Achievement %", '달성률 구간마다 분배 비율을 올려 "조금만 더" 동기를 만들어요. 예: 80% → 8%, 100% → 12%, 120% → 15%.': 'Raise the share at each achievement tier to give people a "just a bit more" push. e.g. 80% → 8%, 100% → 12%, 120% → 15%.', "달성률 기준 %": "Achievement threshold %", "달성률 기준은 1~300% 사이로 입력해 주세요.": "Achievement thresholds must be between 1% and 300%.", "달성률이 높은 단계일수록 분배 비율이 같거나 커야 해요.": "Higher achievement tiers must have an equal or greater distribution ratio.", "달성한 마일스톤의 태스크를 완료했어요.": "Completed tasks in a milestone that was reached.", "담당": "Assignee", "담당 {0}": "Assignee {0}", "담당 미지정": "Unassigned", "담당 업무가 모두 정리됐어요": "All your tasks are wrapped up", "담당 없음": "No assignee", "담당 없음 (이름은 메모에 남김)": "No assignee (name kept in note)", "담당 이메일": "Assignee email", "담당 팀원": "Assigned member", "담당 팀원 · 선택": "Assignee · optional", "담당 팀원과 같음": "Same as assignee", "담당 파트": "Assigned part", "담당자": "Assignee", "담당자 이메일": "Assignee email", "담당자가 지연 또는 보류로 표시했어요.": "The assignee marked it as delayed or on hold.", "담당자에게 제안한 뒤에도 {0}시간째 변화가 없어요": "No change {0} hours after suggesting it to the assignee", "담주": "Next week", "대기 {0}건": "{0} pending", "대상 {0} ·": "Audience: {0} ·", "대상 주간 {0}": "Target week {0}", "대장 수정": "Edit ledger", "댓글": "Comments", "댓글을 메모에 붙이기": "Add comments to the note", "더 설정하기 · 팀원 초대, 운영 규칙, 마일스톤 (선택)": "More settings · Invite members, operating rules, milestones (optional)", "더 이상 메일을 보내지 않을게요.": "You won't hear from us again.", "데이터베이스": "Database", "데이터베이스 ··· → 내보내기 → Markdown & CSV(하위 페이지 포함) → zip 그대로 올려요. 또는 통합 토큰으로 연결해요.": "Database ··· → Export → Markdown & CSV (include subpages) → upload the zip as is. Or connect with an integration token.", "데이터베이스 주소": "Database URL", "데일리 스크럼": "Daily scrum", "데일리 스크럼 — 목표를 태스크와 연결할 수 있어요.": "Daily scrum — link goals to tasks.", "데일리 스크럼 바로가기": "Go to daily scrum", "데일리 스크럼을 불러오는 중이에요.": "Loading daily scrum…", "도와줄 팀원": "Members to help", "도와줄 팀원을 한 명 이상 골라 주세요.": "Choose at least one member to help.", "도움 요청": "Ask for help", "도움 요청: {0}": "Help request: {0}", "도움을 요청할 팀원을 선택해 주세요.": "Select a member to ask for help.", "도움을 요청했어요.": "Help requested.", "돌아가기": "Go back", "동기화 실패 ({0})": "Sync failed ({0})", "동료 칭찬하기": "Give kudos", "동료에게 고마움을 전하고, 함께 만든 성과를 기념해요.": "Thank your teammates and celebrate what you've built together.", "동료에게 고마움을 전하고, 함께 만든 성과를 기념해요. 순위는 매기지 않아요.": "Thank your teammates and celebrate what you've built together. No rankings.", "되돌렸어요 · 기록 {0}건 삭제{1}": "Undone · removed {0} records{1}", "되돌리기": "Revert", "되돌린 가져오기예요. 다시 분석해 주세요.": "This import was undone. Please analyze again.", "되돌림{0}": "Undone{0}", "든든한 도움": "Reliable helper", "등록": "Add", "등록된 기록이 없어요.": "No records yet.", "등록된 마일스톤이 없어요.": "No milestones yet.", "등록된 목표가 없어요.": "No goals yet.", "등록된 업무가 없어요.": "No tasks yet.", "등록된 항목이 없어요.": "No items yet.", "등록일": "Registered", "디자인": "Design", "디자인 템플릿": "Design templates", "따뜻한 종이 톤과 명조 제목. 기획·콘텐츠 팀에 어울려요.": "Warm paper tones with serif headings. A good fit for planning and content teams.", "라벨": "Labels", "라운드당 부여 수량 · 비우면 끔": "Grant per round · leave empty to turn off", "라운드당 부여 수량은 0 이상의 정수로 입력해 주세요.": "Grant amount per round must be a whole number of 0 or more.", "라운드당 부여 수량을 정하면, 확정한 기여 지분에 따라 스톡옵션(또는 성과급)이 부여되고 매달 베스팅돼요.": "Set a grant per round, and stock options (or bonuses) are granted based on confirmed contribution shares and vest monthly.", "라이선스": "License", "라이선스 및 사용 범위": "License and usage scope", "라이선스 및 팀 사용 범위": "License and team usage scope", "런웨이": "Runway", "런웨이 수치 넣기": "Insert runway figures", "런웨이 입력": "Enter runway", "런웨이·목표·투자자 업데이트": "Runway, goals & investor updates", "런치 키트": "Launch kit", "런치 키트를 불러오는 중이에요.": "Loading the launch kit.", "런치 키트를 불러오지 못했어요": "Couldn't load the launch kit", "레벨": "Level design", "로그아웃": "Log out", "로그인": "Sign in", "로그인 API": "Login API", "로그인 시도가 너무 많아요. 15분 후 다시 시도해 주세요.": "Too many sign-in attempts. Please try again in 15 minutes.", "로그인 없이 열려요": "Opens without signing in", "로그인 요청이 만료됐어요. 다시 시도해 주세요.": "Sign-in request expired. Please try again.", "로그인 화면": "Sign-in screen", "로그인 횟수나 기록 개수가 아니라, 약속을 지키고 함께 일한 결과로 받아요.": "Earned by keeping commitments and working together — not by login counts or number of records.", "로그인이 필요해요.": "Please sign in.", "로드맵": "Roadmap", "로드맵 닫기": "Close roadmap", "로드맵·회의·결정": "Roadmap, meetings & decisions", "로드맵을 불러오는 중이에요.": "Loading roadmap…", "로즈 다크": "Rose dark", "로컬 다른 팀원": "Local other member", "로컬 미승인": "Local unapproved", "로컬 소유자": "Local owner", "로컬 팀원": "Local member", "리드": "Lead", "리드는 맡은 파트의 주요 결정을 확정하고 그 파트 기록을 수정할 수 있어요. 마일스톤·예산·팀 설정은 관리자만 바꿔요.": "Leads can confirm key decisions for their parts and edit those parts' records. Only admins can change milestones, budgets, and team settings.", "리드로 맡은 파트": "Parts you lead", "리스크": "Risks", "리스크와 대응": "Risks and how we handle them", "릴리스": "Release", "링크": "Link", "링크 · 데모, 스토어, 빌드": "Links · Demo, store, build", "링크 복사": "Copy link", "링크 있음": "Has link", "링크 해지": "Revoke link", "링크가 만료됐거나 이미 사용됐어요.": "This link has expired or was already used.", "링크가 만료되었거나 공유가 중지되었어요. 보낸 분께 새 링크를 요청해 주세요.": "This link has expired or sharing was stopped. Ask the sender for a new link.", "링크가 올바르지 않아요.": "This link isn't valid.", "링크는 http(s)로 시작해야 해요.": "Links must start with http(s).", "링크로 공유": "Share via link", "링크를 복사했어요.": "Link copied.", "마감": "Due", "마감 {0}": "Due {0}", "마감 D-{0}": "Due D-{0}", "마감 바꾸기": "Change due date", "마감 임박": "Due soon", "마감 조정": "Adjust due date", "마감 준수 {0}": "On time {0}", "마감 준수 가산 (비율)": "On-time bonus (ratio)", "마감을 바꿨어요.": "Due date changed.", "마감이 지났거나 3일 안에 돌아오는 업무예요.": "Tasks past due or due within 3 days.", "마감일": "Deadline", "마감일 (선택)": "Due date (optional)", "마감일 *": "Due date *", "마감일 미정": "No due date", "마감일 임박순": "Due date (soonest)", "마감일은 오늘 이후로 선택해 주세요.": "Choose a due date after today.", "마감일을 입력해 주세요.": "Enter a due date.", "마감일이 있어야 마일스톤으로 만들 수 있어요.": "A milestone needs a due date.", "마감일이 지난 열린 태스크": "Open tasks past their due date", "마감일이 지났는데 끝나지 않았어요.": "Past the due date but not done yet.", "마무리한 협업": "Completed collaborations", "마이그레이션 008 적용 후 프로젝트 전체 기록을 조회할 수 있어요.": "Apply migration 008 to view records across the whole project.", "마이그레이션 009 적용 후 데일리 스크럼을 사용할 수 있어요.": "Apply migration 009 to use daily scrums.", "마이크 권한을 허용해 주세요.": "Please allow microphone access.", "마일스톤": "Milestone", "마일스톤 · 선택": "Milestone · Optional", '마일스톤 "{0}" 달성!': 'Milestone "{0}" met!', '마일스톤 "{0}"을(를) {1}에 달성했어요.': 'Milestone "{0}" was met on {1}.', '마일스톤 "{0}"을(를) 달성했어요.': 'Milestone "{0}" was met.', "마일스톤 {0}": "{0} milestones", "마일스톤 {0}개 중 {1}개 달성": "Milestones reached: {1} of {0}", "마일스톤 공헌": "Milestone contributor", "마일스톤 달성": "Milestone reached", "마일스톤 등록": "Add milestone", "마일스톤 마감일": "Milestone due date", "마일스톤 미지정": "No milestone", "마일스톤 미지정 {0}건": "{0} items without a milestone", "마일스톤 미지정 열린 태스크 {0}건": "{0} open tasks with no milestone", "마일스톤 사례": "Milestone case", "마일스톤 수정": "Edit milestone", "마일스톤 이름": "Milestone name", "마일스톤 회고": "Milestone reflection", "마일스톤과 진행률이에요.": "Milestones and progress.", "마일스톤과 파트 목표의 진행률을 봐요.": "See progress on milestones and part goals.", "마일스톤별 진행률": "Progress by milestone", "마일스톤별 진행률과 다음 주 우선순위를 봐요.": "See progress by milestone and next week's priorities.", "마일스톤으로": "As milestone", "마일스톤은 처음에 12개까지 만들 수 있어요.": "You can create up to 12 milestones at first.", "마일스톤을 등록해 주세요.": "Add a milestone.", "마일스톤을 정하면 마지막 마감에 맞춰 준비 일정을 보여 줘요.": "Set milestones and the kit lines up with your final deadline.", "마일스톤을 찾을 수 없어요.": "Milestone not found.", "마지막 기록을": "Last loaded records are", "마지막 마감에 맞춰 기록·제품 피드백으로 투자자 메일, 사업계획서, IR 자료 초안을 만들어요. 업무 제목과 팀원 이름은 넣지 않아요. 아는 투자자에게 한 명씩 보내요.": "Ahead of your final deadline, draft an investor e-mail, a business plan and an investor deck from your records and product feedback. Task titles and member names stay out. Send to investors you know, one at a time.", "마지막 마일스톤이 끝났거나 활동을 마무리할 때 써요. 끝내면 워크스페이스는 읽기 전용 보관 모드가 돼요. 새 기록·수정·알림·AI는 멈추고, 읽기와 내 기록 내보내기·전체 백업은 계속돼요. 90일 동안 열 수 있고, Archive 요금제로 더 오래 보관할 수 있어요. 언제든 다시 열 수 있어요.": "Use this after the final milestone or when the team wraps up. The workspace becomes a read-only archive: no new records, edits, notifications or AI; reading, My record exports and the full backup keep working. It stays open for 90 days, longer on the Archive plan. You can reopen it any time.", "마지막 지급 회차까지 합산한 현재 가용액 {0} · 미사용액은 다음 회차로 이월됩니다.{1}": "Current available amount through the latest disbursement round: {0} · Unused funds roll over to the next round.{1}", "막혀서 도움이 필요한 일": "Blocked and need help", "막힌 일": "Blocked", "막힌 일, 도움이 필요한 일": "Blocked or need help", "막힌 점": "What's blocking", "막힘": "Blocked", "막힘 해결사": "Unblocker", "막힘: {0}": "Blocked: {0}", "만든 날": "Created", "만들고 있는 제품을 등록하면 단계별로 피드백을 받을 수 있어요.": "Add the product you're building to get feedback at each stage.", "만들기": "Create", "만들지 않기 (메모에 남김)": "Don't create (kept in note)", "만료": "Expired", "말로 입력": "Voice input", "맞춤 템플릿과 우선 지원": "Custom templates and priority support", "맡은 업무가 모두 정리됐어요. 새 할 일이 생기면 등록 탭에서 바로 적어 주세요.": "All your tasks are wrapped up. When something new comes up, add it from the Add tab.", "맡은 업무가 없어요. 아래 빠른 등록으로 시작해 보세요.": "No tasks assigned. Get started with quick add below.", "매일의 목표와 진행 상황을 기록합니다.": "Record your daily goals and progress.", "먼저 초안을 만들어 주세요.": "Create a draft first.", "먼저 투자자 메일 초안을 만들어 주세요.": "Create the investor e-mail draft first.", "메모": "Notes", "메모 · 선택 (어떻게 알게 됐는지, 관심 분야)": "Note · optional (how you know them, focus areas)", "메모 · 팀 구성, 제출물, 결과": "Notes · Team, submission, results", "메일 발송이 설정되지 않았어요. '메일 앱으로'를 눌러 내 메일에서 보내 주세요.": "Sending isn't set up. Use 'Mail app' to send from your own e-mail.", "메일 발송이 설정되지 않았어요. '메일 앱으로'를 눌러 보내 주세요.": "Sending isn't set up. Use 'Mail app' to send.", "메일 발송이 설정되지 않았어요. 메일 앱으로 보내기를 이용해 주세요.": "Sending isn't set up. Please send from your mail app.", "메일 발송이 설정되지 않았어요. 워크스페이스 관리자에게 문의해 주세요.": "Email sending isn't configured. Please contact your workspace admin.", "메일 본문으로 붙여 넣을 수 있게 복사했어요.": "Copied so you can paste it into an email.", "메일 앱으로": "Mail app", "메일 제목": "Subject", "메일용으로 복사": "Copy for email", "메일을 보내지 못했어요. 잠시 후 다시 시도해 주세요.": "Couldn't send the email. Please try again shortly.", "메일을 보낼 투자자를 골라 주세요.": "Choose investors to e-mail.", "모두 넘기기": "Carry over all", "모든 마일스톤": "All milestones", "모든 상태": "All statuses", "모든 유형": "All types", "모든 팀원 보기": "Show all members", "모든 파트": "All parts", "모레": "In 2 days", "모바일 앱과 푸시 알림": "Mobile app and push notifications", "목": "Thu", "목록 ··· → 내보내기 → CSV.": "List ··· → Export → CSV.", "목표": "Goal", "목표 (한 줄)": "Goal (one line)", "목표 {0}": "Goal {0}", "목표 값": "Target value", "목표 고객": "Who it is for", "목표 고객·시장": "Target customers & market", "목표 내용": "Goal", "목표 달성": "Goal met", "목표 달성 보너스 단계": "Goal bonus tiers", "목표 달성 보너스 단계 · 최대 5개": "Goal bonus tiers · up to 5", "목표 달성 여부": "Goal met", "목표 달성 처리는 등록 업무 완료율과 별도로 관리해요.": "Marking a goal as achieved is tracked separately from task completion rate.", "목표 대비 성과로 분배 재원을 보고, 기록된 기여를 바탕으로 지분을 나눠요. 사람별 수치는 관리자만 봐요.": "See the reward pool based on performance against goals, and split shares based on recorded contributions. Per-person figures are visible to admins only.", "목표 마감일 · 선택": "Target deadline · Optional", "목표 마일스톤": "Target milestone", "목표 매출": "Target revenue", "목표 매출 (원)": "Target revenue (KRW)", "목표 매출 달성률": "Revenue target achievement", "목표 매출, 실제 매출, 순이익과 분배 비율을 넣으면 팀이 만든 금전적 가치와 분배 재원을 보여 줘요.": "Enter target revenue, actual revenue, net profit, and the distribution ratio to see the monetary value the team created and the reward pool.", "목표 매출은 0 이상이어야 해요.": "Target revenue must be 0 or more.", "목표 미달성": "Goal not achieved", "목표 삭제": "Delete goal", "목표 수정": "Edit goal", "목표 완료일 · 선택": "Target completion date · optional", "목표 완료일은 시작일 이후여야 해요.": "Target completion date must be after the start date.", "목표, 공지와 회의 결정 사항을 공유해요.": "Share goals, announcements, and meeting decisions.", "목표·회고·이슈": "Goals · retro · issues", "목표는 30개까지 작성할 수 있어요.": "You can add up to 30 goals.", "목표를 고쳤어요.": "Goal updated.", "목표를 둘 스쿼드를 골라 주세요.": "Please choose a squad for the goal.", "목표를 보관했어요.": "Goal archived.", "목표를 찾을 수 없어요.": "Goal not found.", "목표를 채우면 {0}": "{0} if the target is met", "목표를 추가했어요.": "Goal added.", "목표의 {0}%": "{0}% of target", "목표일": "Target date", "무료 체험 {0}일 남았어요.": "{0} days left in your free trial.", "무료 체험 중 · {0}일 남음 · 모든 기능을 쓸 수 있어요.": "Free trial · {0} days left · All features available.", "무료 체험이 {0}일 남았어요.": "{0} days left in your free trial.", "무료 체험이 끝나 읽기 전용이에요. 기록은 그대로 있고 내보내기도 할 수 있어요.": "Your free trial has ended, so the workspace is read-only. Your records are intact and can still be exported.", "무료 체험이 끝나 읽기 전용이에요. 요금제를 선택하면 바로 다시 기록할 수 있어요.": "Your free trial has ended, so the workspace is read-only. Choose a plan to start recording again right away.", "무료 체험이 끝나 읽기 전용이에요. 워크스페이스 소유자가 요금제를 선택하면 다시 기록할 수 있어요.": "Your free trial has ended, so the workspace is read-only. You can record again once the workspace owner chooses a plan.", "무엇을 기록할까요?": "What would you like to record?", "무엇을 만드나요": "What are you building", "무엇을 만드는지 한 문장으로": "what you are building, in one sentence", "무엇을 만드는지 한두 문장만 적으면 팀 유형·이름·파트·마일스톤·첫 태스크를 추천해요. 마음에 드는 것만 골라 적용하고, 아래 칸에서 얼마든지 고칠 수 있어요. 건너뛰고 직접 입력해도 돼요.": "Describe what you're building in a sentence or two and we'll suggest a team type, name, parts, milestones, and first tasks. Apply only the ones you like and edit freely in the fields below. You can also skip this and fill them in yourself.", "무엇이 고마웠나요?": "What are you thankful for?", "무엇이 고마웠는지 구체적으로 적을수록 힘이 돼요. 하루 3장까지 보낼 수 있고, 오늘 {0}장 남았어요.": "The more specific you are about what you're thankful for, the more it means. You can send up to 3 a day, and you have {0} left today.", "무엇이 고마웠는지 조금만 더 적어 주세요.": "Please write a bit more about what you're thankful for.", "무엇이 바뀌었고 다음에 무엇이 오는지 정리해 둡니다. 지금 사용 중인 버전은 v{0}이에요.": "What changed and what's coming next. You're using v{0}.", "문서": "Documents", "문서 종류": "Document type", "문서에 반영": "Apply to document", "문서화": "Documentation", "문제": "Problem", "미결 사항": "Unresolved items", "미기록": "Not recorded", "미달성": "Not achieved", "미등록": "Not set", "미리 보기": "Preview", "미리 보기 닫기": "Close preview", "미리보기": "Preview", "미리보기 중이에요.": "Previewing.", "미배정": "Unassigned", "미배정 {0} · 배정 잔여는 프로젝트 전체 배정액에서 실제 지출과 미집행 승인액을 차감한 금액입니다.": "Unallocated {0} · Allocation remaining is the project's total allocation minus actual spending and approved amounts not yet spent.", "미사용": "Off", "미선정": "Not selected", "미완료": "Not done", "미완료 {0}건 · 기한 초과 {1}건": "{0} not done · {1} overdue", "미완료 및 지연 사유": "Reasons for incomplete or delayed work", "미작성": "Not written", "미적용": "Not applied", "미정": "TBD", "미정산": "Unsettled", "미정산액": "Unsettled amount", "미지급 예정액": "Scheduled, not yet disbursed", "미지정": "Unassigned", "미팅": "Meeting", "미평가": "Not rated", "미해결 이슈": "Open issue", "미해결 이슈 — 담당자와 다음 조치를 적어요.": "Open issue — note the assignee and next step.", "미해결 이슈 {0}": "Open issues {0}", "미해결 이슈 추가": "Add open issue", "미확정": "Unconfirmed", "미활성": "Inactive", "반려": "Rejected", "반려 사유 *": "Rejection reason *", "반려 사유를 적어 주세요.": "Please enter a reason for rejection.", "반차 1회": "Half day off", "받는 사람과 팀 모두에게 보여요.": "Visible to the recipient and the whole team.", "받는 중": "Receiving", "받은 칭찬 (최대 5장)": "Kudos received (up to 5)", "받은 칭찬 {0} · 보낸 칭찬 {1}": "Kudos received {0} · Kudos sent {1}", "받은 칭찬 {0}장": "{0} kudos received", "받은 칭찬 1장": "1 kudos card received", "받은 칭찬 1장에 {0}점, 배지 1개에 {1}점이 쌓여요. 쌓인 포인트로 팀 혜택을 신청해요.": "Each kudos card received earns {0} points and each badge earns {1} points. Use your points to request team perks.", "받은 칭찬과 배지가 포인트가 돼요.": "Kudos and badges you receive turn into points.", "받을 알림 · 모든 기기에 적용": "Notifications to receive · applies to all devices", "받음": "Received", "발생한 이슈": "Issues encountered", "발표": "Present", "발표 대상": "Audience", "발표 모드": "Presentation mode", "발표 일정 만들기": "Schedule a presentation", "발표 자료": "Presentations", "발표 자료 수정": "Edit presentation", "발표 자료를 불러오는 중이에요.": "Loading presentations.", "발표 자료를 불러오지 못했어요": "Couldn't load presentations", "발표 제목": "Presentation title", "발표를 찾을 수 없어요.": "Presentation not found.", "발표일": "Presentation date", "발표일을 정하면 그동안의 기록으로 진행 보고서와 슬라이드 초안을 바로 만들어 팀에 공유해요.": "Set a presentation date and we'll instantly turn your records into a progress report and draft slides to share with the team.", "발표일을 정해 주세요.": "Please set a presentation date.", "밝고 깔끔한 기본형. 데모와 외부 공유에 잘 맞아요.": "Bright and clean default. Great for demos and sharing externally.", "밝고 둥근 카드. 스타트업·소규모 팀에 친근한 느낌이에요.": "Bright, rounded cards. A friendly feel for startups and small teams.", "방금": "Just now", "방향 유지: {0}": "Keeping direction: {0}", "방향은 맞고 조정 필요": "Right direction, needs adjustments", "배운 점": "Learned", "배운 점 한 가지": "one thing you learned", "배정 잔여": "Allocation remaining", "배정액": "Allocation", "배정액 합계가 총 지원 예정액을 넘을 수 없어요.": "Total allocations can't exceed the total expected funding.", "배지": "Badges", "배지 1개": "1 badge", "배지 1개 포인트": "Points per badge", "배지는 어떻게 받나요?": "How do I earn badges?", "백업 오류": "Backup error", "백엔드": "Backend", "버전": "Version", '버전 v{0} · 휴대폰에서는 브라우저 메뉴의 "홈 화면에 추가"로 앱처럼 쓸 수 있어요.': 'Version v{0} · On mobile, use "Add to Home Screen" in your browser menu to use it like an app.', "버킷을 찾을 수 없어요.": "Bucket not found.", "번째 제목 *": ". Title *", "번째 제목을 확인해 주세요. 같은 주·파트·담당자에 중복되는 태스크가 있어요.": ": check this title. A task already exists for the same week, part, and assignee.", "번호": "Number", "베스팅 기간 (개월)": "Vesting period (months)", "베스팅 기간은 1~120개월로 입력해 주세요.": "Vesting period must be 1–120 months.", "베스팅 완료": "Fully vested", "베스팅은 각 라운드 종료일부터 매달 같은 양씩 쌓여요. 확정할 때의 설정이 그 라운드에 적용돼요. 실제 부여는 계약서와 주주총회 등 정해진 절차를 따라야 해요.": "Vesting accrues in equal monthly amounts from each round's end date. The settings at the time of confirmation apply to that round. Actual grants must follow the required procedures, such as contracts and a shareholders' meeting.", "베타": "Beta", "변경": "Changes", "변경 사항은 검수 중인 기록에 반영됩니다.": "Changes will apply to the record under review.", "변경 이력": "Changelog", "변경 이력 ·": "Change history ·", "변경 이력의 다른 팀원 이름": "Teammates' names in change history", "변경 이력의 다른 팀원 이름{0}": "Teammates' names in change history{0}", "변경 전": "Before", "변경 후": "After", "변경할 상태, 담당자 또는 마일스톤을 선택해 주세요.": "Select a status, assignee, or milestone to change.", "변경할 태스크": "Tasks to change", "변동 지출": "Variable spend", "보관": "Archive", "보관 기간이 끝났어요. 소유자만 백업을 받을 수 있어요.": "The archive period has ended. Only the owner can download the backup.", "보관 기간이 끝났어요. 워크스페이스 소유자만 백업을 받을 수 있어요.": "The archive period has ended. Only the workspace owner can download the backup.", "보관 기간이 끝났어요. 지금은 소유자만 백업을 받을 수 있어요. Archive 요금제를 고르거나 프로젝트를 다시 열면 팀이 다시 볼 수 있어요.": "The archive period has ended; only the owner can download the backup now. Choose the Archive plan or reopen the project to give the team access again.", "보관 설정": "Archive settings", "보관 중인 프로젝트": "Archived project", "보관 후에도 결제 내역과 증빙 연결은 유지되고 실제 지출이 예산과 정산에 반영됩니다.": "Archived items keep their payment history and receipt links, and actual spending still counts toward the budget and settlement.", "보관됐거나 조회할 수 없는 태스크": "Archived or unavailable task", "보관된 기록": "Archived records", "보관된 기록은 복구 후 수정해 주세요.": "Restore an archived record before editing it.", "보관된 기록이 없어요.": "No archived records.", "보관된 목표": "Archived goals", "보관된 스크럼 항목": "Archived scrum items", "보관된 항목은 복원 후 수정해 주세요.": "Restore archived items before editing them.", "보관한 목표는 되살린 뒤 수정해 주세요.": "Restore an archived goal before editing it.", "보관함": "Archive", "보관함으로 이동": "Move to archive", "보기": "View", "보기 방식": "View", "보내기": "Send", "보낸 기록 {0}건": "{0} sent", "보낸 사람": "From", "보낸 사람과 관리자만 칭찬 카드를 지울 수 있어요.": "Only the sender and admins can delete kudos cards.", "보낼 때 {{name}}은 받는 분 이름으로, {{firm}}은 소속으로 바뀌고, 맨 아래에 수신 거부 링크가 붙어요.": "When sent, {{name}} becomes the investor's name and {{firm}} their firm, and an opt-out link is added at the end.", "보낼 투자자를 고르세요": "Choose investors to send to", "보냄": "Sent", "보냄 {0}{1}": "Sent {0}{1}", "보너스 단계 · 베스팅": "Bonus tiers · Vesting", "보너스 단계 · 포인트 · 베스팅": "Bonus tiers · Points · Vesting", "보너스 단계·포인트·베스팅 설정을 저장했어요.": "Saved bonus tier, points, and vesting settings.", "보너스 단계는 5개까지 둘 수 있어요.": "You can have up to 5 bonus tiers.", "보드": "Boards", "보드 ··· → 보드 내보내기 → Excel(.xlsx). 그룹은 파트로 바꿀 수 있어요.": "Board ··· → Export board → Excel (.xlsx). Groups can become parts.", "보드 메뉴 → 인쇄, 내보내기, 공유 → JSON으로 내보내기. 또는 API 키·토큰으로 연결해요.": "Board menu → Print, export and share → Export as JSON. Or connect with an API key and token.", "보드 주소": "Board URL", "보드 주소나 ID를 확인해 주세요.": "Check the board URL or ID.", "보류": "On hold", "보류 사항": "Pending items", "보류 중": "On hold", "보류·거절": "Passed", "보완 요청": "Request more info", "보완 자료 재제출": "Resubmit additional documents", "보이는 기록 모두 선택": "Select all shown", "보이는 리스크": "Risks we see", "보통": "Medium", "복구": "Restore", "복구 오류": "Restore error", "복사": "Copy", "복사하지 못했어요.": "Couldn't copy.", "복사하지 못했어요. 상태·수정에서 직접 선택해 복사해 주세요.": "Couldn't copy. Select and copy it manually from Status & edit.", "복사하지 못했어요. 직접 선택해서 복사해 주세요.": "Couldn't copy. Please select the text and copy it manually.", "복사했어요.": "Copied.", "복원": "Restore", "복제": "Duplicate", "본문": "Body", '본문 · "## "는 소제목, "- "는 목록이 돼요': 'Body · "## " makes a subheading, "- " makes a list item', '본문 · "## 소제목", "- 항목"': 'Body · "## Heading", "- item"', "본문 · {{name}} 받는 분 이름, {{firm}} 소속": "Body · {{name}} recipient's name, {{firm}} their firm", "본문으로 이동": "Skip to main content", "본문을 입력해 주세요.": "Enter the body.", "본인 스크럼만 작성할 수 있어요.": "You can only write your own scrum.", "본인 체크인만 바꿀 수 있어요.": "You can only change your own check-ins.", "부분 달성": "Partially met", "부서": "Department", "부여": "Granted", "분기 회고": "Quarterly retro", "분기마다 받은 칭찬과 배지를 모아 회고 자료로 정리해요. 분기 회고 회의에서 함께 읽어 보세요.": "Each quarter, the kudos and badges received are gathered into retro material. Read through it together in your quarterly retro meeting.", "분류": "Category", "분배 {0}%": "Share {0}%", "분배 비율": "Distribution ratio", "분배 비율 (순이익의 %)": "Distribution ratio (% of net profit)", "분배 비율 %": "Share %", "분배 예상액": "Estimated payout", "분배 재원 (순이익의 {0}%)": "Reward pool ({0}% of net profit)", "분야": "Topics", "불러오는 중…": "Loading…", "불러오는 중이에요.": "Loading…", "불러온 기록을": "· records loaded then are", "브라우저의 팝업 차단을 해제한 후 다시 시도해 주세요.": "Allow pop-ups in your browser and try again.", "비고": "Notes", "비공개 워크스페이스": "Private workspace", "비밀번호": "Password", "비밀번호 재설정": "Reset password", "비밀번호 저장": "Save password", '비밀번호<input name="password" type="password" required minlength="12" maxlength="128" autocomplete="': 'Password<input name="password" type="password" required minlength="12" maxlength="128" autocomplete="', "비밀번호는 12자 이상 128자 이하로 입력해 주세요.": "Password must be 12–128 characters.", "비밀번호를 변경했어요. 다시 로그인해 주세요.": "Your password was changed. Please sign in again.", "비즈니스 라이트": "Business light", "비활성": "Inactive", "비활성 팀원의 스크럼은 새로 작성할 수 없어요.": "You can't create a new scrum for an inactive member.", "빈 그룹 숨기기": "Hide empty groups", "빌드에서 확인": "Verified in build", "빠른 근거": "Quick evidence", "빠른 등록": "Quick add", "빠른 마무리": "Quick finisher", "빠른 실행": "Fast mover", "빠른 태스크 등록 · 제목": "Quick add task · Title", "사람": "People", "사람별 부하": "Workload by person", "사례 정리": "Write the case", "사업계획서": "Business plan", "사용": "On", "사용 담당": "User", "사용 담당자": "User in charge", "사용 담당자 *": "User *", "사용 목적": "Purpose", "사용 목적 *": "Purpose *", "사용 안 함 — 근거는 선택 입력": "Off — evidence is optional", "사용 중": "Active", "사용·검토 중": "Used · In review", "사용·대기": "Used · Pending", "사용자를 찾을 수 없어요.": "User not found.", "사운드": "Sound", "사유": "Reason", "사이트": "Site", "사이트 권한": "Site role", "사이트 메뉴": "Site menu", "삭제": "Delete", "삭제 사유": "Reason for deletion", "삭제 사유 *": "Deletion reason *", "삭제 확인": "Confirm deletion", "삭제·보관": "Delete · archive", "삭제·보관 기록": "Deletion & archive log", "삭제·보관된 기록은 복원 후 처리해 주세요.": "Restore deleted or archived records before processing them.", "삭제된 요약": "Deleted summary", "삭제된 태스크": "Deleted task", "삭제됨": "Removed", "상금 {0}": "Prize {0}", "상세": "Details", "상세 기록": "Details", "상세 로드맵 열기": "Open detailed roadmap", "상세 모두 접기": "Collapse all details", "상세 모두 펼치기": "Expand all details", "상세 목표": "Detailed goal", "상세 목표 {0}{1}": "Detailed goal {0}{1}", "상세 설정 · 파트, 마일스톤{0}, 우선순위, 협업 및 근거": "More settings · part, milestone{0}, priority, collaboration & evidence", "상위": "Parent", "상위 업무": "Parent task", "상태": "Status", "상태 새로고침": "Refresh status", "상태 없음": "No status", "상태·수정": "Status & edit", "상태를 바꾸지 못했어요": "Couldn't change the status", "상태별 칸반": "Kanban by status", "상품 링크": "Product link", "새 계산": "New calculation", "새 담당자": "New assignee", "새 마감일": "New due date", "새 마감일을 선택해 주세요.": "Select a new due date.", "새 마일스톤으로 만들기": "Create as new milestone", "새 목표 마일스톤": "New target milestone", "새 배지를 받았어요": "You earned a new badge", "새 비밀번호 설정": "Set a new password", "새 비밀번호를 입력해 주세요.": "Enter a new password.", "새 상태": "New status", "새 알림 {0}건": "{0} new notifications", "새 알림이 없어요": "No new notifications", "새 워크스페이스": "New workspace", "새 이슈 {0}건 · {1}": "{0} new issues · {1}", "새 태스크 만들기": "New task", "새 태스크로 만들기": "Create as new task", "새 태스크를 만들지 않고 이미 있는 태스크에 연결해요. 태스크에 근거 기록이 없으면 이 {0}이(가) 근거로 들어가요.": "Link to an existing task instead of creating a new one. If the task has no evidence record, this {0} becomes its evidence.", "새 파트로 만들기": "Create as new part", "새 프로젝트": "New project", "새 피드백 받기": "Get new feedback", "새 회의록에 가져오기": "Import into new meeting notes", "새로 고침": "Refresh", "새로 할 일이 생기면 위에서 바로 등록해 주세요.": "When something new comes up, add it right above.", "새로고침": "Refresh", "생성일": "Created", "생성한 후속 업무": "Created follow-up tasks", "서버에서 요청을 처리하지 못했어요. 잠시 후 다시 시도해 주세요.": "The server couldn't process the request. Please try again shortly.", "서비스": "Service", "선정·수상": "Selected / Won", "선택": "Select", "선택 승인": "Approve selected", "선택 안 함": "None", "선택 주간": "Selected week", "선택 항목 저장": "Save selected", "선택 해제": "Clear selection", "선택한 {0}명에게 보내기": "Send to {0} selected", "선택한 신청이 변경됐어요. 최신 목록에서 다시 선택해 주세요.": "The selected requests have changed. Please select again from the latest list.", "선택한 주가 아닌 주에 남아 있는 업무예요.": "Tasks left in weeks other than the selected one.", "선택한 주의 개발·운영 태스크만 집계해요.": "Only dev & ops tasks for the selected week are counted.", "선택한 주의 한국 시간 달력": "Calendar for the selected week (Korea time)", "선택한 항목 적용": "Apply selected", "선택할 기록이 없어요": "No records to choose from", "선택함": "Selected", "설명": "Description", "설명 · 선택": "Description · Optional", "설정": "Settings", "설정 대기": "Awaiting setup", "설정 완료하고 시작하기": "Finish setup and get started", "설정 전": "Not set up", "설정을 마치면 내 업무로 등록돼요 · 고쳐 써도 돼요": "Added to your tasks once setup is done · feel free to edit", "성과": "Traction", "성과 보상": "Rewards", "성과·분배 수치": "Performance & distribution figures", "성과·분배 수치를 저장했어요.": "Performance & distribution figures saved.", "성과(트랙션)": "Traction", "성과와 분배 재원{0}": "Performance & reward pool{0}", "성장·수익·확장": "Growth, revenue & expansion", "세션이 만료됐어요. 다시 로그인해 주세요.": "Your session has expired. Please sign in again.", "소속": "Firm", "소속 · 선택": "Firm · optional", "소유자": "Owner", "소유자가 설정을 마치면 이용할 수 있어요.": "Available once the owner finishes setup.", "소유자만 관리자 정보를 수정할 수 있어요.": "Only the owner can edit admin details.", "소유자만 워크스페이스를 설정할 수 있어요.": "Only the owner can set up the workspace.", "소유자와 공동 관리자는 회계 관리 권한을 함께 갖습니다.": "Owners and co-admins also have accounting permissions.", "소유자와 공동 관리자만 회계 권한을 지정할 수 있어요.": "Only the owner and co-admins can assign finance permissions.", "소프트웨어": "Software", "수": "Wed", "수신 거부": "Opted out", "수신 거부 링크를 만들 주소를 알 수 없어요.": "Couldn't work out the address for the opt-out link.", "수용 · 태스크로 만듦": "Accepted · Task created", "수용 → 태스크로": "Accept → Task", "수정": "Edit", "수정할 태스크를 찾을 수 없어요.": "Task to edit not found.", "수정함": "Edited", "수치 입력": "Enter figures", "순이익": "Net profit", "순이익 (원)": "Net profit (KRW)", "순이익률 {0}": "Net margin {0}", "숨김": "Hidden", '숨김 ("다른 팀원"으로 표시)': 'Hidden (shown as "a teammate")', "스쿼드": "Squad", "스쿼드별 목표, 런웨이, 투자자 업데이트": "Goals by squad, runway, investor updates", "스크럼": "Scrum", "스크럼 구분": "Scrum type", "스크럼 날짜 (KST)": "Scrum date (KST)", "스크럼 날짜를 확인해 주세요.": "Check the scrum date.", "스크럼 변경 이력": "Scrum change history", "스크럼 안건 및 이슈": "Scrum agenda & issues", "스크럼 안건·이슈": "Scrum agenda & issues", "스크럼 안건·이슈 연결": "Link scrum agenda & issues", "스크럼 연결 · {0}": "Scrum link · {0}", "스크럼 운영 설정": "Scrum settings", "스크럼 운영 안내": "Scrum guidelines", "스크럼을 열지 못했어요": "Couldn't open the scrum", "스타트업": "Startup", "스탠드업": "Stand-ups", "스프린트": "Sprint", "스프린트·버전·에픽": "Sprint · version · epic", '슬라이드 · "# 제목", "- 항목", "> 발표자 메모"': 'Slides · "# Title", "- Bullet", "> Speaker note"', "슬라이드 {0}장": "{0} slides", "슬라이드가 한 장 이상 있어야 해요.": "There must be at least one slide.", "슬라이드가 한 장 이상 있어야 해요. '# 제목'으로 시작해 주세요.": "You need at least one slide. Start with '# Title'.", "슬레이트 다크": "Slate dark", "승인": "Approve", "승인 금액 합계": "Total approved amount", "승인 다시 확인": "Check approval again", "승인 대기": "Pending approval", "승인 대기 신청액": "Requested amount pending approval", "승인 대기 집계에 신청액이 다시 반영됩니다.": "The requested amount will be counted in pending approvals again.", "승인 대기 집계에서 신청액이 빠집니다. 가용 예산은 그대로입니다.": "The requested amount will be removed from pending approvals. The available budget stays the same.", "승인 상태": "Approval status", "승인 예정액에서 제외되고 같은 금액이 현재 가용 예산에 돌아갑니다.": "It will be removed from the approved-to-spend amount, and the same amount will return to the current available budget.", "승인 완료": "Approved", "승인 요청·결과": "Approval requests & results", "승인 취소": "Revoke approval", "승인된 구매 예정": "Approved purchases", "승인된 구매 예정액": "Approved purchase amount", "승인을 기다리는 지출 신청이 없어요.": "No expense requests awaiting approval.", "승인함": "Approvals", "승인함 열기": "Open Approvals", "시작": "Start", "시작일": "Start date", "시작하기": "Get started", "시장": "Market", "시장 규모와 지금이어야 하는 이유": "market size and why now", "시장 메모 · 경쟁사, 숫자, 기사 요약 (AI가 우선 근거로 써요)": "Market notes · Competitors, numbers, article summaries (AI uses these as primary evidence)", "시장 흐름": "Market trends", "신청": "Request", "신청 금액": "Requested amount", "신청 금액 합계": "Total requested amount", "신청 수정": "Edit request", "신청 취소": "Request canceled", "신청액": "Requested", "신청을 반려했어요. 포인트는 돌려줘요.": "Request rejected. The points will be refunded.", "신청을 찾을 수 없어요.": "Request not found.", "신청을 취소했어요. 포인트가 돌아왔어요.": "Request canceled. Your points have been refunded.", "신청일": "Request date", "신청자": "Requester", "신청자 {0} · 신청일 {1}": "Requester {0} · Requested on {1}", "신청자 {0} · 요청일 {1} · {2} · * 필수": "Requester {0} · Request date {1} · {2} · * Required", "신청자·파트": "Requester · part", "신청할 수 있는 혜택": "Available perks", "신청할 수 있는 혜택이 아니에요.": "This perk isn't available to request.", "신청함": "Requested", "실제 결제 금액": "Actual amount paid", "실제 결제 금액 (원) *": "Actual payment amount (KRW) *", "실제 결제액": "Actual payment", "실제 구매일": "Actual purchase date", "실제 구매일 *": "Actual purchase date *", "실제 구매일은 오늘 이전이어야 해요.": "Actual purchase date must be today or earlier.", "실제 구매일을 입력해 주세요.": "Please enter the actual purchase date.", "실제 구매자": "Purchaser", "실제 구매자 *": "Purchaser *", "실제 매출": "Actual revenue", "실제 매출 (원)": "Actual revenue (KRW)", "실제 사용자 반응·유지율·지불 의사 확인": "Check real user reactions, retention, and willingness to pay", "실제 완료": "Actual completion", "실제 완료일": "Actual completion date", "실제 완료일은 오늘 이전이어야 해요.": "Actual completion date must be today or earlier.", "실제 지급일": "Actual payout date", "실제 지급일은 오늘 이전이어야 해요.": "Actual payout date must be today or earlier.", "실제 지급일을 입력해 주세요.": "Please enter the actual payout date.", "실제 지출": "Actual spending", "실제 지출과 예산 잔액은 그대로이며 정산 완료액이 미정산액으로 이동합니다.": "Actual spending and the budget balance stay the same; the settled amount moves back to unsettled.", "실제 지출액": "Actual spending", "실패": "Failed", "실패한 항목": "Failed items", "쓰기": "Write", "쓸 수 있는 포인트": "Available points", "아래 링크를 열어 가입을 확인해 주세요. (24시간 유효) {0} 가입 확인 후 팀 관리자가 승인하면 접속할 수 있어요.": "Open the link below to confirm your sign-up (valid for 24 hours). {0} After you confirm, you can access the workspace once a team admin approves you.", "아래 링크를 열어 새 비밀번호를 설정해 주세요. (24시간 유효) {0} 요청하지 않았다면 이 메일을 무시해 주세요.": "Open the link below to set a new password (valid for 24 hours). {0} If you didn't request this, please ignore this email.", "아래로": "Move down", '아래에서 해커톤이나 프로그램의 "지원 준비"를 누르면 여기에 모이고, 팀 기록으로 지원서 초안을 만들 수 있어요.': `Click "Prepare application" on a hackathon or program below to collect it here, then draft an application from your team's records.`, "아이디": "ID", "아직 결제가 설정되지 않았어요.": "Billing isn't set up yet.", "아직 결제가 열리지 않았어요.": "Billing isn't open yet.", "아직 결제가 열리지 않았어요. 체험 기간 동안 모든 기능을 그대로 쓸 수 있어요.": "Billing isn't open yet. You can keep using every feature during the trial.", "아직 공유한 업데이트가 없어요.": "No updates shared yet.", "아직 기록된 릴리스가 없어요.": "No releases recorded yet.", "아직 내 기록이 없어요. 태스크를 맡거나 스크럼을 쓰면 여기에 쌓여요.": "No records yet. Take on tasks or write stand-ups and they'll collect here.", "아직 내보낸 기록이 없어요.": "No exports yet.", "아직 동기화하지 않았어요": "Not synced yet", "아직 등록한 제품이 없어요": "No products added yet", "아직 등록한 투자자가 없어요.": "No investors yet.", "아직 만든 검증 링크가 없어요.": "No verification links yet.", "아직 목표가 없어요.": "No goals yet.", "아직 받은 목록이 없어요. 새로 고침을 눌러 주세요.": "No list yet. Click Refresh.", "아직 받은 피드백이 없어요.": "No feedback yet.", "아직 발표 일정이 없어요": "No presentations scheduled yet", "아직 배지가 없어요": "No badges yet", "아직 신청한 혜택이 없어요.": "You haven't requested any perks yet.", "아직 없어요.": "Nothing yet.", "아직 워크스페이스가 없어요.": "No workspaces yet.", "아직 진행 중": "Still in progress", "아직 팀의 확인을 받지 않았어요": "Not confirmed by the team yet", "아직 혜택이 없어요. 기본 혜택으로 시작하고 고쳐 써도 돼요.": "No perks yet. Start with the default perks and edit them as you like.", "아트": "Art", "안건": "Agenda", "알 수 없는 요청이에요.": "Unknown request.", "알림": "Notifications", "알림 {0}건을 보냈고 {1}건은 실패했어요.": "Sent {0} notifications; {1} failed.", "알림 구독 정보가 올바르지 않아요.": "Invalid notification subscription.", "알림 설정을 바꾸지 못했어요.": "Couldn't change notification settings.", "알림을 받는 기기는 10대까지예요. 쓰지 않는 기기에서 알림을 꺼 주세요.": "Up to 10 devices can receive notifications. Please turn off notifications on devices you don't use.", "알림을 켠 기기 {0}대.": "{0} devices have notifications on.", "알림을 허용해야 받을 수 있어요.": "You need to allow notifications to receive them.", "알림이 잘 와요": "Notifications are working", '알아들었어요 · {0} · 제목 "{1}"': 'Got it · {0} · Title "{1}"', "알파 빌드": "Alpha build", "애니": "Animation", "액셀러레이터·초기 투자": "Accelerators & early-stage funding", "앱": "App", "앱으로": "To app", "약속 지킴이": "Promise keeper", "어디에 기록할까요?": "Where should this go?", "어떤 PM이 어떤 프로젝트를 운영하는지, 팀 규모와 활동, 체험 상태를 한눈에 봐요.": "See at a glance which PM runs which project, along with team size, activity, and trial status.", "어떤 문제나 목표를 맡았고 왜 중요했는지": "what problem or goal you took on, and why it mattered", "어떤 팀인가요?": "What kind of team is this?", "어떤 프로젝트인가요?": "What's your project?", "어떤 프로젝트인지 한두 문장으로 적어 주세요.": "Describe the project in a sentence or two.", "언어": "Language", "엄격 — 모든 확정·완료에 근거 필요": "Strict — evidence required for every confirmation and completion", "업데이트 소식": "What's new", "업데이트 소식을 불러오는 중이에요.": "Loading updates…", "업데이트 알림 닫기": "Close update notice", "업로드된 파일을 찾을 수 없어요. 다시 첨부해 주세요.": "Uploaded file not found. Please attach it again.", "업무": "Task", "업무 미등록": "No tasks added", "업무 배정": "Task assignments", "업무 배정, 협업 요청, 승인 요청, 마감 임박을 휴대폰 알림으로 받아요.": "Get phone notifications for task assignments, collaboration requests, approval requests, and upcoming deadlines.", "업무 분류": "Task category", "업무 상세": "Task details", "업무 설명": "Task description", "업무 영역: {0}": "Working areas: {0}", "업무 완료율": "Task completion rate", "업무 유형": "Task type", "업무 일정과 겹치지 않게 리드와 날짜를 맞춰요": "Agree on a date with your lead so it doesn't clash with work", "업무 조회 범위": "Task scope", "업무 파트": "Task parts", "업무 파트를 1~20개 입력해 주세요.": "Enter 1–20 work parts.", "업무·스탠드업·주간 현황": "Tasks, standups & weekly overview", "업무기록": "work-record", "업무를 나누는 단위예요. 템플릿을 고른 뒤 자유롭게 고칠 수 있어요.": "Parts are how work is divided. Pick a template, then edit freely.", "업무명": "Task name", "없어요.": "None.", "없음": "None", "에": "·", "에셋": "Assets", "에셋 / 서비스": "Asset / service", "에셋 / 서비스명": "Asset / service name", "에셋 / 서비스명 *": "Asset / service name *", "에셋 구매 대장": "Asset purchase ledger", "에셋 대장 수정": "Edit asset ledger", "에셋 정보 수정": "Edit asset details", "에셋·자료 정리": "Assets & materials", "에픽": "Epic", "여러 파일": "Multiple files", "여러 항목은 Ctrl 또는 ⌘ 키로 선택할 수 있어요.": "Hold Ctrl or ⌘ to select multiple items.", "역할": "Role", "역할을 여러 개 지정하려면 쉼표나 줄바꿈으로 구분해 주세요. 이메일은 팀원이 인증한 주소와 일치해야 해요.": "To assign multiple roles, separate them with commas or line breaks. The email must match the address the member verified.", "연": "Yearly", "연간": "Yearly", "연간 결제": "Annual billing", "연간 결제 · 월간 결제 시 {0}": "Billed annually · {0} billed monthly", "연간 결제 시 {0}": "{0} billed annually", "연결": "Linked", "연결 가능": "Can connect", "연결 가능한 팀원 자리가 없어요. 팀원 설정을 확인해 주세요.": "No member seats are available to link. Check your member settings.", "연결 기록": "Linked record", "연결 없음": "Not linked", "연결 태스크": "Linked task", "연결 태스크 ·": "Linked task ·", "연결 태스크 · 보관됨": "Linked task · archived", "연결된 태스크 {0}/{1} 완료{2}": "{0}/{1} linked tasks done{2}", "연결됨": "Linked", "연결을 확인해 주세요.": "Check your connection.", "연결할 기록을 찾을 수 없어요.": "Record to link not found.", "연결할 수 있는 열린 태스크가 없어요.": "No open tasks to link.", "연결할 수 있는 팀원 자리가 아니에요.": "This isn't a member seat you can link to.", "연결할 태스크": "Task to link", "연결할 태스크를 찾을 수 없어요.": "Task to link not found.", "연결해서 읽기": "Connect and read", "연결해서 읽는 중이에요…": "Connecting and reading…", "연락 전": "Not contacted", "연락함": "Contacted", "연장 일수는 1~90일로 입력해 주세요.": "Please enter an extension of 1–90 days.", "열 맞추기": "Match columns", "열 수 없는 링크": "Link unavailable", "열 수 없는 링크예요": "This link can't be opened", "열람": "Views", "열람 가능한 증빙": "Viewable receipts", "열람 기한": "Open until", "열람할 수 있는 증빙이 없어요.": "There are no receipts to view.", "열린 업무": "Open tasks", "열린 이슈 {0}건을 담당자와 함께 관리 중": "{0} open issues tracked and owned", "열린 태스크 기준": "Based on open tasks", "열림": "Open", "영구 삭제": "Permanently delete", "영구 삭제 유형": "Permanent deletion type", "영구 삭제 유형 *": "Permanent deletion type *", "영구 삭제 이력": "Permanent deletion log", "영수증 미리보기": "Receipt preview", "영역": "Area", "예: 10000": "e.g. 10000", "예: 2026 하반기": "e.g. 2026 H2", "예: 2027 Q1": "e.g. 2027 Q1", "예: 2027 신규 서비스 런칭": "e.g. New service launch 2027", "예: 5": "e.g. 5", "예: Acme": "e.g. Acme", "예: PM": "e.g. PM", "예: Seoul AI Hackathon 2027": "e.g. Seoul AI Hackathon 2027", "예: 경영진 정기 보고, 투자사 월간 미팅": "e.g. Leadership review, monthly investor meeting", "예: 대학생끼리 중고 전공 교재를 사고파는 앱이에요. 3월 개강 전에 베타를 내고 싶어요.": "e.g. An app where college students buy and sell used textbooks. We want to ship a beta before the spring semester starts in March.", "예: 런칭 TF": "e.g. Launch task force", "예: 신규 가입자의 첫 주 잔존율 40% 달성": "e.g. Reach 40% first-week retention for new sign-ups", "예: 책·강의·컨퍼런스": "e.g. Books · courses · conferences", "예: 학습비 5만원": "e.g. $50 learning budget", "예비비": "Contingency", "예산 구분": "Budget category", "예산 배정·정산 설정": "Budget allocation & settlement settings", "예산 분류 수정": "Edit budget category", "예산 영향": "Budget impact", "예산 카테고리": "Budget category", "예산·구매": "Budget & purchasing", "예산·회계 관리": "Budget & accounting", "예상 결제": "Estimated payment", "예상 결제 금액 (원) *": "Estimated payment amount (KRW) *", "예상 결제액": "Estimated payment", "예상 금액": "Estimated amount", "예상 대비 차액": "Difference from estimate", "예상 비용": "Estimated cost", "예상 비용 (원) *": "Estimated cost (KRW) *", "예상 일정": "Expected schedule", "예상 일정 · {0}": "Expected schedule · {0}", "예전 Excel(.xls)은 .xlsx나 .csv로 다시 저장해 주세요.": "Save old Excel (.xls) files as .xlsx or .csv first.", "예정": "Planned", "예정 업무": "Planned tasks", "예정일": "Planned date", "오늘": "Today", "오늘 (KST)": "Today (KST)", "오늘 {0}": "Today {0}", "오늘 달성한 목표, 달성하지 못한 목표와 이유를 작성하며 오늘 하루를 돌아보고 내일의 목표도 함께 작성해봅니다.": "Reflect on your day by noting which goals you met, which you didn't and why — then set your goals for tomorrow.", "오늘 마감": "Due today", "오늘 마감 {0}건": "{0} due today", "오늘 목표를 오전 체크인으로 공유해 주세요.": "Share today's goals in your morning check-in.", "오늘 이동": "Go to today", "오늘 체크인": "Today's check-in", "오늘 할 일 {0}건이에요. 마감이 가까운 것부터 처리해 볼까요?": "{0} tasks for today. Start with the ones due soonest?", "오늘 할 일·한 일 공유": "Share today's plan & progress", "오늘·내일 마감인 업무를 아침 8시 40분쯤 한 번": "Once around 8:40 AM for tasks due today or tomorrow", "오늘의 목표": "Today's goals", "오늘의 스크럼": "Today's scrum", "오늘의 업무": "Today's tasks", "오늘의 체크인": "Today's check-ins", "오늘의 학습 목표를 작성하고 팀원들과 공유합니다.": "Write today's learning goals and share them with your team.", "오등록": "Entered by mistake", "오래된순": "Oldest first", "오전": "Morning", "오전 목표 · 오후 결과 공유": "Morning goals · Afternoon results", "오전 목표 평가": "Morning goal review", "오전 목표가 없어도 오후 기록을 작성할 수 있어요.": "You can write an afternoon entry even without morning goals.", "오전 스크럼": "Morning scrum", "오전 스크럼 · 개인 업무 공유": "Morning scrum · share your tasks", "오전 시작": "Morning start", "오전 종료": "Morning end", "오전 체크인": "Morning check-in", "오전·오후": "Morning & afternoon", "오전·오후 모두": "Both morning & afternoon", "오전에는 오늘의 목표를, 오후에는 목표 달성 여부와 내일의 목표를 작성해 주세요.": "In the morning, write today's goals; in the afternoon, whether you met them and tomorrow's goals.", "오프라인": "Offline", "오프라인 상태예요. 연결되면 다시 불러올게요.": "You're offline. We'll reload once you're back online.", "오프라인에서는 읽기만 할 수 있어요. 연결되면 다시 시도해 주세요.": "You're offline and can only view. Try again once you're connected.", "오프라인이에요. 연결되면 다시 시도해 주세요. 홈 탭에서는 마지막으로 불러온 내 업무를 볼 수 있어요.": "You're offline. Try again once you're connected. On the Home tab you can still see your tasks as last loaded.", "오후": "Afternoon", "오후 스크럼": "Afternoon scrum", "오후 시작": "Afternoon start", "오후 종료": "Afternoon end", "오후 체크인": "Afternoon check-in", "오후 체크인의 미완료 목표를 다음 날로": "Carry unfinished afternoon goals to the next day", "온라인": "Online", "온라인 조건을 저장했어요.": "Online filter saved.", "온라인만": "Online only", "완료": "Done", "완료 예정일": "Expected completion", "완료 태스크": "Completed tasks", "완료 태스크 (우선순위 반영)": "Completed tasks (priority-weighted)", "완료·확정 근거 정책": "Done & confirmation evidence policy", "완료된 업무도 가져오기": "Also import completed work", "완료일": "Completion date", "외 {0}건": "+{0} more", "외부 경영진 발표를 위한 진행 보고서와 슬라이드예요. 발표일을 정하면 기록에서 자동으로 만들고 팀 모두에게 공유돼요.": "Progress reports and slides for external executive presentations. Set a presentation date and they're generated from your records and shared with the whole team.", "외화 결제": "Foreign currency payment", "외화 결제 금액": "Foreign currency amount", "외화 결제 금액을 확인해 주세요.": "Please check the foreign currency amount.", "외화 통화 코드": "Foreign currency code", "외화 통화 코드를 확인해 주세요.": "Please check the foreign currency code.", "요금제": "Plan", "요금제 보기": "View plans", "요금제 선택": "Choose a plan", "요금제 정보를 불러오는 중이에요.": "Loading plan details.", "요금제 정보를 불러오지 못했어요": "Couldn't load plan details", "요금제·결제": "Plan & billing", "요금제를 다시 선택해 주세요.": "Please choose a plan again.", "요금제를 바꾸면 바로 쓸 수 있어요.": "Switch plans to use it right away.", "요약": "summary", "요약 목록": "Compact list", "요약 추가": "Add summary", "요약 한 건에 태스크 하나를 연결합니다. 요약은 원래 위치에 보존돼요.": "Link one task per summary. The summary stays where it was.", "요약·문제·해결책·시장·성과·로드맵·팀·리스크·투자 요청 순서로 쓰고, 기록에 없는 부분은 '작성 필요'로 남겨요.": "Summary, problem, solution, market, traction, roadmap, team, risks and the ask — anything the records don't cover is marked 'to fill in'.", "요약을 추가해 회의에서 공유할 내용을 정리해 주세요.": "Add summaries to organize what you'll share in the meeting.", "요약하는 중…": "Summarizing…", "요청": "Requests", "요청 ID가 올바르지 않아요.": "Invalid request ID.", "요청 내용": "Request details", "요청 보내기": "Send request", "요청 제목": "Request title", "요청이 너무 많아요. 잠시 후 다시 시도해 주세요.": "Too many requests. Please try again shortly.", "요청한 인증 경로가 없어요.": "Requested auth path not found.", "우리 방향": "Our direction", "우리 방향 · 팀이 정한 전략": "Our direction · Strategy the team decided on", "우리 방향 유지": "Keep our direction", "우리 방향 유지 · 다시 언급 안 함": "Keep our direction · Don't bring up again", "우리 팀 지원 현황": "Our applications", "우리 팀이 만든 가치{0}": "Value our team created{0}", "우리가 정한 방향": "Our direction", "우선순위": "Priority", "우선순위 {0}": "Priority {0}", "우선순위순": "By priority", "운영": "Operations", "운영 ·": "Ops ·", "운영 규칙": "Operating rules", "운영 안내": "Guidelines", "운영 안내·시간 수정": "Guidelines & times", "워크스페이스": "Workspace", "워크스페이스 · 프로젝트": "Workspace · Project", "워크스페이스 만들기": "Create workspace", "워크스페이스 설정": "Workspace settings", "워크스페이스 소유자가 요금제를 선택할 수 있어요.": "The workspace owner can choose a plan.", "워크스페이스 소유자만 요금제를 관리할 수 있어요.": "Only the workspace owner can manage the plan.", "워크스페이스 소유자만 요금제를 바꿀 수 있어요.": "Only the workspace owner can change the plan.", "워크스페이스 소유자에게 요금제 변경을 요청해 주세요.": "Ask the workspace owner to change the plan.", "워크스페이스 이름": "Workspace name", "워크스페이스 일시 중지": "Pause workspace", "워크스페이스 준비 중": "Setting up workspace", "워크스페이스, PM 이름, 이메일": "Workspace, PM name, email", "워크스페이스를 다시 열었어요.": "Workspace reopened.", "워크스페이스를 만들고 첫 태스크 {0}개를 등록했어요.": "Workspace created with {0} first tasks.", "워크스페이스를 만들었어요. 첫 태스크를 등록해 보세요.": "Workspace created. Add your first task.", "워크스페이스를 만들지 못했어요. 잠시 후 다시 시도해 주세요.": "Couldn't create the workspace. Please try again shortly.", "워크스페이스를 불러오는 중이에요.": "Loading workspace…", "워크스페이스를 중지했어요.": "Workspace paused.", "워크스페이스를 찾을 수 없어요.": "Workspace not found.", "원": " KRW", "원래 담당": "Original assignee", "원래 도구의 상태를 Pulse 상태로 바꿔요.": "Map the original tool's statuses to Pulse statuses.", "원래 마일스톤": "Original milestone", "원래 분류": "Original group", "원래 상태": "Original status", "원래 유형": "Original type", "원본 요약 · {0}": "Source summary · {0}", "원본 주간 요약 ·": "Source weekly summary ·", "원본 주간 요약 · 보관됨": "Source weekly summary · Archived", "원본 회의록 · {0}": "Source meeting notes · {0}", "원하는 날 팀원과 점심 한 끼 (2만원 한도)": "Lunch with a teammate on a day of your choice (up to $20)", "월": "Mon", "월 (구매일·신청일)": "Month (purchase/request date)", "월 고정비": "Monthly fixed costs", "월 고정비 (원)": "Monthly fixed costs (KRW)", "월 번레이트": "Monthly burn rate", "월간": "Monthly", "월간 결제": "Monthly billing", "월화수목금토일": "월화수목금토일", "웹 푸시가 아직 설정되지 않았어요. 관리자에게 VAPID 키 설정을 요청해 주세요.": "Web push isn't set up yet. Please ask an admin to configure VAPID keys.", "위 입력창에 할 일을 적고 Enter를 누르면 끝이에요. 담당자와 마감일은 선택이에요.": "Type a task in the box above and press Enter — that's it. Assignee and due date are optional.", "위로": "Move up", "유료": "Paid", "유형": "Type", "유형 선택": "Select type", "은(는) 이미 있는 태스크 '{0}'와 같아요. 회의록에 연결할까요?": "matches the existing task '{0}'. Link it to the meeting notes?", "음성을 알아듣지 못했어요. 다시 시도해 주세요.": "Couldn't catch that. Please try again.", "의 스크럼": "'s scrum", "의견": "Comment", "의견 (선택)": "Comment (optional)", "이 검증 링크를 해지할까요? 받은 사람은 더 이상 열 수 없어요.": "Revoke this verification link? People you sent it to won't be able to open it.", "이 결제 주기로는 준비 중이에요.": "Not yet available for this billing cycle.", "이 계정에 알림을 켠 기기가 없어요.": "No devices on this account have notifications turned on.", "이 구매 건 증빙 ZIP": "Receipts ZIP for this purchase", "이 기기 알림 끄기": "Turn off notifications on this device", "이 기기로 업무 알림을 받을 수 있어요.": "You can get task notifications on this device.", "이 기기에서 내 화면에만 적용돼요. 팀원에게는 영향이 없어요.": "Applies only to your view on this device. It doesn't affect other members.", "이 기기에서 알림 켜기": "Turn on notifications on this device", "이 기기에서 알림을 받고 있어요.{0}": "This device is receiving notifications.{0}", "이 기기에서 알림을 켰어요.": "Notifications turned on for this device.", "이 기기의 알림을 껐어요.": "Notifications turned off for this device.", "이 기능": "This feature", "이 기록을 보관함으로 옮길까요? 나중에 복구할 수 있어요.": "Move this record to the archive? You can restore it later.", "이 기록을 수정할 권한이 없어요.": "You don't have permission to edit this record.", "이 마일스톤에 내 태스크가 없어요.": "You have no tasks in this milestone.", "이 마일스톤에 지정된 업무가 없어요.": "No tasks are assigned to this milestone.", "이 마일스톤의 사례가 이미 있어요. 그 사례를 고쳐 주세요.": "A case for this milestone already exists. Edit that one.", "이 발표 자료를 보관할까요?": "Archive this presentation?", "이 방향으로 계속": "Keep going in this direction", "이 배포에는 AI(KRAFTON Raon 또는 Workers AI)가 연결되어 있지 않아요.": "This deployment isn't connected to an AI (KRAFTON Raon or Workers AI).", "이 분기에는 칭찬과 배지가 없어요.": "No kudos or badges this quarter.", "이 브라우저는 웹 푸시 알림을 지원하지 않아요.": "This browser doesn't support web push notifications.", "이 브라우저에서 알림이 차단돼 있어요. 브라우저의 사이트 설정에서 알림을 허용한 뒤 다시 시도해 주세요.": "Notifications are blocked in this browser. Allow notifications in your browser's site settings and try again.", "이 상태로 저장하려면 근거가 필요해요. 상세 설정에서 근거 메모·링크·근거 기록 중 하나를 남겨 주세요.": "Evidence is required to save with this status. Add an evidence note, link, or evidence record in the detailed settings.", "이 요금제는 아직 판매하지 않아요.": "This plan isn't available yet.", "이 워크스페이스는 일시 중지되었어요. Sysnal Pulse 관리자에게 문의해 주세요.": "This workspace has been suspended. Please contact a Sysnal Pulse admin.", "이 워크스페이스는 팀 설정에서 이메일로 팀원을 초대해요.": "This workspace invites members by email from team settings.", "이 워크스페이스를 중지할까요? 팀원 모두 접속할 수 없게 돼요.": "Pause this workspace? No members will be able to access it.", "이 워크스페이스에 접근할 수 없어요. 워크스페이스를 다시 선택해 주세요.": "You can't access this workspace. Please select a workspace again.", "이 주소는 지금만 보여 줘요. 복사해 두세요.": "This URL is shown only once. Copy it now.", "이 주에 수정할 수 있는 태스크가 없어요.": "There are no tasks you can edit this week.", "이 주에 요약할 기록이 없어요.": "There are no records to summarize for this week.", "이 중 정체 {0}건": "{0} stalled", "이 참조 번호나 해시를 가진 기록이 이 내보내기에 없어요.": "No record with this reference or hash in this export.", "이 초안을 지울까요?": "Delete this draft?", "이 칭찬 카드를 지울까요?": "Delete this kudos card?", "이 투자자를 목록에서 지울까요? 보낸 기록은 남아요.": "Remove this investor from the list? The send log is kept.", "이 팀의 메일을 더 받지 않으려면 아래 버튼을 눌러 주세요.": "Press the button below to stop e-mails from this team.", "이 파일을 업로드할 수 없어요.": "This file can't be uploaded.", "이 플랫폼들은 외부 제출 API가 없어서 제출은 각 공식 페이지에서 해요. Pulse는 초안 작성과 마감·상태 관리를 맡아요.": "These platforms have no external submission API, so you submit on each official page. Pulse handles drafting and tracking deadlines and status.", "이 회고를 지울까요?": "Delete this reflection?", "이 회의록 버전의 제안은 이미 처리했어요. 회의록을 고치면 다시 제안받을 수 있어요.": "Suggestions for this version of the meeting notes were already handled. Edit the notes to get new suggestions.", "이(가) {0}일째 그대로예요. 리드로서 도와줄까요?": "has been unchanged for {0} days. Want to help as lead?", "이(가) {0}일째 그대로예요. 막혔다면 이렇게 해 볼까요?": "has been unchanged for {0} days. Stuck? Try this.", "이런 제안은 그만 보기": "Stop showing these suggestions", "이력": "History", "이력 구분": "History type", "이름": "Name", "이름 *": "Name *", "이름 또는 활동명": "Name or display name", "이름 표시": "Show names", "이름, 주최, 분야 (예: AI, Web3, Health)": "Name, organizer, topic (e.g. AI, Web3, Health)", "이름·구매처": "Name · vendor", "이름순": "By name", "이메일": "Email", "이메일 또는 비밀번호가 올바르지 않아요.": "Incorrect email or password.", "이메일 미등록": "No email registered", "이메일 인증": "Email verification", "이메일 인증 대기": "Email verification pending", "이메일 인증 완료": "Email verified", "이메일 인증을 마친 뒤 워크스페이스를 만들 수 있어요.": "You can create a workspace after verifying your email.", "이메일 인증을 먼저 완료해 주세요.": "Please verify your email first.", "이메일 인증이 끝난 Google 계정으로 로그인해 주세요.": "Please sign in with a Google account that has a verified email.", "이메일 인증이 끝난 뒤 승인할 수 있어요.": "You can approve once email verification is complete.", "이메일 주소를 확인해 주세요.": "Please check your email address.", "이메일·이름이 같은 팀원과 자동으로 연결했어요.": "Matched automatically to members with the same email or name.", "이메일로 가입": "Sign up with email", "이메일로 로그인": "Sign in with email", "이메일에서 가입 확인 링크를 열어 주세요.": "Open the sign-up confirmation link in your email.", "이메일을 적어 두면 그 주소로 가입할 때 승인 없이 바로 연결돼요. 비워 두고 나중에 팀·파트 설정에서 초대해도 돼요.": "If you enter an email, signing up with that address connects instantly without approval. You can also leave it blank and invite later from Team & part settings.", "이미 가져왔거나 더 추가할 수 있는 목표가 없어요.": "No goals left to import, or they've already been imported.", "이미 구독 중이에요. 결제 관리에서 요금제를 바꿀 수 있어요.": "You're already subscribed. You can change your plan in billing management.", "이미 끝난 프로젝트예요.": "This project has already ended.", "이미 등록된 차수예요.": "This round is already registered.", "이미 등록된 회차예요.": "This cycle is already registered.", "이미 등록한 투자자예요.": "This investor is already on the list.", "이미 설정을 마친 워크스페이스예요. 팀·파트 설정에서 변경해 주세요.": "This workspace is already set up. Make changes in Team & part settings.", "이미 수신을 거부하셨어요.": "You're already unsubscribed.", "이미 업로드된 파일이에요.": "This file has already been uploaded.", "이미 연결된 태스크예요.": "This task is already linked.", "이미 있는 업무라면 새로 만들지 말고 연결해 주세요.": "If the task already exists, link it instead of creating a new one.", "이미 있는 태스크예요": "This task already exists", "이미 처리된 신청이에요.": "This request has already been processed.", "이미 처리했거나 지난 제안이에요.": "This suggestion was already handled or has expired.", "이미 태스크가 연결된 요약이에요.": "This summary already has a linked task.", "이미 팀원 자리에 연결된 계정이에요.": "This account is already linked to a member seat.", "이번 가져오기 되돌리기": "Undo this import", "이번 가져오기로 만든 기록·파트·마일스톤을 지울까요? 가져온 뒤에 고친 기록과 사용 중인 파트·마일스톤은 남겨요.": "Remove the records, parts and milestones this import created? Records edited since and parts or milestones in use are kept.", "이번 주 신규 기록": "New records this week", "이번 주 완료": "Done this week", "이번 주 요약": "This week's summary", "이번 주 요약 · 목표·공지·결정 사항": "This week's summary · Goals, announcements & decisions", "이번 주 운영 현황": "This week's operations", "이번 주 초안": "This week's draft", "이번 주 칭찬": "Kudos this week", "이번 주 태스크 {0}건을 마쳤고, 전체 진행률은 {1}%예요.": "We completed {0} tasks this week, and overall progress is at {1}%.", "이번 주 할 일": "This week's to-dos", "이번 주 핵심 변화": "Key changes this week", "이번 주 현황": "This week's overview", "이번 주 회고가 이미 있어요. 그 회고를 고쳐 주세요.": "This week's reflection already exists. Edit that one.", "이번 주로 이어오지 않은 기록": "Records not carried over to this week", "이번 주를 세 줄로 남겨 보세요: 끝낸 일, 배운 점, 막힌 일.": "Your week in 3 lines: what you finished, what you learned, what's blocked.", "이번 주에 눈에 띄는 변화가 아직 없어요.": "No notable changes this week yet.", "이번 주에 요약할 변화가 없어요.": "There are no changes to summarize this week.", "이번 주에 이어오기": "Carry over to this week", "이슈": "Issues", "이슈 {0}": "Issues {0}", "이슈 검색(필터) → 내보내기 → CSV(모든 필드). 또는 아래 연결로 프로젝트를 바로 읽어요.": "Issue search (filter) → Export → CSV (all fields). Or read the project directly with the connection below.", "이슈 올리기": "Raise issue", "이슈 제목": "Issue title", "이슈 해결": "Resolve issue", "이슈로 올렸어요.": "Raised as an issue.", "이슈로 올리기": "Raise as issue", "이어 쓰기": "Continue writing", "이어 씀": "Carried over", "이어서 고치기": "Continue editing", "이어온 기록에서 변경된 항목이 없어요.": "No changes in carried-over records.", "이어온 기록의 변경": "Changes to carried-over records", "이어올 기록을 찾을 수 없어요.": "Record to continue from not found.", "이어올 지난주 기록이 없어요.": "No records from last week to carry over.", "이용 {0} · 결제 {1} · {2} ~ {3} · 다음 결제 {4} · 자동 갱신 {5}": "Usage {0} · Billing {1} · {2} ~ {3} · Next payment {4} · Auto-renew {5}", "이용 시작일": "Start date", "이용 시작일 *": "Start date *", "이용 시작일을 입력해 주세요.": "Please enter the start date.", "이용 종료": "Ended", "이용 종료일": "End date", "이용 중": "Active", "이용 중인 구독만 결제 회차를 신청할 수 있어요.": "Only active subscriptions can request a billing cycle.", "이월": "Carried over", "이유 · 팀이 보는 근거": "Reason · Evidence the team sees", "이유 없음": "No reason given", "이전": "Previous", "이전 내용": "Previous content", "이전 달": "Previous month", "이전 변경 이력이 없어요.": "No earlier change history.", "이전 연결 태스크": "Previously linked task", "이전 오후 기록": "Earlier afternoon entry", "이전 주": "Previous week", "인건비·임대료·구독 등": "Payroll, rent, subscriptions, etc.", "일": "Sun", "일괄 등록": "Bulk add", "일괄 등록 미리보기": "Bulk add preview", "일괄 승인": "Bulk approve", "일반": "General", "일반 팀원": "Member", "일반 팀원도 주요 결정을 확정할 수 있게 하기": "Let members confirm key decisions too", "일반 팀원의 주요 결정 확정 허용": "Allow members to confirm key decisions", "일별 스크럼": "Daily scrums", "일시 중지": "Paused", "일시적인 오류예요. 잠시 후 다시 열어 주세요.": "Temporary error. Please reopen shortly.", "일정": "Schedule", "일정 변경 이력 ({0})": "Schedule change history ({0})", "일정 수정·완료 처리": "Edit schedule · mark complete", "일정·진행 관리": "Scheduling & progress", "일회성 AI 구매": "One-time AI purchase", "읽기 권한만 있는 토큰이면 충분해요. 토큰은 이번 요청에만 쓰고 저장하지 않아요.": "A read-only token is enough. It's used for this request only and never stored.", "읽기 전용": "Read-only", "읽기 전용 {0}": "Read-only {0}", "읽기 전용 공유 페이지예요. {0}까지 열 수 있어요.": "This is a read-only shared page. Available until {0}.", "읽기 전용이에요. 요금제를 고르면 다시 기록할 수 있어요.": "This workspace is read-only. Choose a plan to start recording again.", "임시 저장": "Save draft", "입력과 연결 상태를 확인한 뒤 다시 시도해 주세요.": "Check your input and connection, then try again.", "입력으로 돌아가기": "Back to input", "입력한 현금에서 기준일 뒤 지출 {0}과 고정비 {1}을 빼고, 지급받은 지원금 {2}을 더했어요.": "Starting from the cash you entered, we subtracted {0} in expenses since the as-of date and {1} in fixed costs, and added {2} in grants received.", "자기 자신을 비활성화할 수 없어요.": "You can't deactivate yourself.", "자동 {0}%": "Auto {0}%", "자동 갱신": "Auto-renew", "자동 계산": "Auto-calculate", "자동 계산과 다르게 바꾼 사람은 사유를 적어 주세요. 확정하면 그때의 매출·순이익·분배 비율과 함께 기록되고 더 고칠 수 없어요.": "If you change anyone's share from the auto-calculated value, add a reason. Once confirmed, it's recorded with the revenue, net profit, and distribution ratio at that time and can't be edited.", "자동 계산과 다르게 조정한 사람은 사유를 적어 주세요.": "Please give a reason for adjustments that differ from the automatic calculation.", "자동 점수": "Auto score", "자동값으로 되돌리기": "Reset to auto value", "자료 링크": "Resource link", "자산": "Assets", "자유 메모": "Notes", "작성": "Write", "작성 {0} · 수정 {1} {2}": "Written {0} · Edited {1} {2}", "작성 상태": "Status", "작성 완료": "Submitted", "작성 중": "Draft", "작성·참석한 회의록만": "Only notes they wrote or attended", "작성일": "Written", "작성자나 관리자만 보관·복구할 수 있어요.": "Only the author or an admin can archive or restore.", "작성자나 관리자만 수정할 수 있어요.": "Only the author or an admin can edit this.", "작성자나 관리자만 이력을 볼 수 있어요.": "Only the author or an admin can view the history.", "작성하기": "Write", "작성함": "Created", "작업": "Actions", "작업명": "Task name", "작업자": "Worker", "잔액": "Balance", "잠시 후 새로고침해 주세요.": "Please refresh in a moment.", "장비 예산 10만원": "$100 equipment budget", "재개": "Resume", "재설정 이메일 보내기": "Send reset email", "저녁": "Evening", "저녁 스크럼": "Evening scrum", "저녁 스크럼 · 개인 업무 공유": "Evening scrum · Share individual work", "저장": "Save", "저장소": "Repository", "저장소 주소만 넣으면 이슈를 읽어요(비공개 저장소는 읽기 토큰). gh issue list --json 결과 파일도 돼요.": "Enter a repository to read its issues (private repos need a read token). A gh issue list --json file works too.", "저장소는 owner/name 형식으로 입력해 주세요.": "Enter the repository as owner/name.", "저장한 초안": "Saved drafts", "저장해야 팀 전체에 적용돼요.": "Save to apply it to the whole team.", "저희는 {0}{1}을(를) 만들고 있어요.": "We're building {0}{1}.", "적립": "Earned", "적용 완료": "Applied", "적은 설명은 추천을 만드는 데만 AI(KRAFTON Raon 또는 Workers AI)로 보내져요.": "Your description is sent to AI (KRAFTON Raon or Workers AI) only to generate suggestions.", "전 세계 해커톤, 액셀러레이터, 크라우드펀딩, 창업대회를 한곳에서 찾고, 팀 기록으로 지원서를 만들어 마감까지 관리해요.": "Find hackathons, accelerators, crowdfunding, and startup competitions worldwide in one place, draft applications from your team's records, and track them to the deadline.", "전날": "Previous day", "전체": "All", "전체 JSON 백업": "Full JSON backup", "전체 기간": "All time", "전체 기간에 보관된 기록을 조회하고 복구합니다.": "View and restore archived records from all time.", "전체 기록 유형": "All record types", "전체 누적 기록": "All-time records", "전체 담당 팀원": "All assigned members", "전체 담당자": "All assignees", "전체 등록 업무 완료율": "Overall task completion rate", "전체 마감": "All deadlines", "전체 마일스톤": "All milestones", "전체 미완료": "All incomplete", "전체 미해결": "All unresolved", "전체 보기": "View all", "전체 상태": "All statuses", "전체 업무 {0}건 중 {1}건 완료": "{1} of {0} tasks done overall", "전체 업무 유형": "All work types", "전체 우선순위": "All priorities", "전체 워크스페이스": "All workspaces", "전체 작성자": "All authors", "전체 진행률": "Overall progress", "전체 참석자": "All attendees", "전체 팀원": "All members", "전체 파트": "All parts", "전체 프로젝트 잔여 예산": "Total project budget remaining", "전체 회의 유형": "All meeting types", "접기": "Collapse", "접음": "Dropped", "정기": "Regular", "정렬": "Sort", "정리하기": "Compile", "정산": "Settlement", "정산 내역": "Settlement history", "정산 상태": "Settlement status", "정산 완료": "Settled", "정산 완료 건의 증빙을 변경하면 재검수로 돌아갑니다.": "Changing the receipt for a settled item sends it back for re-review.", "정산 요약": "Settlement summary", "정산 요약 인쇄·PDF": "Print settlement summary / PDF", "정산 취소": "Cancel settlement", "정산액": "Settled amount", "정산일": "Settlement date", "정정 결제액": "Corrected payment amount", "정정 결제액 (원) *": "Corrected payment amount (KRW) *", "정정 차액이 실제 지출과 가용 예산에 반영됩니다. 정산 완료 건은 재검수로 돌아갑니다.": "The correction difference will apply to actual spending and the available budget. Settled items go back for re-review.", "정책": "Policy", "정책 저장": "Save policy", "정체": "Stalled", "정체 감지": "Stall detected", "제목": "Title", "제목 *": "Title *", "제목 160자, 설명 12,000자까지 입력할 수 있어요.": "Titles can be up to 160 characters and descriptions up to 12,000 characters.", "제목 및 업무 설명 *": "Titles and descriptions *", "제목 없음": "Untitled", "제목 열이 있는 표면 어떤 것이든 돼요. 열 이름(제목·담당·상태·마감 등)을 알아서 맞추고, 직접 고칠 수 있어요.": "Any table with a title column works. Columns (title, assignee, status, due…) are matched automatically and you can fix them.", "제목, 내용, 담당자와 일정을 가져왔어요. 저장하면 원본에 태스크가 연결됩니다.": "Title, content, assignee, and schedule have been imported. Saving will link the task to the source.", "제목·본문 검색": "Search title & body", "제목과 본문을 채워 주세요.": "Please fill in the title and body.", "제목이 없거나 중복된 {0}행은 건너뛰어요.": "{0} rows without a title or duplicated are skipped.", "제안 종류를 확인해 주세요.": "Check the suggestion type.", "제안은 내가 고르기 전까지 아무것도 바꾸지 않아요.": "Suggestions don't change anything until you choose.", "제안은 받는 사람이 고르기 전까지 기록을 바꾸지 않아요.": "Suggestions don't change records until the recipient chooses.", "제안을 넘겼어요.": "Suggestion skipped.", "제안을 모두 넘겼어요.": "Skipped all suggestions.", "제안을 찾을 수 없어요.": "Suggestion not found.", "제안을 처리하지 못했어요": "Couldn't process the suggestion", "제외 {0}": "Excluded {0}", "제출함": "Submitted", "제품": "Product", "제품 등록": "Add product", "제품 설명 · 핵심 기능": "Product description · Key features", "제품 설명과 목표 고객, 알고 있는 시장 정보를 적고 AI 시장 피드백을 받아 보세요.": "Describe your product, target customers, and what you know about the market, then get AI market feedback.", "제품 설명이나 목표 고객을 먼저 적어 주세요. 피드백의 근거가 돼요.": "Please describe the product or target customers first. They're the basis for feedback.", "제품 수정": "Edit product", "제품 이름 *": "Product name *", "제품 정보를 불러오는 중이에요.": "Loading product details.", "제품 정보를 불러오지 못했어요": "Couldn't load product details", "제품 피드백": "Product feedback", "제품·단계·마일스톤·지표로 짧은 첫 연락 메일을 써요. {{name}} 자리에 받는 분 이름이 들어가요.": "A short first-contact e-mail from your product, stage, milestones and metrics. {{name}} becomes the recipient's name.", "제품·서비스": "Product & service", "제품·시장 피드백": "Product feedback", "제품·피드백": "Product & feedback", "제품에 대한 AI 시장 피드백이 도착하면": "When AI market feedback on a product arrives", "제품을 찾을 수 없어요.": "Product not found.", "조건에 맞는 기록이 없어요.": "No records match these filters.", "조건에 맞는 작성 기록이 없어요.": "No entries match your filters.", "조건에 맞는 태스크 {0}건": "{0} matching tasks", "조건에 맞는 태스크가 없는 {0} {1}곳을 숨겼어요.": "Hid {0} {1} with no matching tasks.", "조건에 맞는 태스크가 없어요.": "No matching tasks.", "조건에 맞는 해커톤이 없어요.": "No hackathons match your filters.", "조건에 맞는 회의록이 없어요.": "No meeting notes match your filters.", "조율": "Coordination", "조정 사유": "Adjustment reason", "조회 기준 날짜": "Reference date", "조회 기준 주간": "Reference week", "조회 날짜 확인": "Check the date", "조회 범위와 마일스톤을 선택해 개발·운영 태스크를 확인합니다.": "Select a range and milestone to view development and operations tasks.", "조회 조건에 맞는 기록이 없어요.": "No records match your filters.", "조회할 월을 YYYY-MM으로 입력해 주세요.": "Enter the month to view as YYYY-MM.", "조회할 태스크 기록이 없어요.": "No task records to show.", "종료": "Ends", "종료 시간은 시작 시간 이후여야 해요.": "End time must be after start time.", "종료 일시": "Ended at", "종료일": "End date", "종료일은 시작일 이후여야 해요.": "End date must be after the start date.", "종료일은 시작일과 같거나 이후로 선택해 주세요.": "End date must be on or after the start date.", "종료일을 시작일 이후로 선택해 주세요.": "Choose an end date after the start date.", "종료일을 시작일과 같거나 이후로 선택해 주세요.": "Choose an end date on or after the start date.", "종류": "Type", "좋은 아이디어": "Great idea", "주": "shares", "주 또는 원": "Shares or KRW", "주간 배정": "Weekly assignment", "주간 업데이트 초안을 만들고 공유해요.": "Draft and share your weekly update.", "주간 요약": "Weekly summary", "주간 요약 · 태스크 만들기·연결": "Weekly summary · Create & link tasks", "주간 요약에서 태스크 만들기": "Create tasks from weekly summary", "주간 요약을 찾을 수 없어요.": "Weekly summary not found.", "주간 현황": "Weekly overview", "주간 현황에서 보기": "View in weekly overview", "주간 회고": "Weekly reflection", "주간 회고 쓰기": "Write this week's reflection", "주간 회의에서 소리 내어 짚어 주면 효과가 커요.": "Calling these out loud in the weekly meeting makes a bigger impact.", "주간에 배정된 업무예요.": "Tasks assigned to a week.", "주를 골라 주세요.": "Choose a week.", "주소": "URL", "주소를 팀원으로 추가해 달라고 요청한 뒤 다시 확인하세요.": "as a member, then check again.", "주요 결정": "Key decision", "주요 결정 — 확정할 때 근거를 남겨요.": "Key decision — add evidence when confirming.", "주요 결정 {0}": "Key decisions {0}", "주요 결정 사항": "Key decisions", "주요 결정 제안": "Propose key decision", "주요 결정 추가": "Add key decision", "주요 결정 확정은 관리자만 할 수 있어요.": "Only admins can confirm key decisions.", "주요 목표·공지·회의 결정 사항을 공유해요. 실행이 필요한 항목은 태스크로 연결할 수 있어요.": "Share key goals, announcements, and meeting decisions. Items that need action can be linked to tasks.", "주차 미배정": "No week assigned", "주차 미배정 업무": "Tasks without a week", "준비 중": "Preparing", "중요 항목만 — 주요 결정 확정, 검수·QA 태스크 완료": "Important items only — confirming key decisions, completing review/QA tasks", "중요도": "Importance", "중지": "Stopped", "중지됨": "Paused", "증빙": "Receipt", "증빙 ZIP 다운로드": "Download receipts ZIP", "증빙 검수 중": "Receipt under review", "증빙 교체": "Replace receipt", "증빙 다운로드에 실패했어요. 권한과 연결을 확인해 주세요.": "Couldn't download the receipt. Check your permissions and connection.", "증빙 대기": "Awaiting receipt", "증빙 대기로 이동": "Move to awaiting receipt", "증빙 보완 요청": "Receipt revision requested", "증빙 삭제": "Delete receipt", "증빙 삭제 확인": "Confirm receipt deletion", "증빙 업로드에 실패했어요.": "Couldn't upload the receipt.", "증빙 자료": "Receipts", "증빙 재검수": "Re-review receipt", "증빙 제출": "Submit receipt", "증빙 제출 대기": "Awaiting receipt", "증빙 추가": "Add receipt", "증빙 파일 *": "Receipt file *", "증빙 파일을 먼저 첨부해 주세요.": "Please attach a receipt first.", "증빙 포함 ZIP 백업": "ZIP backup with receipts", "증빙을 열람할 권한이 없어요.": "You don't have permission to view receipts.", "증빙을 찾을 수 없어요.": "Receipt not found.", "증빙을 첨부할 수 없는 상태예요.": "Receipts can't be attached in this state.", '지금 내 화면은 개인 설정 "{0}"로 보여요. 팀 템플릿을 확인하려면 개인 설정을 해제하세요.': 'Your view currently uses your personal setting "{0}". To check the team template, turn off your personal setting.', "지금 보는 워크스페이스": "Current workspace", "지금 쓰는 요금제": "Current plan", "지금 쓰는 요금제는 그대로 결제되니 결제 관리에서 Archive로 바꾸거나 해지해 주세요.": "Your current plan keeps billing — switch it to Archive or cancel it in billing.", "지금 열린 글로벌 해커톤": "Open global hackathons", "지금 할 일": "Do now", "지금까지": "Where we are", "지금까지 만든 것": "What we have built", "지급 상태": "Payout status", "지급 상태 *": "Disbursement status *", "지급 예정": "Scheduled", "지급 완료": "Disbursed", "지급 회차 수정": "Edit disbursement round", "지급 회차 추가": "Add disbursement round", "지급 회차 합계가 총 지원 예정액을 넘어요. 예산 설정에서 총 지원 예정액을 먼저 확인해 주세요.": "Total payout installments exceed the total expected funding. Please check the total expected funding in budget settings first.", "지급 회차 합계가 총 지원 예정액을 넘을 수 없어요.": "Total payout installments can't exceed the total expected funding.", "지급 회차를 찾을 수 없어요.": "Payout installment not found.", "지급액": "Payout amount", "지급액 (원) *": "Amount (KRW) *", "지난 발표 다음 날(처음이면 4주 전)부터 발표일까지의 기록으로 보고서와 슬라이드를 바로 만들고, 팀 모두에게 알려요. 만든 뒤 자유롭게 고칠 수 있어요.": "We'll instantly build a report and slides from records between the day after the last presentation (or 4 weeks ago, if this is the first) and the presentation date, and notify the whole team. You can edit freely afterward.", "지난 피드백 {0}건": "{0} past feedback", "지난주 기록": "Last week's records", "지난주 기록 없음": "No records last week", "지난주 기록과 연결됩니다. 이번 주의 상태와 근거를 입력해 주세요.": "Linked to last week's record. Enter this week's status and evidence.", "지난주 대비 {0}{1}건": "{0}{1} vs. last week", "지난주 비교": "Compare with last week", "지난주 열기": "Open last week", "지분 가치": "Equity value", "지연": "Delayed", "지연 사유": "Reason for delay", "지연 원인과 다음 조치, 담당 팀원을 정리합니다.": "Summarize the cause of delays, next steps, and the responsible members.", "지연 태스크": "Delayed tasks", "지연·보류": "Delayed · on hold", "지연·보류 상태예요. 이슈로 올리거나 상태를 정리해 주세요.": "Delayed or on hold. Raise it as an issue or update the status.", "지우기": "Delete", "지원 목록에 넣었어요. 지원서 초안을 만들어 보세요.": "Added to your applications. Try drafting an application.", "지원 목록에 있음": "In your applications", "지원 상태·지원서": "Application status & drafts", "지원 정책 및 정산 기준": "Funding policy & settlement rules", "지원 준비": "Prepare application", "지원 항목을 찾을 수 없어요.": "Application item not found.", "지원금 구분": "Grant type", "지원금 지급 회차": "Grant disbursement rounds", "지원서": "Application", "지원서 다시 만들기": "Regenerate application", "지원서 초안 ({0})": "Application draft ({0})", "지원서 초안 만들기": "Draft application", "지원서 초안을 만들었어요. 펼쳐서 확인하고 고쳐 주세요.": "Application draft created. Expand it to review and edit.", "지원서를 복사했어요. 공식 페이지에 붙여 넣으세요.": "Application copied. Paste it into the official page.", "지원하지 않는 AI 작업이에요.": "Unsupported AI action.", "지원하지 않는 로그인 방식이에요.": "Unsupported sign-in method.", "지원하지 않는 알림 주소예요.": "Unsupported notification endpoint.", "지원하지 않는 압축 방식이에요.": "Unsupported compression method.", "지원하지 않는 연결이에요.": "Unsupported connection.", "지원하지 않는 요청": "Unsupported request", "지원하지 않는 요청이에요.": "Unsupported request.", "지원하지 않는 작업이에요.": "Unsupported action.", "지원하지 않는 파일이에요.": "Unsupported file.", "지원하지 않는 항목이에요.": "Unsupported item.", "지원하지 않는 회고 종류예요.": "Unsupported reflection type.", "지출 사전 공유 및 승인 신청": "Share spending in advance & request approval", "지출 승인 요청": "Expense approval requests", "지출 승인과 증빙": "Spending approvals and receipts", "지출 신청 수정": "Edit spending request", "지출 신청 일괄 승인": "Bulk approve spending requests", "지출 없음": "No expenses", "지출 요청": "Spending requests", "지출 요청·회계": "Spend requests & accounting", "지출·증빙": "Spending & receipts", "지표 갱신": "Update metrics", "지표 이름": "Metric name", "지표 이름 (예: 주간 활성 사용자)": "Metric name (e.g. weekly active users)", "지표를 갱신했어요.": "Metrics updated.", "직접 고친 내용이 새 초안으로 바뀌어요. 계속할까요?": "Your manual edits will be replaced by the new draft. Continue?", "직접 수정함": "Edited manually", "직접 알고 있거나 소개받은 투자자만 한 명씩 추가해 주세요. 명단 일괄 등록이나 주소 수집은 지원하지 않아요.": "Add investors you know or were introduced to, one at a time. Bulk lists and address scraping aren't supported.", "직접 입력": "Custom", "직접 입력할게요": "I'll fill it in myself", "직접 추가": "Add manually", "직접 테이블 접근은 지원하지 않아요. RPC를 사용해 주세요.": "Direct table access isn't supported. Please use RPC.", "직책": "Title", "직책 (선택)": "Title (optional)", "직책, 운영 역할, 개발 담당과 계정 권한을 확인합니다.": "Review titles, operations roles, development areas, and account permissions.", "진행 내용": "Progress", "진행 내용 및 이유": "Progress and reasons", "진행 보고서": "Progress report", "진행 상태": "Progress", "진행 상황을 바깥에 알리는 주간 업데이트예요. 고친 뒤 만료되는 읽기 전용 링크로 공유해요.": "A weekly update to share your progress externally. Edit it, then share it via a read-only link that expires.", "진행 중": "In progress", "진행 중 태스크": "Tasks in progress", "진행 중으로 바꾼 뒤 {0}시간째 변화가 없어요": "No change {0} hours after moving to In progress", "진행 중으로 바꾼 뒤 하루 넘게 변화가 없어요.": "No change for over a day since it was moved to In progress.", "진행 중인 업무": "Work in progress", "진행 중인데 하루 넘게 변화가 없는 내 업무 (리드: 사흘 넘은 파트 업무)": "My tasks in progress with no change for over a day (leads: part tasks over 3 days)", "진행률": "Progress", "진행률·마일스톤·확정된 결정·파트 목표로 초안을 만들어요. 태스크 제목과 사람별 정보는 넣지 않아요.": "Builds a draft from progress, milestones, confirmed decisions, and part goals. Task titles and per-person details are left out.", "진행상태": "Progress", "차": " round", "차 ·": "·", "차분한 다크. 정보가 많은 관리 화면을 오래 볼 때 편해요.": "A calm dark theme. Comfortable for long sessions on data-heavy admin screens.", "차수": "Round", "차수 *": "Round *", "참가 {0}명": "{0} participants", "참고 링크": "Reference link", "참고 자료 링크": "Reference link", "참고 자료 메모": "Reference notes", "참석": "Attended", "참석자 · 선택": "Attendees · Optional", "참조 번호": "Reference", "창업대회·경진대회": "Startup & pitch competitions", "창업자와 핵심 인력의 경력": "founders and their background", "책·강의·컨퍼런스 등 성장에 쓰는 비용": "Books, courses, conferences, and other growth expenses", "책임자": "Owner", "처리": "Review", "처리 대기": "Pending", "처리 방법을 선택해 주세요.": "Choose how to handle this.", "처리 사유": "Reason", "처리 사유 *": "Reason *", "처리 사유를 입력해 주세요.": "Please enter a reason.", "처리 상태": "Status", "처리 시각": "Processed at", "처리 이력": "History", "처리 이력 ·": "History ·", "처리일": "Processed on", "처리자": "Processed by", "처리자·일자": "Processed by · date", "처리한 신청 {0}건": "{0} processed requests", "처음으로": "Start over", "처음으로 태스크를 완료했어요.": "Completed a task for the first time.", "처음이라면 Google 계정으로 바로 가입돼요. 초대받은 이메일이면 팀에 자동으로 연결돼요.": "New here? You'll sign up instantly with your Google account. If you were invited with this email, you'll join the team automatically.", "첨부 후 ‘증빙 제출’을 선택하면 검수가 시작돼요.": "After attaching, select ‘Submit receipt’ to start the review.", "첫 완료": "First completion", "첫 칭찬 카드를 보내 보세요.": "Send your first kudos card.", "첫 태스크": "First task", "첫 태스크를 등록해 보세요": "Add your first task", "체크리스트": "Checklist", "체크리스트 내용": "Checklist item", "체크리스트 완료": "Checklist done", "체크리스트는 목표당 20개까지 작성할 수 있어요.": "You can add up to 20 checklist items per goal.", "체크인": "Check-ins", "체크인 {0}": "Check-ins {0}", "체크인 꾸준왕": "Check-in champion", "체크인 쓰기": "Write check-in", "체크인 정리": "Tidy check-ins", "체크인 정보를 불러오는 중이에요.": "Loading check-in…", "체험 {0}일": "Trial {0} days", "체험 +14일": "Trial +14 days", "체험 종료": "End trial", "체험 종료 {0}": "Trial ends {0}", "체험 중": "On trial", "체험을 14일 연장했어요.": "Trial extended by 14 days.", "체험을 종료했어요.": "Trial ended.", "체험을 지금 끝낼까요? 요금제를 고를 때까지 읽기 전용이 돼요.": "End the trial now? The workspace will be read-only until a plan is chosen.", "초기화": "Reset", "초대 다시 확인": "Check invite again", "초대됨 · 미가입": "Invited · Not signed up", "초대제": "Invite-only", "초대할 팀원": "Members to invite", "초안 다시 만들기": "Regenerate draft", "초안 만들기": "Create draft", "초안 언어": "Draft language", "초안 저장": "Save draft", "초안을 저장했어요.": "Draft saved.", "초안을 지웠어요.": "Draft deleted.", "총 지원 예정액": "Total expected funding", "총 지원 예정액 (원)": "Total planned funding (KRW)", "총 지원 예정액 {0} · 배정액 합계는 총 지원 예정액 이하여야 합니다.": "Total planned funding {0} · Total allocations must not exceed total planned funding.", "최근 20개": "Last 20", "최근 2주 동안 내 업무에 생긴 변화와 나에게 온 요청이에요.": "Changes to your tasks and requests for you in the last 2 weeks.", "최근 30일 동안 완료한 업무 {0}건": "{0} tasks shipped in the last 30 days", "최근 7일 +{0}": "Last 7 days +{0}", "최근 7일 동안 완료한 업무예요.": "Tasks completed in the last 7 days.", "최근 7일 활동": "Active in last 7 days", "최근 90일 월평균": "Monthly avg. over last 90 days", "최근 구매 기록": "Recent purchases", "최근 등록순": "Newest first", "최근 수정순": "Recently updated", "최근 완료": "Recently done", "최근 활동": "Recent activity", "최근에 보냄": "Sent recently", "최신순": "Newest first", "최종 마감": "Final deadline", "최종 책임자": "DRI", "최종 책임자(DRI) · 선택": "Directly responsible individual (DRI) · Optional", "최종 책임자로서 주요 결정을 확정까지 이끌었어요.": "As the final owner, drove a key decision through to confirmation.", "추가": "Add", "추가 수행 업무": "Additional tasks", "추가 환불 등록": "Add another refund", "추천 실행": "Act on recommendation", "추천 항목을 찾을 수 없어요.": "Suggestion not found.", "추천을 적용했어요. 아래에서 고친 뒤 설정을 마치면 돼요.": "Suggestions applied. Edit them below, then finish setup.", "추천이 없어요.": "No recommendations.", "출력일 {0} · {1}건 · 합계 {2} · 정산 완료 {3} · 미정산 {4}": "Printed {0} · {1} items · Total {2} · Settled {3} · Unsettled {4}", "출시": "Launch", "취소": "Cancel", "취소된 업무도 가져오기": "Also import canceled work", "칭찬": "Kudos", "칭찬 {0}": "Kudos {0}", "칭찬 {0}장 · 배지 {1}개": "{0} kudos · {1} badges", "칭찬 1장 포인트": "Points per kudos card", "칭찬 내용": "Kudos message", "칭찬 보내기": "Send kudos", "칭찬 스타": "Kudos star", "칭찬 스티커": "Kudos sticker", "칭찬 스티커를 골라 주세요.": "Please choose a kudos sticker.", "칭찬 카드": "Kudos card", "칭찬 카드 {0}장, 배지 {1}개, 팀 배지 {2}개를 함께 만들었어요.": "Created {0} kudos cards, {1} badges, and {2} team badges.", "칭찬 카드는 하루 {0}장까지 보낼 수 있어요. 내일 또 보내 주세요.": "You can send up to {0} kudos cards a day. Send more tomorrow.", "칭찬 카드를 받으면": "When I receive a kudos card", "칭찬 카드를 찾을 수 없어요.": "Kudos card not found.", "칭찬 카드와 배지": "Kudos cards and badges", "칭찬·배지": "Kudos & badges", "칭찬·배지 보기": "View kudos & badges", "칭찬할 팀원을 골라 주세요.": "Please choose a member to thank.", "카드": "Cards", "카테고리": "Category", "캘린더·기록 검색": "Search calendar & entries", "코어 프로덕트": "Core product", "크라우드펀딩·런칭": "Crowdfunding & launches", "클리프 (개월)": "Cliff (months)", "클리프는 0개월 이상, 베스팅 기간 이하로 입력해 주세요.": "Cliff must be 0 months or more and no longer than the vesting period.", "키보드·모니터 등 일하는 환경 개선": "Upgrade your workspace with a keyboard, monitor, and more", "키워드": "Keyword", "태그": "Tags", "태스크": "Task", "태스크 — 위 빠른 등록에 제목만 적으면 돼요.": "Task — just type a title in quick add above.", "태스크 · 실제 개발·운영 업무": "Tasks · Actual development & operations work", "태스크 {0}": "Tasks {0}", "태스크 {0}/{1} 완료": "{0}/{1} tasks done", "태스크 {0}건 완료{1}": "{0} tasks done{1}", "태스크 검색": "Search tasks", "태스크 기록": "Task record", "태스크 만들기": "Create task", "태스크 만들기·연결": "Create & link tasks", "태스크 복제": "Duplicate task", "태스크 선택": "Select task", "태스크 연결": "Link task", "태스크 일괄 등록": "Bulk add tasks", "태스크 일괄 수정": "Bulk edit tasks", "태스크 제목": "Task title", "태스크 제목 *": "Task title *", "태스크 추가": "Add task", "태스크·스크럼·참고 자료 연결": "Link tasks, scrums & references", "태스크로 만들기": "Create task", "태스크를 1~50개 선택해 주세요.": "Select 1–50 tasks.", "태스크를 1~50개 입력해 주세요.": "Please enter 1–50 tasks.", "태스크를 등록하지 못했어요": "Couldn't add the task", "태스크를 마감 안에 끝내거나 협업 요청을 마무리하면 배지가 생겨요.": "Earn badges by finishing tasks before their deadline or wrapping up collaboration requests.", "태스크를 찾을 수 없어요.": "Task not found.", "테스트": "Test", "테스트 및 운영": "Testing & operations", "테스트 알림": "Test notification", "테스트 알림을 보냈어요. 잠시 후 도착해요.": "Test notification sent. It'll arrive shortly.", "템플릿을 저장했어요. 관리자 화면: {0}, 팀원 화면: {1}.": "Template saved. Admin view: {0}, member view: {1}.", "토": "Sat", "토큰": "Token", "토큰 · API 키": "Token · API key", "투자": "Invested", "투자 요청": "The ask", "투자 요청과 자금 사용 계획": "Funding ask and use of funds", "투자 유치": "Fundraising", "투자자": "Investors", "투자자 {0}명에게 메일을 한 통씩 따로 보낼까요?": "Send a separate e-mail to each of the {0} investors?", "투자자 메일": "Investor e-mail", "투자자 수정": "Edit investor", "투자자 업데이트": "Investor update", "투자자 추가": "Add investor", "투자자는 {0}명까지 등록할 수 있어요.": "You can add up to {0} investors.", "투자자를 찾을 수 없어요.": "Investor not found.", "팀": "Team", "팀 공용 예산": "Shared team budget", "팀 공용 예산을 표시하려면 지원금 회차 마이그레이션을 먼저 적용해 주세요.": "Apply the grant round migration first to show the shared team budget.", "팀 공유": "Team-wide", "팀 관리자에게 계정 승인 여부를 확인해 주세요.": "Ask your team admin whether your account has been approved.", "팀 관리자의 승인이 필요해요.": "Approval from a team admin is required.", "팀 구매 예정 목록": "Team purchase plan", "팀 규모 · 선택": "Team size · Optional", "팀 기본 ({0})": "Team default ({0})", "팀 기본 템플릿으로 돌아갔어요.": "Switched back to the team default template.", "팀 내 직책": "Team title", "팀 모두가 한 주 동안 체크인하거나 마일스톤을 달성하면 팀 배지가 생겨요.": "The team earns a team badge when everyone checks in during a week or a milestone is reached.", "팀 모두에게 최종 자료를 알렸어요.": "Final materials shared with the whole team.", "팀 배지": "Team badges", "팀 배지가 생겼어요": "The team earned a badge", "팀 분배 재원": "Team reward pool", "팀 운영 역할": "Team operations role", "팀 유형": "Team type", "팀 유형에 맞춰 용어, 기본 파트, 마일스톤과 켜지는 화면이 정해져요. 나중에 프로젝트 설정에서 바꿀 수 있어요.": "Your team type sets the terminology, default parts, milestones, and enabled screens. You can change it later in Project settings.", "팀 유형의 템플릿이에요. 이름이나 날짜를 고치고, 필요 없으면 이름을 지우면 돼요.": "Template for your team type. Edit names or dates, or clear a name to remove it.", "팀 이름": "Team name", "팀 이름 *": "Team name *", "팀 전체 상태와 병목을 한눈에 봐요.": "See the whole team's status and bottlenecks at a glance.", "팀 전체 진행률, 이번 주 핵심 변화, 병목과 사람별 부하를 한 화면에서 봐요.": "See overall team progress, this week's key changes, bottlenecks, and workload by person on one screen.", "팀 전체 합계예요. 함께 목표에 가까워질수록 재원이 커져요.": "Team-wide total. The closer we get to the goal together, the bigger the pool.", "팀 점심 쿠폰": "Team lunch voucher", "팀 정산 기준": "Team settlement rules", "팀 지분 가치": "Team equity value", "팀 지분 가치 (지분 {0}%)": "Team equity value ({0}% equity)", "팀 지분율": "Team equity", "팀 지분율 (%) · 선택": "Team equity pool (%) · optional", "팀 키 · 선택": "Team key · optional", "팀 화면": "Team view", "팀 화면의 색, 모양, 글꼴을 템플릿으로 골라요. 템플릿을 누르면 바로 미리볼 수 있어요.": "Choose the colors, shapes, and fonts of your team's screens with a template. Click a template to preview it instantly.", "팀 확인": "Confirmed by the team", "팀 확인 전": "Not confirmed yet", "팀 회의록 전체": "All team meeting notes", "팀·파트 설정": "Team & part settings", "팀에 초대받으셨나요? PM에게": "Invited to a team? Ask your PM to add", "팀에 최종 공유": "Share final with team", "팀원": "Member", "팀원 {0}": "{0} members", "팀원 가입": "Member sign-up", "팀원 등록": "Add member", "팀원 로그인": "Member sign-in", "팀원 배지": "Member badges", "팀원 선택": "Select a member", "팀원 설정": "Member settings", "팀원 수(활성 {0}명)만큼 결제돼요. 팀원이 늘거나 줄면 다음 결제에 일할 계산돼요. 결제는 판매 대행사 Polar가 처리하며 부가세·판매세가 포함될 수 있어요.": "You're billed per member ({0} active). Adding or removing members is prorated on your next bill. Payments are processed by our reseller Polar and may include VAT or sales tax.", "팀원 수와 관계없이 워크스페이스 하나에 {0}/월 또는 {1}/년이에요. 결제하는 동안 보관한 프로젝트를 팀원 모두 읽고 내보낼 수 있어요.": "{0}/month or {1}/year per workspace, whatever the team size. While it's paid, everyone can read and export the archived project.", "팀원 승인 대기": "Awaiting member approval", "팀원 이름": "Member name", "팀원 이메일": "Member email", "팀원 자리": "Member seat", "팀원 자리 연결 및 승인": "Link member seat & approve", "팀원 자리를 선택해 주세요.": "Select a member seat.", "팀원 자리의 이메일과 가입 이메일이 달라요.": "The member seat's email doesn't match the sign-up email.", "팀원 직책": "Member title", "팀원 초대 · 선택": "Invite members · Optional", "팀원 초대·파트 관리": "Invite members & manage parts", "팀원 포인트": "Member points", "팀원 화면": "Member view", "팀원 화면 템플릿": "Member view template", "팀원과 역할": "Members & roles", "팀원별 담당 업무": "Assigned work by member", "팀원별 업무": "Work by member", "팀원별 오늘의 목표와 예정 업무를 공유해요.": "Share each member's goals and planned work for today.", "팀원별 완료 업무와 남은 이슈를 공유해요.": "Share each member's completed work and remaining issues.", "팀원별 현황": "Status by member", "팀원에게 보이기": "Visible to members", "팀원에게 팀 합계(달성률·분배 재원·팀 지분 가치) 보여 주기": "Show members team totals (achievement, reward pool, team equity value)", "팀원에게 팀 합계도 보여 주지 않아요.": "Team totals aren't shown to members either.", "팀원에게는 달성률·분배 재원·팀 지분 가치 합계만 보여요. 사람별 지분과 금액은 관리자만 봐요.": "Members only see totals for achievement, reward pool, and team equity value. Per-person shares and amounts are visible to admins only.", "팀원으로 초대 (": "Invite as member (", "팀원은 한 번에 30명까지 초대할 수 있어요.": "You can invite up to 30 members at a time.", "팀원을 찾을 수 없어요.": "Member not found.", "팀원을 추가하면 담당 업무를 사람별로 모아 볼 수 있어요.": "Add members to see assigned work grouped by person.", "팀원이 개인 기록으로 내보낼 수 있는 범위예요. 예산·회계, 투자자, 런치 키트 자료는 언제나 빠져요.": "What members may export in their personal record. Budget and accounting, investor and launch-kit data are always left out.", "팀원이 나 탭에서 자기 화면의 템플릿을 따로 고를 수 있게 하기": "Let members pick their own view template in the Me tab", '팀원이 매일 쓰는 화면이에요. 관리자 화면과 다르게 정할 수도 있어요. 관리자가 "내 업무 모드"로 바꿔도 이 템플릿이 보여요.': 'The screen members use every day. You can set it differently from the admin view. This template also shows when an admin switches to "My work mode".', "팀원이 없어요.": "No members.", "팀으로 확인": "Confirm for the team", "팀으로 확인했어요. 검증 페이지에 표시돼요.": "Confirmed for the team. The verification page now shows it.", "팀의 결과물을 MVP · BETA · PRODUCT 단계로 기록하고, AI가 시장 관점에서 피드백해요. 피드백은 팀 모두에게 공유돼요.": "Record your team's work at the MVP · BETA · PRODUCT stages and get AI feedback from a market perspective. Feedback is shared with the whole team.", "팀이 결정을 마친 주제": "Topics the team has decided on", "팀이 마일스톤을 달성했어요.": "The team reached a milestone.", "팀이 만든 가치와 각자의 기여를 함께 봐요.": "See the value the team created alongside each person's contribution.", "팀이 합의한 사항": "What the team agreed on", "팀이 합의할 사항": "What the team needs to agree on", "파일 ID가 올바르지 않아요.": "Invalid file ID.", "파일 내용과 형식이 일치하지 않아요.": "File content doesn't match its format.", "파일 내용과 확장자가 일치하는지 확인해 주세요.": "Make sure the file content matches its extension.", "파일 이름": "File name", "파일 첨부": "Attach file", "파일을 분석하는 중이에요…": "Analyzing files…", "파일을 읽는 중이에요…": "Reading files…", "파일을 찾을 수 없어요.": "File not found.", "파일을 처리하지 못했어요.": "Couldn't process the file.", "파일이 너무 많아요. 400개 이하로 나눠 주세요.": "Too many files. Split them into 400 or fewer.", "파일이 없어요.": "No file provided.", "파트": "Part", "파트 {0}": "{0} parts", "파트 목록 * · 한 줄에 하나": "Parts * · One per line", "파트 목표": "Part goals", "파트 미지정": "No part", "파트 보드": "Part board", "파트 없음": "No part", "파트 없음 (메모에 남김)": "No part (kept in note)", "파트 이름": "Part name", "파트 템플릿": "Part templates", "파트(분류)": "Part (group)", "파트를 찾을 수 없어요.": "Part not found.", "파트마다 목표 한 줄과 핵심 지표 1~3개를 둬요. 태스크를 목표에 연결하면 진행률이 계산돼요. 목표에 연결되지 않은 열린 태스크 {0}건.": "Give each part a one-line goal and 1–3 key metrics. Link tasks to a goal to calculate progress. {0} open tasks aren't linked to a goal.", "파트별 보드": "Boards by part", "파트별 업무 완료율": "Task completion rate by part", "파트별 작업 건수": "Work count by part", "파트별 진행, 알파 → 베타 → 출시, 예산·회계": "Progress by part, alpha → beta → launch, budget & accounting", "파트별 현황": "Status by part", "파트와 마일스톤을 직접 정해요": "Set up your own parts and milestones", "펄스": "Pulse", "펄스·보드·승인함 등 관리자 모드": "Pulse, board, Approvals, and other admin modes", "페이퍼": "Paper", "평가 {0}건 · 다음 목표 {1}건": "{0} reviewed · {1} next goals", "평가할 오전 목표가 없어요.": "No morning goals to review.", "포인트가 부족해요. (필요 {0}, 남은 {1})": "Not enough points. (Needed {0}, remaining {1})", "표": "Table", "표시할 내역이 없어요.": "Nothing to show.", "표의 열이 무엇인지 자동으로 골랐어요. 틀렸다면 바꾸면 다시 읽어요.": "Columns were matched automatically. Change any that are wrong and the file is read again.", "표지부터 투자 요청까지 9장짜리 IR 슬라이드를 만들어요. 발표 모드와 PDF 저장도 돼요.": "A 9-slide investor deck from cover to the ask, with presenter mode and PDF.", "프레시": "Fresh", "프로그래밍": "Programming", "프로그램을 찾을 수 없어요.": "Program not found.", "프로젝트": "Project", "프로젝트 (키 · 주소 · ID)": "Project (key · URL · ID)", "프로젝트 기록을 불러오는 중이에요.": "Loading project records…", "프로젝트 끝내기": "End project", "프로젝트 다시 열기": "Reopen project", "프로젝트 로드맵": "Project roadmap", "프로젝트 사용 및 라이선스 메모": "Project usage & license notes", "프로젝트 설정": "Project settings", "프로젝트 설정 및 백업": "Project settings & backup", "프로젝트 업무 미등록": "No project tasks yet", "프로젝트 업무 완료율 {0}% · {1}/{2}건": "Project task completion {0}% · {1}/{2}", "프로젝트 업무를 불러오는 중이에요.": "Loading project tasks…", "프로젝트 운영": "Project operations", "프로젝트 이름": "Project name", "프로젝트 이름 *": "Project name *", "프로젝트 이름 옆 ▾ → 내보내기/인쇄 → CSV. 또는 개인 액세스 토큰으로 연결해요.": "▾ next to the project name → Export/Print → CSV. Or connect with a personal access token.", "프로젝트 적용": "Used in project", "프로젝트 전체": "Entire project", "프로젝트 전체 진행도": "Overall project progress", "프로젝트 진행 발표": "Project progress presentation", "프로젝트 진행도": "Project progress", "프로젝트 카테고리별 예산": "Budget by project category", "프로젝트 키": "Project key", "프로젝트 현황을 불러오는 중이에요.": "Loading project overview…", "프로젝트·컴포넌트·목록·그룹을 파트로 만들거나 기존 파트에 넣어요.": "Turn projects, components, lists and groups into parts or put them into existing ones.", "프로젝트·팀 이름, 근거 정책과 주요 결정 확정 권한을 설정하고 전체 기록을 내려받아요.": "Set project and team names, evidence policy, and key decision confirmation permissions, and download all records.", "프로젝트가 끝나 보관 중이에요. {0}까지 내 기록을 내보내 두세요.": "This project has ended and is archived. Export your record before {0}.", "프로젝트가 끝나 보관 중이에요. 읽기와 내보내기만 할 수 있어요.": "This project has ended and is archived. You can read and export only.", "프로젝트를 끝냈어요. 보관 모드로 바꿨어요.": "Project ended. The workspace is now archived.", "프로젝트를 다시 열까요?": "Reopen this project?", "프로젝트를 다시 열면 기록과 알림이 돌아와요. 요금제는 다시 골라야 할 수 있어요.": "Reopening brings back recording and notifications. You may need to choose a plan again.", "프로젝트를 다시 열었어요.": "Project reopened.", "프로젝트에 적용 완료": "Applied to project", "프로젝트와 팀": "Project & team", "프론트엔드": "Frontend", "피드백을 받았어요. 팀 모두에게 공유됐어요.": "Feedback received and shared with the whole team.", "피드백을 찾을 수 없어요.": "Feedback not found.", "필수 항목은 프로젝트 이름과 팀 이름뿐이에요. 나머지는 기본값으로 시작하고 나중에 팀·파트 설정에서 바꿀 수 있어요.": "Only the project name and team name are required. Everything else starts with defaults and can be changed later in Team & part settings.", "필요 포인트": "Required points", "하단 메뉴": "Bottom menu", "학습비 5만원": "$50 learning budget", "한 가지 템플릿으로 통일해요.": "Use one template for both.", "한 계정으로 워크스페이스를 {0}개까지 만들 수 있어요.": "You can create up to {0} workspaces per account.", "한 달에 동료 칭찬 카드를 3장 이상 받았어요.": "Received 3 or more kudos cards from teammates in a month.", "한 명씩 따로 보내요(한 번에 {0}명까지). 같은 분께는 {1}일 안에 다시 보내지 않고, 수신 거부한 분께는 보내지 않아요. 답장은 내 이메일로 와요.": "Each investor gets a separate e-mail (up to {0} at a time). Nobody is e-mailed again within {1} days, opted-out investors never, and replies come to your e-mail.", "한 번에 {0}건까지 가져와요 ({1}건 중). 나머지는 나눠서 올려 주세요.": "Up to {0} items per import ({1} found). Upload the rest separately.", "한 번에 {0}명까지 보낼 수 있어요. 대량 발송은 지원하지 않아요.": "Up to {0} investors at a time. Bulk sending isn't supported.", "한 번에 최대 50건을 선택할 수 있어요.": "You can select up to 50 at a time.", "한 일": "Done", "한 주 동안 팀원 모두가 체크인을 4번 이상 했어요.": "Everyone on the team checked in at least 4 times in a week.", "한 주에 나에게 온 협업 요청 3건 이상을 마무리했어요.": "Wrapped up 3 or more collaboration requests sent to me in a week.", "한 주에 등록 후 3일 안에(마감이 있으면 마감 안에) 끝낸 태스크가 3건 이상이에요.": "Finished 3 or more tasks within 3 days of creating them (or by their deadline, if set) in a week.", "한 주에 마감이 있는 태스크 3건 이상을 마감 안에 끝냈어요.": "Finished 3 or more tasks with deadlines on time in a week.", "한 주에 맡은 미해결 이슈를 해결했어요.": "Resolved an open issue assigned to me in a week.", "한 주에 체크인을 8번 이상 제출했어요.": "Submitted 8 or more check-ins in a week.", "한 줄에 제목 하나씩 적어 주세요. 설명도 함께 넣을 때는 제목 다음 줄부터 적고, 태스크 사이에 ---를 한 줄에 단독으로 넣어 주세요.": "Write one title per line. To add a description, write it on the lines after the title, and put --- on its own line between tasks.", "한국": "Korea", "한국어": "Korean", "할 일": "To do", "할 일은 제목만 적어도 돼요. 나머지는 나중에 채워도 괜찮아요.": "Just a title is enough for a task. You can fill in the rest later.", "할 일을 입력하고 Enter · 예: @민수 금요일까지 시안 만들기": "Type a task and press Enter · e.g. @Alex mockup by Friday", "함께한 사람": "Worked with", "함께한 팀원 수": "Teammates involved", "함수 {0}을(를) 찾을 수 없어요.": "Function {0} not found.", "합계 {0}% {1}": "Total {0}% {1}", "합계 {0}%{1}": "Total {0}%{1}", "항목": "Item", "항목 유형": "Item type", "해결": "Resolved", "해결된 이슈": "Resolved issues", "해결책": "Solution", "해결한 이슈": "Resolved issues", "해야 할 일": "To do", "해지": "Canceled", "해지 예정일": "Cancels on", "해커톤": "Hackathons", "해커톤 목록을 새로 받았어요.": "Hackathon list refreshed.", "해커톤·기회": "Hackathons & opportunities", "해커톤을 찾을 수 없어요. 목록을 새로 고친 뒤 다시 시도해 주세요.": "Hackathon not found. Refresh the list and try again.", "핵심 가설 하나를 가장 싸게 검증": "Validate one key hypothesis as cheaply as possible", "핵심 지표 · 최대 3개": "Key metrics · up to 3", "핵심 지표는 {0}개까지 둘 수 있어요.": "You can have up to {0} key metrics.", "현금 기준일": "Cash as-of date", "현금 기준일은 오늘 이전이어야 해요.": "Cash as-of date must be today or earlier.", "현금·고정비 입력": "Enter cash & fixed costs", "현재": "Current", "현재 {0}": "Current: {0}", "현재 가용 예산": "Current available budget", "현재 가용 예산 {0}을 초과합니다. 누적 지급액과 승인 내역을 확인해 주세요.": "This exceeds the current available budget of {0}. Check total disbursements and approvals.", "현재 가용 예산은 누적 지급액에서, 전체 프로젝트 잔여 예산은 총 지원 예정액에서 실제 지출과 미집행 승인액을 뺀 금액입니다. 승인 대기 신청액에는 보류 건이 포함됩니다.": "Current available budget is total disbursed minus actual spending and approved amounts not yet spent; total project budget remaining is total planned funding minus the same. Requested amounts pending approval include items on hold.", "현재 값": "Current value", "현재 담당 유지": "Keep current assignee", "현재 마일스톤 유지": "Keep current milestone", "현재 상태 유지": "Keep current status", "현재 상태에서 처리할 수 없는 작업이에요.": "This action isn't available in the current state.", "현재 예산 집계에 변화가 없습니다.": "No change to current budget totals.", "현재 조회 범위에서 수정할 수 있는 태스크를 최대 50건 선택해 주세요.": "Select up to 50 tasks you can edit in the current view.", "현재 처리 상태": "Current status", "현재 현금": "Current cash", "현재 현금 (원)": "Current cash (KRW)", "현재 현금(추정)": "Current cash (est.)", "현재 현금과 월 고정비(인건비·임대료 등)를 입력하면 지출 기록과 함께 남은 개월 수를 계산해요.": "Enter your current cash and monthly fixed costs (payroll, rent, etc.) to calculate how many months you have left, together with your expense records.", "협업": "Collaborator", "협업 · {0}": "Collaboration · {0}", "협업 {0}": "Collaborations {0}", "협업 및 확인 필요 사항": "Collaboration & items needing review", "협업 요청": "Collaboration request", "협업 최고": "Collaboration MVP", "협업 팀원": "Collaborating members", "협업 파트": "Collaborating parts", "협업 파트너": "Collaboration partner", "협업 필요 팀원": "Members needed for collaboration", "협업 필요 파트": "Parts needed for collaboration", "협업 확인": "Collaboration check", "협업 확인 — 확인할 팀원·파트를 지정해요.": "Collaboration check — choose members or parts to review.", "협업 확인 추가": "Add collaboration check", "협업 확인 필요": "Needs collaboration check", "혜택 보기": "View perks", "혜택 수정": "Edit perk", "혜택 신청": "Request perk", "혜택 신청이 반려됐어요": "Your perk request was rejected", "혜택 신청이 승인됐어요": "Your perk request was approved", "혜택 이름": "Perk name", "혜택 추가": "Add perk", "혜택 포인트": "Perk points", "혜택·보너스 구간·베스팅": "Perks, bonus tiers & vesting", "혜택을 고쳤어요.": "Perk updated.", "혜택을 신청했어요. 결과는 내 신청에서 볼 수 있어요.": "Perk requested. You can check the result in My requests.", "혜택을 찾을 수 없어요.": "Perk not found.", "혜택을 추가했어요.": "Perk added.", "홈": "Home", "홈 · 내 업무": "Home · My tasks", "홈·등록·알림·나 탭": "Home, add, notifications, and Me tabs", "홈으로": "Go home", "화": "Tue", "화면 모드": "View mode", "화면 템플릿": "Screen template", "확인": "Confirm", "확인 문구 · 영구 삭제 *": "Type DELETE to confirm *", "확인 문구를 정확히 입력해 주세요.": "Please enter the confirmation text exactly.", "확인 취소": "Withdraw confirmation", "확인 필요": "Needs review", "확인된 항목": "Confirmed items", '확인을 위해 워크스페이스 이름 "{0}"을(를) 입력해 주세요': 'Type the workspace name "{0}" to confirm', "확인을 위해 워크스페이스 이름을 정확히 입력해 주세요.": "Type the workspace name exactly to confirm.", "확인을 취소했어요.": "Confirmation withdrawn.", "확인할 가입 요청이 없어요.": "No signup requests to review.", "확정": "Confirmed", "확정 결정 (DRI)": "Confirmed decisions (DRI)", "확정 대기 결정": "Decisions awaiting confirmation", "확정 또는 완료의 근거를 기록해 주세요.": "Please record the evidence for confirmation or completion.", "확정을 기다리는 결정": "Decisions awaiting confirmation", "확정을 기다리는 결정과 승인 요청을 모았어요. 근거를 보고 바로 확정하거나 반려해요.": "Decisions awaiting confirmation and approval requests, all in one place. Review the evidence, then confirm or reject right away.", "확정을 기다리는 결정과 승인 요청이에요.": "Decisions awaiting confirmation and approval requests.", "확정을 기다리는 결정이 없어요.": "No decisions awaiting confirmation.", "확정을 기다리는 결정이에요": "Decisions awaiting confirmation", "확정하려면 근거가 필요해요. 회의·논의 내용을 짧게 남겨 주세요.": "Confirming needs evidence. Add a short note from the meeting or discussion.", "확정하지 못했어요": "Couldn't confirm", "확정한 기여 지분은 고칠 수 없어요. 새로 계산해 주세요.": "Confirmed contribution equity can't be edited. Please recalculate.", "확정한 기여 지분은 지울 수 없어요.": "Confirmed contribution equity can't be deleted.", "확정한 기여 지분이 생기면 여기에 부여·베스팅 현황이 보여요.": "Grant and vesting status will appear here once there are confirmed contribution shares.", "확정할 결정, 지출·혜택 승인 요청과 그 결과": "Decisions to confirm, spending and perk approval requests, and their results", "환불": "Refund", "환불 등록": "Add refund", "환불 처리": "Refunded", "환불액": "Refund amount", "활성": "Active", "활성 증빙에서 제외되며 원본은 감사 및 백업에 보존돼요. 정산 완료 건은 다시 검수합니다.": "It will be removed from active receipts, and the original is kept for audits and backups. Settled items will be reviewed again.", "활성 팀원": "Active members", "활성 팀원 선택": "Select an active member", "활성화된 팀원 계정으로 접속하세요.": "Sign in with an active member account.", "활용 파트": "Parts using it", "회계 권한": "Accounting permissions", "회계 권한 부여": "Grant accounting permissions", "회계 기록 관리": "Manage accounting records", "회계 기록을 불러오는 중이에요.": "Loading accounting records…", "회계 담당자 지정": "Assign accounting manager", "회계 담당자만 처리할 수 있어요.": "Only finance managers can do this.", "회계 메뉴": "Accounting menu", "회계 작업을 처리하지 못했어요": "Couldn't process the accounting action", "회고": "Reflections", "회고 문서로 복사": "Copy as retro doc", "회고 문서를 복사했어요. 회의록에 붙여 넣으세요.": "Retro doc copied. Paste it into your meeting notes.", "회고 수정": "Edit reflection", "회고 종류": "Reflection type", "회고를 저장했어요.": "Reflection saved.", "회고를 찾을 수 없어요.": "Reflection not found.", "회사이름.atlassian.net": "yourcompany.atlassian.net", "회의 날짜 (KST) *": "Meeting date (KST) *", "회의 날짜를 입력해 주세요.": "Please enter the meeting date.", "회의 내용": "Meeting content", "회의 내용과 후속 업무": "Meeting content & follow-ups", "회의 시간 (KST) *": "Meeting time (KST) *", "회의 시간을 확인해 주세요.": "Please check the meeting time.", "회의 유형": "Meeting type", "회의 제목 *": "Meeting title *", "회의 준비": "Meeting prep", "회의 후속 업무": "Meeting follow-ups", "회의록": "Meeting notes", "회의록 — 후속 업무는 기존 태스크에 연결하거나 새로 만들어요.": "Meeting notes — link follow-ups to existing tasks or create new ones.", "회의록 · 문서 (.md)": "Meeting notes · docs (.md)", "회의록 범위": "Meeting notes scope", "회의록 보관": "Archive meeting notes", "회의록 수정": "Edit meeting notes", "회의록 열기": "Open meeting notes", "회의록 조회 범위": "Meeting notes range", "회의록 추가": "Add meeting notes", "회의록·스크럼·태스크 기록": "Meeting notes, scrum & task records", "회의록{0}": "Meeting notes{0}", "회의록에 연결": "Link to meeting notes", "회의록에 태스크를 연결했어요.": "Linked task to meeting notes.", "회의록에서 AI가 찾은 할 일": "To-dos AI found in meeting notes", "회의록에서 새 실행 항목을 찾지 못했어요. 필요하면 후속 태스크를 직접 만들어 주세요.": "No new action items found in the meeting notes. Create follow-up tasks manually if needed.", "회의록에서 후속 태스크 만들기": "Create follow-up tasks from meeting notes", "회의록을 찾을 수 없어요.": "Meeting notes not found.", "회의록의 할 일": "Meeting notes to-do", "회의에서 합의": "Agreed in meeting", "회의에서 확인할 작업, 결정과 다음 주 우선순위를 한곳에 모았습니다.": "Tasks to review, decisions, and next week's priorities, all in one place for the meeting.", "회차": "Cycle", "회차 *": "Round *", "회차별 결제 금액": "Payment per cycle", "회차별 결제 금액 (원) *": "Payment per round (KRW) *", "후속 업무": "Follow-up tasks", "후속 조치": "Follow-ups", "후속 태스크": "Follow-up tasks", "휴대폰 알림": "Phone notifications" };
+var LANG_KEY = "pulse.lang";
+var LANG = (() => {
+  const q = new URLSearchParams(location.search).get("lang");
+  if (q === "en" || q === "ko") {
+    try {
+      localStorage.setItem(LANG_KEY, q);
+    } catch {
+    }
+    return q;
+  }
+  try {
+    const s = localStorage.getItem(LANG_KEY);
+    if (s === "en" || s === "ko") return s;
+  } catch {
+  }
+  const langs = navigator.languages?.length ? navigator.languages : [navigator.language || "en"];
+  return String(langs[0] || "en").toLowerCase().startsWith("ko") ? "ko" : "en";
+})();
+var isEn = () => LANG === "en";
+var LOCALE = LANG === "en" ? "en-US" : "ko-KR";
+function setLang(lang) {
+  if (lang !== "en" && lang !== "ko") return;
+  try {
+    localStorage.setItem(LANG_KEY, lang);
+  } catch {
+  }
+  const url = new URL(location.href);
+  url.searchParams.delete("lang");
+  if (url.toString() === location.href) location.reload();
+  else location.replace(url.toString());
+}
+document.documentElement.lang = LANG;
+var HANGUL_RE = /[가-힣]/;
+var I18N_UNITS = {
+  원: (n) => `₩${n}`,
+  건: (n) => n,
+  개: (n) => n,
+  명: (n) => `${n} ${n === "1" ? "person" : "people"}`,
+  일: (n) => `${n} ${n === "1" ? "day" : "days"}`,
+  시간: (n) => `${n}h`,
+  분: (n) => `${n}m`,
+  주: (n) => n.includes(".") ? `week of ${n}` : `${n} ${n === "1" ? "week" : "weeks"}`,
+  개월: (n) => `${n} ${n === "1" ? "month" : "months"}`,
+  장: (n) => `×${n}`,
+  석: (n) => `${n} ${n === "1" ? "seat" : "seats"}`,
+  회: (n) => `${n}×`,
+  차: (n) => `Round ${n}`,
+  번째: (n) => `#${n}`,
+  일째: (n) => `day ${n}`
+};
+var i18nPatterns = null;
+function compilePatterns() {
+  const out = [];
+  for (const [key, value] of Object.entries(EN)) {
+    if (!key.includes("{")) continue;
+    const pieces = key.split(/\{(\d+)\}/);
+    let source = "^";
+    const order = [];
+    let fixed = "";
+    for (let i2 = 0; i2 < pieces.length; i2++) {
+      if (i2 % 2) {
+        source += "(.*?)";
+        order.push(Number(pieces[i2]));
+      } else {
+        source += pieces[i2].replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        fixed += pieces[i2];
+      }
+    }
+    if (!order.length) continue;
+    const solid = fixed.replace(/\s/g, "");
+    if (!solid) continue;
+    out.push({ re: new RegExp(source + "$", "s"), order, value, hint: pieces.filter((_, i2) => i2 % 2 === 0).flatMap((x2) => x2.trim().split(/\s+/)).sort((a, b) => b.length - a.length)[0] || "", tight: solid.length < 2, weight: solid.length });
+  }
+  return out.sort((a, b) => b.weight - a.weight);
+}
+function i18nKnownName(text) {
+  const d = typeof state === "object" ? state?.data : null;
+  if (!d) return false;
+  const t2 = text.replace(/님$/, "");
+  return (d.people || []).some((p) => p.name === t2) || (d.parts || []).some((p) => (p.name ?? p) === t2) || d.settings?.brand === t2 || d.settings?.title === t2;
+}
+function tr(text, depth = 0) {
+  if (!text || !HANGUL_RE.test(text)) return text;
+  const norm = text.replace(/\s+/g, " ");
+  if (Object.prototype.hasOwnProperty.call(EN, norm)) return EN[norm];
+  if (depth > 3) return null;
+  const edge = /^([·:—\-–,]?\s*)(.*?)(\s*[·:—\-–,]?)$/.exec(norm);
+  if (edge && (edge[1] || edge[3]) && edge[2]) {
+    const inner = tr(edge[2], depth + 1);
+    if (inner != null) return edge[1] + inner + edge[3];
+  }
+  const unit = /^([-+−]?[\d,./]+)\s*(원|건|개|명|일|시간|분|주|개월|장|석|회|차|번째|일째)$/.exec(norm);
+  if (unit) return I18N_UNITS[unit[2]](unit[1]);
+  const counted = /^(.+?)\s+([-+]?[\d][\d,./%:]*)$/.exec(norm);
+  if (counted && HANGUL_RE.test(counted[1])) {
+    const label = tr(counted[1], depth + 1);
+    if (label != null && !HANGUL_RE.test(label)) return `${label} ${counted[2]}`;
+  }
+  if (norm.includes(" · ")) {
+    const pieces = norm.split(" · ").map((x2) => tr(x2.trim(), depth + 1) ?? x2);
+    if (pieces.every((x2) => !HANGUL_RE.test(x2))) return pieces.join(" · ");
+  }
+  i18nPatterns ||= compilePatterns();
+  for (const p of i18nPatterns) {
+    if (p.hint && !norm.includes(p.hint)) continue;
+    const m = p.re.exec(norm);
+    if (!m) continue;
+    const args = m.slice(1);
+    if (p.tight && args.some((a) => /\s/.test(a))) continue;
+    const out = p.value.replace(/\{(\d+)\}/g, (_, n) => {
+      const a = args[p.order.indexOf(Number(n))] ?? "";
+      const core = a.trim();
+      const done = tr(core, depth + 1);
+      return done == null ? a : a.replace(core, done);
+    });
+    if (!HANGUL_RE.test(out)) return out;
+  }
+  if (i18nKnownName(norm)) return null;
+  for (const p of i18nPatterns) {
+    if (p.hint && !norm.includes(p.hint)) continue;
+    const m = p.re.exec(norm);
+    if (!m || p.tight && m.slice(1).some((a) => /\s/.test(a))) continue;
+    const args = m.slice(1).map((a) => {
+      if (!HANGUL_RE.test(a)) return a;
+      const d = tr(a.trim(), depth + 1);
+      return d != null && !HANGUL_RE.test(d) ? d : i18nKnownName(a.trim()) ? a : null;
+    });
+    if (args.includes(null)) continue;
+    return p.value.replace(/\{(\d+)\}/g, (_, n) => args[p.order.indexOf(Number(n))] ?? "");
+  }
+  for (const sep of [" · ", " — ", " / ", ": ", ", "]) {
+    if (!norm.includes(sep)) continue;
+    const parts = norm.split(sep);
+    const done = parts.map((part) => tr(part.trim(), depth + 1));
+    if (done.some((d, i2) => d !== parts[i2].trim() && d != null)) return done.map((d, i2) => d ?? parts[i2]).join(sep);
+  }
+  return null;
+}
+var t = (text) => {
+  if (!isEn() || text == null) return text;
+  const s = String(text);
+  const core = s.trim();
+  const done = tr(core);
+  return done == null || done === core ? s : s.slice(0, s.indexOf(core)) + done + s.slice(s.indexOf(core) + core.length);
+};
+var I18N_ATTRS = ["placeholder", "title", "aria-label", "alt"];
+var I18N_SKIP = "textarea, [contenteditable], [data-raw], .work-title, .record-note, .approval-note, .work-note, .md, .slide-text, script, style";
+var I18N_SLOT = /\uE000(\d+)\uE001/g;
+var i18nPending = null;
+function translateNode(node) {
+  const value = node.nodeValue;
+  const parent = node.parentElement;
+  if (!value || !parent) return;
+  if (!HANGUL_RE.test(value)) {
+    if (i18nOriginal.has(node) && parent.childElementCount && HANGUL_RE.test(parent.textContent)) queueMixed(parent);
+    return;
+  }
+  if (parent.closest(I18N_SKIP)) return;
+  const done = t(value);
+  if (done !== value) {
+    i18nOriginal.set(node, value);
+    node.nodeValue = done;
+  } else if (parent.childElementCount) queueMixed(parent);
+}
+var i18nOriginal = /* @__PURE__ */ new WeakMap();
+function queueMixed(parent) {
+  if (parent.childNodes.length > 12) return;
+  if (!i18nPending) {
+    i18nPending = /* @__PURE__ */ new Set();
+    queueMicrotask(flushMixed);
+  }
+  i18nPending.add(parent);
+}
+function flushMixed() {
+  const list = i18nPending;
+  i18nPending = null;
+  for (const el of list) {
+    if (!el.isConnected || !HANGUL_RE.test(el.textContent)) continue;
+    const kids = [...el.childNodes];
+    const elements = [];
+    let text = "";
+    for (const k of kids) {
+      if (k.nodeType === 3) text += i18nOriginal.get(k) ?? k.nodeValue;
+      else if (k.nodeType === 1) {
+        text += `${elements.length}`;
+        elements.push(k);
+      }
+    }
+    const core = text.replace(/\s+/g, " ").trim();
+    const done = tr(core);
+    if (done == null || done === core || HANGUL_RE.test(done.replace(I18N_SLOT, ""))) continue;
+    const frag = document.createDocumentFragment();
+    let last = 0;
+    for (const m of done.matchAll(I18N_SLOT)) {
+      if (m.index > last) frag.append(document.createTextNode(done.slice(last, m.index)));
+      if (elements[m[1]]) frag.append(elements[m[1]]);
+      last = m.index + m[0].length;
+    }
+    if (last < done.length) frag.append(document.createTextNode(done.slice(last)));
+    for (const k of kids) if (k.nodeType !== 1 && k.parentNode === el) k.remove();
+    el.append(frag);
+  }
+}
+function translateAttrs(el) {
+  if (el.closest?.("[data-raw]")) return;
+  for (const attr of I18N_ATTRS) {
+    const value = el.getAttribute(attr);
+    if (value && HANGUL_RE.test(value)) {
+      const done = t(value);
+      if (done !== value) el.setAttribute(attr, done);
+    }
+  }
+  if (el.tagName === "INPUT" && /^(button|submit|reset)$/i.test(el.type) && HANGUL_RE.test(el.value)) el.value = t(el.value);
+}
+function translateTree(root) {
+  if (!isEn() || !root) return;
+  if (root.nodeType === 3) return translateNode(root);
+  if (root.nodeType !== 1) return;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) translateNode(node);
+  translateAttrs(root);
+  for (const el of root.querySelectorAll("[placeholder],[title],[aria-label],[alt],input[type=button],input[type=submit]")) translateAttrs(el);
+}
+if (isEn()) {
+  new MutationObserver((records) => {
+    for (const r of records) {
+      if (r.type === "childList") for (const node of r.addedNodes) translateTree(node);
+      else if (r.type === "characterData") translateNode(r.target);
+      else if (r.type === "attributes") translateAttrs(r.target);
+    }
+  }).observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: I18N_ATTRS });
+  const run = () => translateTree(document.documentElement);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run);
+  else queueMicrotask(run);
+  for (const name of ["confirm", "alert", "prompt"]) {
+    const original = window[name].bind(window);
+    window[name] = (message, ...rest) => original(t(message), ...rest);
+  }
+}
+var langSwitch = () => `<div class="lang-switch" role="group" aria-label="Language"><button type="button" data-set-lang="en" aria-pressed="${LANG === "en"}">English</button><button type="button" data-set-lang="ko" aria-pressed="${LANG === "ko"}">한국어</button></div>`;
+document.addEventListener("click", (event) => {
+  const lang = event.target.closest?.("[data-set-lang]")?.dataset.setLang;
+  if (lang && lang !== LANG) setLang(lang);
+});
 var config = define_PUBLIC_CONFIG_default;
+var currentWorkspace = "";
+var workspaceFetch = (url, init = {}) => {
+  const headers = new Headers(init.headers);
+  headers.set("x-pulse-lang", LANG);
+  if (currentWorkspace) headers.set("x-workspace", currentWorkspace);
+  return fetch(url, { ...init, headers });
+};
 var client = createClient(config.fixture ? location.origin : config.url, config.key, {
-  auth: { detectSessionInUrl: true, persistSession: true, autoRefreshToken: true, flowType: "implicit" }
+  auth: { detectSessionInUrl: true, persistSession: true, autoRefreshToken: true, flowType: "implicit" },
+  global: { fetch: workspaceFetch }
 });
 var auth = client.auth;
 var receiptStorage = client.storage.from("gs-finance-receipts");
@@ -21049,13 +21302,15 @@ function showAuth(mode = "login", notice = "") {
   document.getElementById("boot").hidden = true;
   v.hidden = false;
   document.getElementById("workspace").hidden = true;
+  document.getElementById("platformView").hidden = true;
   recovery = mode === "change";
   const titles = { login: "팀원 로그인", signup: "팀원 가입", reset: "비밀번호 재설정", change: "새 비밀번호 설정", pending: "팀원 승인 대기" };
   const info = { login: "활성화된 팀원 계정으로 접속하세요.", signup: "가입 확인 이메일을 열어 주세요. 팀 관리자가 승인하면 접속할 수 있어요.", reset: "가입한 주소로 재설정 링크를 보냅니다.", change: "새 비밀번호를 입력해 주세요.", pending: "팀 관리자에게 계정 승인 여부를 확인해 주세요." };
   const email = '<label>이메일<input name="email" type="email" required maxlength="254" autocomplete="email"></label>';
   const password = '<label>비밀번호<input name="password" type="password" required minlength="12" maxlength="128" autocomplete="' + (mode === "login" ? "current-password" : "new-password") + '"></label>';
   const primaryLabel = { login: "로그인", signup: "가입 이메일 보내기", reset: "재설정 이메일 보내기", change: "비밀번호 저장" };
-  v.innerHTML = '<div class="auth-card panel"><span class="logo-mark auth-logo" aria-hidden="true"></span><p class="section-code">TEAM WORKSPACE</p><h1>' + titles[mode] + '</h1><p class="meta">' + info[mode] + "</p>" + (mode === "pending" ? '<div class="row"><button type="button" data-auth="retry">승인 다시 확인</button><button type="button" data-auth="logout">로그아웃</button></div>' : '<form id="authForm">' + (mode === "change" ? "" : email) + (mode === "reset" ? "" : password) + (mode === "signup" || mode === "change" ? '<p class="meta">12자 이상 입력해 주세요.</p>' : "") + '<button class="primary">' + primaryLabel[mode] + '</button></form><div class="row auth-links">' + (mode === "login" ? '<button class="small ghost" data-auth="signup">이메일로 가입</button><button class="small ghost" data-auth="reset">비밀번호 재설정</button>' : '<button class="small ghost" data-auth="login">로그인 화면</button>') + "</div>") + (config.fixture && mode === "login" ? '<div class="row"><button data-demo="owner">로컬 소유자</button><button data-demo="member">로컬 팀원</button><button data-demo="viewer">로컬 다른 팀원</button><button data-demo="outsider">로컬 미승인</button></div>' : "") + '<p id="authNotice" role="status" class="meta"></p></div>';
+  v.innerHTML = '<div class="auth-card panel"><span class="logo-mark auth-logo" aria-hidden="true"></span><p class="section-code">SYSNAL PULSE</p><h1>' + titles[mode] + '</h1><p class="meta">' + info[mode] + "</p>" + (mode === "pending" ? '<div class="row"><button type="button" data-auth="retry">승인 다시 확인</button><button type="button" data-auth="logout">로그아웃</button></div>' : '<form id="authForm">' + (mode === "change" ? "" : email) + (mode === "reset" ? "" : password) + (mode === "signup" || mode === "change" ? '<p class="meta">12자 이상 입력해 주세요.</p>' : "") + '<button class="primary">' + primaryLabel[mode] + '</button></form><div class="row auth-links">' + (mode === "login" ? '<button class="small ghost" data-auth="signup">이메일로 가입</button><button class="small ghost" data-auth="reset">비밀번호 재설정</button>' : '<button class="small ghost" data-auth="login">로그인 화면</button>') + "</div>") + (config.fixture && mode === "login" ? '<div class="row"><button data-demo="owner">로컬 소유자</button><button data-demo="member">로컬 팀원</button><button data-demo="viewer">로컬 다른 팀원</button><button data-demo="outsider">로컬 미승인</button></div>' : "") + '<p id="authNotice" role="status" class="meta"></p></div>';
+  v.querySelector(".auth-card")?.insertAdjacentHTML("beforeend", `<div class="auth-lang" data-raw>${langSwitch()}</div>`);
   document.getElementById("authNotice").textContent = notice || (mode === "login" ? takeOauthError() : "");
   authMode = mode;
   if (authProviders.google && (mode === "login" || mode === "signup")) {
@@ -21886,14 +22141,14 @@ var err = function(ind, msg, nt) {
 };
 var et = /* @__PURE__ */ new u8(0);
 var crct = /* @__PURE__ */ (function() {
-  var t = new Int32Array(256);
+  var t2 = new Int32Array(256);
   for (var i2 = 0; i2 < 256; ++i2) {
     var c = i2, k = 9;
     while (--k)
       c = (c & 1 && -306674912) ^ c >>> 1;
-    t[i2] = c;
+    t2[i2] = c;
   }
-  return t;
+  return t2;
 })();
 var crc = function() {
   var c = -1;
@@ -22255,7 +22510,7 @@ var purchaseActions = {
 };
 var managedActions = /* @__PURE__ */ new Set(["approve", "hold", "reject", "revise", "settle", "refund"]);
 var number = new Intl.NumberFormat("ko-KR");
-var money = (value) => value == null ? "—" : number.format(value) + "원";
+var money = (value) => value == null ? "—" : isEn() ? "₩" + number.format(value) : number.format(value) + "원";
 var choices = (dictionary) => Object.entries(dictionary).map(([id, name]) => ({ id, name }));
 var canUpload = (purchase, manager) => !purchase.retired_kind && (["purchased", "awaiting", "revise"].includes(purchase.status) || manager && ["review", "settled"].includes(purchase.status));
 var recordActions = {
@@ -22337,16 +22592,16 @@ function initFinance(ui) {
   ]);
   const requestTable = (items) => rowTable(["구매 항목", "구매 담당", "예상 결제", "실제 지출", "상태", "기록"], commonRows(items));
   function stats() {
-    const t = summarizeFunding(data.purchases, data.pool);
+    const t2 = summarizeFunding(data.purchases, data.pool);
     const cards = [
-      ["planned", "총 지원 예정액", t.planned],
-      ["paid", "누적 지급액", t.paid],
-      ["unpaid", "미지급 예정액", t.unpaid],
-      ["available", "현재 가용 예산", t.available],
-      ["spent", "실제 지출액", t.spent],
-      ["reserved", "승인된 구매 예정액", t.reserved],
-      ["pending", "승인 대기 신청액", t.pending],
-      ["projectRemaining", "전체 프로젝트 잔여 예산", t.projectRemaining]
+      ["planned", "총 지원 예정액", t2.planned],
+      ["paid", "누적 지급액", t2.paid],
+      ["unpaid", "미지급 예정액", t2.unpaid],
+      ["available", "현재 가용 예산", t2.available],
+      ["spent", "실제 지출액", t2.spent],
+      ["reserved", "승인된 구매 예정액", t2.reserved],
+      ["pending", "승인 대기 신청액", t2.pending],
+      ["projectRemaining", "전체 프로젝트 잔여 예산", t2.projectRemaining]
     ];
     return `<div class="stats finance-stats">${cards.map(([key, label, value]) => `<div class="stat" data-balance="${key}">
       <span class="stat-label">${label}</span><strong>${moneyText(value)}</strong></div>`).join("")}</div>`;
@@ -22535,7 +22790,7 @@ function initFinance(ui) {
     if (!data) return panel2("예산·회계 관리", empty2(error || "회계 기록을 불러오는 중이에요."), error ? financeButton("다시 시도", "refresh") : "");
     const views = { overview, requests, receipts, assets, subscriptions, settlement, retired };
     return `<section class="hero"><div class="section-code">FINANCE / BUDGET CONTROL</div><h1>예산·회계 관리</h1><p>${teamFund} · 구매 신청부터 증빙 제출과 정산까지 관리합니다.</p></section>
-      ${stats()}<p class="meta finance-balance-note">현재 가용 예산은 누적 지급액에서, 전체 프로젝트 잔여 예산은 총 지원 예정액에서 실제 지출과 미집행 승인액을 뺀 금액입니다. 승인 대기 신청액에는 보류 건이 포함됩니다.</p><nav class="finance-tabs" aria-label="회계 메뉴">${Object.entries(data.manager && data.retired ? { ...tabs, retired: "삭제·보관" } : tabs).map(([id, label]) => button2(label, `data-finance="tab" data-fid="${id}" aria-pressed="${id === activeTab}"`)).join("")}</nav>${views[activeTab]()}`;
+      ${hasModule("runway") ? runwayCard(data) : ""}${stats()}<p class="meta finance-balance-note">현재 가용 예산은 누적 지급액에서, 전체 프로젝트 잔여 예산은 총 지원 예정액에서 실제 지출과 미집행 승인액을 뺀 금액입니다. 승인 대기 신청액에는 보류 건이 포함됩니다.</p><nav class="finance-tabs" aria-label="회계 메뉴">${Object.entries(data.manager && data.retired ? { ...tabs, retired: "삭제·보관" } : tabs).map(([id, label]) => button2(label, `data-finance="tab" data-fid="${id}" aria-pressed="${id === activeTab}"`)).join("")}</nav>${views[activeTab]()}`;
   }
   async function load(force = false) {
     const id = ++request;
@@ -22685,7 +22940,7 @@ function initFinance(ui) {
       ["라이선스", esc2(p.license || "—")],
       ["비고", esc2(p.notes || "—")],
       ["처리 사유", esc2(p.reason || "—")],
-      ["승인", p.approved_at ? esc2(name(p.approved_by)) + " · " + esc2(new Date(p.approved_at).toLocaleString("ko-KR", { timeZone: "Asia/Seoul" })) : "—"],
+      ["승인", p.approved_at ? esc2(name(p.approved_by)) + " · " + esc2(new Date(p.approved_at).toLocaleString(LOCALE, { timeZone: "Asia/Seoul" })) : "—"],
       ["증빙 제출", p.submitted_at ? esc2(name(p.submitted_by)) + " · " + esc2(shortDate(p.submitted_at)) : "—"],
       ["정산", esc2(p.settled_at ? shortDate(p.settled_at) : "—")]
     ];
@@ -22761,7 +23016,7 @@ function initFinance(ui) {
       [{ id: "test", name: "테스트" }, { id: "misentry", name: "오등록" }],
       "",
       "유형 선택"
-    ).replace("<select ", "<select required "), true) + field2("확인 문구 · 영구 삭제 *", input2("confirm", "", 'required pattern="영구 삭제" autocomplete="off"'), true) : "");
+    ).replace("<select ", "<select required "), true) + field2("확인 문구 · 영구 삭제 *", input2("confirm", "", `required pattern="(영구 삭제|DELETE)" autocomplete="off" placeholder="${isEn() ? "DELETE" : "영구 삭제"}"`), true) : "");
     modal2(
       recordActions[action],
       form,
@@ -23105,7 +23360,7 @@ function initFinance(ui) {
           budget_category: "예산 분류 수정"
         }[event.action] || event.action),
         esc2(name(event.actor)),
-        esc2(new Date(event.occurred_at).toLocaleString("ko-KR", { timeZone: "Asia/Seoul" })),
+        esc2(new Date(event.occurred_at).toLocaleString(LOCALE, { timeZone: "Asia/Seoul" })),
         esc2(event.action === "budget_category" ? budgetCategories[event.detail.to] : event.detail.reason || event.detail.to?.reason || financeStatus[event.detail.to?.status] || "—")
       ])) + "</div>");
     }
@@ -23128,7 +23383,9 @@ function initFinance(ui) {
     selectedExpenses.clear();
     render2();
   }
-  return { view, load, reset, act, backup, applyFilters, ready: () => Boolean(data), toolbar: () => financeButton("＋ 지출 사전 신청", "new", "", "primary") };
+  const canApprove = () => Boolean(data?.manager);
+  const pendingApprovals = () => canApprove() ? data.purchases.filter((p) => !p.retired_kind && reviewable.has(p.status)) : [];
+  return { view, load, reset, act, backup, applyFilters, canApprove, pendingApprovals, ready: () => Boolean(data), snapshot: () => data, toolbar: () => financeButton("＋ 지출 사전 신청", "new", "", "primary") };
 }
 var outcomes2 = { pending: "진행 중", met: "목표 달성", not_met: "목표 미달성" };
 var outcomeTones = { pending: "active", met: "good", not_met: "late" };
@@ -23210,7 +23467,7 @@ function initProject(ui) {
     const audit = manager && chosen ? milestoneHistory.filter((h) => h.milestone_id === chosen.id) : [];
     const auditView = audit.length ? `<details class="milestone-audit"><summary>일정 변경 이력 (${audit.length})</summary><ol>${audit.map((h) => {
       const actor = state2.data.people.find((person) => person.id === h.actor)?.name || h.actor;
-      const stamp = new Date(h.happened_at).toLocaleString("ko-KR", { timeZone: "Asia/Seoul" });
+      const stamp = new Date(h.happened_at).toLocaleString(LOCALE, { timeZone: "Asia/Seoul" });
       return `<li><span class="meta">${esc2(actor)} · ${esc2(stamp)}</span>
         <div>${h.before ? esc2(h.before.title) + " · " + dateTime(h.before.due_on) + " · " + esc2(outcomes2[h.before.outcome]) + " → " : ""}
         ${esc2(h.after.title)} · ${dateTime(h.after.due_on)} · ${esc2(outcomes2[h.after.outcome])}
@@ -23327,7 +23584,7 @@ function initWorkspaceTools(ui) {
     queue = [];
     queueError = "";
   }
-  function decide(id) {
+  function decide2(id) {
     const request = queue.find((entry) => entry.id === id);
     if (!request) return;
     const slots = data().people.filter((p) => p.access_role === "member" && !p.active && (!p.email || p.email === request.email.toLowerCase()));
@@ -23437,7 +23694,7 @@ function initWorkspaceTools(ui) {
       }
     );
   }
-  return { addBatchButton, batchCreate, batchUpdate, decide, signupView, loadQueue, reset };
+  return { addBatchButton, batchCreate, batchUpdate, decide: decide2, signupView, loadQueue, reset };
 }
 var $ = (id) => document.getElementById(id);
 var esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -23447,22 +23704,37 @@ var range = (week) => `${dateLabel(week)} – ${dateLabel(shift(week, 6)).slice(
 var find = (items, id) => items.find((item) => id === item.id);
 var groupName = (items, id, fallback = "미지정") => find(items, id)?.name || fallback;
 var screens = [
-  ["home", "홈 · 내 업무", "주간 운영"],
-  ["summary", "주간 현황"],
+  ["pulse", "펄스", "펄스"],
+  ["home", "홈 · 내 업무"],
+  ["summary", "주간 현황", "보드"],
   ["parts", "파트별 보드"],
   ["people", "팀원별 업무"],
   ["issues", "미해결 이슈"],
   ["collab", "협업 확인"],
-  ["priorities", priorityKind],
   ["compare", "지난주 비교"],
-  ["finance", "예산·회계 관리", "회계"],
-  ["daily", "데일리 스크럼", "기록 및 설정"],
-  ["sources", "회의록"],
+  ["approvals", "승인함", "승인함"],
+  ["goals", "마일스톤", "목표"],
+  ["product", "제품·시장 피드백"],
+  ["present", "발표 자료"],
+  ["opportunities", "글로벌 해커톤·기회"],
+  ["launch", "런치 키트"],
+  ["priorities", priorityKind],
+  ["investor", "투자자 업데이트"],
+  ["kudos", "칭찬·배지"],
+  ["rewards", "성과 보상"],
+  ["perks", "혜택 포인트"],
+  ["sources", "회의록", "기록"],
+  ["daily", "데일리 스크럼"],
   ["archive", "보관함"],
+  ["myrecord", "내 기록"],
+  ["finance", "예산·회계 관리", "관리"],
   ["settings", "팀·파트 설정"],
+  ["import", "가져오기"],
+  ["design", "디자인 템플릿"],
+  ["billing", "요금제·결제"],
   ["news", "업데이트 소식"]
 ];
-var navGroups = { "주간 운영": "01 / OPERATIONS", "회계": "02 / FINANCE", "기록 및 설정": "03 / WORKSPACE" };
+var navGroups = { "펄스": "01 / PULSE", "보드": "02 / BOARDS", "승인함": "03 / APPROVALS", "목표": "04 / GOALS", "기록": "05 / RECORDS", "관리": "06 / ADMIN" };
 var iconPaths = {
   mine: "M10 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z M4 17v-1.5a6 6 0 0 1 12 0V17 M13.5 12.5l1.5 1.5 3-3",
   news: "M4 4h10v12H5a1 1 0 0 1-1-1z M14 7h2v8a1 1 0 0 1-2 0 M7 7h4m-4 3h4m-4 3h2",
@@ -23490,7 +23762,7 @@ var icon = (name) => `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor"
 var screenKinds = { summary: "주간 요약", issues: "미해결 이슈", collab: "협업 확인", priorities: priorityKind, sources: "회의록" };
 var state = {
   week: monday(today()),
-  screen: "summary",
+  screen: "pulse",
   data: null,
   project: null,
   projectError: "",
@@ -23554,13 +23826,17 @@ var previousWeek = () => shift(state.week, -7);
 var taskCount = (items, status) => items.filter((x2) => x2.status === status).length;
 var isManager = () => state.data?.viewer?.manager;
 var nameOf = (id) => groupName(state.data.people, id, "미기록");
-var timeOf = (value) => value ? new Date(value).toLocaleString("ko-KR", { timeZone: "Asia/Seoul" }) : "미기록";
+var timeOf = (value) => value ? new Date(value).toLocaleString(LOCALE, { timeZone: "Asia/Seoul" }) : "미기록";
 var typeOf = taskType;
 var lookupRecord = (id) => find(state.data.items, id) || find(state.project?.tasks || [], id) || find(state.project?.records || [], id);
 var unclosed = (item) => !["확정", "완료", "취소"].includes(item.status);
 var assigned = (item, id) => item.person === id || item.coowners?.includes(id);
-var canEdit = (item) => isManager() || item.createdBy === state.data.viewer.id || item.kind === task && assigned(item, state.data.viewer.id);
+var leadsPart = (part) => Boolean(part) && (state.data?.viewer?.lead_parts || []).includes(part);
+var isLead = () => (state.data?.viewer?.lead_parts || []).length > 0;
+var canEdit = (item) => isManager() || item.createdBy === state.data.viewer.id || item.kind === task && assigned(item, state.data.viewer.id) || Boolean(item.dri) && item.dri === state.data.viewer.id || leadsPart(item.part);
+var driKinds = ["태스크", "주요 결정"];
 var roleName = { owner: "소유자", admin: "공동 관리자", member: "팀원" };
+var roleLabel = (entry) => [roleName[entry?.access_role || entry?.role], (entry?.lead_parts || []).length ? entry.lead_parts.map((id) => groupName(state.data.parts, id, "")).filter(Boolean).join("·") + " 리드" : ""].filter(Boolean).join(" · ");
 var scrum = {
   "오전 스크럼": { goal: "금일 작업 목표", planned: "예정 업무", schedule: "예상 일정", coordination: "협업 및 확인 필요 사항" },
   "저녁 스크럼": { done: "금일 완료 업무", ongoing: "진행 중인 업무", delayReason: "미완료 및 지연 사유", incidents: "발생한 이슈", nextPlan: "다음 작업 계획" }
@@ -23579,14 +23855,17 @@ function updateToday() {
   label.textContent = dateLabel(date);
 }
 function updateMenu() {
+  applyTheme();
   const member = shellMode() === "member";
-  $("nav").innerHTML = (member ? memberNav() : screens).map(([id, title, group]) => {
+  $("nav").innerHTML = (member ? memberNav() : screens.filter(([id]) => (id !== "investor" || hasModule("investor")) && screenOn(id))).map(([id, title, group]) => {
     const heading = group ? `<div class="nav-title" aria-label="${group}">${navGroups[group] || group}</div>` : "";
     return heading + `<a class="nav-link" data-go="${id}" href="#${id}" ${state.screen === id ? 'aria-current="page"' : ""}>
-      <span class="nav-icon" aria-hidden="true">${icon(id)}</span>${title}</a>`;
+      <span class="nav-icon" aria-hidden="true">${icon(id)}</span>${title}${id === "approvals" && state.data?.viewer && approvalsCount() ? `<b class="nav-badge" aria-label="대기 ${approvalsCount()}건">${approvalsCount()}</b>` : ""}</a>`;
   }).join("") + shellSwitch();
   renderTabbar(member);
+  renderPlanBar();
   $("workspace").classList.toggle("member-shell", member);
+  $("workspace").classList.toggle("offline-mode", Boolean(state.offline));
   $("crumb").textContent = screenTitle(state.screen);
   if ($("week").value !== state.week) $("week").value = state.week;
   const end = shift(state.week, 6);
@@ -23596,15 +23875,15 @@ function updateMenu() {
   updateToday();
   const financeScreen = state.screen === "finance";
   const personal = memberScreenIds.includes(state.screen);
-  $("new").hidden = financeScreen || personal || ["daily", "news"].includes(state.screen);
+  $("new").hidden = financeScreen || personal || ["daily", "news", "pulse", "approvals", "goals", "investor", "kudos", "rewards", "design", "perks", "billing", "product", "present", "opportunities", "import", "launch", "myrecord"].includes(state.screen) || currentWorkspaceInfo()?.access === "read_only";
   $("financeAction").hidden = !financeScreen || !finance.ready() || state.loading;
   $("financeAction").innerHTML = $("financeAction").hidden ? "" : finance.toolbar();
-  $("weekPicker").hidden = financeScreen || personal;
+  $("weekPicker").hidden = financeScreen || personal || ["pulse", "approvals", "goals", "investor", "kudos", "rewards", "design", "perks", "billing", "product", "present", "opportunities", "import", "launch", "myrecord"].includes(state.screen);
   document.querySelector('[data-roadmap="open"]').hidden = member;
   $("new").disabled = !state.data || state.loading;
   $("new").textContent = ["summary", "mine"].includes(state.screen) ? "＋ 태스크 추가" : state.screen === "sources" ? "＋ 회의록 추가" : "＋ 기록 추가";
 }
-var usesScrum = () => ["home", "summary", "daily", "sources", "archive"].includes(state.screen);
+var usesScrum = () => ["summary", "daily", "sources", "archive"].includes(state.screen);
 async function refresh(showLoading = false, forceRender = false) {
   const request = ++state.request;
   if (showLoading) {
@@ -23614,40 +23893,72 @@ async function refresh(showLoading = false, forceRender = false) {
     updateMenu();
   }
   try {
-    const [data, portfolio, scrumSnapshot] = await Promise.all([
-      api(`/api/workspace?week=${state.week}`),
-      rpc("gs_project_snapshot").then((data2) => ({ data: data2 })).catch((error) => ({ error })),
-      usesScrum() ? rpc("gs_scrum_snapshot").then((data2) => ({ data: data2 })).catch((error) => ({ error })) : null
-    ]);
-    if (request !== state.request) return;
-    const workspaceChanged = JSON.stringify(data) !== JSON.stringify(state.data);
-    const projectError = portfolio.error ? portfolio.error.code === "PGRST202" ? "마이그레이션 008 적용 후 프로젝트 전체 기록을 조회할 수 있어요." : portfolio.error.message : "";
-    const projectChanged = !portfolio.error && JSON.stringify(portfolio.data) !== JSON.stringify(state.project) || projectError !== state.projectError;
-    if (portfolio.data) state.project = portfolio.data;
-    state.projectError = projectError;
-    let scrumChanged = false;
-    if (scrumSnapshot) {
-      const error = scrumSnapshot.error?.code === "PGRST202" ? "마이그레이션 009 적용 후 데일리 스크럼을 사용할 수 있어요." : scrumSnapshot.error?.message || "";
-      scrumChanged = error !== state.scrumError || scrumSnapshot.data && JSON.stringify(scrumSnapshot.data) !== JSON.stringify(state.scrumData);
-      if (scrumSnapshot.data) state.scrumData = scrumSnapshot.data;
-      state.scrumError = error;
+    let changed;
+    if (homeScreen()) {
+      const data = await rpc("gs_home");
+      if (request !== state.request) return;
+      const raw = JSON.stringify(data);
+      changed = raw !== state.homeRaw || !state.data?.partial;
+      state.homeRaw = raw;
+      applyHome(data);
+      saveHome(data);
+    } else {
+      const [data, portfolio, scrumSnapshot] = await Promise.all([
+        api(`/api/workspace?week=${state.week}`),
+        rpc("gs_project_snapshot").then((data2) => ({ data: data2 })).catch((error) => ({ error })),
+        usesScrum() ? rpc("gs_scrum_snapshot").then((data2) => ({ data: data2 })).catch((error) => ({ error })) : null
+      ]);
+      if (request !== state.request) return;
+      const wasPartial = Boolean(state.data?.partial);
+      const workspaceChanged = JSON.stringify(data) !== JSON.stringify(state.data);
+      const projectError = portfolio.error ? portfolio.error.code === "PGRST202" ? "마이그레이션 008 적용 후 프로젝트 전체 기록을 조회할 수 있어요." : portfolio.error.message : "";
+      const projectChanged = !portfolio.error && JSON.stringify(portfolio.data) !== JSON.stringify(state.project) || projectError !== state.projectError;
+      if (portfolio.data) state.project = portfolio.data;
+      else if (state.project?.partial) state.project = null;
+      state.projectError = projectError;
+      let scrumChanged = false;
+      if (scrumSnapshot) {
+        const error = scrumSnapshot.error?.code === "PGRST202" ? "마이그레이션 009 적용 후 데일리 스크럼을 사용할 수 있어요." : scrumSnapshot.error?.message || "";
+        scrumChanged = error !== state.scrumError || scrumSnapshot.data && JSON.stringify(scrumSnapshot.data) !== JSON.stringify(state.scrumData);
+        if (scrumSnapshot.data) state.scrumData = scrumSnapshot.data;
+        else if (state.scrumData?.partial) state.scrumData = null;
+        state.scrumError = error;
+      } else if (state.scrumData?.partial) {
+        state.scrumData = null;
+      }
+      state.data = data;
+      state.homeRaw = "";
+      changed = wasPartial || workspaceChanged || projectChanged || scrumChanged;
     }
-    state.data = data;
+    if (state.offline) changed = true;
+    state.offline = false;
+    state.loadedAt = (/* @__PURE__ */ new Date()).toISOString();
     state.loading = false;
     loadChangelog();
     const drafting = $("editor").open || document.activeElement?.closest("#view input,#view textarea,#view select");
-    state.needsRender ||= workspaceChanged || projectChanged || scrumChanged || state.renderedDate !== today();
+    state.needsRender ||= changed || state.renderedDate !== today();
     if (showLoading || forceRender || state.needsRender && !drafting) render();
     $("boot").hidden = true;
     $("authView").hidden = true;
     $("workspace").hidden = false;
     if (showLoading || forceRender || !drafting) {
-      if (state.screen === "finance") await finance.load(showLoading || forceRender);
+      const fin = planAllows("finance");
+      if (state.screen === "finance" && fin) await finance.load(showLoading || forceRender);
       if (state.screen === "settings" && isManager()) await workspaceTools.loadQueue();
+      if (state.screen === "approvals" && isManager()) await Promise.all([fin && finance.load(showLoading || forceRender), workspaceTools.loadQueue()]);
+      if (["pulse", "investor"].includes(state.screen) && isManager() && fin) await finance.load(showLoading || forceRender);
     }
   } catch (error) {
     if (request !== state.request) return;
     state.loading = false;
+    if (useOfflineHome(error)) {
+      $("boot").hidden = true;
+      $("authView").hidden = true;
+      $("workspace").hidden = false;
+      render();
+      return;
+    }
+    if (workspaceRouteError(error)) return;
     if (error.code === "42501") {
       state.data = null;
       resetProjectSession();
@@ -23661,9 +23972,11 @@ async function refresh(showLoading = false, forceRender = false) {
       $("boot").hidden = true;
       $("authView").hidden = true;
       $("workspace").hidden = false;
-      state.data = null;
+      const offline = isNetworkError(error) && state.data;
+      if (offline) state.offline = true;
+      else state.data = null;
       updateMenu();
-      $("view").innerHTML = panel("기록을 불러오지 못했어요", empty(error.message), button("다시 시도", 'id="retry"'));
+      $("view").innerHTML = panel("기록을 불러오지 못했어요", empty(isNetworkError(error) ? "오프라인이에요. 연결되면 다시 시도해 주세요. 홈 탭에서는 마지막으로 불러온 내 업무를 볼 수 있어요." : error.message), button("다시 시도", 'id="retry"') + (offline ? button("홈으로", 'data-go="home"') : ""));
     } else {
       $("notice").textContent = error.message;
     }
@@ -23813,9 +24126,9 @@ function boards(items, isPart) {
 function compare(current, previous) {
   const oldBySeries = new Map(previous.map((item) => [item.series, item]));
   const newBySeries = new Map(current.map((item) => [item.series, item]));
-  const fields = ["title", "kind", "status", "priority", "part", "person", "category", "workType", "start", "due", "note", "evidence", "link", "source", "coowners", "collabPeople", "collabParts", "relatedTasks", "milestoneId"];
-  const comparisonLabels = { ...labels, workType: "개발·운영 유형", start: "시작일", coowners: "공동 담당", collabPeople: "협업 팀원", collabParts: "협업 파트", relatedTasks: "연결 태스크", milestoneId: "목표 마일스톤" };
-  const value = (key, val) => Array.isArray(val) ? val.map((id) => key === "collabParts" ? groupName(state.data.parts, id) : key === "relatedTasks" ? find(state.data.taskRefs, id)?.title || "연결 태스크" : nameOf(id)).join(", ") || "없음" : key === "milestoneId" ? projectUI.taskName(val) || "미지정" : key === "part" ? groupName(state.data.parts, val) : key === "person" ? groupName(state.data.people, val) : key === "source" ? find(state.data.refs, val)?.title || "없음" : val || "없음";
+  const fields = ["title", "kind", "status", "priority", "part", "person", "category", "workType", "start", "due", "note", "evidence", "link", "source", "coowners", "collabPeople", "collabParts", "relatedTasks", "milestoneId", "goalId"];
+  const comparisonLabels = { ...labels, workType: "개발·운영 유형", start: "시작일", coowners: "공동 담당", collabPeople: "협업 팀원", collabParts: "협업 파트", relatedTasks: "연결 태스크", milestoneId: "목표 마일스톤", goalId: "파트 목표" };
+  const value = (key, val) => Array.isArray(val) ? val.map((id) => key === "collabParts" ? groupName(state.data.parts, id) : key === "relatedTasks" ? find(state.data.taskRefs, id)?.title || "연결 태스크" : nameOf(id)).join(", ") || "없음" : key === "milestoneId" ? projectUI.taskName(val) || "미지정" : key === "goalId" ? (state.data.goals || []).find((g) => g.id === val)?.title || (val ? "보관된 목표" : "미지정") : key === "part" ? groupName(state.data.parts, val) : key === "person" ? groupName(state.data.people, val) : key === "source" ? find(state.data.refs, val)?.title || "없음" : val || "없음";
   const changed = current.flatMap((item) => {
     const old = oldBySeries.get(item.series);
     if (!old) return [];
@@ -23839,7 +24152,7 @@ function compare(current, previous) {
 function directory() {
   const manage = (kind, title, label) => panel(title, state.data[kind].map((entry) => {
     const team = kind === "people";
-    const detail = team ? [entry.position, entry.operations?.length ? "운영 · " + entry.operations.join(", ") : "", entry.development?.length ? "개발 · " + entry.development.join(", ") : "", entry.email || (isManager() ? "이메일 미등록" : ""), roleName[entry.access_role], entry.active ? "활성" : "미활성"].filter(Boolean).join(" / ") : "";
+    const detail = team ? [entry.position, entry.operations?.length ? "운영 · " + entry.operations.join(", ") : "", entry.development?.length ? "개발 · " + entry.development.join(", ") : "", entry.email || (isManager() ? "이메일 미등록" : ""), roleLabel(entry), entry.active ? "활성" : "미활성"].filter(Boolean).join(" / ") : "";
     const allowed = isManager() && (!team || state.data.viewer.role === "owner" || entry.access_role === "member");
     return `<div class="item row"><strong>${esc(entry.name)}</strong><span class="meta">${esc(detail)}</span><span class="flex"></span>${allowed ? button("수정", `data-directory="${kind}" data-id="${esc(entry.id)}" aria-label="${esc(entry.name)} 수정"`, "small ghost") : ""}</div>`;
   }).join("") || empty("등록된 항목이 없어요."), isManager() ? button(`＋ ${label} 추가`, `data-directory="${kind}"`) : "");
@@ -23920,6 +24233,21 @@ function render() {
     mine: myWork,
     news: newsView,
     summary: () => summary(current, old),
+    pulse: pulseView,
+    approvals: approvalsView,
+    goals: goalsView,
+    investor: investorView,
+    kudos: kudosView,
+    rewards: rewardsView,
+    design: designView,
+    perks: perksView,
+    billing: billingView,
+    product: productView,
+    present: presentView,
+    opportunities: opportunitiesView,
+    import: importView,
+    launch: launchView,
+    myrecord: myRecordView,
     parts: () => boards(current, true),
     people: () => boards(current, false),
     compare: () => compare(current, old),
@@ -23929,9 +24257,9 @@ function render() {
     daily: () => scrumUI.view(() => legacyScrum(current)),
     sources: () => meetingUI.view(current)
   };
-  $("viewer").textContent = state.data.viewer.name + " · " + roleName[state.data.viewer.role];
+  $("viewer").textContent = state.data.viewer.name + " · " + roleLabel(state.data.viewer);
   const scroll = window.scrollY;
-  $("view").innerHTML = views[state.screen]?.() ?? kindsView(current, state.screen);
+  $("view").innerHTML = !screenOn(state.screen) ? state.screen === "billing" ? panel("요금제·결제", empty("워크스페이스 소유자만 요금제를 바꿀 수 있어요.")) : planLockedView(state.screen) : views[state.screen]?.() ?? kindsView(current, state.screen);
   if (state.screen === "daily") window.scrollTo(0, scroll);
   state.renderedDate = today();
   state.needsRender = false;
@@ -23957,7 +24285,7 @@ function modal(title, fields, action, submitLabel = "저장") {
 var check = (key, active, disabled = false) => `<input type="checkbox" name="${key}" ${active ? "checked" : ""} ${disabled ? "disabled" : ""}>`;
 var multiple = (key, entries, values = []) => `<select name="${key}" multiple>${entries.map((x2) => `<option value="${esc(x2.id)}" ${values.includes(x2.id) ? "selected" : ""}>${esc(x2.name)}</option>`).join("")}</select>`;
 var area = (key, value, max = 2e3) => `<textarea name="${key}" maxlength="${max}">${esc(value)}</textarea>`;
-var multiKeys = ["coowners", "collabPeople", "collabParts", "relatedTasks"];
+var multiKeys = ["coowners", "collabPeople", "collabParts", "relatedTasks", "lead_parts"];
 var listNames = (value) => (value || "").split(/[,\n]/).map((x2) => x2.trim()).filter(Boolean);
 function edit(item = {}, mode = "new", origin) {
   const boardPart = state.screen === "parts" ? state.filters.group : state.screen === "people" ? state.filters.cross : "";
@@ -23995,18 +24323,19 @@ function edit(item = {}, mode = "new", origin) {
     x2.relatedTasks = [];
   }
   const lockedKind = Boolean(origin || x2.linkedTaskId || x2.sourceSummaryId);
-  const kindNames = {
+  const kindNames2 = {
     "주간 요약": "이번 주 요약 · 목표·공지·결정 사항",
     "태스크": "태스크 · 실제 개발·운영 업무",
     "오전 스크럼": "오전 스크럼 · 개인 업무 공유",
     "저녁 스크럼": "저녁 스크럼 · 개인 업무 공유"
   };
-  const kindOptions = kinds.filter((id) => id !== "회의록" && (!scrum[id] || mode === "edit" && id === x2.kind)).map((id) => ({ id, name: kindNames[id] || id }));
+  const kindOptions = kinds.filter((id) => id !== "회의록" && (!scrum[id] || mode === "edit" && id === x2.kind)).map((id) => ({ id, name: kindNames2[id] || id }));
   const canArchive = mode === "edit" && (isManager() || x2.createdBy === state.data.viewer.id);
   modal(
     origin ? "주간 요약에서 태스크 만들기" : mode === "edit" ? "기록 수정" : mode === "carry" ? "이번 주에 이어오기" : mode === "duplicate" ? "태스크 복제" : kind + " 추가",
-    (mode === "carry" ? '<p class="meta wide">지난주 기록과 연결됩니다. 이번 주의 상태와 근거를 입력해 주세요.</p>' : "") + (origin ? `<p class="meta wide">원본 요약 · ${esc(origin.title)}<br>제목, 내용, 담당자와 일정을 가져왔어요. 저장하면 원본에 태스크가 연결됩니다.</p>` : "") + field("제목 *", input("title", x2.title, 'required maxlength="160"'), true) + field("기록 유형", select("kind", kindOptions, x2.kind).replace("<select ", lockedKind ? "<select disabled " : "<select ")) + field("기준 주 (월요일)", input("week", x2.week, `type="date" ${origin || mode === "carry" ? "readonly" : ""}`)) + `<div class="wide"><p class="meta" id="recordKindHint"></p></div>` + field("상태", select("status", taskStatuses, x2.status)) + field("담당 팀원 · 선택", select("person", state.data.people, x2.person, "미지정")) + field("목표 완료일 · 선택", input("due", x2.due, 'type="date"')) + '<p class="meta wide evidence-hint" id="evidenceHint" hidden></p><div class="wide" id="scrumFields"></div>' + field("내용 및 다음 조치 · 선택", area("note", x2.note, 12e3), true) + `<details class="wide record-options"><summary>상세 설정 · 파트, 마일스톤, 우선순위, 협업 및 근거</summary><div class="record-options-grid">
+    (mode === "carry" ? '<p class="meta wide">지난주 기록과 연결됩니다. 이번 주의 상태와 근거를 입력해 주세요.</p>' : "") + (origin ? `<p class="meta wide">원본 요약 · ${esc(origin.title)}<br>제목, 내용, 담당자와 일정을 가져왔어요. 저장하면 원본에 태스크가 연결됩니다.</p>` : "") + field("제목 *", input("title", x2.title, 'required maxlength="160"'), true) + field("기록 유형", select("kind", kindOptions, x2.kind).replace("<select ", lockedKind ? "<select disabled " : "<select ")) + field("기준 주 (월요일)", input("week", x2.week, `type="date" ${origin || mode === "carry" ? "readonly" : ""}`)) + `<div class="wide"><p class="meta" id="recordKindHint"></p></div>` + field("상태", select("status", taskStatuses, x2.status)) + field("담당 팀원 · 선택", select("person", state.data.people, x2.person, "미지정")) + `<div id="driField">${field("최종 책임자(DRI) · 선택", select("dri", state.data.people.filter((p) => p.active || p.id === x2.dri), x2.dri, "담당 팀원과 같음"))}</div>` + field("목표 완료일 · 선택", input("due", x2.due, 'type="date"')) + '<p class="meta wide evidence-hint" id="evidenceHint" hidden></p><div class="wide" id="scrumFields"></div>' + field("내용 및 다음 조치 · 선택", area("note", x2.note, 12e3), true) + `<details class="wide record-options"><summary>상세 설정 · 파트, 마일스톤${goalsOn() ? ", 목표" : ""}, 우선순위, 협업 및 근거</summary><div class="record-options-grid">
       <div id="taskMilestoneField">${state.project ? field("목표 마일스톤", select("milestoneId", projectUI.milestoneOptions(), x2.milestoneId, "미지정")) : ""}</div>
+      <div id="taskGoalField">${goalsOn() ? field("파트 목표", select("goalId", [...goalOptions(), ...x2.goalId && !goalOptions().some((g) => g.id === x2.goalId) ? [{ id: x2.goalId, name: "보관된 목표" }] : []], x2.goalId, "미지정")) : ""}</div>
       ${field("담당 파트", select("part", state.data.parts, x2.part, "미지정"))}
       ${field("업무 유형", select("workType", ["개발", "운영"], x2.workType))}
       ${field("시작일", input("start", x2.start, 'type="date"'))}
@@ -24022,6 +24351,7 @@ function edit(item = {}, mode = "new", origin) {
       ${field("근거 메모", input("evidence", x2.evidence, 'maxlength="500"'), true)}
       ${evidenceChips()}
       ${field("관련 자료 링크", input("link", x2.link, 'type="url" maxlength="1000" placeholder="https://"'), true)}
+      <label class="inline-check wide">${check("keepPrivate", x2.keepPrivate)} 개인 기록 내보내기에서 제외 (팀 안에서만 보관)</label>
     </div></details>` + (canArchive ? '<div class="wide">' + button("보관함으로 이동", 'id="archiveRecord"') + "</div>" : ""),
     async (values) => {
       values.week = values.week ? monday(values.week) : null;
@@ -24049,6 +24379,10 @@ function edit(item = {}, mode = "new", origin) {
     const isTask = kindInput.value === task;
     weekInput.required = !isTask || Boolean(origin) || mode === "carry";
     milestoneField.hidden = !isTask || !state.project;
+    $("taskGoalField").hidden = !isTask;
+    const goalInput = $("taskGoalField").querySelector("select");
+    if (goalInput) goalInput.disabled = !isTask;
+    $("driField").hidden = !driKinds.includes(kindInput.value);
     const milestoneInput = milestoneField.querySelector("select");
     if (milestoneInput) milestoneInput.disabled = !isTask;
     const cancelStatus = Array.from(statusInput.options).find((option) => option.value === "취소");
@@ -24117,7 +24451,7 @@ function editDirectory(kind, id) {
   const accessEditable = state.data.viewer.role === "owner" && !owner;
   modal(
     (person ? "팀원" : "파트") + (entry ? " 수정" : " 추가"),
-    field("이름 또는 활동명", input("name", entry?.name, 'required maxlength="80"'), true) + (person ? field("계정 이메일", input("email", entry?.email, `type="email" maxlength="254" ${owner ? "readonly" : ""}`), true) + field("팀 내 직책", input("position", entry?.position, 'maxlength="100"')) + field("계정 활성화", check("active", entry?.active, owner)) + field("팀 운영 역할", area("operations", entry?.operations?.join(", ")), true) + field("개발 담당 파트", area("development", entry?.development?.join(", ")), true) + (accessEditable ? field("사이트 권한", select("access_role", [{ id: "member", name: "일반 팀원" }, { id: "admin", name: "공동 관리자" }], entry?.access_role || "member")) : "") + '<p class="meta wide">역할을 여러 개 지정하려면 쉼표나 줄바꿈으로 구분해 주세요. 이메일은 팀원이 인증한 주소와 일치해야 해요.</p>' : ""),
+    field("이름 또는 활동명", input("name", entry?.name, 'required maxlength="80"'), true) + (person ? field("계정 이메일", input("email", entry?.email, `type="email" maxlength="254" ${owner ? "readonly" : ""}`), true) + field("팀 내 직책", input("position", entry?.position, 'maxlength="100"')) + field("계정 활성화", check("active", entry?.active, owner)) + field("팀 운영 역할", area("operations", entry?.operations?.join(", ")), true) + field("개발 담당 파트", area("development", entry?.development?.join(", ")), true) + field("리드로 맡은 파트", multiple("lead_parts", state.data.parts, entry?.lead_parts || []), true) + '<p class="meta wide">리드는 맡은 파트의 주요 결정을 확정하고 그 파트 기록을 수정할 수 있어요. 마일스톤·예산·팀 설정은 관리자만 바꿔요.</p>' + (accessEditable ? field("사이트 권한", select("access_role", [{ id: "member", name: "일반 팀원" }, { id: "admin", name: "공동 관리자" }], entry?.access_role || "member")) : "") + '<p class="meta wide">역할을 여러 개 지정하려면 쉼표나 줄바꿈으로 구분해 주세요. 이메일은 팀원이 인증한 주소와 일치해야 해요.</p>' : ""),
     (values) => api("/api/directory", {
       ...values,
       kind,
@@ -24136,8 +24470,16 @@ function editSettings() {
   const settings = state.data.settings;
   modal(
     "프로젝트 설정",
-    field("프로젝트 이름", input("title", settings.title, 'required maxlength="80"'), true) + field("팀 이름", input("brand", settings.brand, 'required maxlength="60"'), true) + field("완료·확정 근거 정책", select("evidence_policy", evidencePolicies, settings.evidence_policy || "strict"), true) + field("일반 팀원의 주요 결정 확정 허용", check("members_confirm_decisions", settings.members_confirm_decisions), true),
-    (values) => rpc("gs_save_settings", { input: { ...values, members_confirm_decisions: values.members_confirm_decisions === "on" } })
+    field("팀 유형", select("preset", Object.entries(presets).map(([id, p]) => ({ id, name: `${p.name} — ${p.desc}` })), currentPreset()), true) + field("프로젝트 이름", input("title", settings.title, 'required maxlength="80"'), true) + field("팀 이름", input("brand", settings.brand, 'required maxlength="60"'), true) + field("완료·확정 근거 정책", select("evidence_policy", evidencePolicies, settings.evidence_policy || "strict"), true) + field("일반 팀원의 주요 결정 확정 허용", check("members_confirm_decisions", settings.members_confirm_decisions), true) + `<fieldset class="wide settings-ai"><legend>AI 제안함</legend><p class="meta">제안은 받는 사람이 고르기 전까지 기록을 바꾸지 않아요.</p>${Object.entries(suggestionKinds).map(([kind, info]) => `<label class="settings-ai-row">${check("ai_kind_" + kind, settings.ai_kinds?.[kind] !== false)}<span><strong>${esc(info.label)}</strong><small class="meta">${esc(info.desc)}</small></span></label>`).join("")}</fieldset>` + field("AI 사용 범위", select("ai_provider", [{ id: "auto", name: "KRAFTON Raon 우선, 안 되면 Workers AI" }, { id: "workers", name: "Workers AI만 사용 (기록을 KRAFTON API로 보내지 않음)" }], settings.ai_provider || "auto"), true),
+    (values) => rpc("gs_save_settings", { input: {
+      preset: values.preset,
+      title: values.title,
+      brand: values.brand,
+      evidence_policy: values.evidence_policy,
+      members_confirm_decisions: values.members_confirm_decisions === "on",
+      ai_kinds: Object.fromEntries(Object.keys(suggestionKinds).map((kind) => [kind, values["ai_kind_" + kind] === "on"])),
+      ai_provider: values.ai_provider
+    } })
   );
 }
 function showEditorError(message) {
@@ -24164,20 +24506,47 @@ function go(screen, filters = {}) {
   state.screen = screen;
   state.filters = filters;
   if (location.hash !== `#${screen}`) history.pushState(null, "", `#${screen}`);
-  render();
-  loadCurrentExtras();
+  if (needsFullData(screen)) {
+    refresh(true);
+  } else {
+    render();
+    loadCurrentExtras();
+  }
   document.querySelector("[aria-current=page]")?.scrollIntoView({ block: "nearest", inline: "nearest" });
   window.scrollTo(0, 0);
 }
 function loadCurrentExtras() {
   if (!state.data) return;
-  if (state.screen === "finance") finance.load();
+  syncPushLang();
+  const fin = planAllows("finance");
+  if (state.screen === "finance" && fin) finance.load();
+  if (state.screen === "billing") loadBilling(true);
+  if (state.screen === "product") loadProducts(true);
+  if (state.screen === "present") loadPresentations(true);
+  if (state.screen === "opportunities") loadOpportunities(true);
+  if (state.screen === "import" && isManager()) loadImports(true);
+  if (state.screen === "launch" && isManager()) loadLaunch(true);
+  if (state.screen === "myrecord") {
+    loadMyRecord(true);
+    loadReflections(true);
+    mrLinks = null;
+    mrLog = null;
+  }
   if (usesScrum() && !state.scrumData && !state.scrumError) refresh();
+  if (homeScreen() && !state.data.partial && !state.loading) refresh();
   if (state.screen === "settings" && isManager()) workspaceTools.loadQueue();
+  if (state.screen === "kudos") loadRecognition(true);
+  if (state.screen === "perks" && planAllows("perks")) loadPerks(true);
+  if (state.screen === "rewards" && isManager() && planAllows("rewards")) loadRewards(true);
+  if (["approvals", "pulse", "investor"].includes(state.screen) && isManager() && fin) finance.load();
+  if (state.screen === "approvals" && isManager()) {
+    workspaceTools.loadQueue();
+  }
 }
 window.addEventListener("popstate", () => {
   state.screen = readHash();
   state.filters = {};
+  if (needsFullData()) return refresh(true);
   render();
   loadCurrentExtras();
 });
@@ -24330,6 +24699,12 @@ document.addEventListener("click", async (event) => {
     const parts = $("setupParts");
     if (parts) parts.value = (partTemplates[d.setupTemplate] || []).join("\n");
     for (const chip of document.querySelectorAll("[data-setup-template]")) chip.setAttribute("aria-pressed", String(chip === button2));
+    return;
+  }
+  if (d.setupAddMilestone) {
+    const rows = $("setupMilestones");
+    if (rows && rows.children.length < 12) rows.insertAdjacentHTML("beforeend", setupMilestoneRow());
+    rows?.lastElementChild?.querySelector("input")?.focus();
     return;
   }
   if (d.setupAddMember) {
@@ -24544,21 +24919,27 @@ function sortItems(items, sort = "priority") {
   const key = sorters[sort] || sorters.priority;
   return [...items].sort((a, b) => key(a, b) || a.title.localeCompare(b.title, "ko"));
 }
-function workRow(item, { quick = true } = {}) {
+function workRow(item, { quick = true, swipe = false } = {}) {
   const isTask = item.kind === task;
   const meta = [groupName(state.data.people, item.person, "담당 미지정")];
   if (item.part) meta.push(groupName(state.data.parts, item.part, "파트 미지정"));
+  if (item.dri && item.dri !== item.person) meta.push("DRI " + groupName(state.data.people, item.dri, ""));
   if (!isTask) meta.push(item.kind);
   meta.push(item.week ? dateLabel(item.week).slice(5) + " 주" : "주차 미배정");
   const due = isTask && !["완료", "취소"].includes(item.status) && item.due ? projectUI.dueBadge(item.due, item.status) : "";
   const editable = canEdit(item);
   const actions = [];
+  let swipeable = false;
   if (quick && isTask && editable) {
-    if (!["진행 중", "완료", "취소"].includes(item.status)) actions.push(button("시작", `data-quick-status="${esc(item.id)}" data-to="진행 중" aria-label="${esc(item.title)} 진행 중으로 변경"`, "small ghost", "progress"));
-    if (!["완료", "취소"].includes(item.status)) actions.push(button("완료", `data-quick-status="${esc(item.id)}" data-to="완료" aria-label="${esc(item.title)} 완료로 변경"`, "small ghost", "done"));
+    const start = !["진행 중", "완료", "취소"].includes(item.status);
+    const right = (to) => swipe && (to === "진행 중" ? start : !start) ? ' data-swipe="right"' : "";
+    if (start) actions.push(button("시작", `data-quick-status="${esc(item.id)}" data-to="진행 중" aria-label="${esc(item.title)} 진행 중으로 변경"${right("진행 중")}`, "small ghost", "progress"));
+    if (!["완료", "취소"].includes(item.status)) actions.push(button("완료", `data-quick-status="${esc(item.id)}" data-to="완료" aria-label="${esc(item.title)} 완료로 변경"${right("완료")}`, "small ghost", "done"));
+    if (swipe && !["보류", "완료", "취소"].includes(item.status)) actions.push(button("보류", `data-quick-status="${esc(item.id)}" data-to="보류" aria-label="${esc(item.title)} 보류로 변경" data-swipe="left"`, "small ghost"));
+    swipeable = swipe && !["완료", "취소"].includes(item.status);
   }
   if (editable) actions.push(button("수정", `data-edit="${esc(item.id)}" aria-label="${esc(item.title)} 수정"`, "small ghost", "edit"));
-  return `<li class="work-row">${badge(item.status, badgeStyles[item.status])}<div class="work-main"><button type="button" class="work-title" data-view-source="${esc(item.id)}">${esc(item.title)}</button><span class="meta">${esc(meta.join(" · "))}</span></div>${due}<div class="work-actions">${actions.join("")}</div></li>`;
+  return `<li class="work-row${swipeable ? " swipe" : ""}">${badge(item.status, badgeStyles[item.status])}<div class="work-main"><button type="button" class="work-title" data-view-source="${esc(item.id)}">${esc(item.title)}</button><span class="meta">${esc(meta.join(" · "))}</span></div>${due}<div class="work-actions">${actions.join("")}</div></li>`;
 }
 var workList = (items, message = "등록된 업무가 없어요.", opts) => items.length ? `<ul class="work-list">${items.map((item) => workRow(item, opts)).join("")}</ul>` : empty(message);
 var kanbanColumns = ["미확정", "확정", "진행 중", "지연", "보류", "완료"];
@@ -24573,12 +24954,12 @@ function quickAddForm({ person = "", part = "" } = {}) {
   const owner = person || state.data.viewer.id;
   const people = state.data.people.filter((entry) => entry.active || entry.id === owner);
   return `<form id="quickAdd" class="quick-add" autocomplete="off">
-    <label class="quick-title"><span class="sr-only">빠른 태스크 등록 · 제목</span><input id="quickTitle" name="title" required maxlength="160" placeholder="할 일을 입력하고 Enter — 제목만으로 바로 등록돼요"></label>
+    <label class="quick-title"><span class="sr-only">빠른 태스크 등록 · 제목</span><input id="quickTitle" name="title" required maxlength="160" data-voice placeholder="할 일을 입력하고 Enter · 예: @민수 금요일까지 시안 만들기"></label>
     <label><span class="sr-only">담당자</span><select name="person">${options(people, owner, "담당 미지정")}</select></label>
     <label><span class="sr-only">마감일 (선택)</span><input type="date" name="due" title="마감일 (선택)"></label>
     <input type="hidden" name="part" value="${esc(part)}">
     <button class="primary small">등록</button>
-  </form><p class="meta quick-help">기준 주 ${esc(range(state.week))}에 등록돼요. 파트·마일스톤·근거는 나중에 수정에서 채워도 돼요.</p>`;
+  </form><p class="meta quick-help">기준 주 ${esc(range(state.week))}에 등록돼요. @이름 · #파트 · 내일/금요일/12/10 처럼 적으면 담당·파트·마감이 채워져요.</p>`;
 }
 var normalizeTitle = (title) => String(title || "").replace(/\s+/g, " ").trim().toLocaleLowerCase();
 function openTasks() {
@@ -24620,7 +25001,7 @@ function quickInput(values) {
 }
 async function quickAdd(form) {
   if (saving) return;
-  const values = Object.fromEntries(new FormData(form));
+  const values = smartQuick(Object.fromEntries(new FormData(form)));
   if (!values.title?.trim()) return;
   const input2 = quickInput(values);
   const duplicate = openTasks().find((item) => normalizeTitle(item.title) === normalizeTitle(input2.title));
@@ -24731,10 +25112,11 @@ function setupMemberRow() {
 function setupView() {
   const viewer = state.data.viewer;
   if (viewer.role !== "owner") return hero("워크스페이스 준비 중", "소유자가 설정을 마치면 이용할 수 있어요.") + panel("설정 대기", empty("잠시 후 새로고침해 주세요."));
-  const step = (no, title, body) => `<section class="panel setup-step"><div class="section-title"><h2><span class="step-no" aria-hidden="true">${no}</span>${esc(title)}</h2></div>${body}</section>`;
+  const step = (no, title, body) => `<section class="panel setup-step"><div class="section-title"><h2><span class="step-no" aria-hidden="true">${no}</span><span data-part-word="${esc(title)}">${esc(title)}</span></h2></div>${body}</section>`;
   const chips = Object.entries(partTemplateNames).map(([id, name]) => `<button type="button" class="small" data-setup-template="${id}" aria-pressed="${id === "basic"}">${esc(name)}</button>`).join("");
-  return `<section class="hero"><div class="section-code">GETTING STARTED</div><h1>워크스페이스 만들기</h1><p>우리 팀의 프로젝트와 팀 정보를 입력하면 바로 시작할 수 있어요. 모든 항목은 나중에 팀·파트 설정에서 바꿀 수 있어요.</p></section>
-  <form id="setupForm" class="setup-form">` + step(1, "프로젝트와 팀", `<div class="fields">${field("프로젝트 이름 *", input("title", "", 'required maxlength="80" placeholder="예: 2027 신규 서비스 런칭"'))}${field("팀 이름 *", input("brand", "", 'required maxlength="60" placeholder="예: 런칭 TF"'))}${field("내 이름 *", input("owner_name", viewer.name, 'required maxlength="80"'))}${field("내 직책 · 선택", input("owner_position", "", 'maxlength="100" placeholder="예: PM"'))}</div>`) + step(2, "업무 파트", `<p class="meta">업무를 나누는 단위예요. 템플릿을 고른 뒤 자유롭게 고칠 수 있어요.</p><div class="row" role="group" aria-label="파트 템플릿">${chips}</div><label class="wide">파트 목록 * · 한 줄에 하나<textarea id="setupParts" name="parts" required rows="6" maxlength="900">${esc(partTemplates.basic.join("\n"))}</textarea></label>`) + step(3, "팀원 초대 · 선택", `<p class="meta">이메일을 적어 두면 그 주소로 가입할 때 승인 없이 바로 연결돼요. 비워 두고 나중에 팀·파트 설정에서 초대해도 돼요.</p><div id="setupMembers" class="setup-members">${setupMemberRow()}${setupMemberRow()}${setupMemberRow()}</div>${button("＋ 팀원 행 추가", 'data-setup-add-member="1"', "small ghost")}`) + step(4, "운영 규칙", `<fieldset class="setup-policy"><legend>완료·확정 근거 정책</legend>${evidencePolicies.map((policy) => `<label class="radio"><input type="radio" name="evidence_policy" value="${policy.id}" ${policy.id === "important" ? "checked" : ""}> ${esc(policy.name)}</label>`).join("")}</fieldset><label class="inline-check"><input type="checkbox" name="members_confirm_decisions"> 일반 팀원도 주요 결정을 확정할 수 있게 하기</label><div class="fields">${field("첫 마일스톤 · 선택", input("ms_title", "", 'maxlength="160" placeholder="예: 알파 빌드"'))}${field("마일스톤 마감일", input("ms_due", "", 'type="date"'))}</div>`) + `<p class="error" id="setupError" role="alert" hidden></p><div class="row setup-submit"><button class="primary">설정 완료하고 시작하기</button></div></form>`;
+  const brand = [currentWorkspaceInfo()?.name].filter((name) => name && name !== "새 프로젝트")[0] || "";
+  return `<section class="hero"><div class="section-code">GETTING STARTED</div><h1>워크스페이스 만들기</h1><p>필수 항목은 프로젝트 이름과 팀 이름뿐이에요. 나머지는 기본값으로 시작하고 나중에 팀·파트 설정에서 바꿀 수 있어요.</p></section>` + setupCoachCard() + `
+  <form id="setupForm" class="setup-form">` + step(1, "어떤 팀인가요?", `<p class="meta">팀 유형에 맞춰 용어, 기본 파트, 마일스톤과 켜지는 화면이 정해져요. 나중에 프로젝트 설정에서 바꿀 수 있어요.</p>${presetChooser("general")}`) + step(2, "프로젝트와 팀", `<div class="fields">${field("프로젝트 이름 *", input("title", "", 'required maxlength="80" placeholder="예: 2027 신규 서비스 런칭"'))}${field("팀 이름 *", input("brand", brand, 'required maxlength="60" placeholder="예: 런칭 TF"'))}${field("내 이름 *", input("owner_name", viewer.name, 'required maxlength="80"'))}${field("내 직책 · 선택", input("owner_position", "", 'maxlength="100" placeholder="예: PM"'))}</div>`) + step(3, "업무 파트", `<p class="meta" data-part-word="업무를 나누는 단위예요. 템플릿을 고른 뒤 자유롭게 고칠 수 있어요.">업무를 나누는 단위예요. 템플릿을 고른 뒤 자유롭게 고칠 수 있어요.</p><div class="row" role="group" aria-label="파트 템플릿">${chips}</div><label class="wide"><span data-part-word="파트 목록 * · 한 줄에 하나">파트 목록 * · 한 줄에 하나</span><textarea id="setupParts" name="parts" required rows="6" maxlength="900">${esc(partTemplates.basic.join("\n"))}</textarea></label>`) + `<details class="setup-more"><summary>더 설정하기 · 팀원 초대, 운영 규칙, 마일스톤 (선택)</summary>` + step(4, "팀원 초대 · 선택", `<p class="meta">이메일을 적어 두면 그 주소로 가입할 때 승인 없이 바로 연결돼요. 비워 두고 나중에 팀·파트 설정에서 초대해도 돼요.</p><div id="setupMembers" class="setup-members">${setupMemberRow()}${setupMemberRow()}${setupMemberRow()}</div>${button("＋ 팀원 행 추가", 'data-setup-add-member="1"', "small ghost")}`) + step(5, "운영 규칙", `<fieldset class="setup-policy"><legend>완료·확정 근거 정책</legend>${evidencePolicies.map((policy) => `<label class="radio"><input type="radio" name="evidence_policy" value="${policy.id}" ${policy.id === "important" ? "checked" : ""}> ${esc(policy.name)}</label>`).join("")}</fieldset><label class="inline-check"><input type="checkbox" name="members_confirm_decisions"> 일반 팀원도 주요 결정을 확정할 수 있게 하기</label><h3 class="setup-sub">마일스톤 · 선택</h3><p class="meta">팀 유형의 템플릿이에요. 이름이나 날짜를 고치고, 필요 없으면 이름을 지우면 돼요.</p><div id="setupMilestones" class="setup-members">${setupMilestoneRows("general")}</div>${button("＋ 마일스톤 추가", 'data-setup-add-milestone="1"', "small ghost")}`) + `</details><p class="error" id="setupError" role="alert" hidden></p><div class="row setup-submit"><button class="primary">설정 완료하고 시작하기</button></div></form>`;
 }
 async function submitSetup(form) {
   const data = new FormData(form);
@@ -24751,9 +25133,11 @@ async function submitSetup(form) {
     members: data.getAll("m_name").map((name, i2) => ({ name: String(name).trim(), email: String(emails[i2] || "").trim(), position: String(positions[i2] || "").trim() })).filter((m) => m.name || m.email),
     evidence_policy: text("evidence_policy") || "important",
     members_confirm_decisions: data.get("members_confirm_decisions") === "on",
-    milestone: text("ms_title") || text("ms_due") ? { title: text("ms_title"), due_on: text("ms_due") } : null
+    preset: text("preset") || "general",
+    milestones: data.getAll("ms_title").map((title, i2) => ({ title: String(title).trim(), due_on: String(data.getAll("ms_due")[i2] || "") })).filter((m) => m.title || m.due_on)
   };
   const submit = form.querySelector(".setup-submit button");
+  const firstTasks = coachTasks();
   submit.disabled = true;
   try {
     await rpc("gs_workspace_setup", { input: input2 });
@@ -24761,7 +25145,16 @@ async function submitSetup(form) {
     state.filters = {};
     history.replaceState(null, "", "#mine");
     await refresh(true);
-    flash("워크스페이스를 만들었어요. 첫 태스크를 등록해 보세요.");
+    let added = 0;
+    for (const t2 of firstTasks) {
+      try {
+        await api("/api/records", quickInput({ title: t2.title, person: state.data.viewer.id, part: state.data.parts.find((p) => p.name === t2.part)?.id || "", due: "" }));
+        added++;
+      } catch {
+      }
+    }
+    if (added) await refresh(false, true);
+    flash(added ? `워크스페이스를 만들고 첫 태스크 ${added}개를 등록했어요.` : "워크스페이스를 만들었어요. 첫 태스크를 등록해 보세요.");
     $("quickTitle")?.focus();
   } catch (failure) {
     error.textContent = failure.message;
@@ -24771,7 +25164,8 @@ async function submitSetup(form) {
     submit.disabled = false;
   }
 }
-var APP_VERSION = "2.3.0";
+var localized = (entry) => isEn() && entry?.en ? { ...entry, ...entry.en } : entry;
+var APP_VERSION = "3.20.0";
 var releaseState = { data: null, loadedAt: 0, loading: false };
 var latestRelease = () => releaseState.data?.releases?.[0];
 function compareVersions(a, b) {
@@ -24801,7 +25195,7 @@ async function loadChangelog(force = false) {
 function renderReleaseBar() {
   const bar = $("releaseBar");
   $("appVersion").textContent = "v" + APP_VERSION;
-  const latest = latestRelease();
+  const latest = localized(latestRelease());
   if (!latest || !state.data?.settings?.setup_done) {
     bar.hidden = true;
     return;
@@ -24820,7 +25214,7 @@ function renderReleaseBar() {
   bar.hidden = false;
 }
 function markReleaseSeen() {
-  const latest = latestRelease();
+  const latest = localized(latestRelease());
   if (latest && compareVersions(latest.version, APP_VERSION) <= 0) setPref("seenVersion", latest.version);
 }
 function releaseAction(action) {
@@ -24838,62 +25232,46 @@ function newsView() {
   }
   markReleaseSeen();
   renderReleaseBar();
-  const column = (key, label) => `<section class="roadmap-col ${key}"><h3>${label}</h3>${(data.roadmap?.[key] || []).map((item) => `<article class="roadmap-item"><strong>${esc(item.title)}</strong><span class="meta">${esc(item.when || "")}</span>${item.desc ? `<p>${esc(item.desc)}</p>` : ""}</article>`).join("") || empty("아직 없어요.")}</section>`;
-  const releases = (data.releases || []).map((release, i2) => `<details class="release-item" ${i2 === 0 ? "open" : ""}><summary><span class="chip ${i2 === 0 ? "good" : ""}">v${esc(release.version)}</span><strong>${esc(release.title)}</strong><time datetime="${esc(release.date)}">${esc(release.date)}</time></summary><ul>${(release.notes || []).map((note) => `<li>${esc(note)}</li>`).join("")}</ul></details>`).join("");
+  const column = (key, label) => `<section class="roadmap-col ${key}"><h3>${label}</h3>${(data.roadmap?.[key] || []).map(localized).map((item) => `<article class="roadmap-item"><strong>${esc(item.title)}</strong><span class="meta">${esc(item.when || "")}</span>${item.desc ? `<p>${esc(item.desc)}</p>` : ""}</article>`).join("") || empty("아직 없어요.")}</section>`;
+  const releases = (data.releases || []).map(localized).map((release, i2) => `<details class="release-item" ${i2 === 0 ? "open" : ""}><summary><span class="chip ${i2 === 0 ? "good" : ""}">v${esc(release.version)}</span><strong>${esc(release.title)}</strong><time datetime="${esc(release.date)}">${esc(release.date)}</time></summary><ul>${(release.notes || []).map((note) => `<li>${esc(note)}</li>`).join("")}</ul></details>`).join("");
   return heading + `<h2 class="news-heading">로드맵</h2><div class="roadmap">${column("building", "🔨 진행 중")}${column("planned", "🕘 예정")}${column("done", "✅ 완료")}</div><h2 class="news-heading">변경 이력</h2><div class="panel release-list">${releases || empty("아직 기록된 릴리스가 없어요.")}</div>`;
 }
-var aiOn = () => Boolean(state.data?.settings?.ai_enabled);
+var aiOn = () => Boolean(state.data?.settings?.ai_enabled) && planAllows("ai") && currentWorkspaceInfo()?.access !== "read_only";
 async function aiMeetingTasks(id) {
   const meeting = lookupRecord(id);
   if (!meeting || !canEdit(meeting) || saving) return;
   modal("AI 후속 업무 제안", '<p class="wide meta" role="status">AI가 회의록을 읽고 후속 업무를 찾는 중이에요…</p>');
   let result;
   try {
-    result = await rpc("gs_ai_assist", { input: { action: "meeting_tasks", record_id: id } });
+    result = await rpc("gs_suggestions", { input: { action: "meeting", record_id: id } });
   } catch (error) {
     if ($("editor").open) modal("AI 제안을 받지 못했어요", `<p class="wide">${esc(error.message)}</p>`);
     return;
   }
   if (!$("editor").open) return;
-  const linked = new Set(meeting.relatedTasks || []);
-  const rows = result.tasks.filter((row) => !linked.has(row.existing_task_id));
-  if (!rows.length) return modal("AI 후속 업무 제안", '<p class="wide">회의록에서 새 실행 항목을 찾지 못했어요. 필요하면 후속 태스크를 직접 만들어 주세요.</p>');
-  const week = monday(recordDate(meeting) || today());
+  const rows = result.suggestions || [];
+  if (!rows.length) return modal("AI 후속 업무 제안", `<p class="wide">${result.cached ? "이 회의록 버전의 제안은 이미 처리했어요. 회의록을 고치면 다시 제안받을 수 있어요." : "회의록에서 새 실행 항목을 찾지 못했어요. 필요하면 후속 태스크를 직접 만들어 주세요."}</p>`);
+  const people = state.data.people.filter((person) => person.active);
   modal(
     "AI 후속 업무 제안",
-    '<p class="meta wide">AI가 회의록에서 찾은 초안이에요. 확인하고 고친 뒤 저장해 주세요. 이미 있는 태스크와 같은 항목은 새로 만들지 않고 연결만 해요.</p>' + rows.map((row, i2) => `<fieldset class="wide ai-suggestion"><legend><label class="inline-check"><input type="checkbox" name="pick" value="${i2}" checked> ${row.existing_task_id ? "기존 태스크에 연결" : "새 태스크로 만들기"}</label></legend>${field("제목", input("title" + i2, row.title, `maxlength="160" ${row.existing_task_id ? "readonly" : ""}`), true)}${row.existing_task_id ? "" : field("담당자", select("person" + i2, state.data.people, row.person, "미지정")) + field("마감일", input("due" + i2, row.due, 'type="date"')) + field("내용", area("note" + i2, row.note, 12e3), true)}</fieldset>`).join("") + `<p class="meta wide">AI 초안 · ${esc(result.model)}</p>`,
+    '<p class="meta wide">AI가 회의록에서 찾은 초안이에요. 확인하고 고친 뒤 저장해 주세요. 이미 있는 태스크와 같은 항목은 새로 만들지 않고 연결만 해요. 선택하지 않은 항목은 넘겨요.</p>' + rows.map((row, i2) => {
+      const p = row.payload;
+      return `<fieldset class="wide ai-suggestion"><legend><label class="inline-check"><input type="checkbox" name="pick" value="${i2}" checked> ${p.existing_task_id ? "기존 태스크에 연결" : "새 태스크로 만들기"}</label></legend>${field("제목", input("title" + i2, p.existing_task_id ? p.existing_title || p.title : p.title, `maxlength="160" ${p.existing_task_id ? "readonly" : ""}`), true)}${p.existing_task_id ? "" : field("담당자", select("person" + i2, people, p.person, "미지정")) + field("마감일", input("due" + i2, p.due, 'type="date"')) + field("내용", area("note" + i2, p.note, 12e3), true)}</fieldset>`;
+    }).join("") + `<p class="meta wide">AI 초안 · ${esc(rows[0].model)}</p>`,
     async (values, form) => {
-      const picks = form.getAll("pick").map(Number);
-      if (!picks.length) throw Error("저장할 항목을 하나 이상 선택해 주세요.");
-      let version5 = meeting.version, saved = 0;
+      const picks = new Set(form.getAll("pick").map(Number));
+      let done = 0;
       try {
-        for (const i2 of picks) {
-          const row = rows[i2];
-          if (row.existing_task_id) {
-            await rpc("gs_record_link_task", { input: { record_id: meeting.id, version: version5, task_id: row.existing_task_id } });
-            version5++;
-          } else {
-            const person = values["person" + i2] || "";
-            await rpc("gs_meeting_task_create", { input: { meeting_id: meeting.id, task: {
-              title: values["title" + i2],
-              note: values["note" + i2],
-              person,
-              part: inferPart(person),
-              due: values["due" + i2] || "",
-              week,
-              status: "미확정",
-              priority: "미지정",
-              milestoneId: "",
-              workType: "개발",
-              category: "개발"
-            } } });
-          }
-          saved++;
+        for (const [i2, row] of rows.entries()) {
+          const edits = row.payload.existing_task_id ? {} : { title: values["title" + i2], person: values["person" + i2] || "", due: values["due" + i2] || "", note: values["note" + i2] || "" };
+          await rpc("gs_suggestions", { input: picks.has(i2) ? { action: "apply", id: row.id, ...edits } : { action: "dismiss", id: row.id } });
+          done++;
         }
       } catch (error) {
-        if (saved) await refresh(false, true);
-        throw Error(saved ? `${saved}건을 저장한 뒤 멈췄어요: ${error.message}` : error.message);
+        if (done) await refresh(false, true);
+        throw Error(done ? `${done}건을 처리한 뒤 멈췄어요: ${error.message}` : error.message);
       }
+      flash(picks.size ? `${picks.size}건을 저장했어요.` : "제안을 모두 넘겼어요.");
       return {};
     },
     "선택 항목 저장"
@@ -24921,9 +25299,15 @@ var memberTabs = [
 ];
 var memberScreenIds = memberTabs.map(([id]) => id);
 var teamScreens = [
+  ["myrecord", "내 기록"],
   ["summary", "주간 현황"],
   ["parts", "파트별 보드"],
   ["people", "팀원별 업무"],
+  ["product", "제품·피드백"],
+  ["present", "발표 자료"],
+  ["opportunities", "해커톤·기회"],
+  ["kudos", "칭찬·배지"],
+  ["perks", "혜택 포인트"],
   ["daily", "데일리 스크럼"],
   ["sources", "회의록"],
   ["finance", "지출 요청·회계"],
@@ -24933,7 +25317,11 @@ Object.assign(iconPaths, {
   home: "M3 9.5 10 4l7 5.5V17H3z M8 17v-4h4v4",
   add: "M10 4v12M4 10h12",
   inbox: "M3 11h4l1.5 2.5h3L13 11h4 M3 11l2-6h10l2 6v5H3z",
-  me: "M10 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z M4 17v-1.5a6 6 0 0 1 12 0V17"
+  me: "M10 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z M4 17v-1.5a6 6 0 0 1 12 0V17",
+  product: "M10 2 17 6v8l-7 4-7-4V6z M3 6l7 4 7-4 M10 10v8",
+  billing: "M3 5h14v10H3z M3 8h14 M6 12h3",
+  present: "M3 3h14v10H3z M10 13v4 M6 17h8 M6 10l3-3 2 2 3-3",
+  opportunities: "M10 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16Z M2 10h16 M10 2c2.5 2.5 2.5 13.5 0 16 M10 2c-2.5 2.5-2.5 13.5 0 16"
 });
 function shellMode() {
   if (!state.data?.viewer || !isManager()) return "member";
@@ -24941,10 +25329,11 @@ function shellMode() {
 }
 function setShell(mode) {
   setPref("shell", mode);
-  go(mode === "member" ? "home" : "summary");
+  go(mode === "member" ? "home" : "pulse");
   flash(mode === "member" ? "내 업무 모드로 바꿨어요." : "관리자 모드로 바꿨어요.");
 }
-var memberNav = () => [...memberTabs.map(([id, title]) => [id, title]), ...teamScreens.map(([id, title], i2) => [id, title, i2 === 0 ? "TEAM" : void 0])];
+var teamScreenList = () => [...isLead() ? [["approvals", "승인함"], ...goalsOn() ? [["goals", "목표"]] : []] : [], ...teamScreens.filter(([id]) => screenOn(id)), ...ownsBilling() ? [["billing", "요금제·결제"]] : []];
+var memberNav = () => [...memberTabs.map(([id, title]) => [id, title]), ...teamScreenList().map(([id, title], i2) => [id, title, i2 === 0 ? "TEAM" : void 0])];
 var screenTitle = (id) => (memberTabs.find(([key]) => key === id) || screens.find(([key]) => key === id) || teamScreens.find(([key]) => key === id) || [id, "워크스페이스"])[1];
 function shellSwitch() {
   if (!state.data?.viewer || !isManager()) return "";
@@ -24960,6 +25349,73 @@ function renderTabbar(member) {
   bar.innerHTML = memberTabs.map(([id, title]) => `<a href="#${id}" data-go="${id}" class="tab" ${state.screen === id ? 'aria-current="page"' : ""}>
     <span aria-hidden="true">${icon(id)}</span><span>${esc(title)}</span>${id === "inbox" && unread ? `<b class="tab-badge" aria-label="새 알림 ${unread}건">${unread > 9 ? "9+" : unread}</b>` : ""}</a>`).join("");
 }
+var homeScreen = (screen = state.screen) => memberScreenIds.includes(screen);
+var needsFullData = (screen = state.screen) => Boolean(state.data?.partial) && !homeScreen(screen);
+function applyHome(data) {
+  const { home, ...header } = data;
+  state.data = { ...header, items: [], archived: [], partial: true };
+  state.project = { milestones: home.milestones, tasks: home.tasks, records: home.records, archived: [], milestoneHistory: [], partial: true };
+  state.projectError = "";
+  state.scrumData = { records: home.checkin.records, shared: [], archived: [], settings: home.checkin.settings, partial: true };
+  state.scrumError = "";
+  state.suggestions = home.suggestions || [];
+  state.badges = home.badges || [];
+}
+var homeCachePrefix = "aw.home.";
+var homeCacheKey = () => homeCachePrefix + signedIn + (currentWorkspace ? "." + currentWorkspace : "");
+function saveHome(data) {
+  try {
+    if (signedIn) localStorage.setItem(homeCacheKey(), JSON.stringify({ at: (/* @__PURE__ */ new Date()).toISOString(), data }));
+  } catch {
+  }
+}
+function cachedHome() {
+  try {
+    const saved = signedIn && JSON.parse(localStorage.getItem(homeCacheKey()) || "null");
+    return saved?.data?.home && saved.data.viewer ? saved : null;
+  } catch {
+    return null;
+  }
+}
+function clearHomeCache() {
+  try {
+    for (const key of Object.keys(localStorage)) if (key.startsWith(homeCachePrefix)) localStorage.removeItem(key);
+  } catch {
+  }
+}
+var isNetworkError = (error) => !navigator.onLine || !error?.code;
+function useOfflineHome(error) {
+  if (!homeScreen() || !isNetworkError(error)) return false;
+  if (!state.data) {
+    const saved = cachedHome();
+    if (!saved) return false;
+    applyHome(saved.data);
+    state.homeRaw = "";
+    state.loadedAt = saved.at;
+  }
+  state.offline = true;
+  return true;
+}
+var offlineMessage = "오프라인에서는 읽기만 할 수 있어요. 연결되면 다시 시도해 주세요.";
+function offlineBanner() {
+  if (!state.offline) return "";
+  const at = state.loadedAt ? relativeTime(state.loadedAt) : "";
+  return `<p class="offline-banner" role="status"><b>오프라인</b> ${at ? esc(at === "방금" ? at : at + "에") + " 불러온 기록을 " : "마지막 기록을 "}읽기 전용으로 보여 줘요. 연결되면 바로 새로 불러올게요.</p>`;
+}
+document.addEventListener("click", (event) => {
+  if (!state.offline) return;
+  const control = event.target.closest("[data-quick-status],[data-edit],[data-carry],[data-add],[data-scrum-today],[data-from-advice],[data-sugg],[data-sugg-unmute]");
+  if (!control) return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  flash(offlineMessage);
+}, true);
+document.addEventListener("submit", (event) => {
+  if (!state.offline || event.target.id !== "quickAdd") return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  flash(offlineMessage);
+}, true);
 var stalledHours = 24;
 function myOpenTasks() {
   const me = state.data.viewer.id;
@@ -24974,8 +25430,8 @@ function stalledDays(item) {
 function requestsForMe() {
   const me = state.data.viewer.id;
   const records = [...state.project?.records || [], ...state.project?.tasks || []];
-  const collab = records.filter((item) => !item.deletedAt && (item.collabPeople || []).includes(me) && unclosed(item) && !assigned(item, me));
-  const decisions = isManager() ? records.filter((item) => !item.deletedAt && item.kind === "주요 결정" && item.status === "미확정") : [];
+  const collab = records.filter((item) => !item.deletedAt && unclosed(item) && !assigned(item, me) && ((item.collabPeople || []).includes(me) || item.dri === me));
+  const decisions = records.filter((item) => !item.deletedAt && item.kind === "주요 결정" && item.status === "미확정" && (isManager() || leadsPart(item.part)));
   return [...collab, ...decisions.filter((item) => !collab.includes(item))];
 }
 function checkinState() {
@@ -25019,18 +25475,21 @@ function homeView() {
   const count = (n, label, tone) => `<span class="pulse-chip ${tone}"><b>${n}</b> ${label}</span>`;
   const blocked = open2.filter((item) => ["지연", "보류"].includes(item.status) || stalledDays(item)).length;
   const summaryLine = `<div class="home-pulse">${count(todo.length, "할 일", "active")}${count(blocked, "막힘", blocked ? "late" : "")}${count(requests.length, "요청", requests.length ? "wait" : "")}</div>`;
-  const todoList = todo.length ? workList(expanded ? todo : todo.slice(0, 5)) + (todo.length > 5 ? button(expanded ? "접기" : `${todo.length - 5}건 더 보기`, `data-home-more="${expanded ? "" : "todo"}"`, "small ghost home-more") : "") : `<p class="empty">맡은 업무가 없어요. 아래 빠른 등록으로 시작해 보세요.</p>`;
+  const todoList = todo.length ? workList(expanded ? todo : todo.slice(0, 5), "", { swipe: true }) + (todo.length > 5 ? button(expanded ? "접기" : `${todo.length - 5}건 더 보기`, `data-home-more="${expanded ? "" : "todo"}"`, "small ghost home-more") : "") : `<p class="empty">맡은 업무가 없어요. 아래 빠른 등록으로 시작해 보세요.</p>`;
   const checkinBody = checkins ? `<ul class="checkin-list">${checkins.map((slot) => `<li><div><strong>${slot.label}</strong><span class="meta">${esc(slot.hint)}${slot.window ? " · " + slot.window : ""}</span></div>${slot.row?.status === "submitted" ? badge("작성 완료", "good") : button(slot.row ? "이어 쓰기" : "쓰기", 'data-go="daily" data-scrum-today="1"', "small")}</li>`).join("")}</ul>` : state.scrumError ? empty(state.scrumError) : '<p class="meta">체크인 정보를 불러오는 중이에요.</p>';
-  return `<section class="home-hero"><p class="kicker">${esc(dateLabel(now))} · ${esc(state.data.viewer.name)}</p><h1>오늘의 업무</h1>${summaryLine}
+  return offlineBanner() + `<section class="home-hero"><p class="kicker">${esc(dateLabel(now))} · ${esc(state.data.viewer.name)}</p><h1>오늘의 업무</h1>${summaryLine}
     <div class="advice" role="note"><span class="advice-mark" aria-hidden="true">✦</span><p>${esc(advice.text)}</p>${advice.action}</div></section>
-    ${section("지금 할 일", todoList, `<span class="meta">${todo.length}건</span>`)}
+    ${badgeCelebration()}
+    ${section("지금 할 일", todoList, `<span class="meta">${todo.length}건<span class="swipe-help"> · 밀어서 → 시작·완료, ← 보류</span></span>`)}
     ${requests.length ? section("나에게 온 요청", workList(requests.slice(0, 5), "", { quick: false }), `<span class="meta">${requests.length}건</span>`) : ""}
+    ${suggestionSection()}
+    ${reflectHomeCard()}
     ${section("오늘의 체크인", checkinBody)}
     ${section("빠른 등록", quickAddForm())}`;
 }
 function addView() {
   const action = (title, desc, attrs, iconName) => `<button type="button" class="add-action" ${attrs}><span class="add-icon" aria-hidden="true">${icon(iconName)}</span><span><strong>${esc(title)}</strong><small>${esc(desc)}</small></span></button>`;
-  return `<section class="home-hero"><h1>무엇을 기록할까요?</h1><p class="meta">할 일은 제목만 적어도 돼요. 나머지는 나중에 채워도 괜찮아요.</p></section>
+  return offlineBanner() + `<section class="home-hero"><h1>무엇을 기록할까요?</h1><p class="meta">할 일은 제목만 적어도 돼요. 나머지는 나중에 채워도 괜찮아요.</p></section>
     <section class="home-card"><header><h2>할 일</h2></header>${quickAddForm()}</section>
     <div class="add-grid">
       ${action("오늘 체크인", "오전 목표 · 오후 결과 공유", 'data-go="daily" data-scrum-today="1"', "daily")}
@@ -25053,18 +25512,20 @@ function inboxItems() {
     else if (mine && item.updatedBy !== me && item.updatedAt >= since && item.updatedAt !== item.createdAt) out.push({ item, at: item.updatedAt, why: `${nameOf(item.updatedBy)}님이 수정했어요` });
     if ((item.collabPeople || []).includes(me) && unclosed(item) && item.updatedAt >= since && item.updatedBy !== me) out.push({ item, at: item.updatedAt, why: `${nameOf(item.createdBy)}님이 확인을 요청했어요` });
   }
-  if (isManager()) {
-    for (const item of records) if (item.kind === "주요 결정" && item.status === "미확정" && item.createdBy !== me) out.push({ item, at: item.createdAt, why: "확정을 기다리는 결정이에요" });
+  for (const item of records) {
+    if (item.kind === "주요 결정" && item.status === "미확정" && item.createdBy !== me && (isManager() || leadsPart(item.part))) out.push({ item, at: item.createdAt, why: isManager() ? "확정을 기다리는 결정이에요" : "내가 리드인 파트의 결정이 확정을 기다려요" });
+    if (item.dri === me && !assigned(item, me) && item.createdBy !== me && item.createdAt >= since) out.push({ item, at: item.createdAt, why: `${nameOf(item.createdBy)}님이 나를 최종 책임자(DRI)로 정했어요` });
   }
   const seen = /* @__PURE__ */ new Set();
   return out.filter((entry) => !seen.has(entry.item.id + entry.why) && seen.add(entry.item.id + entry.why)).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 40);
 }
 function relativeTime(iso) {
   const minutes = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 6e4));
+  const days = Math.floor(minutes / 1440);
+  if (isEn()) return minutes < 1 ? "just now" : minutes < 60 ? `${minutes}m ago` : minutes < 1440 ? `${Math.floor(minutes / 60)}h ago` : days < 7 ? `${days}d ago` : dateLabel(seoulDate(iso));
   if (minutes < 1) return "방금";
   if (minutes < 60) return `${minutes}분 전`;
   if (minutes < 60 * 24) return `${Math.floor(minutes / 60)}시간 전`;
-  const days = Math.floor(minutes / 1440);
   return days < 7 ? `${days}일 전` : dateLabel(seoulDate(iso));
 }
 function inboxView() {
@@ -25073,14 +25534,21 @@ function inboxView() {
   if (items[0]) setPref("inboxSeen", items[0].at);
   queueMicrotask(() => renderTabbar(shellMode() === "member"));
   const row = (entry) => `<li class="inbox-row ${entry.at > lastSeen ? "unread" : ""}"><div class="inbox-meta"><span>${esc(entry.why)}</span><time datetime="${esc(entry.at)}" title="${esc(timeOf(entry.at))}">${esc(relativeTime(entry.at))}</time></div><ul class="work-list">${workRow(entry.item)}</ul></li>`;
-  return `<section class="home-hero"><h1>알림</h1><p class="meta">최근 2주 동안 내 업무에 생긴 변화와 나에게 온 요청이에요.</p></section>` + (items.length ? `<ul class="inbox-list">${items.map(row).join("")}</ul>` : panel("새 알림이 없어요", empty("누군가 나에게 업무를 배정하거나 확인을 요청하면 여기에 모여요.")));
+  return offlineBanner() + `<section class="home-hero"><h1>알림</h1><p class="meta">최근 2주 동안 내 업무에 생긴 변화와 나에게 온 요청이에요.</p></section>` + (items.length ? `<ul class="inbox-list">${items.map(row).join("")}</ul>` : panel("새 알림이 없어요", empty("누군가 나에게 업무를 배정하거나 확인을 요청하면 여기에 모여요.")));
 }
 function meView() {
   const viewer = state.data.viewer;
   const person = find(state.data.people, viewer.id) || {};
-  const links = teamScreens.map(([id, title]) => `<li><a href="#${id}" data-go="${id}"><span aria-hidden="true">${icon(id)}</span>${esc(title)}</a></li>`).join("");
-  return `<section class="home-hero me-hero"><span class="me-mark" aria-hidden="true">${esc(monogram(viewer.name))}</span><div><h1>${esc(viewer.name)}</h1><p class="meta">${esc([person.position, roleName[viewer.role], person.email].filter(Boolean).join(" · "))}</p></div></section>
+  const links = teamScreenList().map(([id, title]) => `<li><a href="#${id}" data-go="${id}"><span aria-hidden="true">${icon(id)}</span>${esc(title)}</a></li>`).join("");
+  return `<section class="home-hero me-hero"><span class="me-mark" aria-hidden="true">${esc(monogram(viewer.name))}</span><div><h1>${esc(viewer.name)}</h1><p class="meta">${esc([person.position, roleLabel(viewer), person.email].filter(Boolean).join(" · "))}</p></div></section>
     ${isManager() ? `<section class="home-card"><header><h2>화면 모드</h2></header><p class="meta">관리자 모드에서는 전체 운영 메뉴를, 내 업무 모드에서는 내 일만 간단히 봐요.</p>${shellSwitch()}</section>` : ""}
+    ${myRecognitionSection()}
+    ${teamRewardSection()}
+    ${workspaceSection()}
+    ${pushSection()}
+    ${myThemeSection()}
+    <section class="home-card" data-raw><header><h2>Language · 언어</h2></header>${langSwitch()}</section>
+    ${mutedSection()}
     <section class="home-card"><header><h2>팀 화면</h2></header><ul class="me-links">${links}</ul></section>
     <section class="home-card"><header><h2>앱</h2></header><p class="meta">버전 v${esc(APP_VERSION)} · 휴대폰에서는 브라우저 메뉴의 "홈 화면에 추가"로 앱처럼 쓸 수 있어요.</p>
       <div class="row">${button("업데이트 소식", 'data-go="news"', "small")}${button("로그아웃", 'id="signOutMe"', "small ghost")}</div></section>`;
@@ -25095,6 +25563,3904 @@ document.addEventListener("click", async (event) => {
     render();
   }
 });
+var suggestionKinds = {
+  stalled: { label: "정체 감지", desc: "진행 중인데 하루 넘게 변화가 없는 내 업무 (리드: 사흘 넘은 파트 업무)" },
+  meeting_followup: { label: "회의 후속 업무", desc: "회의록에서 AI가 찾은 할 일" },
+  checkin_carry: { label: "체크인 정리", desc: "오후 체크인의 미완료 목표를 다음 날로" }
+};
+var mySuggestions = () => (state.suggestions || []).filter((s) => !(state.data?.viewer?.ai_muted || []).includes(s.kind));
+var modelName = (model) => model === "rule" ? "규칙 기반" : `AI · ${model}`;
+function suggestionCard(s) {
+  const p = s.payload || {};
+  const act = (label, action, style = "small ghost", swipe = "") => button(label, `data-sugg="${esc(s.id)}" data-sugg-act="${action}"${swipe ? ` data-swipe="${swipe}"` : ""}`, style);
+  let body = "", actions = [];
+  if (s.kind === "stalled") {
+    body = p.escalated ? `<p>${esc(groupName(state.data.people, p.assignee, "담당자"))}님의 <strong>${esc(p.title)}</strong>이(가) ${esc(String(p.days || 1))}일째 그대로예요. 리드로서 도와줄까요?</p>` : `<p><strong>${esc(p.title)}</strong>이(가) ${esc(String(p.days || 1))}일째 그대로예요. 막혔다면 이렇게 해 볼까요?</p>`;
+    actions = [act("이슈로 올리기", "issue", "small primary", "right"), act("마감 조정", "due"), act("도움 요청", "help")];
+  } else if (s.kind === "meeting_followup") {
+    const meta = [p.person ? groupName(state.data.people, p.person, "") : "", p.due ? `마감 ${dateLabel(p.due)}` : ""].filter(Boolean).join(" · ");
+    body = p.existing_task_id ? `<p>회의록의 할 일 <strong>${esc(p.title)}</strong>은(는) 이미 있는 태스크 '${esc(p.existing_title || p.title)}'와 같아요. 회의록에 연결할까요?</p>` : `<p><strong>${esc(p.title)}</strong>${meta ? ` <span class="meta">${esc(meta)}</span>` : ""}</p>${p.note ? `<p class="meta">${esc(p.note)}</p>` : ""}`;
+    actions = p.existing_task_id ? [act("연결", "apply", "small primary", "right")] : [act("태스크로 만들기", "apply", "small primary", "right"), act("고쳐서 만들기", "edit")];
+  } else if (s.kind === "checkin_carry") {
+    body = `<p>${esc(dateLabel(p.from_day))} 오후 체크인에서 끝내지 못한 목표 ${(p.goals || []).length}개를 ${esc(dateLabel(p.to_day))} 오전 체크인으로 넘길까요?</p><ul class="sugg-goals">${(p.goals || []).map((g) => `<li>${esc(g.text)} <span class="meta">${g.outcome === "partial" ? "부분 달성" : "미달성"}</span></li>`).join("")}</ul>`;
+    actions = [act("모두 넘기기", "apply", "small primary", "right"), ...(p.goals || []).length > 1 ? [act("골라서 넘기기", "edit")] : []];
+  }
+  const evidence = (s.evidence || []).map((e) => e.type === "record" ? button(e.title || "근거 기록", `data-view-source="${esc(e.id)}" title="${esc(e.why || "")}"`, "small ghost sugg-evidence") : button(e.title || "근거", `data-go="daily" title="${esc(e.why || "")}"`, "small ghost sugg-evidence")).join("");
+  return `<li class="sugg-card swipe"><div class="sugg-head">${badge(suggestionKinds[s.kind]?.label || s.kind, "active")}<span class="meta">${esc(modelName(s.model))}</span></div>${body}
+    <div class="sugg-actions">${actions.join("")}${act("넘기기", "dismiss", "small ghost", "left")}</div>
+    <div class="sugg-foot"><span class="meta">근거</span>${evidence}<button type="button" class="link-button" data-sugg="${esc(s.id)}" data-sugg-act="mute">이런 제안은 그만 보기</button></div></li>`;
+}
+function suggestionSection() {
+  const list = mySuggestions();
+  if (!list.length) return "";
+  const expanded = state.filters.more === "sugg";
+  const shown = expanded ? list : list.slice(0, 5);
+  const more = list.length > 5 ? button(expanded ? "접기" : `${list.length - 5}건 더 보기`, `data-home-more="${expanded ? "" : "sugg"}"`, "small ghost home-more") : "";
+  return `<section class="home-card sugg-section"><header><h2>AI 제안</h2><span class="meta">${list.length}건</span></header>
+    <p class="meta">제안은 내가 고르기 전까지 아무것도 바꾸지 않아요.</p><ul class="sugg-list">${shown.map(suggestionCard).join("")}</ul>${more}</section>`;
+}
+async function suggestionRpc(input2, message) {
+  const result = await rpc("gs_suggestions", { input: input2 });
+  if (message) flash(message);
+  return result;
+}
+function dropSuggestion(id) {
+  state.suggestions = (state.suggestions || []).filter((s) => s.id !== id);
+  render();
+}
+async function quickSuggestion(control, input2, message) {
+  if (saving) return;
+  saving = control.disabled = true;
+  try {
+    await suggestionRpc(input2, message);
+    dropSuggestion(input2.id);
+  } catch (error) {
+    modal("제안을 처리하지 못했어요", `<p class="wide">${esc(error.message)}</p>`);
+  } finally {
+    saving = control.disabled = false;
+  }
+  await refresh(false, true);
+}
+function openSuggestion(control) {
+  const s = (state.suggestions || []).find((entry) => entry.id === control.dataset.sugg);
+  if (!s) return;
+  const p = s.payload || {};
+  const action = control.dataset.suggAct;
+  const apply = (extra, message) => async () => {
+    await suggestionRpc({ action: "apply", id: s.id, ...extra }, message);
+    dropSuggestion(s.id);
+    return {};
+  };
+  if (action === "dismiss") return quickSuggestion(control, { action: "dismiss", id: s.id }, "제안을 넘겼어요.");
+  if (action === "mute") return quickSuggestion(control, { action: "mute", kind: s.kind }, `'${suggestionKinds[s.kind]?.label}' 제안을 더 보지 않아요. 나 탭에서 다시 켤 수 있어요.`).then(() => {
+    if (state.data?.viewer) state.data.viewer.ai_muted = [.../* @__PURE__ */ new Set([...state.data.viewer.ai_muted || [], s.kind])];
+  });
+  if (s.kind === "stalled") {
+    const lead = `<p class="wide"><strong>${esc(p.title)}</strong> · ${esc(String(p.days || 1))}일째 변화 없음</p>`;
+    if (action === "issue") return modal(
+      "이슈로 올리기",
+      lead + field("이슈 제목", input("title", `막힘: ${p.title}`, 'required maxlength="160"'), true) + field("막힌 점", area("note", "", 4e3), true),
+      async (values) => apply({ choice: "issue", title: values.title, note: values.note }, "이슈로 올렸어요.")(),
+      "이슈 올리기"
+    );
+    if (action === "due") return modal(
+      "마감 조정",
+      lead + field("새 마감일", input("due", "", `type="date" required min="${today()}"`)),
+      async (values) => apply({ choice: "due", due: values.due }, "마감을 바꿨어요.")(),
+      "마감 바꾸기"
+    );
+    if (action === "help") {
+      const people = state.data.people.filter((person) => person.active && person.id !== state.data.viewer.id);
+      return modal(
+        "도움 요청",
+        lead + field("요청 제목", input("title", `도움 요청: ${p.title}`, 'required maxlength="160"'), true) + field("도와줄 팀원", multiple("collabPeople", people, []), true) + field("요청 내용", area("note", "", 4e3), true),
+        async (values) => {
+          if (!values.collabPeople.length) throw Error("도와줄 팀원을 한 명 이상 골라 주세요.");
+          return apply({ choice: "help", title: values.title, note: values.note, people: values.collabPeople }, "도움을 요청했어요.")();
+        },
+        "요청 보내기"
+      );
+    }
+  }
+  if (s.kind === "meeting_followup") {
+    if (action === "apply") return quickSuggestion(control, { action: "apply", id: s.id }, p.existing_task_id ? "회의록에 태스크를 연결했어요." : `'${p.title}' 태스크를 만들었어요.`);
+    if (action === "edit") return modal(
+      "고쳐서 태스크 만들기",
+      field("제목", input("title", p.title, 'required maxlength="160"'), true) + field("담당자", select("person", state.data.people.filter((person) => person.active), p.person, "미지정")) + field("마감일", input("due", p.due, 'type="date"')) + field("내용", area("note", p.note, 12e3), true) + `<p class="meta wide">${esc(modelName(s.model))} 초안</p>`,
+      async (values) => apply({ title: values.title, person: values.person, due: values.due, note: values.note }, `'${values.title}' 태스크를 만들었어요.`)(),
+      "태스크 만들기"
+    );
+  }
+  if (s.kind === "checkin_carry") {
+    if (action === "apply") return quickSuggestion(control, { action: "apply", id: s.id }, `${dateLabel(p.to_day)} 오전 체크인에 목표를 넘겼어요.`);
+    if (action === "edit") return modal(
+      "골라서 넘기기",
+      `<p class="meta wide">${esc(dateLabel(p.to_day))} 오전 체크인(작성 중)에 추가돼요.</p>` + (p.goals || []).map((g) => `<label class="inline-check wide"><input type="checkbox" name="goal" value="${esc(g.id)}" checked> ${esc(g.text)}</label>`).join(""),
+      async (values, form) => {
+        const goalIds = form.getAll("goal");
+        if (!goalIds.length) throw Error("넘길 목표를 하나 이상 골라 주세요.");
+        return apply({ goal_ids: goalIds }, `${dateLabel(p.to_day)} 오전 체크인에 목표를 넘겼어요.`)();
+      },
+      "넘기기"
+    );
+  }
+}
+function mutedSection() {
+  const muted = state.data.viewer.ai_muted || [];
+  const rows = Object.entries(suggestionKinds).map(([kind, info]) => {
+    const off = state.data.settings.ai_kinds?.[kind] === false;
+    const control = off ? badge("관리자가 꺼 둠") : kind === "meeting_followup" && !aiOn() ? badge("AI 연결 필요") : muted.includes(kind) ? button("다시 보기", `data-sugg-unmute="${kind}"`, "small") : badge("받는 중", "good");
+    return `<li><div><strong>${esc(info.label)}</strong><span class="meta">${esc(info.desc)}</span></div>${control}</li>`;
+  }).join("");
+  return `<section class="home-card"><header><h2>AI 제안</h2></header><ul class="checkin-list">${rows}</ul></section>`;
+}
+document.addEventListener("click", async (event) => {
+  const control = event.target.closest("[data-sugg],[data-sugg-unmute]");
+  if (!control) return;
+  if (control.dataset.suggUnmute) {
+    const kind = control.dataset.suggUnmute;
+    try {
+      const result = await suggestionRpc({ action: "unmute", kind }, `'${suggestionKinds[kind]?.label}' 제안을 다시 받아요.`);
+      state.data.viewer.ai_muted = result.muted;
+      render();
+      await refresh(false, true);
+    } catch (error) {
+      flash(error.message);
+    }
+    return;
+  }
+  openSuggestion(control);
+});
+Object.assign(iconPaths, {
+  pulse: "M2 10h4l2-5 4 10 2-5h4",
+  approvals: "M4 4h12v12H4z M7 10l2 2 4-4",
+  goals: "M10 17a7 7 0 1 0 0-14 7 7 0 0 0 0 14Z M10 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z",
+  investor: "M4 16V4h9l3 3v9z M7 9h6M7 12h6 M13 4v3h3",
+  kudos: "M10 2.5l2.2 4.6 5 .7-3.6 3.5.9 5L10 14l-4.5 2.3.9-5L2.8 7.8l5-.7z"
+});
+var openTask = (item) => validTask(item) && item.status !== "완료";
+var overdueTask = (item, now = today()) => openTask(item) && item.due && item.due < now;
+function decisionsWaiting() {
+  return (state.project?.records || []).filter((item) => !item.deletedAt && item.kind === "주요 결정" && item.status === "미확정" && (isManager() || leadsPart(item.part))).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+}
+var approvalsCount = () => decisionsWaiting().length + (isManager() ? finance.pendingApprovals().length : 0);
+var ageDays = (iso) => Math.max(0, Math.floor((Date.now() - Date.parse(iso)) / 864e5));
+var compactList = (items, detail) => `<ul class="compact-list">${items.map((t2) => `<li><button type="button" class="work-title" data-view-source="${esc(t2.id)}">${esc(t2.title)}</button><span class="meta">${esc([groupName(state.data.people, t2.person, "담당 미지정"), t2.part ? groupName(state.data.parts, t2.part, "") : "", detail ? detail(t2) : ""].filter(Boolean).join(" · "))}</span></li>`).join("")}</ul>`;
+function keyChanges(tasks, records, now) {
+  const week = monday(now);
+  const inWeek = (iso) => iso && seoulDate(iso) >= week;
+  const lastWeek = (iso) => iso && seoulDate(iso) >= shift(week, -7) && seoulDate(iso) < week;
+  const changes = [];
+  const done = tasks.filter((t2) => t2.status === "완료" && inWeek(t2.updatedAt));
+  const doneBefore = tasks.filter((t2) => t2.status === "완료" && lastWeek(t2.updatedAt)).length;
+  if (done.length) changes.push({ weight: done.length + 1, tone: "good", text: `태스크 ${done.length}건 완료${doneBefore ? ` (지난주 ${doneBefore}건)` : ""}`, items: done });
+  const confirmed = records.filter((r) => r.kind === "주요 결정" && r.status === "확정" && inWeek(r.updatedAt));
+  if (confirmed.length) changes.push({ weight: confirmed.length * 3, tone: "good", text: `결정 ${confirmed.length}건 확정 · ${confirmed.slice(0, 2).map((r) => `'${r.title}'`).join(", ")}`, items: confirmed });
+  const issues = records.filter((r) => r.kind === "미해결 이슈" && inWeek(r.createdAt));
+  if (issues.length) changes.push({ weight: issues.length * 2, tone: "late", text: `새 이슈 ${issues.length}건 · ${issues.slice(0, 2).map((r) => `'${r.title}'`).join(", ")}`, items: issues });
+  const late = tasks.filter((t2) => overdueTask(t2, now));
+  if (late.length) changes.push({ weight: late.length * 2, tone: "late", text: `기한 지난 태스크 ${late.length}건`, items: late });
+  const ms = nextMilestone(state.project?.milestones || [], now);
+  if (ms && ms.due_on >= now && ms.due_on <= shift(now, 14)) {
+    const p = progress(tasks.filter((t2) => t2.milestoneId === ms.id));
+    changes.push({ weight: 5, tone: "active", text: `'${ms.title}' 마감 ${dateLabel(ms.due_on)}${p.percent !== null ? ` · 진행률 ${p.percent}%` : ""}`, items: [] });
+  }
+  return changes.sort((a, b) => b.weight - a.weight).slice(0, 3);
+}
+function loadByPerson(tasks, now) {
+  return state.data.people.filter((p) => p.active).map((person) => {
+    const mine = tasks.filter((t2) => openTask(t2) && assigned(t2, person.id));
+    return {
+      person,
+      open: mine.length,
+      progress: mine.filter((t2) => t2.status === "진행 중").length,
+      overdue: mine.filter((t2) => overdueTask(t2, now)).length,
+      stalled: mine.filter((t2) => stalledDays(t2) > 0).length
+    };
+  }).sort((a, b) => b.open - a.open || b.overdue - a.overdue);
+}
+function pulseView() {
+  if (!state.project) return hero("펄스", "팀 전체 상태와 병목을 한눈에 봐요.") + empty(state.projectError || "프로젝트 기록을 불러오는 중이에요.");
+  const now = today();
+  const tasks = state.project.tasks.filter((t2) => !t2.deletedAt);
+  const records = state.project.records.filter((r) => !r.deletedAt);
+  const total = progress(tasks);
+  const stalled = tasks.filter((t2) => openTask(t2) && stalledDays(t2) > 0).sort((a, b) => stalledDays(b) - stalledDays(a));
+  const overdue = tasks.filter((t2) => overdueTask(t2, now)).sort((a, b) => a.due.localeCompare(b.due));
+  const blocked = tasks.filter((t2) => openTask(t2) && ["지연", "보류"].includes(t2.status));
+  const waiting = decisionsWaiting();
+  const stat = (label, value, tone, note, attrs = "") => `<div class="pulse-stat ${tone}" ${attrs}><span class="stat-label">${esc(label)}</span><strong>${esc(String(value))}</strong><small>${esc(note)}</small></div>`;
+  const stats = `<div class="pulse-stats">
+    ${stat("전체 진행률", total.percent === null ? "—" : total.percent + "%", "active", `태스크 ${total.done}/${total.total} 완료`)}
+    ${stat("진행 중", tasks.filter((t2) => t2.status === "진행 중").length, "active", `이 중 정체 ${stalled.length}건`)}
+    ${stat("기한 지남", overdue.length, overdue.length ? "late" : "", "마감일이 지난 열린 태스크")}
+    ${stat("승인 대기", approvalsCount(), approvalsCount() ? "wait" : "", `결정 ${waiting.length}건${isManager() && finance.ready() ? ` · 지출 ${finance.pendingApprovals().length}건` : ""}`)}
+  </div>`;
+  const changes = keyChanges(tasks, records, now);
+  const changeList = changes.length ? `<ol class="pulse-changes">${changes.map((c) => `<li class="${c.tone}">${esc(c.text)}</li>`).join("")}</ol>` : empty("이번 주에 눈에 띄는 변화가 아직 없어요.");
+  const block = (title, list, why, detail) => `<section class="home-card"><header><h2>${esc(title)}</h2><span class="meta">${list.length}건</span></header>${list.length ? `<p class="meta">${esc(why)}</p>` + compactList(list.slice(0, 5), detail) + (list.length > 5 ? `<p class="meta">외 ${list.length - 5}건</p>` : "") : '<p class="meta">없어요.</p>'}</section>`;
+  const loads = loadByPerson(tasks, now);
+  const max = Math.max(1, ...loads.map((l) => l.open));
+  const loadRows = loads.map((l) => `<tr><th scope="row">${esc(l.person.name)}</th><td><span class="load-bar" style="--w:${Math.round(100 * l.open / max)}%"><b>${l.open}</b></span></td><td>${l.progress}</td><td class="${l.overdue ? "late-text" : ""}">${l.overdue}</td><td class="${l.stalled ? "late-text" : ""}">${l.stalled}</td></tr>`).join("");
+  return hero("펄스", "팀 전체 진행률, 이번 주 핵심 변화, 병목과 사람별 부하를 한 화면에서 봐요.", false, "오늘 " + dateLabel(now)) + (hasModule("runway") && finance.ready() ? runwayCard(finance.snapshot()) : "") + stats + pulseChangesCard(changeList) + recognitionPulse() + (waiting.length ? `<section class="home-card"><header><h2>확정 대기 결정</h2><span class="meta">${waiting.length}건</span></header>${workList(waiting.slice(0, 3), "", { quick: false })}${button("승인함 열기", 'data-go="approvals"', "small primary")}</section>` : "") + `<div class="pulse-grid">${block("24시간 정체", stalled, "진행 중으로 바꾼 뒤 하루 넘게 변화가 없어요.", (t2) => `${stalledDays(t2)}일째`)}${block("기한 지남", overdue, "마감일이 지났는데 끝나지 않았어요.", (t2) => `마감 ${dateLabel(t2.due).slice(5)}`)}${block("지연·보류", blocked, "담당자가 지연 또는 보류로 표시했어요.", (t2) => t2.status)}</div><section class="home-card"><header><h2>사람별 부하</h2><span class="meta">열린 태스크 기준</span></header><div class="table-wrap"><table class="load-table"><thead><tr><th>팀원</th><th>열린 업무</th><th>진행 중</th><th>기한 지남</th><th>정체</th></tr></thead><tbody>${loadRows}</tbody></table></div></section>`;
+}
+function pulseChangesCard(ruleList) {
+  const ai = state.pulseAi?.day === today() ? state.pulseAi : null;
+  const showAi = ai && !state.pulseRules;
+  const askButton = aiOn() && isManager() ? button(ai ? "다시 요약" : "AI로 요약", 'data-pulse-ai="1"', "small ghost") : "";
+  const toggle = ai ? button(showAi ? "규칙 기반 보기" : "AI 요약 보기", 'data-pulse-toggle="1"', "small ghost") : "";
+  const cite = (id) => {
+    const item = lookupRecord(id);
+    return item ? button(item.title, `data-view-source="${esc(id)}"`, "small ghost sugg-evidence") : "";
+  };
+  const aiList = showAi ? `<ol class="pulse-changes">${ai.changes.map((c) => `<li class="${esc(c.tone)}">${esc(c.text)}<div class="sugg-foot"><span class="meta">근거</span>${c.ids.map(cite).join("")}</div></li>`).join("")}</ol>
+    <p class="meta">기록만 근거로 만든 요약이에요. 저장되지 않아요.</p>` : "";
+  return `<section class="home-card"><header><h2>이번 주 핵심 변화</h2><span class="meta">${showAi ? esc(modelName(ai.model)) : "규칙 기반"}</span></header>${showAi ? aiList : ruleList}
+    ${askButton || toggle ? `<div class="sugg-actions">${askButton}${toggle}</div>` : ""}</section>`;
+}
+async function askPulseAi(control) {
+  if (saving) return;
+  saving = control.disabled = true;
+  control.textContent = "요약하는 중…";
+  try {
+    const result = await rpc("gs_ai_assist", { input: { action: "pulse_changes" } });
+    state.pulseAi = { day: today(), ...result };
+    state.pulseRules = false;
+  } catch (error) {
+    flash(error.message);
+  } finally {
+    saving = false;
+    render();
+  }
+}
+function approvalsView() {
+  if (!state.project) return hero("승인함", "확정을 기다리는 결정과 승인 요청이에요.") + empty(state.projectError || "기록을 불러오는 중이에요.");
+  const waiting = decisionsWaiting();
+  const evidenceOf = (item) => [item.evidence, item.link ? "링크 있음" : "", item.source ? "근거 기록: " + (find(state.data.refs, item.source)?.title || "연결됨") : ""].filter(Boolean).join(" · ");
+  const decisionRow = (item) => `<li class="approval-row"><div class="approval-main"><button type="button" class="work-title" data-view-source="${esc(item.id)}">${esc(item.title)}</button>
+      <span class="meta">${esc([groupName(state.data.parts, item.part, "파트 미지정"), `${nameOf(item.createdBy)} 제안`, `${ageDays(item.createdAt)}일째 대기`, item.dri ? "DRI " + nameOf(item.dri) : ""].filter(Boolean).join(" · "))}</span>
+      ${item.note ? `<p class="approval-note">${esc(item.note.slice(0, 240))}${item.note.length > 240 ? "…" : ""}</p>` : ""}
+      <span class="meta">근거 ${esc(evidenceOf(item) || "없음")}</span></div>
+    <div class="approval-actions">${button("확정", `data-decide="${esc(item.id)}" data-to="확정"`, "small primary")}${button("반려", `data-decide="${esc(item.id)}" data-to="반려"`, "small ghost")}</div></li>`;
+  const decisions = `<section class="home-card"><header><h2>결정 확정 대기</h2><span class="meta">${waiting.length}건</span></header>${isManager() ? "" : `<p class="meta">내가 리드인 파트(${esc((state.data.viewer.lead_parts || []).map((id) => groupName(state.data.parts, id, "")).join(", "))})의 결정이에요.</p>`}
+    ${waiting.length ? `<ul class="approval-list">${waiting.map(decisionRow).join("")}</ul>` : '<p class="meta">확정을 기다리는 결정이 없어요.</p>'}</section>`;
+  let money2 = "";
+  if (isManager()) {
+    const ready = finance.ready();
+    const pending = finance.pendingApprovals();
+    const row = (p) => `<li class="approval-row"><div class="approval-main"><button type="button" class="work-title" data-finance="detail" data-fid="${esc(p.id)}">${esc(p.title)}</button>
+        <span class="meta">${esc([`${Number(p.actual ?? p.estimate).toLocaleString("ko-KR")}원`, nameOf(p.applicant), p.status === "on_hold" ? "보류 중" : "승인 대기"].filter(Boolean).join(" · "))}</span>${p.purpose ? `<p class="approval-note">${esc(p.purpose.slice(0, 200))}</p>` : ""}</div>
+      <div class="approval-actions">${button("승인", `data-finance="transition:approve" data-fid="${esc(p.id)}"`, "small primary")}${button("반려", `data-finance="transition:reject" data-fid="${esc(p.id)}"`, "small ghost")}</div></li>`;
+    money2 = finance.canApprove() || !ready ? `<section class="home-card"><header><h2>지출 승인 요청</h2><span class="meta">${ready ? pending.length + "건" : ""}</span></header>${!ready ? '<p class="meta">회계 기록을 불러오는 중이에요.</p>' : pending.length ? `<ul class="approval-list">${pending.map(row).join("")}</ul>` : '<p class="meta">승인을 기다리는 지출 신청이 없어요.</p>'}</section>` : "";
+  }
+  const signups = isManager() ? `<div class="signups">${workspaceTools.signupView()}</div>` : "";
+  return hero("승인함", "확정을 기다리는 결정과 승인 요청을 모았어요. 근거를 보고 바로 확정하거나 반려해요.", false, "오늘 " + dateLabel(today())) + decisions + money2 + signups;
+}
+function decide(id, to) {
+  const item = lookupRecord(id);
+  if (!item || saving) return;
+  if (to === "반려") return modal(
+    "결정 반려",
+    `<p class="wide"><strong>${esc(item.title)}</strong></p><p class="meta wide">결정을 보류 상태로 돌리고 사유를 내용에 남겨요. 제안자가 고쳐서 다시 올릴 수 있어요.</p>` + field("반려 사유 *", area("reason", "", 1e3).replace("<textarea ", "<textarea required "), true),
+    (values) => api("/api/records", { ...item, status: "보류", note: [item.note, `[반려 · ${state.data.viewer.name} · ${today()}] ${values.reason}`].filter(Boolean).join("\n\n") }),
+    "반려"
+  );
+  const next = { ...item, status: "확정" };
+  if (needsEvidence(next, evidencePolicy()) && !item.source && !item.link && !item.evidence) {
+    return modal(
+      "결정 확정 · 근거 남기기",
+      `<p class="wide"><strong>${esc(item.title)}</strong></p><p class="meta wide">확정하려면 근거가 필요해요. 회의·논의 내용을 짧게 남겨 주세요.</p>` + field("근거 메모 *", input("evidence", "", 'required maxlength="500"'), true) + field("관련 자료 링크", input("link", "", 'type="url" maxlength="1000" placeholder="https://"'), true),
+      (values) => api("/api/records", { ...next, evidence: values.evidence, link: values.link || "" }),
+      "확정"
+    );
+  }
+  saving = true;
+  api("/api/records", next).then(() => {
+    flash(`'${item.title}' 결정을 확정했어요.`);
+    return refresh(false, true);
+  }).catch((error) => modal("확정하지 못했어요", `<p class="wide">${esc(error.message)}</p>`)).finally(() => {
+    saving = false;
+  });
+}
+function goalsView() {
+  if (!state.project) return hero("목표", "마일스톤과 진행률이에요.") + empty(state.projectError || "프로젝트 기록을 불러오는 중이에요.");
+  const tasks = state.project.tasks.filter((t2) => !t2.deletedAt);
+  const now = today();
+  const rows = state.project.milestones.map((m) => {
+    const p = progress(tasks.filter((t2) => t2.milestoneId === m.id));
+    const outcome = { pending: m.due_on < now ? badge("기한 지남", "late") : badge("진행 중", "active"), met: badge("달성", "good"), not_met: badge("미달성", "late") }[m.outcome];
+    return `<tr><th scope="row">${m.round_no}차 · ${esc(m.title)}</th><td>${esc(dateLabel(m.due_on))}</td><td>${outcome}</td><td><span class="load-bar" style="--w:${p.percent ?? 0}%"><b>${p.percent === null ? "—" : p.percent + "%"}</b></span></td><td>${p.done}/${p.total}</td></tr>`;
+  }).join("");
+  const unassigned = tasks.filter((t2) => openTask(t2) && !t2.milestoneId).length;
+  return hero("목표", goalsOn() ? "마일스톤과 파트 목표의 진행률을 봐요." : "마일스톤별 진행률과 다음 주 우선순위를 봐요.", false, "프로젝트 전체") + projectUI.summary() + `<section class="home-card"><header><h2>마일스톤별 진행률</h2><span class="meta">마일스톤 미지정 열린 태스크 ${unassigned}건</span></header>${rows ? `<div class="table-wrap"><table class="load-table"><thead><tr><th>마일스톤</th><th>마감</th><th>상태</th><th>진행률</th><th>완료</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<p class="meta">등록된 마일스톤이 없어요.</p>'}</section>` + squadGoalsSection(tasks) + `<div class="row">${button(priorityKind + " 보기", 'data-go="priorities"', "small")}</div>`;
+}
+document.addEventListener("click", (event) => {
+  const ask = event.target.closest("[data-pulse-ai]");
+  if (ask) return askPulseAi(ask);
+  if (event.target.closest("[data-pulse-toggle]")) {
+    state.pulseRules = !state.pulseRules;
+    return render();
+  }
+  const control = event.target.closest("[data-decide]");
+  if (!control) return;
+  decide(control.dataset.decide, control.dataset.to);
+});
+var swipeState = null;
+var swipeSuppressUntil = 0;
+var swipeTarget = (row, dir) => row.querySelector(`[data-swipe="${dir}"]:not([disabled])`);
+function swipeHint(row) {
+  let hint = $("swipeHint");
+  if (!hint) {
+    hint = document.createElement("div");
+    hint.id = "swipeHint";
+    hint.className = "swipe-hint";
+    hint.setAttribute("aria-hidden", "true");
+    document.body.append(hint);
+  }
+  const box = row.getBoundingClientRect();
+  Object.assign(hint.style, { left: `${box.left + scrollX}px`, top: `${box.top + scrollY}px`, width: `${box.width}px`, height: `${box.height}px` });
+  hint.hidden = false;
+  return hint;
+}
+function swipeEnd(commit) {
+  const s = swipeState;
+  swipeState = null;
+  if (!s) return;
+  const hint = $("swipeHint");
+  if (hint) hint.hidden = true;
+  s.row.classList.remove("swiping");
+  s.row.style.transform = "";
+  if (!s.moving) return;
+  swipeSuppressUntil = Date.now() + 400;
+  const dir = s.dx > 0 ? "right" : "left";
+  const target = commit ? swipeTarget(s.row, dir) : null;
+  if (target) {
+    try {
+      navigator.vibrate?.(10);
+    } catch {
+    }
+    setTimeout(() => target.click(), 0);
+  }
+}
+document.addEventListener("pointerdown", (event) => {
+  if (event.pointerType === "mouse" || !event.isPrimary || state.offline || saving) return;
+  const row = event.target.closest(".swipe");
+  if (!row || event.target.closest("input, select, textarea, a")) return;
+  swipeState = { row, id: event.pointerId, x: event.clientX, y: event.clientY, dx: 0, moving: false, armed: false };
+}, { passive: true });
+document.addEventListener("pointermove", (event) => {
+  const s = swipeState;
+  if (!s || event.pointerId !== s.id) return;
+  const dx = event.clientX - s.x;
+  const dy = event.clientY - s.y;
+  if (!s.moving) {
+    if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) return swipeEnd(false);
+    if (Math.abs(dx) < 12) return;
+    s.moving = true;
+    s.row.classList.add("swiping");
+    s.hint = swipeHint(s.row);
+  }
+  const dir = dx > 0 ? "right" : "left";
+  const target = swipeTarget(s.row, dir);
+  const width = s.row.offsetWidth;
+  s.dx = target ? Math.max(-width * 0.6, Math.min(width * 0.6, dx)) : Math.sign(dx) * Math.min(Math.abs(dx), 24);
+  s.threshold = Math.min(110, width * 0.32);
+  const armed = Boolean(target) && Math.abs(s.dx) >= s.threshold;
+  if (armed && !s.armed) {
+    try {
+      navigator.vibrate?.(5);
+    } catch {
+    }
+  }
+  s.armed = armed;
+  s.row.style.transform = `translateX(${s.dx}px)`;
+  s.hint.dataset.dir = dir;
+  s.hint.classList.toggle("armed", armed);
+  s.hint.textContent = target ? target.textContent.trim() : "";
+}, { passive: true });
+document.addEventListener("pointerup", (event) => {
+  if (swipeState && event.pointerId === swipeState.id) swipeEnd(swipeState.armed);
+});
+document.addEventListener("pointercancel", (event) => {
+  if (swipeState && event.pointerId === swipeState.id) swipeEnd(false);
+});
+document.addEventListener("click", (event) => {
+  if (Date.now() < swipeSuppressUntil && event.isTrusted) {
+    swipeSuppressUntil = 0;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }
+}, true);
+var presets = {
+  startup: {
+    name: "스타트업",
+    desc: "스쿼드별 목표, 런웨이, 투자자 업데이트",
+    part: "스쿼드",
+    partEn: "Squad",
+    parts: ["코어 프로덕트", "결제·온보딩", "그로스", "운영"],
+    // [title, months from today]
+    milestones: [["MVP", 1], ["PMF 검증", 3], ["투자 유치", 6], ["그로스", 9]],
+    modules: { goals: true, runway: true, investor: true }
+  },
+  game: {
+    name: "게임·콘텐츠",
+    desc: "파트별 진행, 알파 → 베타 → 출시, 예산·회계",
+    part: "파트",
+    partEn: "Part",
+    parts: ["기획", "레벨", "프로그래밍", "사운드", "UI", "애니", "아트", "운영"],
+    milestones: [["알파 빌드", 2], ["베타", 4], ["출시", 6]],
+    modules: {}
+  },
+  general: {
+    name: "일반",
+    desc: "파트와 마일스톤을 직접 정해요",
+    part: "파트",
+    partEn: "Part",
+    parts: ["기획", "디자인", "개발", "운영"],
+    milestones: [["", 0]],
+    modules: {}
+  }
+};
+var currentPreset = () => presets[state.data?.settings?.preset] ? state.data.settings.preset : "game";
+var hasModule = (name) => Boolean(presets[currentPreset()].modules[name]);
+var partWord = () => presets[currentPreset()].part;
+var monthsFromToday = (months) => {
+  const d = /* @__PURE__ */ new Date(`${today()}T12:00:00Z`);
+  d.setUTCMonth(d.getUTCMonth() + months);
+  return d.toISOString().slice(0, 10);
+};
+var TERM_ATTRS = ["aria-label", "placeholder", "title"];
+function applyTerms(root) {
+  if (partWord() === "파트" || !root) return;
+  if (root.nodeType === 3) return swapText(root);
+  if (root.nodeType !== 1 || skipTerms(root)) return;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) swapText(node);
+  for (const el of [root, ...root.querySelectorAll("[aria-label],[placeholder],[title]")]) {
+    if (skipTerms(el)) continue;
+    for (const attr of TERM_ATTRS) {
+      const value = el.getAttribute?.(attr);
+      if (value?.includes("파트")) el.setAttribute(attr, value.replaceAll("파트", partWord()));
+    }
+  }
+}
+var skipTerms = (el) => Boolean(el.closest?.("textarea, input, select, [contenteditable], [data-raw], .work-title, .approval-note, .record-note"));
+function swapText(node) {
+  if (isEn()) {
+    const word = presets[currentPreset()].partEn;
+    if (!/\bparts?\b/i.test(node.nodeValue) || skipTerms(node.parentElement)) return;
+    node.nodeValue = node.nodeValue.replace(/\bpart(s?)\b/gi, (w, s2) => (w[0] === "P" ? word : word.toLowerCase()) + s2);
+    return;
+  }
+  if (!node.nodeValue.includes("파트") || skipTerms(node.parentElement)) return;
+  node.nodeValue = node.nodeValue.replaceAll("파트", partWord());
+}
+new MutationObserver((records) => {
+  if (partWord() === "파트") return;
+  for (const record of records) for (const node of record.addedNodes) applyTerms(node);
+}).observe(document.documentElement, { childList: true, subtree: true });
+function presetChooser(selected) {
+  return `<div class="preset-cards" role="radiogroup" aria-label="팀 유형">${Object.entries(presets).map(([id, p]) => `<label class="preset-card"><input type="radio" name="preset" value="${id}" ${id === selected ? "checked" : ""} data-setup-preset="${id}"><strong>${esc(p.name)}</strong><span class="meta">${esc(p.desc)}</span></label>`).join("")}</div>`;
+}
+function setupMilestoneRow(title = "", due = "") {
+  return `<div class="setup-member setup-milestone" role="group" aria-label="마일스톤"><input name="ms_title" maxlength="160" placeholder="마일스톤 이름" aria-label="마일스톤 이름" value="${esc(title)}"><input name="ms_due" type="date" aria-label="마감일" value="${esc(due)}"></div>`;
+}
+var setupMilestoneRows = (id) => presets[id].milestones.map(([title, months]) => setupMilestoneRow(title, title ? monthsFromToday(months) : "")).join("");
+function choosePreset(id) {
+  const p = presets[id];
+  if (!p) return;
+  const parts = $("setupParts");
+  if (parts) parts.value = p.parts.join("\n");
+  const rows = $("setupMilestones");
+  if (rows) rows.innerHTML = setupMilestoneRows(id);
+  for (const el of document.querySelectorAll("[data-part-word]")) el.textContent = isEn() ? t(el.dataset.partWord).replace(/\bpart(s?)\b/gi, (w, s2) => (w[0] === "P" ? p.partEn : p.partEn.toLowerCase()) + s2) : el.dataset.partWord.replaceAll("파트", p.part);
+  for (const chip of document.querySelectorAll("[data-setup-template]")) chip.setAttribute("aria-pressed", "false");
+}
+document.addEventListener("change", (event) => {
+  const id = event.target.dataset?.setupPreset;
+  if (id) choosePreset(id);
+});
+var RUNWAY_WARN_MONTHS = 6;
+var DAYS_PER_MONTH = 30.44;
+var daysBetween = (from, to) => Math.max(0, (Date.parse(`${to}T12:00:00Z`) - Date.parse(`${from}T12:00:00Z`)) / 864e5);
+function runwayModel(fin, now = today()) {
+  const r = fin?.runway;
+  if (!r || r.cash_on_hand == null) return null;
+  const asOf = r.cash_as_of || now;
+  const purchases = (fin.purchases || []).filter((p) => p.purchased_on);
+  const spentSince = purchases.filter((p) => p.purchased_on > asOf).reduce((sum, p) => sum + purchaseAmounts(p).spent, 0);
+  const fundedSince = (fin.pool?.rounds || []).filter((x2) => x2.status === "paid" && x2.received_on > asOf).reduce((sum, x2) => sum + x2.amount, 0);
+  const fixed = r.monthly_fixed_cost || 0;
+  const fixedSince = Math.round(fixed * daysBetween(asOf, now) / DAYS_PER_MONTH);
+  const cash = r.cash_on_hand - spentSince - fixedSince + fundedSince;
+  const window2 = shift(now, -90);
+  const variable = Math.round(purchases.filter((p) => p.purchased_on > window2 && p.purchased_on <= now).reduce((sum, p) => sum + purchaseAmounts(p).spent, 0) / 3);
+  const burn = fixed + variable;
+  const months = burn > 0 ? Math.max(0, cash) / burn : null;
+  return { asOf, cash, fixed, variable, burn, months, spentSince, fixedSince, fundedSince, warn: months !== null && months < RUNWAY_WARN_MONTHS };
+}
+var runwayMonths = (m) => m.months === null ? "지출 없음" : m.months >= 120 ? "10년 이상" : `${m.months.toFixed(1)}개월`;
+var runwayEnd = (m) => m.months === null || m.months >= 120 ? "" : monthsFromToday(Math.floor(m.months)).slice(0, 7).replace("-", ".");
+function runwayCard(fin) {
+  if (!fin?.runway) return "";
+  const edit2 = button(fin.runway.cash_on_hand == null ? "현금·고정비 입력" : "수정", 'data-runway-edit="1"', "small ghost");
+  const m = runwayModel(fin);
+  if (!m) return `<section class="home-card runway"><header><h2>런웨이</h2>${edit2}</header><p class="meta">현재 현금과 월 고정비(인건비·임대료 등)를 입력하면 지출 기록과 함께 남은 개월 수를 계산해요.</p></section>`;
+  const row = (label, value, note = "") => `<div><dt>${esc(label)}</dt><dd>${esc(value)}${note ? `<span class="meta"> ${esc(note)}</span>` : ""}</dd></div>`;
+  return `<section class="home-card runway ${m.warn ? "warn" : ""}"><header><h2>런웨이</h2>${edit2}</header>
+    <p class="runway-main"><strong>${esc(runwayMonths(m))}</strong>${runwayEnd(m) ? `<span class="meta">${esc(runwayEnd(m))}까지</span>` : ""}${m.warn ? badge(`${RUNWAY_WARN_MONTHS}개월 미만`, "late") : ""}</p>
+    <dl class="runway-grid">${row("현재 현금(추정)", money(m.cash), `${dateLabel(m.asOf)} 기준`)}${row("월 번레이트", money(m.burn))}${row("고정비", money(m.fixed), "/월")}${row("변동 지출", money(m.variable), "최근 90일 월평균")}</dl>
+    <p class="meta">입력한 현금에서 기준일 뒤 지출 ${esc(money(m.spentSince))}과 고정비 ${esc(money(m.fixedSince))}을 빼고, 지급받은 지원금 ${esc(money(m.fundedSince))}을 더했어요.</p></section>`;
+}
+function editRunway() {
+  const fin = finance.snapshot();
+  if (!fin?.runway) return;
+  const r = fin.runway;
+  modal(
+    "런웨이 입력",
+    field("현재 현금 (원)", input("cash_on_hand", r.cash_on_hand ?? "", 'type="number" min="0" step="1" required'), true) + field("현금 기준일", input("cash_as_of", r.cash_as_of || today(), `type="date" max="${today()}" required`)) + field("월 고정비 (원)", input("monthly_fixed_cost", r.monthly_fixed_cost || "", 'type="number" min="0" step="1" placeholder="인건비·임대료·구독 등"')) + `<p class="meta wide">기준일 뒤의 지출 기록과 지원금 지급은 자동으로 반영돼요. 통장 잔액이 바뀌면 기준일과 함께 다시 입력해 주세요.</p>`,
+    async (values) => {
+      await rpc("gs_finance_runway", { input: { version: fin.settings.version, cash_on_hand: values.cash_on_hand, cash_as_of: values.cash_as_of, monthly_fixed_cost: values.monthly_fixed_cost || 0 } });
+      await finance.load(true);
+      return {};
+    },
+    "저장"
+  );
+}
+document.addEventListener("click", (event) => {
+  if (event.target.closest("[data-runway-edit]")) editRunway();
+});
+var goalsOn = () => hasModule("goals") || (state.data?.goals || []).length > 0;
+var canManageGoal = (part) => isManager() || leadsPart(part);
+var goalLabel = (goal) => `${groupName(state.data.parts, goal.part_id, "")} · ${goal.title}`;
+var goalOptions = () => (state.data?.goals || []).map((goal) => ({ id: goal.id, name: goalLabel(goal) }));
+var metricValue = (value, unit) => value == null ? "—" : `${Number(value).toLocaleString("ko-KR")}${unit || ""}`;
+function metricLine(metric) {
+  const pct = metric.target ? Math.max(0, Math.min(100, Math.round(100 * (metric.current ?? 0) / metric.target))) : null;
+  return `<li><span>${esc(metric.name)}</span><span class="meta">${esc(metricValue(metric.current, metric.unit))} / ${esc(metricValue(metric.target, metric.unit))}</span>${pct === null ? "" : `<span class="load-bar" style="--w:${pct}%"><b>${pct}%</b></span>`}</li>`;
+}
+function goalCard(goal, tasks) {
+  const linked = tasks.filter((t2) => t2.goalId === goal.id);
+  const p = progress(linked);
+  const open2 = linked.filter(openTask).length;
+  const manage = canManageGoal(goal.part_id) ? `<div class="sugg-actions">${button("지표 갱신", `data-goal-metrics="${esc(goal.id)}"`, "small")}${button("수정", `data-goal-edit="${esc(goal.id)}"`, "small ghost")}${button("보관", `data-goal-archive="${esc(goal.id)}"`, "small ghost")}</div>` : "";
+  return `<li class="goal-card"><div class="goal-head"><strong data-raw>${esc(goal.title)}</strong>${goal.period ? `<span class="meta">${esc(goal.period)}</span>` : ""}</div>
+    ${goal.metrics.length ? `<ul class="goal-metrics">${goal.metrics.map(metricLine).join("")}</ul>` : ""}
+    <p class="meta goal-progress"><span class="load-bar" style="--w:${p.percent ?? 0}%"><b>${p.percent === null ? "—" : p.percent + "%"}</b></span> 연결된 태스크 ${p.done}/${p.total} 완료${open2 ? ` · 열린 ${open2}건` : ""}</p>${manage}</li>`;
+}
+function squadGoalsSection(tasks) {
+  if (!goalsOn()) return "";
+  const goals = state.data.goals || [];
+  const squads = state.data.parts.map((part) => {
+    const mine = goals.filter((goal) => goal.part_id === part.id);
+    const add2 = canManageGoal(part.id) ? button("＋ 목표", `data-goal-new="${esc(part.id)}"`, "small ghost") : "";
+    if (!mine.length && !add2) return "";
+    return `<section class="home-card goal-squad"><header><h2>${esc(part.name)}</h2>${add2}</header>${mine.length ? `<ul class="goal-list">${mine.map((goal) => goalCard(goal, tasks)).join("")}</ul>` : '<p class="meta">아직 목표가 없어요.</p>'}</section>`;
+  }).join("");
+  const unlinked = tasks.filter((t2) => openTask(t2) && !t2.goalId).length;
+  return `<h2 class="goal-title">파트 목표</h2><p class="meta">파트마다 목표 한 줄과 핵심 지표 1~3개를 둬요. 태스크를 목표에 연결하면 진행률이 계산돼요. 목표에 연결되지 않은 열린 태스크 ${unlinked}건.</p><div class="pulse-grid">${squads}</div>`;
+}
+function metricRows(metrics) {
+  return [0, 1, 2].map((i2) => {
+    const m = metrics[i2] || {};
+    return `<div class="setup-member goal-metric-row" role="group" aria-label="${i2 + 1}번째 핵심 지표"><input name="m_name" maxlength="60" placeholder="지표 이름 (예: 주간 활성 사용자)" value="${esc(m.name || "")}" aria-label="지표 이름"><input name="m_current" type="number" step="any" placeholder="현재" value="${esc(m.current ?? "")}" aria-label="현재 값"><input name="m_target" type="number" step="any" placeholder="목표" value="${esc(m.target ?? "")}" aria-label="목표 값"><input name="m_unit" maxlength="12" placeholder="단위" value="${esc(m.unit || "")}" aria-label="단위"></div>`;
+  }).join("");
+}
+var readMetrics = (form) => form.getAll("m_name").map((name, i2) => ({ name: String(name).trim(), current: form.getAll("m_current")[i2], target: form.getAll("m_target")[i2], unit: String(form.getAll("m_unit")[i2] || "").trim() })).filter((m) => m.name);
+async function saveGoal(input2, message) {
+  const goal = await rpc("gs_goals", { input: { action: "save", ...input2 } });
+  const list = (state.data.goals || []).filter((g) => g.id !== goal.id);
+  state.data.goals = goal.archived ? list : [...list, goal];
+  flash(message);
+  return {};
+}
+function editGoal(goal, partId) {
+  const part = goal?.part_id || partId;
+  modal(
+    goal ? "목표 수정" : `${groupName(state.data.parts, part, "")} 목표 추가`,
+    field("목표 (한 줄)", input("title", goal?.title || "", 'required maxlength="160" placeholder="예: 신규 가입자의 첫 주 잔존율 40% 달성"'), true) + field("기간 · 선택", input("period", goal?.period || "", 'maxlength="40" placeholder="예: 2027 Q1"')) + `<fieldset class="wide settings-ai"><legend>핵심 지표 · 최대 3개</legend>${metricRows(goal?.metrics || [])}</fieldset>`,
+    (values, form) => saveGoal({ id: goal?.id, version: goal?.version, part_id: part, title: values.title, period: values.period, metrics: readMetrics(form) }, goal ? "목표를 고쳤어요." : "목표를 추가했어요."),
+    goal ? "저장" : "추가"
+  );
+}
+function editGoalMetrics(goal) {
+  if (!goal.metrics.length) return editGoal(goal);
+  modal(
+    "지표 갱신",
+    `<p class="wide"><strong>${esc(goal.title)}</strong></p>` + goal.metrics.map((m, i2) => field(`${m.name} · 목표 ${metricValue(m.target, m.unit)}`, input(`cur_${i2}`, m.current ?? "", 'type="number" step="any"'))).join(""),
+    (values) => saveGoal({ id: goal.id, version: goal.version, title: goal.title, period: goal.period, metrics: goal.metrics.map((m, i2) => ({ ...m, current: values[`cur_${i2}`] })) }, "지표를 갱신했어요."),
+    "갱신"
+  );
+}
+document.addEventListener("click", async (event) => {
+  const control = event.target.closest("[data-goal-new],[data-goal-edit],[data-goal-metrics],[data-goal-archive]");
+  if (!control) return;
+  const d = control.dataset;
+  if (d.goalNew) return editGoal(null, d.goalNew);
+  const goal = (state.data.goals || []).find((g) => g.id === (d.goalEdit || d.goalMetrics || d.goalArchive));
+  if (!goal) return;
+  if (d.goalEdit) return editGoal(goal);
+  if (d.goalMetrics) return editGoalMetrics(goal);
+  if (!confirm(`'${goal.title}' 목표를 보관할까요? 연결된 태스크의 연결은 그대로 남아요.`)) return;
+  try {
+    await rpc("gs_goals", { input: { action: "archive", id: goal.id, version: goal.version } });
+    state.data.goals = state.data.goals.filter((g) => g.id !== goal.id);
+    flash("목표를 보관했어요.");
+    render();
+  } catch (error) {
+    flash(error.message);
+  }
+});
+var investorDraft = null;
+var investorLinks = null;
+var investorFreshLink = null;
+function investorFacts(includeRunway) {
+  const now = today();
+  const week = monday(now);
+  const tasks = (state.project?.tasks || []).filter((t2) => !t2.deletedAt && t2.status !== "취소");
+  const all = progress(tasks);
+  const inWeek = (iso) => iso && seoulDate(iso) >= week;
+  const doneWeek = tasks.filter((t2) => t2.status === "완료" && inWeek(t2.updatedAt)).length;
+  const milestones = (state.project?.milestones || []).filter((m) => m.outcome === "pending" || m.completed_on && m.completed_on >= shift(week, -7)).sort((a, b) => a.due_on.localeCompare(b.due_on)).slice(0, 4).map((m) => {
+    const p = progress(tasks.filter((t2) => t2.milestoneId === m.id));
+    const state2 = m.outcome === "met" ? "달성" : m.outcome === "not_met" ? "미달성" : m.due_on < now ? "기한 지남" : "진행 중";
+    return `${m.title} (${dateLabel(m.due_on)} 마감, ${state2}${p.percent === null ? "" : `, 진행률 ${p.percent}%`})`;
+  });
+  const decisions = (state.project?.records || []).filter((r) => !r.deletedAt && r.kind === "주요 결정" && r.status === "확정" && inWeek(r.updatedAt)).map((r) => r.title);
+  const goals = (state.data.goals || []).map((g) => {
+    const metrics = g.metrics.map((m) => `${m.name} ${metricValue(m.current, m.unit)} / 목표 ${metricValue(m.target, m.unit)}`).join(", ");
+    return `${groupName(state.data.parts, g.part_id, "")} · ${g.title}${metrics ? ` — ${metrics}` : ""}`;
+  });
+  const runway = includeRunway && finance.ready() ? runwayModel(finance.snapshot()) : null;
+  return { week, all, doneWeek, milestones, decisions, goals, runway };
+}
+function investorTemplate(f) {
+  const list = (items) => items.map((x2) => `- ${x2}`).join("\n");
+  const parts = [
+    `이번 주 태스크 ${f.doneWeek}건을 마쳤고, 전체 진행률은 ${f.all.percent ?? 0}%예요.`,
+    "## 하이라이트\n- (직접 작성)",
+    f.goals.length ? `## 지표
+${list(f.goals)}` : "",
+    f.milestones.length ? `## 마일스톤
+${list(f.milestones)}` : "",
+    f.decisions.length ? `## 이번 주 결정
+${list(f.decisions)}` : "",
+    f.runway ? `## 런웨이
+- ${runwayMonths(f.runway)}${runwayEnd(f.runway) ? ` (${runwayEnd(f.runway)}까지)` : ""}, 월 번레이트 ${money(f.runway.burn)}` : "",
+    "## 리스크와 대응\n- (직접 작성)",
+    "## 도움 요청\n- (직접 작성)"
+  ];
+  return parts.filter(Boolean).join("\n\n");
+}
+var investorTitle = () => `${state.data.settings.brand} 주간 업데이트 · ${dateLabel(monday(today()))} 주`;
+function investorView() {
+  if (!isManager()) return hero("투자자 업데이트", "관리자만 쓸 수 있어요.") + empty("관리자에게 요청해 주세요.");
+  if (!state.project) return hero("투자자 업데이트", "주간 업데이트 초안을 만들고 공유해요.") + empty(state.projectError || "기록을 불러오는 중이에요.");
+  if (!investorLinks) loadInvestorLinks();
+  const d = investorDraft;
+  const runwayChoice = hasModule("runway") && finance.ready() && finance.snapshot()?.runway?.cash_on_hand != null ? `<label class="inline-check"><input type="checkbox" id="investorRunway" ${d?.includeRunway ? "checked" : ""}> 런웨이 수치 넣기</label>` : "";
+  const editor = d ? `<form id="investorForm" class="investor-form">
+      ${field("제목", input("title", d.title, 'required maxlength="160"'), true)}
+      <label class="wide">본문 · "## "는 소제목, "- "는 목록이 돼요<textarea name="body" rows="18" maxlength="20000" required data-raw>${esc(d.body)}</textarea></label>
+      ${d.model ? `<p class="meta wide">${esc(modelName(d.model))}로 다듬은 초안이에요. 숫자와 내용을 꼭 확인해 주세요.</p>` : ""}
+      <div class="row wide">${field("공개 기간", select("days", [{ id: "7", name: "7일" }, { id: "14", name: "14일" }, { id: "30", name: "30일" }, { id: "90", name: "90일" }], d.days || "14"))}</div>
+      <div class="sugg-actions wide">${button("링크로 공유", 'data-investor="publish"', "primary")}${button("메일용으로 복사", 'data-investor="copy"', "ghost")}${aiOn() ? button("AI로 다듬기", 'data-investor="ai"', "ghost") : ""}${button("초안 다시 만들기", 'data-investor="draft"', "ghost")}</div>
+    </form>` : `<p class="meta">진행률·마일스톤·확정된 결정·파트 목표로 초안을 만들어요. 태스크 제목과 사람별 정보는 넣지 않아요.</p>`;
+  const fresh = investorFreshLink ? `<div class="investor-fresh" role="status"><strong>공유 링크를 만들었어요.</strong> 이 주소는 지금만 보여 줘요. 복사해 두세요.<input id="investorUrl" readonly value="${esc(investorFreshLink.url)}" aria-label="공유 링크">${button("링크 복사", 'data-investor="copy-link"', "small primary")}</div>` : "";
+  const statusBadge = (l) => l.status === "active" ? badge("공개 중", "good") : l.status === "expired" ? badge("만료") : badge("중지", "late");
+  const links = investorLinks === null ? '<p class="meta">불러오는 중이에요.</p>' : investorLinks.length ? `<ul class="approval-list">${investorLinks.map((l) => `<li class="approval-row"><div class="approval-main"><strong data-raw>${esc(l.title)}</strong><span class="meta">${esc(timeOf(l.created_at))} 공유 · ${esc(dateLabel(l.expires_at.slice(0, 10)))}까지 · 열람 ${l.views}회</span></div><div class="approval-actions">${statusBadge(l)}${l.status === "active" ? button("공유 중지", `data-investor="revoke" data-id="${esc(l.id)}"`, "small ghost") : ""}</div></li>`).join("")}</ul>` : '<p class="meta">아직 공유한 업데이트가 없어요.</p>';
+  return hero("투자자 업데이트", "진행 상황을 바깥에 알리는 주간 업데이트예요. 고친 뒤 만료되는 읽기 전용 링크로 공유해요.", false, "오늘 " + dateLabel(today())) + `<section class="home-card"><header><h2>이번 주 초안</h2><div class="row">${runwayChoice}${d ? "" : button("초안 만들기", 'data-investor="draft"', "small primary")}</div></header>${fresh}${editor}</section><section class="home-card"><header><h2>공유한 링크</h2><span class="meta">로그인 없이 열려요</span></header>${links}</section>`;
+}
+async function loadInvestorLinks() {
+  investorLinks = investorLinks || null;
+  try {
+    investorLinks = await rpc("gs_share_links", { input: { action: "list" } });
+  } catch (error) {
+    investorLinks = [];
+    flash(error.message);
+  }
+  if (state.screen === "investor") render();
+}
+var investorFormValues = () => {
+  const form = $("investorForm");
+  return form ? { title: form.elements.title.value.trim(), body: form.elements.body.value.trim(), days: form.elements.days.value } : null;
+};
+async function investorAction(control) {
+  const act = control.dataset.investor;
+  const includeRunway = Boolean($("investorRunway")?.checked);
+  const values = investorFormValues();
+  if (values && investorDraft) Object.assign(investorDraft, { title: values.title, body: values.body, days: values.days });
+  if (act === "draft") {
+    investorDraft = { title: investorTitle(), body: investorTemplate(investorFacts(includeRunway)), includeRunway, model: "" };
+    investorFreshLink = null;
+    return render();
+  }
+  if (act === "copy" || act === "copy-link") {
+    const textValue = act === "copy" ? `${values.title}
+
+${values.body.replace(/^#{1,3}\s+/gm, "")}` : investorFreshLink?.url;
+    try {
+      await navigator.clipboard.writeText(textValue);
+      flash(act === "copy" ? "메일 본문으로 붙여 넣을 수 있게 복사했어요." : "링크를 복사했어요.");
+    } catch {
+      if (act === "copy-link") $("investorUrl")?.select();
+      flash("복사하지 못했어요. 직접 선택해서 복사해 주세요.");
+    }
+    return;
+  }
+  if (saving) return;
+  saving = control.disabled = true;
+  try {
+    if (act === "ai") {
+      control.textContent = "다듬는 중…";
+      const result = await rpc("gs_ai_assist", { input: { action: "investor_update", facts: values.body } });
+      Object.assign(investorDraft, { body: result.body, model: result.model });
+    } else if (act === "publish") {
+      if (!values.title || !values.body) throw Error("제목과 본문을 채워 주세요.");
+      if (/\(직접 작성\)/.test(values.body) && !confirm("'(직접 작성)' 자리가 남아 있어요. 그대로 공유할까요?")) return;
+      const link = await rpc("gs_share_links", { input: { action: "create", title: values.title, body: values.body, days: Number(values.days) } });
+      investorFreshLink = { id: link.id, url: new URL(link.path, location.origin).href };
+      investorLinks = [link, ...investorLinks || []];
+      flash("공유 링크를 만들었어요.");
+    } else if (act === "revoke") {
+      const link = await rpc("gs_share_links", { input: { action: "revoke", id: control.dataset.id } });
+      investorLinks = (investorLinks || []).map((l) => l.id === link.id ? link : l);
+      if (investorFreshLink?.id === link.id) investorFreshLink = null;
+      flash("공유를 중지했어요. 이 링크는 더 이상 열리지 않아요.");
+    }
+  } catch (error) {
+    flash(error.message);
+  } finally {
+    saving = false;
+    render();
+  }
+}
+document.addEventListener("click", (event) => {
+  const control = event.target.closest("[data-investor]");
+  if (control) investorAction(control);
+});
+document.addEventListener("submit", (event) => {
+  if (event.target.id === "investorForm") event.preventDefault();
+});
+document.addEventListener("change", (event) => {
+  if (event.target.closest?.("#investorForm") && investorDraft && event.target.name === "days") investorDraft.days = event.target.value;
+});
+document.addEventListener("input", (event) => {
+  const form = event.target.closest?.("#investorForm");
+  if (form && investorDraft && ["title", "body", "days"].includes(event.target.name)) investorDraft[event.target.name] = event.target.value;
+});
+var stickers = {
+  thanks: ["💐", "고마워요"],
+  helper: ["🤝", "든든한 도움"],
+  collab: ["🧩", "협업 최고"],
+  fast: ["⚡", "빠른 실행"],
+  quality: ["🔍", "꼼꼼한 마무리"],
+  idea: ["💡", "좋은 아이디어"],
+  owner: ["🏁", "끝까지 책임"]
+};
+var badgeInfo = {
+  first_done: ["🌱", "첫 완료", "처음으로 태스크를 완료했어요."],
+  checkin_streak: ["📅", "체크인 꾸준왕", "한 주에 체크인을 8번 이상 제출했어요."],
+  on_time: ["⏰", "약속 지킴이", "한 주에 마감이 있는 태스크 3건 이상을 마감 안에 끝냈어요."],
+  fast_finisher: ["🚀", "빠른 마무리", "한 주에 등록 후 3일 안에(마감이 있으면 마감 안에) 끝낸 태스크가 3건 이상이에요."],
+  collaborator: ["🧩", "협업 파트너", "한 주에 나에게 온 협업 요청 3건 이상을 마무리했어요."],
+  unblocker: ["🔓", "막힘 해결사", "한 주에 맡은 미해결 이슈를 해결했어요."],
+  decision_owner: ["🧭", "결정 책임자", "최종 책임자로서 주요 결정을 확정까지 이끌었어요."],
+  kudos_star: ["🌟", "칭찬 스타", "한 달에 동료 칭찬 카드를 3장 이상 받았어요."],
+  milestone_hero: ["🏆", "마일스톤 공헌", "달성한 마일스톤의 태스크를 완료했어요."],
+  team_checkin: ["🙌", "다 함께 체크인", "한 주 동안 팀원 모두가 체크인을 4번 이상 했어요."],
+  team_milestone: ["🎉", "마일스톤 달성", "팀이 마일스톤을 달성했어요."]
+};
+var TEAM_ID = "team";
+var badgeChip = (id, count = 0, title = "") => {
+  const [emoji, name, how] = badgeInfo[id] || ["🏅", id, ""];
+  return `<span class="badge-chip" title="${esc(title || how)}"><span aria-hidden="true">${emoji}</span>${esc(name)}${count > 1 ? `<b>×${count}</b>` : ""}</span>`;
+};
+var periodLabel = (award) => /^\d{4}-\d{2}-\d{2}$/.test(award.period) ? `${dateLabel(award.period)} 주` : /^\d{4}-\d{2}$/.test(award.period) ? `${award.period.replace("-", ".")}월` : award.evidence?.title || "";
+var recognitionLoading = false;
+async function loadRecognition(force = false) {
+  if (recognitionLoading || state.recognition && !force) return;
+  recognitionLoading = true;
+  try {
+    state.recognition = await rpc("gs_recognition", { input: { action: "board" } });
+  } catch (error) {
+    state.recognition = { kudos: [], awards: [], kudos_left_today: 0, error: error.message };
+  } finally {
+    recognitionLoading = false;
+  }
+  if (["kudos", "me", "pulse"].includes(state.screen)) render();
+}
+var awardsOf = (memberId) => (state.recognition?.awards || []).filter((a) => a.member_id === memberId);
+function badgeShelf(awards) {
+  const counts = /* @__PURE__ */ new Map();
+  for (const a of awards) counts.set(a.badge, (counts.get(a.badge) || 0) + 1);
+  return [...counts.entries()].sort((a, b) => Object.keys(badgeInfo).indexOf(a[0]) - Object.keys(badgeInfo).indexOf(b[0])).map(([id, n]) => badgeChip(id, n)).join("");
+}
+function kudosItem(k) {
+  const [emoji, label] = stickers[k.sticker] || ["💐", "칭찬"];
+  const record = k.record_id ? lookupRecord(k.record_id) || find(state.data.taskRefs || [], k.record_id) || find(state.data.refs || [], k.record_id) : null;
+  const canDelete = k.from === state.data.viewer.id || isManager();
+  return `<li class="kudos-item"><span class="kudos-sticker" aria-hidden="true">${emoji}</span><div><p><strong>${esc(nameOf(k.from))}</strong> → <strong>${esc(nameOf(k.to))}</strong> · ${esc(label)}</p>
+    <p class="kudos-message" data-raw>${esc(k.message)}</p><span class="meta">${esc(relativeTime(k.created_at))}${record ? " · " : ""}</span>${record ? button(record.title, `data-view-source="${esc(k.record_id)}"`, "small ghost sugg-evidence") : ""}
+    ${canDelete ? `<button type="button" class="link-button" data-kudos-delete="${esc(k.id)}">지우기</button>` : ""}</div></li>`;
+}
+function kudosView() {
+  if (!state.recognition) {
+    loadRecognition();
+    return hero("칭찬·배지", "동료에게 고마움을 전하고, 함께 만든 성과를 기념해요.") + empty("불러오는 중이에요.");
+  }
+  const r = state.recognition;
+  const team = awardsOf(TEAM_ID);
+  const people = state.data.people.filter((p) => p.active).sort((a, b) => a.name.localeCompare(b.name, "ko"));
+  const shelves = people.map((p) => {
+    const shelf = badgeShelf(awardsOf(p.id));
+    const received = r.kudos.filter((k) => k.to === p.id).length;
+    return `<li class="shelf-row"><div><strong>${esc(p.name)}</strong><span class="meta">받은 칭찬 ${received}장</span></div><div class="badge-shelf">${shelf || '<span class="meta">아직 배지가 없어요</span>'}</div></li>`;
+  }).join("");
+  const guide = Object.entries(badgeInfo).map(([id, [, , how]]) => `<li>${badgeChip(id)}<span class="meta">${esc(how)}</span></li>`).join("");
+  return hero("칭찬·배지", "동료에게 고마움을 전하고, 함께 만든 성과를 기념해요. 순위는 매기지 않아요.", false, "오늘 " + dateLabel(today())) + `<section class="home-card"><header><h2>칭찬 카드</h2>${button("칭찬 보내기", 'data-kudos-new="1"', "small primary")}</header>
+      <p class="meta">무엇이 고마웠는지 구체적으로 적을수록 힘이 돼요. 하루 3장까지 보낼 수 있고, 오늘 ${r.kudos_left_today}장 남았어요.</p>
+      ${r.kudos.length ? `<ul class="kudos-list">${r.kudos.slice(0, 20).map(kudosItem).join("")}</ul>` : '<p class="meta">첫 칭찬 카드를 보내 보세요.</p>'}</section><section class="home-card"><header><h2>팀 배지</h2></header>${team.length ? `<div class="badge-shelf">${team.map((a) => badgeChip(a.badge, 0, periodLabel(a))).join("")}</div>` : '<p class="meta">팀 모두가 한 주 동안 체크인하거나 마일스톤을 달성하면 팀 배지가 생겨요.</p>'}</section><section class="home-card"><header><h2>팀원 배지</h2><span class="meta">이름순</span></header><ul class="shelf-list">${shelves}</ul></section><details class="home-card badge-guide"><summary>배지는 어떻게 받나요?</summary><p class="meta">로그인 횟수나 기록 개수가 아니라, 약속을 지키고 함께 일한 결과로 받아요.</p><ul>${guide}</ul></details>` + retroSection();
+}
+function myRecognitionSection() {
+  if (!state.recognition) {
+    loadRecognition();
+    return `<section class="home-card"><header><h2>내 배지</h2></header><p class="meta">불러오는 중이에요.</p></section>`;
+  }
+  const me = state.data.viewer.id;
+  const shelf = badgeShelf(awardsOf(me));
+  const received = state.recognition.kudos.filter((k) => k.to === me);
+  return `<section class="home-card"><header><h2>내 배지</h2>${button("칭찬·배지 보기", 'data-go="kudos"', "small ghost")}</header>
+    <div class="badge-shelf">${shelf || '<span class="meta">태스크를 마감 안에 끝내거나 협업 요청을 마무리하면 배지가 생겨요.</span>'}</div>
+    ${received.length ? `<h3 class="setup-sub">받은 칭찬 ${received.length}장</h3><ul class="kudos-list">${received.slice(0, 3).map(kudosItem).join("")}</ul>` : ""}
+    ${myPointsLine()}<div class="row">${button("동료 칭찬하기", 'data-kudos-new="1"', "small")}</div></section>`;
+}
+var badgeSeenKey = () => `aw.badgeSeen.${state.data?.viewer?.id || ""}`;
+function readSeen() {
+  try {
+    return localStorage.getItem(badgeSeenKey()) || "";
+  } catch {
+    return "";
+  }
+}
+function badgeCelebration() {
+  const awards = (state.badges || []).filter((a) => a.awarded_at > readSeen());
+  if (!awards.length) return "";
+  const mine = awards.filter((a) => a.member_id !== TEAM_ID);
+  const team = awards.filter((a) => a.member_id === TEAM_ID);
+  const line = (a) => `<li>${badgeChip(a.badge)}<span class="meta"><span>${esc(badgeInfo[a.badge]?.[2] || "")}</span> <span>${esc(periodLabel(a))}</span></span></li>`;
+  return `<section class="home-card badge-new" role="status"><header><h2>${mine.length ? "새 배지를 받았어요" : "팀 배지가 생겼어요"}</h2></header><ul class="badge-new-list">${[...mine, ...team].slice(0, 4).map(line).join("")}</ul>
+    <div class="row">${button("확인", `data-badge-seen="${esc(awards[0].awarded_at)}"`, "small primary")}${button("칭찬·배지 보기", 'data-go="kudos"', "small ghost")}</div></section>`;
+}
+function recognitionPulse() {
+  if (!state.recognition) {
+    loadRecognition();
+    return "";
+  }
+  const since = monday(today());
+  const week = state.recognition.kudos.filter((k) => seoulDate(k.created_at) >= since);
+  const badges = state.recognition.awards.filter((a) => a.member_id !== TEAM_ID && seoulDate(a.awarded_at) >= since);
+  if (!week.length && !badges.length) return "";
+  return `<section class="home-card"><header><h2>이번 주 칭찬</h2><span class="meta">칭찬 ${week.length}장 · 배지 ${badges.length}개</span></header>
+    <p class="meta">주간 회의에서 소리 내어 짚어 주면 효과가 커요.</p>${week.length ? `<ul class="kudos-list">${week.slice(0, 3).map(kudosItem).join("")}</ul>` : ""}
+    ${badges.length ? `<div class="badge-shelf">${badges.slice(0, 8).map((a) => `<span class="meta">${esc(nameOf(a.member_id))}</span>${badgeChip(a.badge)}`).join("")}</div>` : ""}
+    <div class="row">${button("칭찬·배지 보기", 'data-go="kudos"', "small ghost")}</div></section>`;
+}
+function kudosCandidates(personId) {
+  const pool = [...state.project?.tasks || [], ...state.project?.records || [], ...state.data.items || []];
+  const seen = /* @__PURE__ */ new Set();
+  return pool.filter((item) => !item.deletedAt && !seen.has(item.id) && seen.add(item.id) && (assigned(item, personId) || item.dri === personId)).sort((a, b) => (b.updatedAt || "").localeCompare(a.updatedAt || "")).slice(0, 30).map((item) => ({ id: item.id, name: `${item.kind === task ? "" : item.kind + " · "}${item.title}` }));
+}
+function openKudos(toId = "") {
+  const people = state.data.people.filter((p) => p.active && p.id !== state.data.viewer.id);
+  const stickerChoice = Object.entries(stickers).map(([id, [emoji, label]], i2) => `<label class="sticker-option"><input type="radio" name="sticker" value="${id}" ${i2 === 0 ? "checked" : ""}><span aria-hidden="true">${emoji}</span>${esc(label)}</label>`).join("");
+  const recordField = (person) => {
+    const list = person ? kudosCandidates(person) : [];
+    return field("관련 기록 · 선택", select("record_id", list, "", list.length ? "선택 안 함" : "선택할 기록이 없어요"), true);
+  };
+  modal(
+    "칭찬 보내기",
+    field("누구에게", select("to", people, toId, "팀원 선택"), true) + `<fieldset class="wide sticker-set"><legend>칭찬 스티커</legend>${stickerChoice}</fieldset>` + field("무엇이 고마웠나요?", area("message", "", 200), true) + `<div class="wide" id="kudosRecord">${recordField(toId)}</div><p class="meta wide">받는 사람과 팀 모두에게 보여요.</p>`,
+    async (values) => {
+      if (!values.to) throw Error("칭찬할 팀원을 골라 주세요.");
+      const card = await rpc("gs_recognition", { input: { action: "kudos", to: values.to, sticker: values.sticker, message: values.message, record_id: values.record_id || null } });
+      if (state.recognition) {
+        state.recognition.kudos = [card, ...state.recognition.kudos];
+        state.recognition.kudos_left_today = Math.max(0, state.recognition.kudos_left_today - 1);
+      }
+      flash(`${nameOf(values.to)}님에게 칭찬 카드를 보냈어요.`);
+      return {};
+    },
+    "보내기"
+  );
+  $("fields").querySelector("[name=to]").addEventListener("change", (event) => {
+    $("kudosRecord").innerHTML = recordField(event.target.value);
+  });
+}
+document.addEventListener("click", async (event) => {
+  const control = event.target.closest("[data-kudos-new],[data-kudos-delete],[data-badge-seen]");
+  if (!control) return;
+  const d = control.dataset;
+  if (d.kudosNew) return openKudos(d.kudosTo || "");
+  if (d.badgeSeen) {
+    try {
+      localStorage.setItem(badgeSeenKey(), d.badgeSeen);
+    } catch {
+    }
+    return render();
+  }
+  if (d.kudosDelete) {
+    if (!confirm("이 칭찬 카드를 지울까요?")) return;
+    try {
+      await rpc("gs_recognition", { input: { action: "kudos_delete", id: d.kudosDelete } });
+      state.recognition.kudos = state.recognition.kudos.filter((k) => k.id !== d.kudosDelete);
+      render();
+    } catch (error) {
+      flash(error.message);
+    }
+  }
+});
+Object.assign(iconPaths, { rewards: "M3 16h14 M5 16V9h3v7 M9 16V5h3v11 M13 16v-4h3v4" });
+var rewardsData = null;
+var rewardsDraft = null;
+var rewardsLoading = false;
+var teamReward = null;
+var weightLabels = { task: "완료 태스크 (우선순위 반영)", ontime: "마감 준수 가산 (비율)", decision: "확정 결정 (DRI)", issue: "해결한 이슈", collab: "마무리한 협업", kudos: "받은 칭찬 (최대 5장)", checkin: "체크인" };
+var pctLabel = (ratio) => ratio == null ? "—" : `${Math.round(ratio * 1e3) / 10}%`;
+var share = (amount, pct) => amount == null ? null : Math.round(amount * pct / 100);
+var quarterStart = (day) => `${day.slice(0, 5)}${String(Math.floor((Number(day.slice(5, 7)) - 1) / 3) * 3 + 1).padStart(2, "0")}-01`;
+async function loadRewards(force = false) {
+  if (rewardsLoading || rewardsData && !force) return;
+  rewardsLoading = true;
+  try {
+    rewardsData = await rpc("gs_rewards", { input: { action: "get" } });
+  } catch (error) {
+    rewardsData = { error: error.message, rounds: [] };
+  } finally {
+    rewardsLoading = false;
+  }
+  if (state.screen === "rewards") render();
+}
+async function loadTeamReward() {
+  if (teamReward) return;
+  teamReward = { loading: true };
+  try {
+    teamReward = await rpc("gs_rewards", { input: { action: "summary" } });
+  } catch {
+    teamReward = { shown: false };
+  }
+  if (state.screen === "me") render();
+}
+var moneyShort = (value) => {
+  if (value == null) return "—";
+  const abs = Math.abs(value);
+  if (isEn() && abs >= 1e4) return "₩" + new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 }).format(value);
+  if (abs >= 1e8) return `${(Math.round(value / 1e7) / 10).toLocaleString("ko-KR")}억원`;
+  if (abs >= 1e4) return `${Math.round(value / 1e4).toLocaleString("ko-KR")}만원`;
+  return money(value);
+};
+function moneyStat(label, value, note = "", full = "") {
+  return `<div class="reward-stat"${full ? ` title="${esc(full)}"` : ""}><span class="meta">${esc(label)}</span><strong>${esc(value)}</strong>${note ? `<span class="meta">${esc(note)}</span>` : ""}</div>`;
+}
+function rewardMoneyCard() {
+  const s = rewardsData.settings;
+  const m = rewardsData.money;
+  const ach = m.achievement == null ? null : Math.round(m.achievement * 100);
+  const filled = s.target_revenue != null || s.net_profit != null;
+  return `<section class="home-card"><header><h2>성과와 분배 재원${s.period_label ? ` · ${esc(s.period_label)}` : ""}</h2>${button("수치 입력", 'data-reward="settings"', "small")}</header>
+    ${filled ? `<div class="reward-stats">
+      ${moneyStat("목표 매출", moneyShort(s.target_revenue), "", money(s.target_revenue))}
+      ${moneyStat("실제 매출", moneyShort(s.actual_revenue), ach == null ? "" : `목표의 ${ach}%`, money(s.actual_revenue))}
+      ${moneyStat("순이익", moneyShort(s.net_profit), m.margin == null ? "" : `순이익률 ${pctLabel(m.margin)}`, money(s.net_profit))}
+      ${moneyStat(`분배 재원 (순이익의 ${m.pool_percent_now ?? s.pool_percent}%)`, moneyShort(m.pool), m.pool_at_target != null && m.pool_at_target > (m.pool || 0) ? `목표를 채우면 ${moneyShort(m.pool_at_target)}` : "", money(m.pool))}
+      ${m.team_equity_value != null ? moneyStat(`팀 지분 가치 (지분 ${s.equity_pool_percent}%)`, moneyShort(m.team_equity_value), `기업 가치 ${moneyShort(s.valuation)} 기준`, money(m.team_equity_value)) : ""}
+    </div>${ach == null ? "" : `<p class="meta"><span class="load-bar" style="--w:${Math.min(100, ach)}%"><b>${ach}%</b></span> 목표 매출 달성률</p>`}` : '<p class="meta">목표 매출, 실제 매출, 순이익과 분배 비율을 넣으면 팀이 만든 금전적 가치와 분배 재원을 보여 줘요.</p>'}
+    <p class="meta">${s.show_team ? "팀원에게는 달성률·분배 재원·팀 지분 가치 합계만 보여요. 사람별 지분과 금액은 관리자만 봐요." : "팀원에게 팀 합계도 보여 주지 않아요."}</p></section>`;
+}
+function editRewardSettings() {
+  const s = rewardsData.settings;
+  const num = (key, value, attrs = "") => input(key, value ?? "", `type="number" step="1" inputmode="numeric" ${attrs}`);
+  const weights = Object.entries(weightLabels).map(([k, label]) => field(label, input(`w_${k}`, s.weights[k], 'type="number" step="any" min="0" max="100"'))).join("");
+  modal(
+    "성과·분배 수치",
+    field("기간 이름 · 선택", input("period_label", s.period_label, 'maxlength="40" placeholder="예: 2026 하반기"'), true) + field("목표 매출 (원)", num("target_revenue", s.target_revenue, 'min="0"')) + field("실제 매출 (원)", num("actual_revenue", s.actual_revenue)) + field("순이익 (원)", num("net_profit", s.net_profit)) + field("분배 비율 (순이익의 %)", input("pool_percent", s.pool_percent, 'type="number" step="any" min="0" max="100" required')) + field("팀 지분율 (%) · 선택", input("equity_pool_percent", s.equity_pool_percent, 'type="number" step="any" min="0" max="100"')) + field("기업 가치 (원) · 선택", num("valuation", s.valuation, 'min="0"')) + `<label class="inline-check wide"><input type="checkbox" name="show_team" ${s.show_team ? "checked" : ""}> 팀원에게 팀 합계(달성률·분배 재원·팀 지분 가치) 보여 주기</label><details class="wide settings-ai"><summary>기여 점수 가중치</summary><p class="meta">기록된 결과에 주는 점수예요. 기획·리뷰·채용처럼 기록에 남지 않는 일은 확정할 때 조정해 주세요.</p><div class="reward-weights">${weights}</div></details>`,
+    async (values, form) => {
+      const result = await rpc("gs_rewards", { input: {
+        action: "save_settings",
+        version: s.version,
+        period_label: values.period_label,
+        target_revenue: values.target_revenue,
+        actual_revenue: values.actual_revenue,
+        net_profit: values.net_profit,
+        pool_percent: values.pool_percent,
+        equity_pool_percent: values.equity_pool_percent || 0,
+        valuation: values.valuation,
+        show_team: form.get("show_team") === "on",
+        weights: Object.fromEntries(Object.keys(weightLabels).map((k) => [k, values[`w_${k}`]]))
+      } });
+      Object.assign(rewardsData, result);
+      teamReward = null;
+      flash("성과·분배 수치를 저장했어요.");
+      return {};
+    }
+  );
+}
+var detailText = (d = {}) => [d.tasks && `태스크 ${d.tasks}`, d.ontime && `마감 준수 ${d.ontime}`, d.decisions && `결정 ${d.decisions}`, d.issues && `이슈 ${d.issues}`, d.collab && `협업 ${d.collab}`, d.kudos && `칭찬 ${d.kudos}`, d.checkins && `체크인 ${d.checkins}`].filter(Boolean).join(" · ") || "기록 없음";
+var draftSum = () => Math.round((rewardsDraft?.rows || []).reduce((t2, r) => t2 + (Number(r.final_pct) || 0), 0) * 10) / 10;
+function contributionTable(round, editable, moneySource) {
+  const pool = moneySource?.pool ?? null;
+  const equity = moneySource?.team_equity_value ?? null;
+  const rows = round.rows.map((r, i2) => {
+    const pctCell = editable ? `<input type="number" step="0.1" min="0" max="100" value="${esc(r.final_pct)}" data-reward-row="${i2}" data-reward-field="final_pct" aria-label="${esc(nameOf(r.member_id))} 기여 지분">` : `<strong>${esc(r.final_pct)}%</strong>`;
+    const reasonCell = editable ? `<input maxlength="200" value="${esc(r.reason || "")}" placeholder="조정 사유" data-reward-row="${i2}" data-reward-field="reason" aria-label="${esc(nameOf(r.member_id))} 조정 사유" data-raw>` : `<span class="meta" data-raw>${esc(r.reason || "")}</span>`;
+    return `<tr><th scope="row">${esc(nameOf(r.member_id))}<span class="meta">${esc(detailText(r.detail))}</span></th>
+      <td class="num">${esc(r.auto_score)}<span class="meta">자동 ${esc(r.auto_pct)}%</span></td><td class="num">${pctCell}</td><td>${reasonCell}</td>
+      <td class="num" data-reward-pay="${i2}">${esc(money(share(pool, r.final_pct)))}</td>${equity != null ? `<td class="num" data-reward-eq="${i2}">${esc(money(share(equity, r.final_pct)))}</td>` : ""}</tr>`;
+  }).join("");
+  return `<div class="table-wrap"><table class="reward-table"><thead><tr><th scope="col">팀원</th><th scope="col" class="num">자동 점수</th><th scope="col" class="num">기여 지분</th><th scope="col">조정 사유</th><th scope="col" class="num">분배 예상액</th>${equity != null ? '<th scope="col" class="num">지분 가치</th>' : ""}</tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function rewardRoundCard() {
+  const now = today();
+  const d = rewardsDraft;
+  const picker = `<form id="rewardRange" class="reward-range">${field("이름", input("label", d?.label || `${rewardsData.settings.period_label || now.slice(0, 7)} 기여 지분`, 'maxlength="60" required'))}${field("시작일", input("from", d?.from || quarterStart(now), 'type="date" required'))}${field("종료일", input("to", d?.to || now, 'type="date" required'))}<div class="row">${button(d ? "다시 계산" : "자동 계산", 'data-reward="compute"', "small primary")}</div></form>`;
+  if (!d) return `<section class="home-card"><header><h2>기여 지분 계산</h2></header><p class="meta">기간 안에 마친 태스크(우선순위·마감 준수), 확정한 결정, 해결한 이슈, 마무리한 협업, 받은 칭찬, 체크인으로 참고 점수를 내요. 점수는 출발점일 뿐이에요. 사유를 적어 조정한 뒤 확정해 주세요.</p>${picker}</section>`;
+  const sum = draftSum();
+  return `<section class="home-card"><header><h2>기여 지분 계산</h2>${d.id ? badge("저장한 초안") : badge("새 계산")}</header>${picker}
+    ${contributionTable(d, true, rewardsData.money)}
+    <p class="meta reward-sum" id="rewardSum" data-ok="${Math.abs(sum - 100) <= 0.5}">합계 ${sum}% ${Math.abs(sum - 100) <= 0.5 ? "" : "· 100%가 되도록 맞춰 주세요"}</p>
+    <p class="meta">자동 계산과 다르게 바꾼 사람은 사유를 적어 주세요. 확정하면 그때의 매출·순이익·분배 비율과 함께 기록되고 더 고칠 수 없어요.</p>
+    <div class="sugg-actions">${button("확정", 'data-reward="confirm"', "primary")}${button("초안 저장", 'data-reward="save"', "ghost")}${button("자동값으로 되돌리기", 'data-reward="reset"', "ghost")}${button("100%로 맞추기", 'data-reward="normalize"', "ghost")}${button("닫기", 'data-reward="close"', "ghost")}</div></section>`;
+}
+function rewardHistory() {
+  const rounds = rewardsData.rounds || [];
+  if (!rounds.length) return "";
+  const item = (r) => {
+    const open2 = r.status === "confirmed" ? `<details><summary>${esc(r.label)} · ${esc(dateLabel(r.from))} ~ ${esc(dateLabel(r.to))} ${badge("확정", "good")}</summary>
+      <p class="meta">${esc(nameOf(r.confirmed_by))}님이 ${esc(timeOf(r.confirmed_at))}에 확정 · 순이익 ${esc(money(r.money.net_profit))} · 분배 재원 ${esc(money(r.money.pool))}</p>${contributionTable(r, false, r.money)}</details>` : `<div class="approval-row"><div class="approval-main"><strong data-raw>${esc(r.label)}</strong><span class="meta">${esc(dateLabel(r.from))} ~ ${esc(dateLabel(r.to))} · 초안</span></div><div class="approval-actions">${button("이어서 고치기", `data-reward="open" data-id="${esc(r.id)}"`, "small")}${button("지우기", `data-reward="delete" data-id="${esc(r.id)}"`, "small ghost")}</div></div>`;
+    return `<li>${open2}</li>`;
+  };
+  return `<section class="home-card"><header><h2>기록</h2><span class="meta">최근 20개</span></header><ul class="reward-history">${rounds.map(item).join("")}</ul></section>`;
+}
+function rewardsView() {
+  if (!isManager()) return hero("성과 보상", "관리자만 볼 수 있어요.") + empty("관리자에게 요청해 주세요.");
+  if (!rewardsData) {
+    loadRewards();
+    return hero("성과 보상", "팀이 만든 가치와 각자의 기여를 함께 봐요.") + empty("불러오는 중이에요.");
+  }
+  if (rewardsData.error) return hero("성과 보상", "팀이 만든 가치와 각자의 기여를 함께 봐요.") + empty(rewardsData.error);
+  return hero("성과 보상", "목표 대비 성과로 분배 재원을 보고, 기록된 기여를 바탕으로 지분을 나눠요. 사람별 수치는 관리자만 봐요.", false, "오늘 " + dateLabel(today())) + rewardMoneyCard() + incentiveCard() + rewardRoundCard() + rewardHistory() + `<p class="meta reward-note">기여 지분과 금액은 분배를 논의하기 위한 참고 수치예요. 법적 지분이나 확정된 지급액이 아니에요.</p>`;
+}
+function teamRewardSection() {
+  if (!planAllows("rewards")) return "";
+  if (!teamReward) loadTeamReward();
+  const t2 = teamReward;
+  if (!t2 || t2.loading || !t2.shown) return "";
+  const ach = t2.achievement == null ? null : Math.round(t2.achievement * 100);
+  if (ach == null && t2.pool == null && t2.team_equity_value == null) return "";
+  return `<section class="home-card team-reward"><header><h2>우리 팀이 만든 가치${t2.period_label ? ` · ${esc(t2.period_label)}` : ""}</h2></header>
+    <div class="reward-stats">${ach == null ? "" : moneyStat("목표 매출 달성률", `${ach}%`)}${t2.pool == null ? "" : moneyStat("팀 분배 재원", moneyShort(t2.pool), t2.pool_at_target != null && t2.pool_at_target > t2.pool ? `목표를 채우면 ${moneyShort(t2.pool_at_target)}` : "", money(t2.pool))}${t2.team_equity_value == null ? "" : moneyStat("팀 지분 가치", moneyShort(t2.team_equity_value), "", money(t2.team_equity_value))}</div>
+    ${t2.tiers?.length ? tierLadder(t2, t2.tiers, t2.base_percent ?? 0) : ""}
+    <p class="meta">팀 전체 합계예요. 함께 목표에 가까워질수록 재원이 커져요.</p></section>`;
+}
+function readRange() {
+  const form = $("rewardRange");
+  return { label: form.elements.label.value.trim(), from: form.elements.from.value, to: form.elements.to.value };
+}
+async function rewardAction(control) {
+  const act = control.dataset.reward;
+  if (act === "settings") return editRewardSettings();
+  if (act === "incentives") return editIncentives();
+  if (act === "close") {
+    rewardsDraft = null;
+    return render();
+  }
+  if (act === "reset") {
+    rewardsDraft.rows.forEach((r) => Object.assign(r, { final_pct: r.auto_pct, reason: "" }));
+    return render();
+  }
+  if (act === "normalize") {
+    const sum = draftSum();
+    if (sum > 0) {
+      rewardsDraft.rows.forEach((r) => {
+        r.final_pct = Math.round(10 * r.final_pct * 100 / sum) / 10;
+      });
+      const diff = Math.round((100 - draftSum()) * 10) / 10;
+      const top = rewardsDraft.rows.reduce((a, b) => b.final_pct > a.final_pct ? b : a, rewardsDraft.rows[0]);
+      if (top) top.final_pct = Math.round((top.final_pct + diff) * 10) / 10;
+    }
+    return render();
+  }
+  if (act === "open") {
+    const r = rewardsData.rounds.find((x2) => x2.id === control.dataset.id);
+    if (r) rewardsDraft = structuredClone(r);
+    return render();
+  }
+  if (saving) return;
+  if (act === "delete" && !confirm("이 초안을 지울까요?")) return;
+  if (act === "confirm" && !confirm("기여 지분을 확정할까요? 확정한 뒤에는 고칠 수 없어요.")) return;
+  saving = control.disabled = true;
+  try {
+    if (act === "compute") {
+      const range2 = readRange();
+      const result = await rpc("gs_rewards", { input: { action: "compute", from: range2.from, to: range2.to } });
+      rewardsDraft = {
+        ...rewardsDraft?.id ? { id: rewardsDraft.id, version: rewardsDraft.version } : {},
+        ...range2,
+        rows: result.rows.map((r) => ({ member_id: r.member_id, auto_score: r.score, auto_pct: r.pct, final_pct: r.pct, reason: "", detail: r.detail }))
+      };
+    } else if (act === "save" || act === "confirm") {
+      const range2 = readRange();
+      const round = await rpc("gs_rewards", { input: {
+        action: "save_round",
+        id: rewardsDraft.id,
+        version: rewardsDraft.version,
+        ...range2,
+        confirm: act === "confirm",
+        rows: rewardsDraft.rows.map((r) => ({ member_id: r.member_id, final_pct: r.final_pct, reason: r.reason }))
+      } });
+      rewardsData.rounds = [round, ...rewardsData.rounds.filter((r) => r.id !== round.id)];
+      rewardsDraft = act === "confirm" ? null : structuredClone(round);
+      flash(act === "confirm" ? "기여 지분을 확정했어요." : "초안을 저장했어요.");
+    } else if (act === "delete") {
+      await rpc("gs_rewards", { input: { action: "delete_round", id: control.dataset.id } });
+      rewardsData.rounds = rewardsData.rounds.filter((r) => r.id !== control.dataset.id);
+      if (rewardsDraft?.id === control.dataset.id) rewardsDraft = null;
+      flash("초안을 지웠어요.");
+    }
+  } catch (error) {
+    flash(error.message);
+  } finally {
+    saving = false;
+    render();
+  }
+}
+document.addEventListener("click", (event) => {
+  const control = event.target.closest("[data-reward]");
+  if (control) rewardAction(control);
+});
+document.addEventListener("submit", (event) => {
+  if (event.target.id === "rewardRange") event.preventDefault();
+});
+document.addEventListener("input", (event) => {
+  const el = event.target.closest?.("[data-reward-row]");
+  if (el && rewardsDraft) {
+    const i2 = Number(el.dataset.rewardRow);
+    const row = rewardsDraft.rows[i2];
+    if (!row) return;
+    if (el.dataset.rewardField === "final_pct") {
+      row.final_pct = Number(el.value) || 0;
+      const pay = document.querySelector(`[data-reward-pay="${i2}"]`);
+      if (pay) pay.textContent = money(share(rewardsData.money.pool, row.final_pct));
+      const eq = document.querySelector(`[data-reward-eq="${i2}"]`);
+      if (eq) eq.textContent = money(share(rewardsData.money.team_equity_value, row.final_pct));
+      const sum = draftSum();
+      const out = $("rewardSum");
+      if (out) {
+        out.dataset.ok = String(Math.abs(sum - 100) <= 0.5);
+        out.textContent = `합계 ${sum}%${Math.abs(sum - 100) <= 0.5 ? "" : " · 100%가 되도록 맞춰 주세요"}`;
+      }
+    } else row.reason = el.value;
+    return;
+  }
+  const range2 = event.target.closest?.("#rewardRange");
+  if (range2 && rewardsDraft) Object.assign(rewardsDraft, readRange());
+});
+var themes = {
+  business: ["비즈니스 라이트", "밝고 깔끔한 기본형. 데모와 외부 공유에 잘 맞아요.", ["#F5F6F8", "#FFFFFF", "#2350D6", "#151A22"]],
+  slate: ["슬레이트 다크", "차분한 다크. 정보가 많은 관리 화면을 오래 볼 때 편해요.", ["#0F1217", "#0B0D11", "#79A2FF", "#E7EAEF"]],
+  fresh: ["프레시", "밝고 둥근 카드. 스타트업·소규모 팀에 친근한 느낌이에요.", ["#F3F8F6", "#FFFFFF", "#0B7A5D", "#102820"]],
+  paper: ["페이퍼", "따뜻한 종이 톤과 명조 제목. 기획·콘텐츠 팀에 어울려요.", ["#F7F3EC", "#FBF8F3", "#9A3B1C", "#231C14"]],
+  rose: ["로즈 다크", "기존 디자인. 진한 로즈 포인트의 다크 톤이에요.", ["#191719", "#171012", "#C58A91", "#EAE5DF"]],
+  contrast: ["고대비", "검정 바탕과 노란 포인트. 저시력·발표 화면처럼 잘 보여야 할 때 써요.", ["#000000", "#000000", "#FFD60A", "#FFFFFF"]]
+};
+var DEFAULT_THEME = "business";
+var themePreview = null;
+Object.assign(iconPaths, { design: "M10 3a7 7 0 1 0 0 14c1 0 1.5-.7 1.5-1.4 0-.9-.8-1.2-.8-2 0-.7.6-1.1 1.3-1.1H14a3 3 0 0 0 3-3C17 6 14 3 10 3Z M6.5 10h.01 M8.5 6.5h.01 M12 6.5h.01" });
+var themeName = (id) => themes[id]?.[0] || themes[DEFAULT_THEME][0];
+var myThemeKey = () => `theme.${state.data?.viewer?.id || ""}`;
+var personalThemeAllowed = () => Boolean(state.data?.settings?.theme_personal) || isManager();
+var myTheme = () => {
+  const id = getPref(myThemeKey(), "");
+  return themes[id] ? id : "";
+};
+function teamTheme(settings, member) {
+  const base = themes[settings?.theme] ? settings.theme : DEFAULT_THEME;
+  return member && themes[settings?.member_theme] ? settings.member_theme : base;
+}
+function currentTheme() {
+  const s = state.data?.settings;
+  if (!s) return themes[getPref("themeApplied", "")] ? getPref("themeApplied", "") : DEFAULT_THEME;
+  const member = shellMode() === "member";
+  if (themePreview) return teamTheme(themePreview, member);
+  const mine = personalThemeAllowed() ? myTheme() : "";
+  return mine || teamTheme(s, member);
+}
+function applyTheme(id = currentTheme()) {
+  const root = document.documentElement;
+  if (root.dataset.theme !== id) root.dataset.theme = id;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  const bg = themes[id]?.[2][1];
+  if (meta && bg && meta.content !== bg) meta.content = bg;
+  if (!themePreview) setPref("themeApplied", id);
+}
+applyTheme();
+var themeDots = (id) => `<span class="theme-dots" aria-hidden="true">${themes[id][2].slice(0, 3).map((c) => `<i style="background:${c}"></i>`).join("")}</span>`;
+var themeMock = (id) => `<div class="theme-mock" data-theme="${id}" aria-hidden="true"><div class="m-rail"><i class="on"></i><i></i><i></i><i></i></div><div class="m-main"><span class="m-title">이번 주 현황</span><div class="m-card"><span>로그인 API</span><b class="m-chip">완료</b></div><div class="m-card"><span>결제 연동</span><b class="m-chip late">지연</b></div><span class="m-btn">＋ 태스크</span></div></div>`;
+function themeCards(name, selected, { same = false } = {}) {
+  const sameCard = same ? `<label class="theme-card"><input type="radio" name="${name}" value="" ${selected === "" ? "checked" : ""} data-theme-pick="${name}"><div class="theme-same">관리자 화면과<br>같은 템플릿</div><strong>관리자 화면과 같게</strong><span class="meta">한 가지 템플릿으로 통일해요.</span></label>` : "";
+  return `<div class="theme-grid" role="radiogroup">${sameCard}${Object.entries(themes).map(([id, [title, desc]]) => `<label class="theme-card"><input type="radio" name="${name}" value="${id}" ${selected === id ? "checked" : ""} data-theme-pick="${name}">${themeMock(id)}<strong>${themeDots(id)}${esc(title)}</strong><span class="meta">${id === DEFAULT_THEME ? "기본 · " : ""}${esc(desc)}</span></label>`).join("")}</div>`;
+}
+function designView() {
+  if (!isManager()) return hero("디자인 템플릿", "관리자만 바꿀 수 있어요.") + empty("관리자에게 요청해 주세요.");
+  const s = state.data.settings;
+  const v = themePreview || { theme: s.theme, member_theme: s.member_theme || "", personal: s.theme_personal };
+  const changed = v.theme !== s.theme || v.member_theme !== (s.member_theme || "") || v.personal !== s.theme_personal;
+  const mine = myTheme();
+  const bar = changed ? `<div class="theme-preview-bar" role="status"><p><strong>미리보기 중이에요.</strong> 저장해야 팀 전체에 적용돼요.</p><div class="row">${button("저장", 'data-theme-act="save"', "small primary")}${button("되돌리기", 'data-theme-act="reset"', "small ghost")}</div></div>` : "";
+  return hero("디자인 템플릿", "팀 화면의 색, 모양, 글꼴을 템플릿으로 골라요. 템플릿을 누르면 바로 미리볼 수 있어요.", false, "현재 " + themeName(s.theme)) + bar + `<section class="home-card"><header><h2>관리자 화면</h2><span class="meta">펄스·보드·승인함 등 관리자 모드</span></header>${themeCards("theme", v.theme)}</section><section class="home-card"><header><h2>팀원 화면</h2><span class="meta">홈·등록·알림·나 탭</span></header><p class="meta">팀원이 매일 쓰는 화면이에요. 관리자 화면과 다르게 정할 수도 있어요. 관리자가 "내 업무 모드"로 바꿔도 이 템플릿이 보여요.</p>${themeCards("member_theme", v.member_theme, { same: true })}
+      <label class="inline-check"><input type="checkbox" data-theme-personal ${v.personal ? "checked" : ""}> 팀원이 나 탭에서 자기 화면의 템플릿을 따로 고를 수 있게 하기</label>
+      <p class="meta">끄면 모든 팀원이 팀 템플릿을 그대로 써요.</p></section><section class="home-card"><header><h2>내 화면</h2></header><p class="meta">${mine ? `지금 내 화면은 개인 설정 "${esc(themeName(mine))}"로 보여요. 팀 템플릿을 확인하려면 개인 설정을 해제하세요.` : "개인 설정 없이 팀 템플릿을 그대로 보고 있어요."}</p>${themeChoices()}</section>` + (changed ? "" : `<div class="row">${button("저장", 'data-theme-act="save"', "primary")}</div>`);
+}
+function themeChoices() {
+  const s = state.data.settings;
+  const mine = myTheme();
+  const team = teamTheme(s, shellMode() === "member");
+  const option = (id, label, dots) => `<label class="theme-choice"><input type="radio" name="my_theme" value="${id}" ${mine === id ? "checked" : ""} data-my-theme>${dots}${esc(label)}</label>`;
+  return `<div class="theme-choices" role="radiogroup" aria-label="내 화면 템플릿">${option("", `팀 기본 (${themeName(team)})`, themeDots(team))}${Object.keys(themes).map((id) => option(id, themeName(id), themeDots(id))).join("")}</div>`;
+}
+function myThemeSection() {
+  if (!personalThemeAllowed()) return "";
+  return `<section class="home-card"><header><h2>화면 템플릿</h2></header><p class="meta">이 기기에서 내 화면에만 적용돼요. 팀원에게는 영향이 없어요.</p>${themeChoices()}</section>`;
+}
+async function saveTheme() {
+  const s = state.data.settings;
+  const v = themePreview || { theme: s.theme, member_theme: s.member_theme || "", personal: s.theme_personal };
+  if (saving) return;
+  saving = true;
+  try {
+    const saved = await rpc("gs_save_theme", { input: { version: s.version, theme: v.theme, member_theme: v.member_theme, personal: v.personal } });
+    Object.assign(state.data.settings, saved);
+    themePreview = null;
+    flash(`템플릿을 저장했어요. 관리자 화면: ${themeName(saved.theme)}, 팀원 화면: ${saved.member_theme ? themeName(saved.member_theme) : "같게"}.`);
+  } catch (error) {
+    flash(error.message);
+  } finally {
+    saving = false;
+    render();
+  }
+}
+document.addEventListener("change", (event) => {
+  const pick = event.target.closest?.("[data-theme-pick],[data-theme-personal]");
+  if (pick && state.data) {
+    const s = state.data.settings;
+    themePreview = themePreview || { theme: s.theme, member_theme: s.member_theme || "", personal: s.theme_personal };
+    if (pick.dataset.themePick) themePreview[pick.dataset.themePick] = pick.value;
+    else themePreview.personal = pick.checked;
+    if (pick.dataset.themePick === "member_theme") applyTheme(teamTheme(themePreview, true));
+    render();
+    if (pick.dataset.themePick === "member_theme") applyTheme(teamTheme(themePreview, true));
+    return;
+  }
+  const mine = event.target.closest?.("[data-my-theme]");
+  if (mine) {
+    setPref(myThemeKey(), mine.value);
+    render();
+    flash(mine.value ? `내 화면을 "${themeName(mine.value)}"로 바꿨어요.` : "팀 기본 템플릿으로 돌아갔어요.");
+  }
+});
+document.addEventListener("click", (event) => {
+  const act = event.target.closest?.("[data-theme-act]")?.dataset.themeAct;
+  if (act === "save") saveTheme();
+  if (act === "reset") {
+    themePreview = null;
+    render();
+  }
+});
+Object.assign(iconPaths, { perks: "M3 8h14v3H3z M4 11h12v6H4z M10 8v9 M10 8c-1.5-3-5-3-4.5-.8C6 8 10 8 10 8Zm0 0c1.5-3 5-3 4.5-.8C14 8 10 8 10 8Z" });
+var perksData = null;
+var perksLoading = false;
+var retroData = null;
+var defaultPerks = [
+  ["팀 점심 쿠폰", "원하는 날 팀원과 점심 한 끼 (2만원 한도)", 50],
+  ["학습비 5만원", "책·강의·컨퍼런스 등 성장에 쓰는 비용", 100],
+  ["반차 1회", "업무 일정과 겹치지 않게 리드와 날짜를 맞춰요", 150],
+  ["장비 예산 10만원", "키보드·모니터 등 일하는 환경 개선", 200]
+];
+async function loadPerks(force = false) {
+  if (perksLoading || perksData && !force) return;
+  perksLoading = true;
+  try {
+    perksData = await rpc("gs_perks", { input: { action: "board" } });
+  } catch (error) {
+    perksData = { error: error.message, perks: [], mine: [], points: { balance: 0, earned: 0, held: 0, spent: 0, kudos: 0, badges: 0 }, rules: { kudos: 10, badge: 20 } };
+  } finally {
+    perksLoading = false;
+  }
+  if (["perks", "me"].includes(state.screen)) render();
+}
+var requestStatus = { pending: ["검토 중", "wait"], approved: ["승인", "good"], rejected: ["반려", "late"], cancelled: ["취소", "draft"] };
+var requestBadge = (r) => badge(requestStatus[r.status][0], requestStatus[r.status][1]);
+function perksView() {
+  if (!perksData) {
+    loadPerks();
+    return hero("혜택 포인트", "받은 칭찬과 배지가 포인트가 돼요.") + empty("불러오는 중이에요.");
+  }
+  const d = perksData;
+  const p = d.points;
+  const manager = isManager();
+  const perkRow = (perk) => {
+    const short = p.balance < perk.cost;
+    const pending = d.mine.some((r) => r.perk_id === perk.id && r.status === "pending");
+    const act = !perk.active ? badge("숨김") : pending ? badge("신청함", "wait") : button(short ? `${perk.cost - p.balance}점 더 필요` : "신청", `data-perk-request="${esc(perk.id)}" ${short ? "disabled" : ""}`, short ? "small ghost" : "small primary");
+    return `<li class="approval-row"><div class="approval-main"><strong data-raw>${esc(perk.title)}</strong><span class="meta">${perk.cost}점${perk.description ? ` · ${esc(perk.description)}` : ""}</span></div><div class="approval-actions">${act}${manager ? button("수정", `data-perk-edit="${esc(perk.id)}"`, "small ghost") : ""}</div></li>`;
+  };
+  const mine = d.mine.length ? `<ul class="approval-list">${d.mine.map((r) => `<li class="approval-row"><div class="approval-main"><strong data-raw>${esc(r.title)}</strong><span class="meta">${r.cost}점 · ${esc(timeOf(r.created_at))}${r.reason ? ` · ${esc(r.reason)}` : ""}</span></div><div class="approval-actions">${requestBadge(r)}${r.status === "pending" ? button("취소", `data-perk-cancel="${esc(r.id)}"`, "small ghost") : ""}</div></li>`).join("")}</ul>` : '<p class="meta">아직 신청한 혜택이 없어요.</p>';
+  const catalogue = d.perks.length ? `<ul class="approval-list">${d.perks.map(perkRow).join("")}</ul>` : `<p class="meta">${manager ? "아직 혜택이 없어요. 기본 혜택으로 시작하고 고쳐 써도 돼요." : "관리자가 혜택을 준비하고 있어요."}</p>`;
+  let admin = "";
+  if (manager) {
+    const pending = (d.requests || []).filter((r) => r.status === "pending");
+    const done = (d.requests || []).filter((r) => r.status !== "pending").slice(0, 10);
+    const reqRow = (r) => `<li class="approval-row"><div class="approval-main"><strong>${esc(nameOf(r.member_id))} · <span data-raw>${esc(r.title)}</span></strong><span class="meta">${r.cost}점 · ${esc(timeOf(r.created_at))}${r.note ? ` · ${esc(r.note)}` : ""}</span></div><div class="approval-actions">${r.status === "pending" ? button("승인", `data-perk-decide="${esc(r.id)}" data-approve="1"`, "small primary") + button("반려", `data-perk-decide="${esc(r.id)}"`, "small ghost") : requestBadge(r)}</div></li>`;
+    const people = state.data.people.filter((x2) => x2.active).sort((a, b) => a.name.localeCompare(b.name, "ko"));
+    const pointsOf = (id) => (d.everyone || []).find((x2) => x2.member_id === id) || { kudos: 0, badges: 0, earned: 0, held: 0, spent: 0, balance: 0 };
+    admin = `<section class="home-card"><header><h2>혜택 신청</h2><span class="meta">대기 ${pending.length}건</span></header>${pending.length ? `<ul class="approval-list">${pending.map(reqRow).join("")}</ul>` : '<p class="meta">기다리는 신청이 없어요.</p>'}
+        ${done.length ? `<details><summary class="meta">처리한 신청 ${done.length}건</summary><ul class="approval-list">${done.map(reqRow).join("")}</ul></details>` : ""}</section>
+      <section class="home-card"><header><h2>팀원 포인트</h2><span class="meta">관리자만 봐요 · 이름순</span></header><div class="table-wrap"><table class="reward-table"><thead><tr><th scope="col">팀원</th><th scope="col" class="num">칭찬</th><th scope="col" class="num">배지</th><th scope="col" class="num">적립</th><th scope="col" class="num">사용·대기</th><th scope="col" class="num">잔액</th></tr></thead><tbody>${people.map((x2) => {
+      const q = pointsOf(x2.id);
+      return `<tr><th scope="row">${esc(x2.name)}</th><td class="num">${q.kudos}</td><td class="num">${q.badges}</td><td class="num">${q.earned}</td><td class="num">${q.spent + q.held}</td><td class="num"><strong>${q.balance}</strong></td></tr>`;
+    }).join("")}</tbody></table></div></section>`;
+  }
+  return hero("혜택 포인트", `받은 칭찬 1장에 ${d.rules.kudos}점, 배지 1개에 ${d.rules.badge}점이 쌓여요. 쌓인 포인트로 팀 혜택을 신청해요.`, false, "오늘 " + dateLabel(today())) + `<section class="home-card points-card"><header><h2>내 포인트</h2>${button("칭찬·배지 보기", 'data-go="kudos"', "small ghost")}</header>
+      <div class="reward-stats">${moneyStat("쓸 수 있는 포인트", `${p.balance}점`)}${moneyStat("적립", `${p.earned}점`, `칭찬 ${p.kudos}장 · 배지 ${p.badges}개`)}${moneyStat("사용·검토 중", `${p.spent + p.held}점`, p.held ? `검토 중 ${p.held}점` : "")}</div></section><section class="home-card"><header><h2>신청할 수 있는 혜택</h2>${manager ? `<div class="row">${d.perks.length ? "" : button("기본 혜택 추가", 'data-perk-defaults="1"', "small")}${button("＋ 혜택", 'data-perk-edit="new"', "small primary")}</div>` : ""}</header>${catalogue}</section><section class="home-card"><header><h2>내 신청</h2></header>${mine}</section>` + admin;
+}
+function editPerk(perk) {
+  modal(
+    perk ? "혜택 수정" : "혜택 추가",
+    field("혜택 이름", input("title", perk?.title || "", 'required maxlength="60" placeholder="예: 학습비 5만원"'), true) + field("설명 · 선택", input("description", perk?.description || "", 'maxlength="200" placeholder="예: 책·강의·컨퍼런스"'), true) + field("필요 포인트", input("cost", perk?.cost ?? 100, 'type="number" min="1" max="100000" required')) + (perk ? `<label class="inline-check wide"><input type="checkbox" name="active" ${perk.active ? "checked" : ""}> 팀원에게 보이기</label>` : ""),
+    async (values, form) => {
+      await rpc("gs_perks", { input: { action: "save_perk", id: perk?.id, version: perk?.version, title: values.title, description: values.description, cost: Number(values.cost), active: perk ? form.get("active") === "on" : true } });
+      perksData = null;
+      flash(perk ? "혜택을 고쳤어요." : "혜택을 추가했어요.");
+      return {};
+    },
+    perk ? "저장" : "추가"
+  );
+}
+function myPointsLine() {
+  if (!planAllows("perks")) return "";
+  if (!perksData) {
+    loadPerks();
+    return "";
+  }
+  return `<p class="meta">혜택 포인트 <strong>${perksData.points.balance}점</strong> · ${button("혜택 보기", 'data-go="perks"', "small ghost")}</p>`;
+}
+var quarterOf = (day) => `${day.slice(0, 4)}-Q${Math.floor((Number(day.slice(5, 7)) - 1) / 3) + 1}`;
+function quarterRange(q) {
+  const [y, n] = [Number(q.slice(0, 4)), Number(q.slice(6))];
+  const start = `${y}-${String((n - 1) * 3 + 1).padStart(2, "0")}-01`;
+  const end = new Date(Date.UTC(y, n * 3, 0)).toISOString().slice(0, 10);
+  return { from: start, to: end };
+}
+function recentQuarters() {
+  const out = [];
+  let q = quarterOf(today());
+  for (let i2 = 0; i2 < 4; i2++) {
+    out.push(q);
+    const [y, n] = [Number(q.slice(0, 4)), Number(q.slice(6))];
+    q = n === 1 ? `${y - 1}-Q4` : `${y}-Q${n - 1}`;
+  }
+  return out;
+}
+var quarterLabel = (q) => `${q.slice(0, 4)}년 ${q.slice(6)}분기`;
+function retroModel(r) {
+  const people = state.data.people.filter((p) => p.active || r.kudos.some((k) => k.to === p.id)).sort((a, b) => a.name.localeCompare(b.name, "ko"));
+  const stickerCount = /* @__PURE__ */ new Map();
+  for (const k of r.kudos) stickerCount.set(k.sticker, (stickerCount.get(k.sticker) || 0) + 1);
+  const topStickers = [...stickerCount.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3);
+  const team = r.awards.filter((a) => a.member_id === TEAM_ID);
+  const rows = people.map((p) => {
+    const received = r.kudos.filter((k) => k.to === p.id);
+    const sent = r.kudos.filter((k) => k.from === p.id).length;
+    const awards = r.awards.filter((a) => a.member_id === p.id);
+    const quote2 = [...received].sort((a, b) => b.message.length - a.message.length).slice(0, 2);
+    return { person: p, received, sent, awards, quote: quote2 };
+  }).filter((x2) => x2.received.length || x2.sent || x2.awards.length);
+  return { team, topStickers, rows };
+}
+function retroText(r) {
+  const m = retroModel(r);
+  const lines = [`# ${quarterLabel(r.quarter)} 칭찬·배지 회고`, "", `칭찬 카드 ${r.kudos.length}장, 배지 ${r.awards.filter((a) => a.member_id !== TEAM_ID).length}개, 팀 배지 ${m.team.length}개를 함께 만들었어요.`];
+  if (m.topStickers.length) lines.push("", "## 가장 많이 받은 칭찬", ...m.topStickers.map(([id, n]) => `- ${(stickers[id] || ["", "칭찬"])[1]} ${n}장`));
+  if (m.team.length) lines.push("", "## 팀 배지", ...m.team.map((a) => `- ${badgeInfo[a.badge]?.[1] || a.badge} ${periodLabel(a)}`));
+  lines.push("", "## 사람별");
+  for (const x2 of m.rows) {
+    lines.push(`- ${x2.person.name}: 받은 칭찬 ${x2.received.length}장, 보낸 칭찬 ${x2.sent}장${x2.awards.length ? `, 배지 ${x2.awards.map((a) => badgeInfo[a.badge]?.[1] || a.badge).join("·")}` : ""}`);
+    for (const k of x2.quote) lines.push(`  - "${k.message}" — ${nameOf(k.from)}`);
+  }
+  lines.push("", "## 다음 분기에 이어 갈 것", "- (회의에서 함께 적어요)");
+  return lines.join("\n");
+}
+function retroSection() {
+  const options2 = recentQuarters().map((q) => ({ id: q, name: quarterLabel(q) }));
+  const r = retroData;
+  let body = '<p class="meta">분기마다 받은 칭찬과 배지를 모아 회고 자료로 정리해요. 분기 회고 회의에서 함께 읽어 보세요.</p>';
+  if (r) {
+    const m = retroModel(r);
+    body = `<div class="reward-stats">${moneyStat("칭찬 카드", `${r.kudos.length}장`)}${moneyStat("개인 배지", `${r.awards.filter((a) => a.member_id !== TEAM_ID).length}개`)}${moneyStat("팀 배지", `${m.team.length}개`)}</div>
+      ${m.topStickers.length ? `<p class="meta">가장 많이 받은 칭찬: ${m.topStickers.map(([id, n]) => `${(stickers[id] || ["💐"])[0]} ${esc((stickers[id] || ["", "칭찬"])[1])} ${n}장`).join(" · ")}</p>` : ""}
+      ${m.rows.length ? `<ul class="shelf-list retro-list">${m.rows.map((x2) => `<li class="shelf-row"><div><strong>${esc(x2.person.name)}</strong><span class="meta">받은 칭찬 ${x2.received.length} · 보낸 칭찬 ${x2.sent}</span></div><div><div class="badge-shelf">${badgeShelf(x2.awards)}</div>${x2.quote.map((k) => `<p class="kudos-message" data-raw>"${esc(k.message)}" <span class="meta">— ${esc(nameOf(k.from))}</span></p>`).join("")}</div></li>`).join("")}</ul>` : '<p class="meta">이 분기에는 칭찬과 배지가 없어요.</p>'}
+      <div class="row">${button("회고 문서로 복사", 'data-retro="copy"', "small primary")}</div>`;
+  }
+  return `<section class="home-card"><header><h2>분기 회고</h2></header><form id="retroForm" class="row">${select("quarter", options2, r?.quarter || options2[0].id)}${button("정리하기", 'data-retro="load"', "small")}</form>${body}</section>`;
+}
+function tierLadder(m, tiers, base) {
+  if (!tiers?.length) return "";
+  const ach = m.achievement == null ? null : m.achievement * 100;
+  const steps = [{ at: 0, percent: base, label: "기본" }, ...tiers];
+  return `<ol class="tier-ladder">${steps.map((t2, i2) => {
+    const reached = ach != null && ach >= t2.at;
+    const current = reached && (i2 === steps.length - 1 || ach < steps[i2 + 1].at);
+    return `<li class="${current ? "current" : reached ? "reached" : ""}"><strong>${t2.label || `달성률 ${t2.at}%`}</strong><span>분배 ${t2.percent}%</span></li>`;
+  }).join("")}</ol>${m.next_tier ? `<p class="meta tier-next">다음 단계까지 매출 <strong>${esc(moneyShort(m.next_tier.revenue_gap))}</strong> 남았어요. 달성률 ${m.next_tier.at}%가 되면 분배 비율이 ${m.next_tier.percent}%로 올라가 재원이 약 ${esc(moneyShort(m.next_tier.pool))}이 돼요.</p>` : ach != null ? '<p class="meta tier-next">가장 높은 단계에 도달했어요.</p>' : ""}`;
+}
+function incentiveCard() {
+  const s = rewardsData.settings;
+  const m = rewardsData.money;
+  const vest = rewardsData.vesting || [];
+  const unit = s.vest_unit || "주";
+  const num = (n) => Number(n || 0).toLocaleString("ko-KR");
+  const vestTable = vest.length ? `<div class="table-wrap"><table class="reward-table"><thead><tr><th scope="col">팀원</th><th scope="col" class="num">부여</th><th scope="col" class="num">베스팅 완료</th><th scope="col" class="num">남은 수량</th><th scope="col">다음 베스팅</th></tr></thead><tbody>${vest.sort((a, b) => nameOf(a.member_id).localeCompare(nameOf(b.member_id), "ko")).map((v) => `<tr><th scope="row">${esc(nameOf(v.member_id))}<span class="meta">${v.grants.length}개 라운드</span></th><td class="num">${num(v.granted)}${esc(v.unit)}</td><td class="num"><strong>${num(v.vested)}${esc(v.unit)}</strong><span class="meta">${v.granted ? Math.round(100 * v.vested / v.granted) : 0}%</span></td><td class="num">${num(v.granted - v.vested)}${esc(v.unit)}</td><td>${v.next_day ? esc(dateLabel(v.next_day)) : '<span class="meta">완료</span>'}</td></tr>`).join("")}</tbody></table></div>` : `<p class="meta">${s.vest_units ? "확정한 기여 지분이 생기면 여기에 부여·베스팅 현황이 보여요." : "라운드당 부여 수량을 정하면, 확정한 기여 지분에 따라 스톡옵션(또는 성과급)이 부여되고 매달 베스팅돼요."}</p>`;
+  return `<section class="home-card"><header><h2>보너스 단계 · 베스팅</h2>${button("설정", 'data-reward="incentives"', "small")}</header>
+    <h3 class="setup-sub">목표 달성 보너스 단계</h3>${s.tiers.length ? tierLadder(m, s.tiers, s.pool_percent) : '<p class="meta">달성률 구간마다 분배 비율을 올려 "조금만 더" 동기를 만들어요. 예: 80% → 8%, 100% → 12%, 120% → 15%.</p>'}
+    <h3 class="setup-sub">기여 지분 연동 베스팅${s.vest_units ? ` · 라운드당 ${num(s.vest_units)}${esc(unit)}, ${s.vest_months}개월${s.vest_cliff ? `, 클리프 ${s.vest_cliff}개월` : ""}` : ""}</h3>${vestTable}
+    <p class="meta">베스팅은 각 라운드 종료일부터 매달 같은 양씩 쌓여요. 확정할 때의 설정이 그 라운드에 적용돼요. 실제 부여는 계약서와 주주총회 등 정해진 절차를 따라야 해요.</p></section>`;
+}
+function editIncentives() {
+  const s = rewardsData.settings;
+  const tiers = [...s.tiers, {}, {}, {}].slice(0, Math.max(3, s.tiers.length + 1)).slice(0, 5);
+  const tierRows = tiers.map((t2, i2) => `<div class="setup-member tier-row" role="group" aria-label="${i2 + 1}번째 단계"><input name="t_at" type="number" step="0.1" min="1" max="300" placeholder="달성률 %" value="${esc(t2.at ?? "")}" aria-label="달성률 기준 %"><input name="t_pct" type="number" step="0.1" min="0" max="100" placeholder="분배 비율 %" value="${esc(t2.percent ?? "")}" aria-label="분배 비율 %"></div>`).join("");
+  modal(
+    "보너스 단계 · 포인트 · 베스팅",
+    `<fieldset class="wide settings-ai"><legend>목표 달성 보너스 단계 · 최대 5개</legend><p class="meta">기본 분배 비율은 ${s.pool_percent}%예요. 달성률이 기준 이상이면 그 단계의 비율을 써요. 비워 두면 단계 없이 기본 비율만 써요.</p>${tierRows}</fieldset><fieldset class="wide settings-ai"><legend>혜택 포인트</legend><div class="reward-weights">${field("받은 칭찬 1장", input("points_kudos", s.points_kudos, 'type="number" min="0" max="1000" required'))}${field("배지 1개", input("points_badge", s.points_badge, 'type="number" min="0" max="1000" required'))}</div></fieldset><fieldset class="wide settings-ai"><legend>기여 지분 연동 베스팅</legend><div class="reward-weights">${field("라운드당 부여 수량 · 비우면 끔", input("vest_units", s.vest_units ?? "", 'type="number" min="0" step="1" placeholder="예: 10000"'))}${field("단위", input("vest_unit", s.vest_unit, 'maxlength="10" placeholder="주 또는 원"'))}${field("베스팅 기간 (개월)", input("vest_months", s.vest_months, 'type="number" min="1" max="120" required'))}${field("클리프 (개월)", input("vest_cliff", s.vest_cliff, 'type="number" min="0" max="120" required'))}</div></fieldset>`,
+    async (values, form) => {
+      const ats = form.getAll("t_at");
+      const pcts = form.getAll("t_pct");
+      const result = await rpc("gs_rewards", { input: {
+        action: "save_incentives",
+        version: s.version,
+        tiers: ats.map((at, i2) => ({ at: at === "" ? null : Number(at), percent: pcts[i2] === "" ? 0 : Number(pcts[i2]) })).filter((t2) => t2.at != null),
+        points_kudos: Number(values.points_kudos),
+        points_badge: Number(values.points_badge),
+        vest_units: values.vest_units === "" ? null : Number(values.vest_units),
+        vest_unit: values.vest_unit,
+        vest_months: Number(values.vest_months),
+        vest_cliff: Number(values.vest_cliff)
+      } });
+      Object.assign(rewardsData, result);
+      teamReward = null;
+      perksData = null;
+      flash("보너스 단계·포인트·베스팅 설정을 저장했어요.");
+      return {};
+    }
+  );
+}
+document.addEventListener("click", async (event) => {
+  const c = event.target.closest("[data-perk-request],[data-perk-cancel],[data-perk-edit],[data-perk-decide],[data-perk-defaults],[data-retro]");
+  if (!c) return;
+  const d = c.dataset;
+  if (d.perkEdit) return editPerk(d.perkEdit === "new" ? null : perksData.perks.find((p) => p.id === d.perkEdit));
+  if (d.retro === "copy") {
+    try {
+      await navigator.clipboard.writeText(retroText(retroData));
+      flash("회고 문서를 복사했어요. 회의록에 붙여 넣으세요.");
+    } catch {
+      flash("복사하지 못했어요.");
+    }
+    return;
+  }
+  if (saving) return;
+  saving = c.disabled = true;
+  try {
+    if (d.retro === "load") {
+      const quarter = $("retroForm").elements.quarter.value;
+      retroData = { quarter, ...await rpc("gs_recognition", { input: { action: "retro", ...quarterRange(quarter) } }) };
+    } else if (d.perkRequest) {
+      const perk = perksData.perks.find((p) => p.id === d.perkRequest);
+      const note = prompt(`'${perk.title}' (${perk.cost}점)을 신청할게요. 관리자에게 남길 메모가 있으면 적어 주세요.`, "");
+      if (note === null) return;
+      await rpc("gs_perks", { input: { action: "request", perk_id: perk.id, note } });
+      flash("혜택을 신청했어요. 결과는 내 신청에서 볼 수 있어요.");
+      perksData = null;
+    } else if (d.perkCancel) {
+      await rpc("gs_perks", { input: { action: "cancel", id: d.perkCancel } });
+      flash("신청을 취소했어요. 포인트가 돌아왔어요.");
+      perksData = null;
+    } else if (d.perkDecide) {
+      const r = perksData.requests.find((x2) => x2.id === d.perkDecide);
+      const approve = d.approve === "1";
+      const reason = approve ? "" : prompt("반려 사유를 적어 주세요.", "");
+      if (!approve && !reason) return;
+      await rpc("gs_perks", { input: { action: "decide", id: r.id, version: r.version, approve, reason } });
+      flash(approve ? `${nameOf(r.member_id)}님의 '${r.title}' 신청을 승인했어요.` : "신청을 반려했어요. 포인트는 돌려줘요.");
+      perksData = null;
+    } else if (d.perkDefaults) {
+      for (const [title, description, cost] of defaultPerks) await rpc("gs_perks", { input: { action: "save_perk", title, description, cost } });
+      flash("기본 혜택 4개를 추가했어요. 팀에 맞게 고쳐 쓰세요.");
+      perksData = null;
+    }
+  } catch (error) {
+    flash(error.message);
+  } finally {
+    saving = false;
+    c.disabled = false;
+    render();
+  }
+});
+document.addEventListener("submit", (event) => {
+  if (event.target.id === "retroForm") event.preventDefault();
+});
+var pushKinds = {
+  assign: ["업무 배정", "누군가 나에게 태스크를 맡기면"],
+  collab: ["협업 요청", "나에게 협업 요청이 오면"],
+  approval: ["승인 요청·결과", "확정할 결정, 지출·혜택 승인 요청과 그 결과"],
+  due: ["마감 임박", "오늘·내일 마감인 업무를 아침 8시 40분쯤 한 번"],
+  kudos: ["칭찬 카드", "칭찬 카드를 받으면"],
+  product: ["제품 피드백", "제품에 대한 AI 시장 피드백이 도착하면"],
+  reflection: ["마일스톤 회고", "내 태스크가 있는 마일스톤을 달성하면"]
+};
+var pushState = null;
+var pushLoading = false;
+var pushSynced = false;
+var pushSupported = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+var iosNeedsInstall = () => /iPhone|iPad|iPod/.test(navigator.userAgent) && !(navigator.standalone || matchMedia("(display-mode: standalone)").matches);
+var keyBytes = (b64) => Uint8Array.from(atob(b64.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - b64.length % 4) % 4)), (c) => c.charCodeAt(0));
+async function currentSubscription() {
+  if (!pushSupported()) return null;
+  const reg = await navigator.serviceWorker.getRegistration();
+  return reg ? reg.pushManager.getSubscription() : null;
+}
+async function loadPush(force = false) {
+  if (pushLoading || pushState && !force) return;
+  pushLoading = true;
+  try {
+    const status = await rpc("gs_push", { input: { action: "status" } });
+    const sub = await currentSubscription().catch(() => null);
+    const mine = sub && status.devices.some((d) => d.endpoint === sub.endpoint);
+    pushState = { ...status, endpoint: mine ? sub.endpoint : null };
+    if (sub && status.configured && !pushSynced) {
+      pushSynced = true;
+      await rpc("gs_push", { input: { action: "subscribe", ...sub.toJSON(), user_agent: navigator.userAgent.slice(0, 200) } }).then(() => {
+        pushState.endpoint = sub.endpoint;
+      }).catch(() => {
+      });
+    }
+  } catch {
+    pushState = { configured: false, devices: [], prefs: {} };
+  } finally {
+    pushLoading = false;
+  }
+  if (state.screen === "me") render();
+}
+function pushSection() {
+  if (!pushState) {
+    loadPush();
+    return "";
+  }
+  const p = pushState;
+  let body;
+  if (!p.configured) body = '<p class="meta">관리자가 웹 푸시(VAPID 키)를 설정하면 켤 수 있어요.</p>';
+  else if (iosNeedsInstall()) body = '<p class="meta">iPhone에서는 Safari 공유 메뉴의 "홈 화면에 추가"로 앱을 설치한 뒤, 설치한 앱에서 알림을 켤 수 있어요. (iOS 16.4 이상)</p>';
+  else if (!pushSupported()) body = '<p class="meta">이 브라우저는 웹 푸시 알림을 지원하지 않아요.</p>';
+  else if (Notification.permission === "denied") body = '<p class="meta">이 브라우저에서 알림이 차단돼 있어요. 브라우저의 사이트 설정에서 알림을 허용한 뒤 다시 시도해 주세요.</p>';
+  else if (!p.endpoint) body = `<p class="meta">업무 배정, 협업 요청, 승인 요청, 마감 임박을 휴대폰 알림으로 받아요.</p><div class="row">${button("이 기기에서 알림 켜기", 'data-push="on"', "small primary")}</div>`;
+  else body = `<p class="meta">이 기기에서 알림을 받고 있어요.${p.devices.length > 1 ? ` 알림을 켠 기기 ${p.devices.length}대.` : ""}</p><div class="row">${button("테스트 알림", 'data-push="test"', "small")}${button("이 기기 알림 끄기", 'data-push="off"', "small ghost")}</div>`;
+  const kinds2 = p.configured && p.devices.length ? `<fieldset class="push-kinds"><legend>받을 알림 · 모든 기기에 적용</legend>${Object.entries(pushKinds).map(([id, [label, desc]]) => `<label class="inline-check"><input type="checkbox" data-push-kind="${id}" ${p.prefs[id] !== false ? "checked" : ""}> <span><strong>${esc(label)}</strong> <span class="meta">${esc(desc)}</span></span></label>`).join("")}</fieldset>` : "";
+  return `<section class="home-card"><header><h2>휴대폰 알림</h2></header>${body}${kinds2}</section>`;
+}
+async function pushAction(act) {
+  if (saving) return;
+  saving = true;
+  try {
+    if (act === "on") {
+      const permission = await Notification.requestPermission();
+      if (permission !== "granted") throw Error("알림을 허용해야 받을 수 있어요.");
+      const reg = await navigator.serviceWorker.register("/sw.js");
+      await navigator.serviceWorker.ready;
+      const sub = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(pushState.public_key) });
+      await rpc("gs_push", { input: { action: "subscribe", ...sub.toJSON(), user_agent: navigator.userAgent.slice(0, 200) } });
+      flash("이 기기에서 알림을 켰어요.");
+    } else if (act === "off") {
+      const sub = await currentSubscription();
+      if (sub) {
+        await rpc("gs_push", { input: { action: "unsubscribe", endpoint: sub.endpoint } });
+        await sub.unsubscribe().catch(() => {
+        });
+      }
+      flash("이 기기의 알림을 껐어요.");
+    } else if (act === "test") {
+      const r = await rpc("gs_push", { input: { action: "test" } });
+      flash(r.failed ? `알림 ${r.sent}건을 보냈고 ${r.failed}건은 실패했어요.` : "테스트 알림을 보냈어요. 잠시 후 도착해요.");
+    }
+  } catch (error) {
+    flash(error.message || "알림 설정을 바꾸지 못했어요.");
+  } finally {
+    saving = false;
+    await loadPush(true);
+  }
+}
+document.addEventListener("click", (event) => {
+  const act = event.target.closest("[data-push]")?.dataset.push;
+  if (act) pushAction(act);
+});
+document.addEventListener("change", async (event) => {
+  const kind = event.target.closest?.("[data-push-kind]");
+  if (!kind || !pushState) return;
+  const prefs = { ...pushState.prefs, [kind.dataset.pushKind]: kind.checked };
+  try {
+    pushState.prefs = (await rpc("gs_push", { input: { action: "prefs", prefs } })).prefs;
+    flash(kind.checked ? `${pushKinds[kind.dataset.pushKind][0]} 알림을 켰어요.` : `${pushKinds[kind.dataset.pushKind][0]} 알림을 껐어요.`);
+  } catch (error) {
+    kind.checked = !kind.checked;
+    flash(error.message);
+  }
+});
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.addEventListener("message", (event) => {
+    if (event.data?.type === "navigate" && typeof event.data.hash === "string" && /^#[a-z]*$/.test(event.data.hash)) location.hash = event.data.hash;
+  });
+}
+var pushLangSynced = false;
+async function syncPushLang() {
+  if (pushLangSynced || !pushSupported() || !state.data || typeof Notification === "undefined" || Notification.permission !== "granted") return;
+  pushLangSynced = true;
+  try {
+    const sub = await currentSubscription();
+    if (!sub) return;
+    const key = `${LANG}|${sub.endpoint}`;
+    let last = "";
+    try {
+      last = localStorage.getItem("pulse.pushLang") || "";
+    } catch {
+    }
+    if (last === key) return;
+    await rpc("gs_push", { input: { action: "lang", endpoint: sub.endpoint } });
+    try {
+      localStorage.setItem("pulse.pushLang", key);
+    } catch {
+    }
+  } catch {
+  }
+}
+var platform = null;
+var WS_KEY = "pulse.ws";
+var storedWorkspace = () => {
+  try {
+    return localStorage.getItem(WS_KEY) || "";
+  } catch {
+    return "";
+  }
+};
+function useWorkspace(id) {
+  currentWorkspace = id || "";
+  try {
+    if (id) localStorage.setItem(WS_KEY, id);
+    else localStorage.removeItem(WS_KEY);
+  } catch {
+  }
+}
+var currentWorkspaceInfo = () => platform?.workspaces.find((w) => w.id === currentWorkspace) || null;
+async function loadPlatform() {
+  platform = await rpc("gs_platform", { action: "me" });
+  const list = platform.workspaces;
+  const pick = list.find((w) => w.id === storedWorkspace()) || list.find((w) => w.status === "active") || list[0];
+  useWorkspace(pick?.id || "");
+  renderWorkspaceSwitch();
+  return pick || platform.tenancy !== "multi" ? "ready" : "create";
+}
+async function startWorkspace() {
+  try {
+    const status = await loadPlatform();
+    if (location.hash === "#platform" && platform.admin) return showPlatformConsole();
+    if (status === "create") return showCreateWorkspace();
+  } catch (error) {
+    currentWorkspace = storedWorkspace();
+  }
+  refresh(true);
+}
+function workspaceRouteError(error) {
+  if (error.code === "PT404") {
+    useWorkspace("");
+    startWorkspace();
+    return true;
+  }
+  if (error.code === "PT423") {
+    authCard("워크스페이스 일시 중지", esc(error.message), `<div class="row">${workspaceButtons()}<button type="button" data-auth="logout">로그아웃</button></div>`);
+    return true;
+  }
+  return false;
+}
+function authCard(title, info, body) {
+  const v = $("authView");
+  $("boot").hidden = true;
+  $("workspace").hidden = true;
+  $("platformView").hidden = true;
+  v.hidden = false;
+  v.innerHTML = `<div class="auth-card panel"><span class="logo-mark auth-logo" aria-hidden="true"></span><p class="section-code">SYSNAL PULSE</p><h1>${title}</h1><p class="meta">${info}</p>${body}<p id="authNotice" role="status" class="meta"></p></div>`;
+  v.onclick = async (event) => {
+    const next = event.target.closest("button")?.dataset.auth;
+    if (next === "retry") location.reload();
+    if (next === "logout") await auth.signOut({ scope: "local" });
+  };
+}
+var workspaceButtons = () => (platform?.workspaces || []).filter((w) => w.id !== currentWorkspace && w.status === "active").map((w) => `<button type="button" data-ws="${esc(w.id)}">${esc(w.name)}</button>`).join("");
+function showCreateWorkspace(notice = "") {
+  const email = platform?.email || "";
+  const first = !(platform?.workspaces || []).length;
+  authCard(
+    first ? "워크스페이스 만들기" : "새 워크스페이스",
+    `${platform?.trial_days || 14}일 동안 모든 기능을 무료로 써 볼 수 있어요. 카드 등록은 필요 없어요.`,
+    `<form id="wsCreate">
+      <label>워크스페이스 이름<input name="name" required maxlength="60" placeholder="예: Acme" autocomplete="organization"></label>
+      <label>내 이름<input name="owner_name" required maxlength="80" autocomplete="name"></label>
+      <button class="primary">워크스페이스 만들기</button>
+    </form>
+    ${first ? `<p class="meta">팀에 초대받으셨나요? PM에게 <strong>${esc(email)}</strong> 주소를 팀원으로 추가해 달라고 요청한 뒤 다시 확인하세요.</p>` : ""}
+    <div class="row auth-links">${first ? '<button type="button" class="small ghost" data-auth="retry">초대 다시 확인</button>' : `<button type="button" class="small ghost" data-ws="${esc(currentWorkspace)}">돌아가기</button>`}${platform?.admin ? '<button type="button" class="small ghost" data-platform="open">관리자 콘솔</button>' : ""}<button type="button" class="small ghost" data-auth="logout">로그아웃</button></div>`
+  );
+  $("authNotice").textContent = notice;
+  const form = $("wsCreate");
+  form.onsubmit = async (event) => {
+    event.preventDefault();
+    const data = Object.fromEntries(new FormData(form));
+    const btn = form.querySelector("button");
+    btn.disabled = true;
+    try {
+      const ws = await rpc("gs_platform", { action: "create", name: data.name, owner_name: data.owner_name });
+      useWorkspace(ws.id);
+      location.hash = "#home";
+      location.reload();
+    } catch (error) {
+      $("authNotice").textContent = error.message;
+      btn.disabled = false;
+    }
+  };
+  form.querySelector("input").focus();
+}
+function workspaceOptions() {
+  const list = platform?.workspaces || [];
+  return list.map((w) => `<option value="${esc(w.id)}" ${w.id === currentWorkspace ? "selected" : ""}>${esc(w.name)}${w.status === "suspended" ? " (중지됨)" : ""}</option>`).join("") + (platform?.tenancy === "multi" || list.length ? '<option value="+new">＋ 새 워크스페이스</option>' : "") + (platform?.admin ? '<option value="+admin">Pulse 관리자 콘솔</option>' : "");
+}
+function renderWorkspaceSwitch() {
+  const el = $("workspaceSwitch");
+  if (!el) return;
+  const show = platform && (platform.workspaces.length > 1 || platform.admin || platform.tenancy === "multi" && platform.workspaces.length);
+  el.hidden = !show;
+  el.innerHTML = show ? `<label><span class="sr-only">워크스페이스</span><select data-ws-select>${workspaceOptions()}</select></label>` : "";
+}
+function workspaceSection() {
+  if (!platform || !(platform.workspaces.length > 1 || platform.admin || platform.tenancy === "multi")) return "";
+  const info = currentWorkspaceInfo();
+  const trial = info?.access === "trial" ? trialDaysLeft(info) : null;
+  const plan = info?.access === "read_only" ? "읽기 전용이에요. 요금제를 고르면 다시 기록할 수 있어요." : info && ["active", "past_due"].includes(info.access) && planNames[info.plan] ? `${planNames[info.plan]} 요금제를 쓰고 있어요.` : "";
+  return `<section class="home-card"><header><h2>워크스페이스</h2>${ownsBilling() ? button("요금제·결제", 'data-go="billing"', "small ghost") : ""}</header>
+    ${trial != null ? `<p class="meta">무료 체험 ${trial}일 남았어요.</p>` : plan ? `<p class="meta">${esc(plan)}</p>` : ""}
+    <label>지금 보는 워크스페이스<select data-ws-select>${workspaceOptions()}</select></label></section>`;
+}
+function switchWorkspace(id) {
+  if (id === "+new") return showCreateWorkspace();
+  if (id === "+admin") {
+    location.hash = "#platform";
+    return showPlatformConsole();
+  }
+  if (!id || id === currentWorkspace && !$("workspace").hidden) return;
+  useWorkspace(id);
+  location.hash = "#home";
+  location.reload();
+}
+document.addEventListener("change", (event) => {
+  const sel = event.target.closest("[data-ws-select]");
+  if (sel) switchWorkspace(sel.value);
+});
+document.addEventListener("click", (event) => {
+  const control = event.target.closest("[data-ws], [data-platform]");
+  if (!control) return;
+  if (control.dataset.ws != null) return switchWorkspace(control.dataset.ws);
+  const act = control.dataset.platform;
+  if (act === "open") {
+    location.hash = "#platform";
+    return showPlatformConsole();
+  }
+  if (act === "close") {
+    $("platformView").hidden = true;
+    location.hash = "#home";
+    return platform.workspaces.length || platform.tenancy !== "multi" ? location.reload() : showCreateWorkspace();
+  }
+  if (act === "refresh") return showPlatformConsole();
+  if (act === "detail") return platformDetail(control.dataset.id, control);
+  if (act === "extend" || act === "endtrial") return platformTrial(control.dataset.id, act, control);
+  if (act === "suspend" || act === "resume") return platformStatus(control.dataset.id, act === "suspend" ? "suspended" : "active", control);
+});
+var platformFilter = "";
+var presetLabels = { startup: "스타트업", game: "게임·콘텐츠", general: "일반" };
+var dateOf = (iso) => iso ? new Intl.DateTimeFormat(LOCALE, { dateStyle: "medium", timeZone: "Asia/Seoul" }).format(new Date(iso)) : "—";
+var planNames = { team: "Team", growth: "Growth", scale: "Scale" };
+var planLabel = (w) => w.plan === "legacy" || w.storage === "legacy" ? "기존 팀" : w.access === "trial" ? `체험 ${w.trial_days_left ?? ""}일` : w.access === "read_only" ? "읽기 전용" : `${planNames[w.plan] || w.plan} · ${w.interval === "year" ? "연" : "월"} ${w.seats || w.members}석${w.access === "past_due" ? " · 결제 실패" : w.cancel_at_period_end ? " · 해지 예정" : ""}`;
+var planTone = (w) => w.access === "read_only" || w.access === "past_due" ? "late" : w.access === "trial" ? "wait" : "good";
+async function showPlatformConsole() {
+  const v = $("platformView");
+  $("boot").hidden = true;
+  $("authView").hidden = true;
+  $("workspace").hidden = true;
+  v.hidden = false;
+  v.setAttribute("aria-busy", "true");
+  v.innerHTML = `<div class="platform-shell"><p class="meta">불러오는 중이에요.</p></div>`;
+  try {
+    const data = await rpc("gs_platform", { action: "admin_list" });
+    const t2 = data.totals;
+    const stat = (label, value, note = "") => `<div class="platform-stat"><span>${esc(label)}</span><strong>${esc(value)}</strong>${note ? `<small>${esc(note)}</small>` : ""}</div>`;
+    const rows = data.workspaces.map((w) => `<tr data-row="${esc([w.name, w.brand, w.owner_email, w.owner_name].join(" ").toLowerCase())}">
+        <td><strong>${esc(w.name || "(설정 전)")}</strong><small>${esc([w.brand !== w.name ? w.brand : "", w.setup ? presetLabels[w.preset] || "" : "설정 전"].filter(Boolean).join(" · "))}</small></td>
+        <td>${esc(w.owner_name || "")}<small>${esc(w.owner_email || "")}</small></td>
+        <td class="num">${esc(w.members)}</td>
+        <td class="num">${esc(w.records)}</td>
+        <td class="num">${esc(w.milestones)}</td>
+        <td><span class="chip ${planTone(w)}">${esc(planLabel(w))}</span>${w.access === "trial" || w.access === "read_only" ? `<small>체험 종료 ${esc(dateOf(w.trial_ends_at))}</small>` : w.current_period_end ? `<small>${w.cancel_at_period_end ? "해지" : "갱신"} ${esc(dateOf(w.current_period_end))}</small>` : ""}</td>
+        <td>${esc(dateOf(w.created_at))}</td>
+        <td>${esc(w.last_active_at ? relativeTime(w.last_active_at) : "—")}</td>
+        <td>${w.status === "suspended" ? '<span class="chip late">중지됨</span>' : '<span class="chip good">사용 중</span>'}</td>
+        <td class="platform-actions">${button("팀원", `data-platform="detail" data-id="${esc(w.id)}"`, "small ghost")}${w.storage === "do" && (w.access === "trial" || w.access === "read_only") ? button("체험 +14일", `data-platform="extend" data-id="${esc(w.id)}"`, "small ghost") + (w.access === "trial" ? button("체험 종료", `data-platform="endtrial" data-id="${esc(w.id)}"`, "small ghost") : "") : ""}${w.status === "suspended" ? button("재개", `data-platform="resume" data-id="${esc(w.id)}"`, "small") : button("중지", `data-platform="suspend" data-id="${esc(w.id)}"`, "small ghost")}</td>
+      </tr><tr class="platform-detail" id="detail-${esc(w.id)}" hidden><td colspan="10"></td></tr>`).join("");
+    v.innerHTML = `<div class="platform-shell">
+      <header class="platform-head"><div><p class="section-code">SYSNAL PULSE · ADMIN</p><h1>전체 워크스페이스</h1><p class="meta">어떤 PM이 어떤 프로젝트를 운영하는지, 팀 규모와 활동, 체험 상태를 한눈에 봐요.</p></div>
+        <div class="row">${button("새로고침", 'data-platform="refresh"', "small")}${button("앱으로", 'data-platform="close"', "small ghost")}</div></header>
+      <div class="platform-stats">${stat("워크스페이스", t2.workspaces)}${stat("최근 7일 활동", t2.active_7d)}${stat("체험 중", t2.trials)}${stat("유료", t2.paid, `읽기 전용 ${t2.read_only}`)}${stat("MRR", "$" + t2.mrr.toLocaleString("en-US"))}${stat("활성 팀원", t2.members)}${stat("가입 계정", t2.accounts, `최근 7일 +${t2.accounts_7d}`)}</div>
+      <label class="platform-search">검색<input type="search" id="platformSearch" placeholder="워크스페이스, PM 이름, 이메일" value="${esc(platformFilter)}"></label>
+      <div class="platform-table-wrap"><table class="platform-table">
+        <thead><tr><th>워크스페이스 · 프로젝트</th><th>PM (소유자)</th><th class="num">팀원</th><th class="num">기록</th><th class="num">마일스톤</th><th>요금제</th><th>만든 날</th><th>최근 활동</th><th>상태</th><th><span class="sr-only">작업</span></th></tr></thead>
+        <tbody>${rows || `<tr><td colspan="10">${empty("아직 워크스페이스가 없어요.")}</td></tr>`}</tbody></table></div>
+      <p id="platformNotice" class="meta" role="status"></p></div>`;
+    const search = $("platformSearch");
+    search.oninput = () => {
+      platformFilter = search.value.trim().toLowerCase();
+      for (const tr2 of v.querySelectorAll("tr[data-row]")) {
+        tr2.hidden = Boolean(platformFilter) && !tr2.dataset.row.includes(platformFilter);
+        tr2.nextElementSibling.hidden = true;
+      }
+    };
+    if (platformFilter) search.oninput();
+  } catch (error) {
+    v.innerHTML = `<div class="platform-shell">${panel("관리자 콘솔을 열 수 없어요", empty(error.message), button("앱으로", 'data-platform="close"', "small"))}</div>`;
+  } finally {
+    v.setAttribute("aria-busy", "false");
+  }
+}
+async function platformDetail(id, control) {
+  const row = $("detail-" + id);
+  if (!row.hidden) {
+    row.hidden = true;
+    return;
+  }
+  control.disabled = true;
+  try {
+    const d = await rpc("gs_platform", { action: "admin_detail", id });
+    row.querySelector("td").innerHTML = d.members.length ? `<ul class="platform-members">${d.members.map((m) => `<li><span>${esc(m.email || "(이메일 없음)")}</span><span class="chip ${m.role === "owner" ? "good" : m.role === "admin" ? "active" : "draft"}">${esc({ owner: "소유자", admin: "관리자", member: "팀원" }[m.role] || m.role)}</span>${m.active ? m.joined ? "" : '<span class="meta">초대됨 · 미가입</span>' : '<span class="meta">비활성</span>'}</li>`).join("")}</ul>` : empty("팀원이 없어요.");
+    row.hidden = false;
+  } catch (error) {
+    $("platformNotice").textContent = error.message;
+  } finally {
+    control.disabled = false;
+  }
+}
+async function platformTrial(id, act, control) {
+  if (act === "endtrial" && !confirm("체험을 지금 끝낼까요? 요금제를 고를 때까지 읽기 전용이 돼요.")) return;
+  control.disabled = true;
+  try {
+    await rpc("gs_platform", act === "extend" ? { action: "admin_trial", id, days: 14 } : { action: "admin_trial", id, end: true });
+    await showPlatformConsole();
+    $("platformNotice").textContent = act === "extend" ? "체험을 14일 연장했어요." : "체험을 종료했어요.";
+  } catch (error) {
+    $("platformNotice").textContent = error.message;
+    control.disabled = false;
+  }
+}
+async function platformStatus(id, status, control) {
+  if (status === "suspended" && !confirm("이 워크스페이스를 중지할까요? 팀원 모두 접속할 수 없게 돼요.")) return;
+  control.disabled = true;
+  try {
+    await rpc("gs_platform", { action: "admin_status", id, status });
+    await showPlatformConsole();
+    $("platformNotice").textContent = status === "suspended" ? "워크스페이스를 중지했어요." : "워크스페이스를 다시 열었어요.";
+  } catch (error) {
+    $("platformNotice").textContent = error.message;
+    control.disabled = false;
+  }
+}
+var billingData = null;
+var billingInterval = "year";
+var planFeatureNames = { finance: "지출·증빙", investor: "투자자 업데이트", ai: "AI 어시스트", rewards: "성과 보상", perks: "혜택 포인트" };
+var planIncludes = {
+  team: ["업무·스탠드업·주간 현황", "로드맵·회의·결정", "모바일 앱과 푸시 알림", "칭찬 카드와 배지"],
+  growth: ["Team의 모든 기능", "지출 승인과 증빙", "런웨이·목표·투자자 업데이트", "AI 어시스트"],
+  scale: ["Growth의 모든 기능", "기여 보상과 지급액", "혜택·보너스 구간·베스팅", "맞춤 템플릿과 우선 지원"]
+};
+var screenFeature = { finance: "finance", investor: "investor", rewards: "rewards", perks: "perks" };
+function planAllows(feature) {
+  const info = currentWorkspaceInfo();
+  if (!info || !feature) return true;
+  return info.access === "read_only" || (info.features || []).includes(feature);
+}
+var ownsBilling = () => {
+  const info = currentWorkspaceInfo();
+  return Boolean(info && info.storage === "do" && info.role === "owner");
+};
+function screenOn(id) {
+  if (id === "billing") return ownsBilling();
+  return planAllows(screenFeature[id]);
+}
+var trialDaysLeft = (info) => info?.trial_ends_at ? Math.max(0, Math.ceil((Date.parse(info.trial_ends_at) - Date.now()) / 864e5)) : null;
+function renderPlanBar() {
+  const bar = $("planBar");
+  if (!bar) return;
+  const info = currentWorkspaceInfo();
+  let text = "";
+  let tone = "wait";
+  if (info?.access === "archived" || info?.access === "closed") {
+    const until = info.archive_until ? dateLabel(info.archive_until.slice(0, 10)) : "";
+    text = info.access === "closed" ? "보관 기간이 끝났어요. 소유자만 백업을 받을 수 있어요." : until ? `프로젝트가 끝나 보관 중이에요. ${until}까지 내 기록을 내보내 두세요.` : "프로젝트가 끝나 보관 중이에요. 읽기와 내보내기만 할 수 있어요.";
+    bar.hidden = false;
+    bar.className = "plan-bar late";
+    bar.innerHTML = `<span>${esc(text)}</span>${info.access === "archived" && state.screen !== "myrecord" ? button("내 기록 내보내기", 'data-go="myrecord"', "small primary") : ""}${ownsBilling() && state.screen !== "billing" ? button("보관 설정", 'data-go="billing"', "small") : ""}`;
+    return;
+  }
+  if (info?.access === "read_only") {
+    text = "무료 체험이 끝나 읽기 전용이에요. 기록은 그대로 있고 내보내기도 할 수 있어요.";
+    tone = "late";
+  } else if (info?.access === "past_due") {
+    text = "결제가 실패해 다시 시도하고 있어요. 결제 수단을 확인해 주세요.";
+    tone = "late";
+  } else if (info?.access === "trial" && trialDaysLeft(info) <= 3) {
+    text = `무료 체험이 ${trialDaysLeft(info)}일 남았어요.`;
+  }
+  bar.hidden = !text;
+  bar.className = `plan-bar ${tone}`;
+  bar.innerHTML = text ? `<span>${esc(text)}</span>${ownsBilling() && state.screen !== "billing" ? button("요금제 선택", 'data-go="billing"', "small primary") : ownsBilling() ? "" : '<span class="meta">워크스페이스 소유자가 요금제를 선택할 수 있어요.</span>'}` : "";
+}
+function planLockedView(screen) {
+  const feature = screenFeature[screen];
+  const plan = ["rewards", "perks"].includes(feature) ? "Scale" : "Growth";
+  return panel(`${planFeatureNames[feature] || "이 기능"}은 ${plan} 요금제부터 쓸 수 있어요`, empty(ownsBilling() ? "요금제를 바꾸면 바로 쓸 수 있어요." : "워크스페이스 소유자에게 요금제 변경을 요청해 주세요."), ownsBilling() ? button("요금제 보기", 'data-go="billing"', "small primary") : "");
+}
+async function loadBilling(force = false) {
+  if (billingData && !force) return;
+  const info = currentWorkspaceInfo();
+  if (!info) return;
+  billingData = { loading: true };
+  try {
+    const [data] = await Promise.all([rpc("gs_platform", { action: "billing", id: info.id }), refreshPlatform()]);
+    billingData = data;
+    if (data.interval) billingInterval = data.interval;
+  } catch (error) {
+    billingData = { error: error.message };
+  }
+  if (state.screen === "billing") render();
+}
+async function refreshPlatform() {
+  try {
+    const me = await rpc("gs_platform", { action: "me" });
+    platform = me;
+    renderWorkspaceSwitch();
+  } catch {
+  }
+}
+var usd = (n) => "$" + n;
+function billingView() {
+  if (!billingData) {
+    loadBilling();
+    return `<div class="loading">요금제 정보를 불러오는 중이에요.</div>`;
+  }
+  const b = billingData;
+  if (b.loading) return `<div class="loading">요금제 정보를 불러오는 중이에요.</div>`;
+  if (b.error) return panel("요금제 정보를 불러오지 못했어요", empty(b.error), button("다시 시도", 'data-billing="reload"', "small"));
+  const info = currentWorkspaceInfo();
+  const days = trialDaysLeft(info);
+  if (b.archived_at) return archiveView(b);
+  const statusLine = b.access === "trial" ? `무료 체험 중 · ${days}일 남음 · 모든 기능을 쓸 수 있어요.` : b.access === "read_only" ? "무료 체험이 끝나 읽기 전용이에요. 요금제를 선택하면 바로 다시 기록할 수 있어요." : `${(b.plans.find((p) => p.id === b.plan) || {}).name || b.plan} · ${b.interval === "year" ? "연간" : "월간"} · 팀원 ${b.seats || b.members}명${b.current_period_end ? ` · ${b.cancel_at_period_end ? "해지 예정일" : "다음 결제일"} ${dateLabel(b.current_period_end.slice(0, 10))}` : ""}${b.access === "past_due" ? " · 결제 재시도 중" : ""}`;
+  const head2 = `<section class="home-hero billing-head"><p class="section-code">PLAN &amp; BILLING</p><h1>요금제·결제</h1><p class="meta">${esc(statusLine)}</p>
+    <div class="row">${b.subscribed || b.status ? button("결제 관리 (Polar)", 'data-billing="portal"', "small") : ""}${button("상태 새로고침", 'data-billing="reload"', "small ghost")}</div></section>`;
+  if (!b.configured) return head2 + panel("결제 준비 중", empty("아직 결제가 열리지 않았어요. 체험 기간 동안 모든 기능을 그대로 쓸 수 있어요."));
+  const toggle = `<div class="billing-interval" role="group" aria-label="결제 주기">${["year", "month"].map((i2) => `<button type="button" class="small ${billingInterval === i2 ? "primary" : "ghost"}" data-billing-interval="${i2}" aria-pressed="${billingInterval === i2}">${i2 === "year" ? "연간 결제" : "월간 결제"}</button>`).join("")}</div>`;
+  const cards = b.plans.map((p) => {
+    const current = b.subscribed && b.plan === p.id;
+    const available = p.available[billingInterval];
+    const action = current ? `<span class="chip good">지금 쓰는 요금제</span>` : b.subscribed ? button("결제 관리에서 변경", 'data-billing="portal"', "small ghost") : available ? button(`${p.name} 선택`, `data-billing="checkout" data-plan="${p.id}"`, p.id === "growth" ? "small primary" : "small") : `<span class="meta">이 결제 주기로는 준비 중이에요.</span>`;
+    return `<article class="billing-plan ${p.id === "growth" ? "featured" : ""} ${current ? "current" : ""}">
+      <h2>${esc(p.name)}</h2>
+      <p class="billing-price"><strong>${usd(p[billingInterval])}</strong><span>/ 팀원 / 월</span></p>
+      <p class="meta">${billingInterval === "year" ? `연간 결제 · 월간 결제 시 ${usd(p.month)}` : `연간 결제 시 ${usd(p.year)}`}</p>
+      <ul>${planIncludes[p.id].map((line) => `<li>${esc(line)}</li>`).join("")}</ul>
+      <div class="row">${action}</div></article>`;
+  }).join("");
+  return head2 + panel("요금제", `<p class="meta">팀원 수(활성 ${esc(b.members)}명)만큼 결제돼요. 팀원이 늘거나 줄면 다음 결제에 일할 계산돼요. 결제는 판매 대행사 Polar가 처리하며 부가세·판매세가 포함될 수 있어요.</p>
+    <div class="billing-plans">${cards}</div>`, toggle) + endProjectPanel();
+}
+var endProjectPanel = () => panel("프로젝트 끝내기", `<p class="meta">마지막 마일스톤이 끝났거나 활동을 마무리할 때 써요. 끝내면 워크스페이스는 읽기 전용 보관 모드가 돼요. 새 기록·수정·알림·AI는 멈추고, 읽기와 내 기록 내보내기·전체 백업은 계속돼요. 90일 동안 열 수 있고, Archive 요금제로 더 오래 보관할 수 있어요. 언제든 다시 열 수 있어요.</p>
+  <div class="row">${button("프로젝트 끝내기", 'data-billing="end"', "small")}</div>`);
+function archiveView(b) {
+  const until = b.archive_until ? dateLabel(b.archive_until.slice(0, 10)) : "";
+  const paid = b.subscribed && b.plan === "archive";
+  const status = b.access === "closed" ? "보관 기간이 끝났어요. 지금은 소유자만 백업을 받을 수 있어요. Archive 요금제를 고르거나 프로젝트를 다시 열면 팀이 다시 볼 수 있어요." : paid ? "Archive 요금제로 보관 중이에요. 팀원 모두 읽고 내보낼 수 있어요." : `${dateLabel(b.archived_at.slice(0, 10))}에 프로젝트를 끝냈어요. ${until}까지 팀원 모두 읽고 내보낼 수 있어요.`;
+  const otherPlan = b.subscribed && b.plan !== "archive";
+  const archiveAction = paid ? `<span class="chip good">지금 쓰는 요금제</span>` : otherPlan ? button("결제 관리에서 Archive로 바꾸기", 'data-billing="portal"', "small") : !b.configured ? `<span class="meta">아직 결제가 열리지 않았어요.</span>` : ["year", "month"].filter((i2) => b.archive.available[i2]).map((i2) => button(`${t(i2 === "year" ? "Archive 연간 결제" : "Archive 월간 결제")} · ${usd(b.archive[i2])}`, `data-billing="checkout" data-plan="archive" data-interval="${i2}"`, i2 === "year" ? "small primary" : "small")).join("") || `<span class="meta">Archive 요금제는 준비 중이에요.</span>`;
+  return `<section class="home-hero billing-head"><p class="section-code">ARCHIVE</p><h1>보관 중인 프로젝트</h1><p class="meta">${esc(status)}</p>
+    <div class="row">${b.subscribed || b.status ? button("결제 관리 (Polar)", 'data-billing="portal"', "small") : ""}${button("상태 새로고침", 'data-billing="reload"', "small ghost")}</div></section>` + panel("Archive 요금제", `<p class="meta">팀원 수와 관계없이 워크스페이스 하나에 ${usd(b.archive.month)}/월 또는 ${usd(b.archive.year)}/년이에요. 결제하는 동안 보관한 프로젝트를 팀원 모두 읽고 내보낼 수 있어요.</p>${otherPlan ? `<p class="meta">${esc("지금 쓰는 요금제는 그대로 결제되니 결제 관리에서 Archive로 바꾸거나 해지해 주세요.")}</p>` : ""}<div class="row">${archiveAction}</div>`) + panel("다시 열기", `<p class="meta">프로젝트를 다시 열면 기록과 알림이 돌아와요. 요금제는 다시 골라야 할 수 있어요.</p><div class="row">${button("프로젝트 다시 열기", 'data-billing="reopen"', "small")}</div>`);
+}
+document.addEventListener("click", async (event) => {
+  const control = event.target.closest("[data-billing], [data-billing-interval]");
+  if (!control) return;
+  if (control.dataset.billingInterval) {
+    billingInterval = control.dataset.billingInterval;
+    return render();
+  }
+  const act = control.dataset.billing;
+  if (act === "reload") {
+    billingData = null;
+    return loadBilling(true);
+  }
+  const info = currentWorkspaceInfo();
+  if (act === "end") return endProjectForm(info);
+  if (act === "reopen") {
+    if (!confirm("프로젝트를 다시 열까요?")) return;
+    try {
+      billingData = await rpc("gs_platform", { action: "reopen", id: info.id });
+      await refreshPlatform();
+      flash("프로젝트를 다시 열었어요.");
+      await refresh();
+      render();
+    } catch (error) {
+      flash(error.message);
+    }
+    return;
+  }
+  control.disabled = true;
+  try {
+    const result = act === "checkout" ? await rpc("gs_platform", { action: "checkout", id: info.id, plan: control.dataset.plan, interval: control.dataset.interval || billingInterval }) : await rpc("gs_platform", { action: "portal", id: info.id });
+    location.href = result.url;
+  } catch (error) {
+    flash(error.message);
+    control.disabled = false;
+  }
+});
+function endProjectForm(info) {
+  const name = info.name || "";
+  modal(
+    "프로젝트 끝내기",
+    `<p class="meta wide">끝내면 읽기 전용 보관 모드가 돼요. 팀원 모두 90일 동안 읽고 내 기록을 내보낼 수 있어요. 진행 중인 요금제 결제는 자동으로 멈추지 않으니 결제 관리에서 Archive로 바꾸거나 해지해 주세요.</p>` + field(`확인을 위해 워크스페이스 이름 "${name}"을(를) 입력해 주세요`, input("confirm", "", 'required autocomplete="off"'), true),
+    async (values) => {
+      billingData = await rpc("gs_platform", { action: "end_project", id: info.id, confirm: values.confirm });
+      await refreshPlatform();
+      flash("프로젝트를 끝냈어요. 보관 모드로 바꿨어요.");
+      render();
+      return {};
+    },
+    "프로젝트 끝내기"
+  );
+}
+var coachPlan = null;
+function setupCoachCard() {
+  if (!state.data?.settings?.ai_enabled) return "";
+  return `<section class="panel setup-step setup-coach" aria-labelledby="coachTitle"><div class="section-title"><h2 id="coachTitle"><span class="step-no" aria-hidden="true">AI</span>AI 설정 도우미 · 선택</h2></div>
+    <p class="meta">무엇을 만드는지 한두 문장만 적으면 팀 유형·이름·파트·마일스톤·첫 태스크를 추천해요. 마음에 드는 것만 골라 적용하고, 아래 칸에서 얼마든지 고칠 수 있어요. 건너뛰고 직접 입력해도 돼요.</p>
+    <label class="wide">어떤 프로젝트인가요?<textarea id="coachIdea" rows="3" maxlength="1000" placeholder="예: 대학생끼리 중고 전공 교재를 사고파는 앱이에요. 3월 개강 전에 베타를 내고 싶어요."></textarea></label>
+    <div class="fields">${field("목표 마감일 · 선택", `<input id="coachDeadline" type="date" min="${today()}">`)}${field("팀 규모 · 선택", '<input id="coachSize" type="number" min="1" max="500" placeholder="예: 5">')}</div>
+    <div class="row">${button("AI 추천 받기", 'data-coach="ask"', "primary")}${button("직접 입력할게요", 'data-coach="skip"', "ghost")}</div>
+    <p class="meta">적은 설명은 추천을 만드는 데만 AI(KRAFTON Raon 또는 Workers AI)로 보내져요.</p>
+    <div id="coachResult" aria-live="polite"></div></section>`;
+}
+var coachCheck = (name, value, label, extra = "") => `<label class="coach-pick"><input type="checkbox" name="${name}" value="${esc(value)}" checked> <span>${label}</span>${extra}</label>`;
+function renderCoach() {
+  const box = $("coachResult");
+  if (!box || !coachPlan) return;
+  const p = coachPlan;
+  const preset = presets[p.preset];
+  const chips = (list, target) => list.map((name) => button(name, `data-coach-fill="${target}" data-value="${esc(name)}"`, "small ghost")).join("");
+  box.innerHTML = `<div class="coach-result">
+    ${p.tips.length ? `<div class="coach-tips"><h3>PM을 위한 조언</h3><ul>${p.tips.map((t2) => `<li>${esc(t2)}</li>`).join("")}</ul></div>` : ""}
+    <div class="coach-group"><h3>팀 유형</h3><label class="coach-pick"><input type="checkbox" name="coach_preset" checked> <span><strong>${esc(preset.name)}</strong>${p.preset_reason ? ` · ${esc(p.preset_reason)}` : ""}</span></label></div>
+    ${p.titles.length ? `<div class="coach-group"><h3>프로젝트 이름 <small class="meta">누르면 채워져요</small></h3><div class="row">${chips(p.titles, "title")}</div></div>` : ""}
+    ${p.team_names.length ? `<div class="coach-group"><h3>팀 이름</h3><div class="row">${chips(p.team_names, "brand")}</div></div>` : ""}
+    <div class="coach-group"><h3>${esc(preset.part)}</h3><div class="coach-list">${p.parts.map((name) => coachCheck("coach_part", name, esc(name))).join("")}</div></div>
+    ${p.milestones.length ? `<div class="coach-group"><h3>마일스톤</h3><div class="coach-list">${p.milestones.map((m, i2) => coachCheck("coach_ms", i2, `${esc(m.title)} <span class="meta">${esc(dateLabel(m.due_on))}</span>`)).join("")}</div></div>` : ""}
+    ${p.first_tasks.length ? `<div class="coach-group"><h3>첫 태스크 <small class="meta">설정을 마치면 내 업무로 등록돼요 · 고쳐 써도 돼요</small></h3><div class="coach-list">${p.first_tasks.map((t2, i2) => `<div class="coach-task"><input type="checkbox" name="coach_task" value="${i2}" checked aria-label="등록"><input class="coach-task-title" data-coach-task="${i2}" maxlength="160" value="${esc(t2.title)}" aria-label="태스크 제목">${t2.part ? `<span class="chip draft">${esc(t2.part)}</span>` : ""}</div>`).join("")}</div></div>` : ""}
+    <div class="row">${button("선택한 항목 적용", 'data-coach="apply"', "primary")}${button("다시 추천", 'data-coach="ask"', "ghost")}</div>
+    <p class="meta">${esc(p.model || "")}</p></div>`;
+}
+function applyCoach() {
+  const box = $("coachResult");
+  const form = $("setupForm");
+  if (!box || !form || !coachPlan) return;
+  const p = coachPlan;
+  const picked = (name) => [...box.querySelectorAll(`input[name=${name}]:checked`)].map((el) => el.value);
+  if (box.querySelector("input[name=coach_preset]")?.checked) {
+    const radio = form.querySelector(`input[name=preset][value=${p.preset}]`);
+    if (radio) radio.checked = true;
+    choosePreset(p.preset);
+  }
+  if (!form.elements.title.value.trim() && p.titles[0]) form.elements.title.value = p.titles[0];
+  if (!form.elements.brand.value.trim() && p.team_names[0]) form.elements.brand.value = p.team_names[0];
+  const parts = picked("coach_part");
+  if (parts.length) $("setupParts").value = parts.join("\n");
+  const ms = picked("coach_ms").map((i2) => p.milestones[i2]).filter(Boolean);
+  if (ms.length) {
+    $("setupMilestones").innerHTML = ms.map((m) => setupMilestoneRow(m.title, m.due_on)).join("");
+    form.querySelector(".setup-more")?.setAttribute("open", "");
+  }
+  flash("추천을 적용했어요. 아래에서 고친 뒤 설정을 마치면 돼요.");
+  form.querySelector("input[name=title]")?.scrollIntoView({ block: "center", behavior: "smooth" });
+}
+function coachTasks() {
+  const box = $("coachResult");
+  if (!box || !coachPlan) return [];
+  return [...box.querySelectorAll("input[name=coach_task]:checked")].map((el) => {
+    const t2 = coachPlan.first_tasks[el.value];
+    const title = box.querySelector(`[data-coach-task="${el.value}"]`)?.value.trim();
+    return title ? { title, part: t2?.part || "" } : null;
+  }).filter(Boolean);
+}
+async function askCoach(control) {
+  const idea = $("coachIdea").value.trim();
+  if (idea.length < 4) {
+    $("coachIdea").focus();
+    return flash("어떤 프로젝트인지 한두 문장으로 적어 주세요.");
+  }
+  control.disabled = true;
+  $("coachResult").innerHTML = '<p class="meta">AI가 추천을 만들고 있어요. 10~20초쯤 걸려요.</p>';
+  try {
+    coachPlan = await rpc("gs_ai_assist", { input: { action: "setup_plan", idea, deadline: $("coachDeadline").value, team_size: Number($("coachSize").value) || 0 } });
+    renderCoach();
+  } catch (error) {
+    $("coachResult").innerHTML = `<p class="error">${esc(error.message)} 아래 칸에 직접 입력해도 돼요.</p>`;
+  } finally {
+    control.disabled = false;
+  }
+}
+document.addEventListener("click", (event) => {
+  const control = event.target.closest("[data-coach], [data-coach-fill]");
+  if (!control) return;
+  const form = $("setupForm");
+  if (control.dataset.coachFill) {
+    form.elements[control.dataset.coachFill].value = control.dataset.value;
+    for (const chip of control.parentElement.querySelectorAll("[data-coach-fill]")) chip.setAttribute("aria-pressed", String(chip === control));
+    return;
+  }
+  const act = control.dataset.coach;
+  if (act === "ask") return askCoach(control);
+  if (act === "apply") return applyCoach();
+  if (act === "skip") {
+    control.closest(".setup-coach")?.remove();
+    form?.querySelector("input[name=title]")?.focus();
+  }
+});
+var WEEKDAYS = "월화수목금토일";
+var quickDate = (offset) => {
+  const d = /* @__PURE__ */ new Date(`${today()}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + offset);
+  return d.toISOString().slice(0, 10);
+};
+var weekdayOf = (date) => ((/* @__PURE__ */ new Date(`${date}T12:00:00Z`)).getUTCDay() + 6) % 7;
+function parseQuick(text, { people = [], parts = [] } = {}) {
+  let title = ` ${String(text || "")} `;
+  const out = {};
+  const hints = [];
+  const take = (re, fn) => {
+    title = title.replace(re, (...m) => {
+      const keep = fn(...m);
+      return keep === false ? m[0] : " ";
+    });
+  };
+  const byPrefix = (list, token) => {
+    const t2 = token.toLocaleLowerCase();
+    return list.find((x2) => String(x2.name || "").toLocaleLowerCase() === t2) || list.find((x2) => String(x2.name || "").toLocaleLowerCase().startsWith(t2));
+  };
+  take(/\s@([^\s@#]+)/u, (_, token) => {
+    const person = byPrefix(people, token);
+    if (!person) return false;
+    out.person = person.id;
+    hints.push(`담당 ${person.name}`);
+  });
+  take(/\s#([^\s@#]+)/u, (_, token) => {
+    const part = byPrefix(parts, token);
+    if (!part) return false;
+    out.part = part.id;
+    hints.push(part.name);
+  });
+  const setDue = (date) => {
+    out.due = date;
+    hints.push(`마감 ${dateLabel(date)}`);
+  };
+  const until = "(?:\\s*까지)?";
+  const relative = { "오늘": 0, "내일": 1, "모레": 2, "글피": 3 };
+  take(new RegExp(`\\s~?(오늘|내일|모레|글피)${until}(?=\\s)`, "u"), (_, w) => setDue(quickDate(relative[w])));
+  if (!out.due) take(new RegExp(`\\s~?(이번\\s?주|다음\\s?주|담주)?\\s?([${WEEKDAYS}])요일${until}(?=\\s)|\\s~?(이번\\s?주|다음\\s?주|담주)\\s?([${WEEKDAYS}])${until}(?=\\s)`, "u"), (_, w1, d1, w2, d2) => {
+    const which = (w1 || w2 || "").replace(/\s/g, "");
+    const day = WEEKDAYS.indexOf(d1 || d2);
+    const now = weekdayOf(today());
+    let offset = day - now;
+    if (which === "다음주" || which === "담주") offset += 7;
+    else if (!which && offset < 0) offset += 7;
+    setDue(quickDate(offset));
+  });
+  if (!out.due) take(/\s(?:by |due |on )?(today|tomorrow|tmrw)(?=\s)/i, (_, w) => setDue(quickDate(/^tod/i.test(w) ? 0 : 1)));
+  if (!out.due) take(/\s(by |due |on )?(this |next )?(mon|tue|wed|thu|fri|sat|sun)(day|sday|nesday|rsday|urday)?\.?(?=\s)/i, (_, by, which, d, full) => {
+    if (!by && !which && !full) return false;
+    const day = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"].indexOf(d.toLowerCase());
+    let offset = day - weekdayOf(today());
+    if (/next/i.test(which || "")) offset += 7;
+    else if (!which && offset < 0) offset += 7;
+    else if (/this/i.test(which || "") && offset < 0) offset += 7;
+    setDue(quickDate(offset));
+  });
+  if (!out.due) take(/\s(?:by |due )?in (\d{1,3}) days?(?=\s)/i, (_, n) => setDue(quickDate(Number(n))));
+  if (!out.due) take(new RegExp(`\\s~?(\\d{1,2})\\s?(?:/|월\\s?)(\\d{1,2})일?${until}(?=\\s)|\\s~(\\d{1,2})\\.(\\d{1,2})(?:\\s*까지)?(?=\\s)|\\s(\\d{1,2})\\.(\\d{1,2})\\s*까지(?=\\s)`, "u"), (_, m1, d1, m2, d2, m3, d3) => {
+    const m = m1 || m2 || m3, d = d1 || d2 || d3;
+    const month = Number(m), day = Number(d);
+    if (month < 1 || month > 12 || day < 1 || day > 31) return false;
+    let year = Number(today().slice(0, 4));
+    let date = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+    if (date < quickDate(-30)) date = `${year + 1}${date.slice(4)}`;
+    if (Number.isNaN(Date.parse(date))) return false;
+    setDue(date);
+  });
+  if (!out.due) take(new RegExp(`\\s(\\d{1,3})일\\s?(?:뒤|후)${until}(?=\\s)`, "u"), (_, n) => setDue(quickDate(Number(n))));
+  out.title = title.replace(/\s+/g, " ").trim();
+  out.hints = hints;
+  return out;
+}
+var quickContext = () => ({ people: (state.data?.people || []).filter((p) => p.active), parts: (state.data?.parts || []).filter((p) => p.active !== false) });
+function smartQuick(values) {
+  const parsed = parseQuick(values.title, quickContext());
+  if (!parsed.hints.length || !parsed.title) return values;
+  return { ...values, title: parsed.title, ...parsed.person ? { person: parsed.person } : {}, ...parsed.part ? { part: parsed.part } : {}, ...parsed.due ? { due: parsed.due } : {} };
+}
+document.addEventListener("input", (event) => {
+  if (event.target.id !== "quickTitle") return;
+  const parsed = parseQuick(event.target.value, quickContext());
+  let hint = document.getElementById("quickParse");
+  if (!hint) {
+    hint = document.createElement("p");
+    hint.id = "quickParse";
+    hint.className = "meta quick-parse";
+    hint.setAttribute("aria-live", "polite");
+    event.target.closest("form")?.after(hint);
+  }
+  hint.textContent = parsed.hints.length && parsed.title ? `알아들었어요 · ${parsed.hints.join(" · ")} · 제목 "${parsed.title}"` : "";
+});
+var Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+var voiceTarget = (el) => el?.matches?.("textarea:not([readonly]):not([disabled]), input[data-voice]");
+document.addEventListener("focusin", (event) => {
+  const el = event.target;
+  if (!Speech || !voiceTarget(el) || el.nextElementSibling?.classList.contains("voice-btn")) return;
+  const mic = document.createElement("button");
+  mic.type = "button";
+  mic.className = "small ghost voice-btn";
+  mic.textContent = "🎙 말로 입력";
+  mic.setAttribute("aria-label", "말로 입력");
+  el.after(mic);
+});
+var listening = null;
+document.addEventListener("click", (event) => {
+  const mic = event.target.closest(".voice-btn");
+  if (!mic) return;
+  const el = mic.previousElementSibling;
+  if (listening) {
+    listening.stop();
+    return;
+  }
+  const rec = new Speech();
+  rec.lang = isEn() ? "en-US" : "ko-KR";
+  rec.interimResults = false;
+  rec.onresult = (e) => {
+    const said = [...e.results].map((r) => r[0].transcript).join(" ").trim();
+    if (!said) return;
+    el.value = el.value ? `${el.value.replace(/\s+$/, "")}${el.tagName === "TEXTAREA" ? "\n" : " "}${said}` : said;
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+  };
+  rec.onend = () => {
+    listening = null;
+    mic.textContent = "🎙 말로 입력";
+    mic.classList.remove("on");
+    el.focus();
+  };
+  rec.onerror = (e) => flash(e.error === "not-allowed" ? "마이크 권한을 허용해 주세요." : "음성을 알아듣지 못했어요. 다시 시도해 주세요.");
+  listening = rec;
+  mic.textContent = "■ 듣는 중 · 누르면 멈춤";
+  mic.classList.add("on");
+  rec.start();
+});
+var productData = null;
+var stageNames = { mvp: "MVP", beta: "BETA", product: "PRODUCT" };
+var stageDesc = { mvp: "핵심 가설 하나를 가장 싸게 검증", beta: "실제 사용자 반응·유지율·지불 의사 확인", product: "성장·수익·확장" };
+var verdictInfo = { go: ["이 방향으로 계속", "good"], adjust: ["방향은 맞고 조정 필요", "wait"], rethink: ["근본 가정을 다시 검토", "late"] };
+var priorityNames = { high: "높음", medium: "보통", low: "낮음" };
+async function loadProducts(force = false) {
+  if (productData && !productData.error && !force) return;
+  try {
+    productData = await rpc("gs_product", { input: { action: "board" } });
+  } catch (error) {
+    productData = { error: error.message };
+  }
+  if (state.screen === "product") render();
+}
+var stageRail = (stage) => `<ol class="stage-rail" aria-label="단계">${Object.entries(stageNames).map(([id, name]) => `<li class="${id === stage ? "on" : Object.keys(stageNames).indexOf(id) < Object.keys(stageNames).indexOf(stage) ? "done" : ""}"><strong>${name}</strong><small>${esc(stageDesc[id])}</small></li>`).join("")}</ol>`;
+var bullets = (list) => list?.length ? `<ul>${list.map((x2) => `<li>${esc(x2)}</li>`).join("")}</ul>` : '<p class="meta">없음</p>';
+function feedbackCard(f, manage, latest) {
+  const [verdict, tone] = verdictInfo[f.verdict] || verdictInfo.adjust;
+  const recs = (f.recommendations || []).map((r, i2) => {
+    const d = f.decisions?.[i2];
+    const state2 = d?.state === "accepted" ? badge("수용 · 태스크로 만듦", "good") : d?.state === "closed" ? badge("우리 방향 유지 · 다시 언급 안 함", "draft") : "";
+    const actions = manage && latest && !d ? `<div class="sugg-actions">${button("수용 → 태스크로", `data-product="accept" data-fb="${esc(f.id)}" data-index="${i2}"`, "small")}${button("우리 방향 유지", `data-product="close" data-fb="${esc(f.id)}" data-index="${i2}"`, "small ghost")}</div>` : manage && d ? `<div class="sugg-actions">${button("결정 되돌리기", `data-product="undo" data-fb="${esc(f.id)}" data-index="${i2}"`, "small ghost")}</div>` : "";
+    return `<li class="product-rec ${d ? "decided" : ""}"><div><strong>${esc(r.topic)}</strong> ${badge(`우선순위 ${priorityNames[r.priority] || "보통"}`, r.priority === "high" ? "late" : "")} ${state2}</div><p>${esc(r.detail)}</p>${actions}</li>`;
+  }).join("");
+  return `<article class="product-feedback ${latest ? "" : "older"}">
+    <header><span class="chip ${tone}">${esc(verdict)}</span><span class="meta">${esc(stageNames[f.stage])} 단계에서 · ${esc(timeOf(f.created_at))} · ${esc(nameOf(f.created_by))} 요청 · ${esc(f.model)}</span></header>
+    <p class="product-summary">${esc(f.summary)}</p>
+    <div class="product-cols"><section><h3>시장 흐름</h3>${bullets(f.market)}</section><section><h3>강점</h3>${bullets(f.strengths)}</section><section><h3>리스크</h3>${bullets(f.risks)}</section></div>
+    <h3>추천 실행</h3><ul class="product-recs">${recs || '<li class="meta">추천이 없어요.</li>'}</ul>
+    ${f.next_stage?.length ? `<h3>다음 단계로 넘어갈 기준</h3>${bullets(f.next_stage)}` : ""}</article>`;
+}
+function productCard(p, manage) {
+  const [latest, ...older] = p.feedback || [];
+  const head2 = `<header class="product-head"><div><p class="section-code">${esc(stageNames[p.stage])}</p><h2 data-raw>${esc(p.title)}</h2>${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer" class="meta">${esc(p.url)}</a>` : ""}</div>
+    ${manage ? `<div class="row">${button(latest ? "새 피드백 받기" : "AI 시장 피드백 받기", `data-product="feedback" data-id="${esc(p.id)}"`, "small primary")}${button("수정", `data-product="edit" data-id="${esc(p.id)}"`, "small ghost")}</div>` : ""}</header>`;
+  const facts = `<dl class="product-facts">${p.summary ? `<div><dt>제품</dt><dd data-raw>${esc(p.summary)}</dd></div>` : ""}${p.target ? `<div><dt>목표 고객·시장</dt><dd data-raw>${esc(p.target)}</dd></div>` : ""}${p.direction ? `<div><dt>우리 방향</dt><dd data-raw>${esc(p.direction)}</dd></div>` : ""}</dl>`;
+  return `<section class="home-card product-card">${head2}${stageRail(p.stage)}${facts}
+    ${latest ? feedbackCard(latest, manage, true) : `<p class="meta">${manage ? "제품 설명과 목표 고객, 알고 있는 시장 정보를 적고 AI 시장 피드백을 받아 보세요." : "아직 받은 피드백이 없어요."}</p>`}
+    ${older.length ? `<details class="product-older"><summary>지난 피드백 ${older.length}건</summary>${older.map((f) => feedbackCard(f, manage, false)).join("")}</details>` : ""}</section>`;
+}
+function productView() {
+  if (!productData) {
+    loadProducts();
+    return `<div class="loading">제품 정보를 불러오는 중이에요.</div>`;
+  }
+  if (productData.error) return panel("제품 정보를 불러오지 못했어요", empty(productData.error));
+  const manage = productData.can_manage;
+  const aiNote = planAllows("ai") ? "" : `<p class="meta">AI 시장 피드백은 Growth 요금제부터 쓸 수 있어요.</p>`;
+  const closed = productData.closed.length ? `<section class="home-card"><header><h2>팀이 결정을 마친 주제</h2><span class="meta">AI가 다시 언급하지 않아요</span></header><ul class="approval-list">${productData.closed.map((t2) => `<li class="approval-row"><div class="approval-main"><strong>${esc(t2.topic)}</strong><span class="meta">${esc(t2.reason || "이유 없음")} · ${esc(nameOf(t2.created_by))} · ${esc(timeOf(t2.created_at))}</span></div>${manage ? `<div class="approval-actions">${button("다시 열기", `data-product="reopen" data-id="${esc(t2.id)}"`, "small ghost")}</div>` : ""}</li>`).join("")}</ul></section>` : "";
+  return hero("제품·시장 피드백", "팀의 결과물을 MVP · BETA · PRODUCT 단계로 기록하고, AI가 시장 관점에서 피드백해요. 피드백은 팀 모두에게 공유돼요.", false, "오늘 " + dateLabel(today())) + `${aiNote}${manage ? `<div class="row product-add">${button("＋ 제품 등록", 'data-product="new"', "primary")}</div>` : ""}` + (productData.products.length ? productData.products.map((p) => productCard(p, manage)).join("") : panel("아직 등록한 제품이 없어요", empty(manage ? "만들고 있는 제품을 등록하면 단계별로 피드백을 받을 수 있어요." : "PM이 제품을 등록하면 여기에서 볼 수 있어요."))) + closed;
+}
+function editProduct(p = {}) {
+  modal(
+    p.id ? "제품 수정" : "제품 등록",
+    field("제품 이름 *", input("title", p.title || "", 'required maxlength="120"')) + field("단계", select("stage", Object.entries(stageNames).map(([id, name]) => ({ id, name: `${name} · ${stageDesc[id]}` })), p.stage || "mvp")) + field("제품 설명 · 핵심 기능", area("summary", p.summary || "", 3e3), true) + field("목표 고객·시장", area("target", p.target || "", 600), true) + field("우리 방향 · 팀이 정한 전략", area("direction", p.direction || "", 1e3), true) + field("시장 메모 · 경쟁사, 숫자, 기사 요약 (AI가 우선 근거로 써요)", area("market_notes", p.market_notes || "", 4e3), true) + field("링크 · 데모, 스토어, 빌드", input("url", p.url || "", 'type="url" maxlength="1500" placeholder="https://"'), true),
+    async (values) => {
+      await rpc("gs_product", { input: { action: "save", id: p.id, version: p.version, ...values } });
+      await loadProducts(true);
+      return {};
+    },
+    p.id ? "저장" : "등록"
+  );
+}
+document.addEventListener("click", async (event) => {
+  const control = event.target.closest("[data-product]");
+  if (!control || !productData) return;
+  const act = control.dataset.product;
+  const product = productData.products?.find((p) => p.id === control.dataset.id);
+  const fb = control.dataset.fb && productData.products.flatMap((p) => p.feedback).find((f) => f.id === control.dataset.fb);
+  if (act === "new") return editProduct();
+  if (act === "edit") return editProduct(product);
+  if (act === "close") {
+    const rec = fb.recommendations[control.dataset.index];
+    return modal(
+      "우리 방향 유지",
+      `<p class="wide">'${esc(rec.topic)}' 추천은 따르지 않고 지금 방향을 유지해요. 이후 AI 피드백에서 이 주제는 다시 언급되지 않아요. 결정은 팀 결정 기록에도 남아요.</p>` + field("이유 · 팀이 보는 근거", area("reason", "", 500), true),
+      async (values) => {
+        await rpc("gs_product", { input: { action: "decide", feedback_id: fb.id, index: Number(control.dataset.index), state: "closed", reason: values.reason } });
+        await api("/api/records", { kind: "주요 결정", title: `방향 유지: ${rec.topic}`.slice(0, 160), note: `AI 추천: ${rec.detail}
+
+팀 결정 이유: ${values.reason || "-"}`, week: state.week, date: today(), status: "확정", priority: "미지정", person: state.data.viewer.id, part: "", coowners: [], collabPeople: [], collabParts: [], relatedTasks: [], version: 0 }).catch(() => {
+        });
+        await loadProducts(true);
+        return {};
+      },
+      "다시 언급 안 함"
+    );
+  }
+  control.disabled = true;
+  try {
+    if (act === "feedback") {
+      control.textContent = "AI가 분석 중이에요…";
+      await rpc("gs_product", { input: { action: "feedback", id: product.id } });
+      flash("피드백을 받았어요. 팀 모두에게 공유됐어요.");
+    }
+    if (act === "accept") {
+      const rec = fb.recommendations[control.dataset.index];
+      await api("/api/records", { ...quickInput({ title: rec.topic, person: "", part: "", due: "" }), note: rec.detail });
+      await rpc("gs_product", { input: { action: "decide", feedback_id: fb.id, index: Number(control.dataset.index), state: "accepted" } });
+      flash(`'${rec.topic}' 태스크를 만들었어요. 담당자를 정해 주세요.`);
+    }
+    if (act === "undo") await rpc("gs_product", { input: { action: "decide", feedback_id: fb.id, index: Number(control.dataset.index), state: "open" } });
+    if (act === "reopen") await rpc("gs_product", { input: { action: "reopen_topic", id: control.dataset.id } });
+    await loadProducts(true);
+  } catch (error) {
+    flash(error.message);
+    control.disabled = false;
+  }
+});
+var presentData = null;
+var presentOpen = "";
+var presentTab = "slides";
+async function loadPresentations(force = false) {
+  if (presentData && !presentData.error && !force) return;
+  try {
+    presentData = await rpc("gs_presentation", { input: { action: "list" } });
+    if (!presentData.presentations.some((p) => p.id === presentOpen)) presentOpen = upcomingPresentation()?.id || presentData.presentations[0]?.id || "";
+  } catch (error) {
+    presentData = { error: error.message };
+  }
+  if (state.screen === "present") render();
+}
+var upcomingPresentation = () => [...presentData?.presentations || []].filter((p) => p.present_on >= today()).sort((a, b) => a.present_on.localeCompare(b.present_on))[0];
+var dDay = (date) => {
+  const n = Math.round((Date.parse(date) - Date.parse(today())) / 864e5);
+  return n === 0 ? "D-DAY" : n > 0 ? `D-${n}` : `D+${-n}`;
+};
+var slideHtml = (s, i2, total) => `<div class="deck-slide${i2 === 0 ? " cover" : ""}"><span class="deck-no">${i2 + 1} / ${total}</span><h3>${esc(s.title)}</h3><ul>${s.bullets.map((b) => `<li>${esc(b)}</li>`).join("")}</ul></div>`;
+var sourceLabel = { facts: "기록에서 자동 생성", ai: "AI로 다듬음", edited: "직접 수정함" };
+var deckToText = (slides) => slides.map((s) => [`# ${s.title}`, ...s.bullets.map((b) => `- ${b}`), ...s.notes ? s.notes.split("\n").map((n) => `> ${n}`) : []].join("\n")).join("\n\n");
+function textToDeck(text) {
+  const slides = [];
+  for (const raw of String(text || "").split("\n")) {
+    const line = raw.trim();
+    if (!line) continue;
+    if (line.startsWith("#")) slides.push({ title: line.replace(/^#+\s*/, ""), bullets: [], notes: "" });
+    else {
+      if (!slides.length) slides.push({ title: "", bullets: [], notes: "" });
+      const s = slides.at(-1);
+      if (line.startsWith(">")) s.notes = [s.notes, line.replace(/^>\s?/, "")].filter(Boolean).join("\n");
+      else s.bullets.push(line.replace(/^[-*•]\s*/, ""));
+    }
+  }
+  return slides;
+}
+function presentView() {
+  if (!presentData) {
+    loadPresentations();
+    return `<div class="loading">발표 자료를 불러오는 중이에요.</div>`;
+  }
+  if (presentData.error) return panel("발표 자료를 불러오지 못했어요", empty(presentData.error));
+  const manage = presentData.can_manage;
+  const list = presentData.presentations;
+  const p = list.find((x2) => x2.id === presentOpen);
+  const tabs2 = list.length ? `<div class="present-list" role="tablist" aria-label="발표">${list.map((x2) => `<button type="button" role="tab" class="present-pick ${x2.id === presentOpen ? "on" : ""}" aria-selected="${x2.id === presentOpen}" data-present="pick" data-id="${esc(x2.id)}"><strong>${esc(x2.title)}</strong><span class="meta">${esc(dateLabel(x2.present_on))} · ${dDay(x2.present_on)}${x2.shared_at ? " · 최종 공유" : ""}</span></button>`).join("")}</div>` : "";
+  let body = panel("아직 발표 일정이 없어요", empty(manage ? "발표일을 정하면 그동안의 기록으로 진행 보고서와 슬라이드 초안을 바로 만들어 팀에 공유해요." : "PM이 발표일을 정하면 여기에서 자료를 볼 수 있어요."));
+  if (p) {
+    const ai = aiOn();
+    const actions = `<div class="row present-actions">${button("발표 모드", 'data-present="show"', "small primary")}${button("PDF로 저장·인쇄", 'data-present="print"', "small")}${manage ? button("수정", 'data-present="edit"', "small") + button("기록으로 다시 만들기", 'data-present="facts"', "small ghost") + (ai ? button("AI로 다듬기", 'data-present="ai"', "small ghost") : "") + button(p.shared_at ? "다시 공유" : "팀에 최종 공유", 'data-present="share"', "small ghost") + button("보관", 'data-present="archive"', "small ghost") : ""}</div>`;
+    const viewTabs = `<div class="view-switch" role="group" aria-label="보기">${[["slides", `슬라이드 ${p.slides.length}장`], ["report", "진행 보고서"]].map(([id, label]) => `<button type="button" class="small" data-present-tab="${id}" aria-pressed="${presentTab === id}">${label}</button>`).join("")}</div>`;
+    const content = presentTab === "report" ? `<pre class="present-report" data-raw>${esc(p.report)}</pre>` : `<div class="deck-grid">${p.slides.map((s, i2) => slideHtml(s, i2, p.slides.length)).join("")}</div>`;
+    body = `<section class="home-card present-card"><header><div><p class="section-code">${dDay(p.present_on)} · ${esc(dateLabel(p.present_on))}</p><h2 data-raw>${esc(p.title)}</h2><p class="meta">${p.audience ? `대상 ${esc(p.audience)} · ` : ""}보고 기간 ${esc(dateLabel(p.period_from))} ~ ${esc(dateLabel(p.present_on))} · ${esc(sourceLabel[p.source] || "")} · ${esc(timeOf(p.updated_at))}${p.shared_at ? ` · 최종 공유 ${esc(timeOf(p.shared_at))}` : ""}</p></div></header>${actions}${viewTabs}${content}</section>`;
+  }
+  return hero("발표 자료", "외부 경영진 발표를 위한 진행 보고서와 슬라이드예요. 발표일을 정하면 기록에서 자동으로 만들고 팀 모두에게 공유돼요.", false, "오늘 " + dateLabel(today())) + (manage ? `<div class="row product-add">${button("＋ 발표 일정 만들기", 'data-present="new"', "primary")}</div>` : "") + tabs2 + body;
+}
+function presentDeck(p, start = 0) {
+  let i2 = start;
+  const box = document.createElement("div");
+  box.className = "deck-show";
+  box.setAttribute("role", "dialog");
+  box.setAttribute("aria-label", "발표 모드");
+  box.tabIndex = -1;
+  const draw = () => {
+    box.innerHTML = `${slideHtml(p.slides[i2], i2, p.slides.length)}${p.slides[i2].notes ? `<p class="deck-notes">${esc(p.slides[i2].notes)}</p>` : ""}<div class="deck-controls"><button type="button" data-deck="prev" aria-label="이전">‹</button><button type="button" data-deck="close">닫기 (Esc)</button><button type="button" data-deck="next" aria-label="다음">›</button></div>`;
+  };
+  const close2 = () => {
+    document.removeEventListener("keydown", keys);
+    box.remove();
+    document.exitFullscreen?.().catch(() => {
+    });
+  };
+  const move = (d) => {
+    i2 = Math.max(0, Math.min(p.slides.length - 1, i2 + d));
+    draw();
+  };
+  const keys = (e) => {
+    if (e.key === "Escape") close2();
+    if (["ArrowRight", "PageDown", " "].includes(e.key)) {
+      e.preventDefault();
+      move(1);
+    }
+    if (["ArrowLeft", "PageUp"].includes(e.key)) {
+      e.preventDefault();
+      move(-1);
+    }
+  };
+  box.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-deck]")?.dataset.deck;
+    if (b === "close") return close2();
+    move(b === "prev" ? -1 : 1);
+  });
+  document.addEventListener("keydown", keys);
+  draw();
+  document.body.append(box);
+  box.requestFullscreen?.().catch(() => {
+  });
+  box.focus();
+}
+function printDeck(p) {
+  const holder = document.createElement("div");
+  holder.id = "deckPrint";
+  holder.innerHTML = p.slides.map((s, i2) => slideHtml(s, i2, p.slides.length)).join("") + `<section class="deck-print-report"><h2>${esc(p.title)} · 진행 보고서</h2><pre>${esc(p.report)}</pre></section>`;
+  document.body.append(holder);
+  document.body.classList.add("printing-deck");
+  const done = () => {
+    document.body.classList.remove("printing-deck");
+    holder.remove();
+    window.removeEventListener("afterprint", done);
+  };
+  window.addEventListener("afterprint", done);
+  window.print();
+  setTimeout(done, 1500);
+}
+function editPresentation(p) {
+  modal(
+    "발표 자료 수정",
+    field("발표 제목", input("title", p.title, 'required maxlength="120"')) + field("발표 대상", input("audience", p.audience, 'maxlength="120"')) + field("발표일", input("present_on", p.present_on, 'type="date" required')) + `<label class="wide">슬라이드 · "# 제목", "- 항목", "> 발표자 메모"<textarea name="deck" rows="18" maxlength="40000" class="deck-text">${esc(deckToText(p.slides))}</textarea></label><label class="wide">진행 보고서<textarea name="report" rows="12" maxlength="20000">${esc(p.report)}</textarea></label>`,
+    async (values) => {
+      const slides = textToDeck(values.deck);
+      if (!slides.length) throw new Error("슬라이드가 한 장 이상 있어야 해요. '# 제목'으로 시작해 주세요.");
+      await rpc("gs_presentation", { input: { action: "save", id: p.id, version: p.version, title: values.title, audience: values.audience, present_on: values.present_on, report: values.report, slides } });
+      await loadPresentations(true);
+      return {};
+    }
+  );
+}
+document.addEventListener("click", async (event) => {
+  const tab = event.target.closest("[data-present-tab]");
+  if (tab) {
+    presentTab = tab.dataset.presentTab;
+    return render();
+  }
+  const control = event.target.closest("[data-present]");
+  if (!control || !presentData) return;
+  const act = control.dataset.present;
+  const p = presentData.presentations.find((x2) => x2.id === presentOpen);
+  if (act === "pick") {
+    presentOpen = control.dataset.id;
+    return render();
+  }
+  if (act === "new") {
+    const nextMs = (state.data?.milestones || state.project?.milestones || []).find((m) => !m.completed_on && m.due_on >= today());
+    return modal(
+      "발표 일정 만들기",
+      field("발표 제목", input("title", "프로젝트 진행 발표", 'required maxlength="120"')) + field("발표 대상", input("audience", "", 'maxlength="120" placeholder="예: 경영진 정기 보고, 투자사 월간 미팅"')) + field("발표일", input("present_on", nextMs?.due_on || "", 'type="date" required')) + `<p class="meta wide">지난 발표 다음 날(처음이면 4주 전)부터 발표일까지의 기록으로 보고서와 슬라이드를 바로 만들고, 팀 모두에게 알려요. 만든 뒤 자유롭게 고칠 수 있어요.</p>`,
+      async (values) => {
+        const created = await rpc("gs_presentation", { input: { action: "create", ...values } });
+        presentOpen = created.id;
+        presentTab = "slides";
+        await loadPresentations(true);
+        return {};
+      },
+      "만들기"
+    );
+  }
+  if (!p) return;
+  if (act === "show") return presentDeck(p);
+  if (act === "print") return printDeck(p);
+  if (act === "edit") return editPresentation(p);
+  if (act === "archive" && !confirm("이 발표 자료를 보관할까요?")) return;
+  if ((act === "facts" || act === "ai") && p.source === "edited" && !confirm("직접 고친 내용이 새 초안으로 바뀌어요. 계속할까요?")) return;
+  control.disabled = true;
+  const label = control.textContent;
+  if (act === "ai") control.textContent = "AI가 다듬는 중…";
+  try {
+    if (act === "facts" || act === "ai") await rpc("gs_presentation", { input: { action: "regenerate", id: p.id, version: p.version, ai: act === "ai" } });
+    if (act === "share") {
+      await rpc("gs_presentation", { input: { action: "share", id: p.id } });
+      flash("팀 모두에게 최종 자료를 알렸어요.");
+    }
+    if (act === "archive") await rpc("gs_presentation", { input: { action: "archive", id: p.id } });
+    await loadPresentations(true);
+  } catch (error) {
+    flash(error.message);
+    control.disabled = false;
+    control.textContent = label;
+  }
+});
+var oppData = null;
+var oppFilter = { theme: "", online: false, q: "", kind: "all" };
+var trackStates = { interested: ["관심", "draft"], preparing: ["준비 중", "active"], submitted: ["제출함", "wait"], won: ["선정·수상", "good"], lost: ["미선정", "late"], dropped: ["접음", "draft"] };
+var kindNames = { hackathon: "해커톤", accelerator: "액셀러레이터·초기 투자", crowdfunding: "크라우드펀딩·런칭", competition: "창업대회·경진대회" };
+async function loadOpportunities(force = false) {
+  if (oppData && !oppData.error && !force) return;
+  try {
+    oppData = await rpc("gs_opportunity", { input: { action: "board" } });
+    if (!oppFilter.init) {
+      oppFilter.online = oppData.prefs.online_only;
+      oppFilter.init = true;
+    }
+  } catch (error) {
+    oppData = { error: error.message };
+  }
+  if (state.screen === "opportunities") render();
+}
+var daysTo = (date) => date ? Math.round((Date.parse(date) - Date.parse(today())) / 864e5) : null;
+var dueChip = (date) => {
+  const n = daysTo(date);
+  if (n == null) return "";
+  return badge(n < 0 ? "마감" : n === 0 ? "오늘 마감" : `마감 D-${n}`, n <= 7 ? "late" : n <= 21 ? "wait" : "");
+};
+function liveCard(o, tracked, manage) {
+  const prefs = oppData.prefs.themes;
+  return `<article class="opp-card"><span class="opp-thumb" aria-hidden="true">${esc(monogram(o.title))}</span>
+    <div class="opp-body"><h3><a href="${esc(o.url)}" target="_blank" rel="noopener noreferrer">${esc(o.title)}</a></h3>
+      <p class="meta">${[o.organizer, o.online ? "온라인" : o.location, o.period].filter(Boolean).map(esc).join(" · ")}</p>
+      <div class="opp-tags">${dueChip(o.ends_on)}${o.prize ? badge(`상금 ${o.prize}`, "good") : ""}${o.registrations ? badge(`참가 ${o.registrations.toLocaleString("en-US")}명`) : ""}${o.invite_only ? badge("초대제") : ""}${o.themes.map((t2) => `<span class="chip ${prefs.includes(t2) ? "active" : "draft"}">${esc(t2)}</span>`).join("")}</div>
+      <div class="row">${button("공식 페이지", `data-opp="open" data-url="${esc(o.url)}"`, "small ghost")}${tracked ? badge("지원 목록에 있음", "good") : manage ? button("지원 준비", `data-opp="track" data-ref="${esc(o.id)}"`, "small primary") : ""}</div></div></article>`;
+}
+function trackCard(t2, manage) {
+  const [label, tone] = trackStates[t2.status] || trackStates.interested;
+  return `<li class="opp-track"><div class="opp-track-head"><strong>${t2.url ? `<a href="${esc(t2.url)}" target="_blank" rel="noopener noreferrer">${esc(t2.title)}</a>` : esc(t2.title)}</strong>${badge(label, tone)}${dueChip(t2.deadline)}<span class="meta">${esc(kindNames[t2.kind] || t2.kind)}</span></div>
+    ${t2.notes ? `<p class="meta" data-raw>${esc(t2.notes)}</p>` : ""}
+    ${t2.application ? `<details><summary>지원서 초안 (${t2.lang === "ko" ? "한국어" : "English"})</summary><pre class="present-report" data-raw>${esc(t2.application)}</pre></details>` : ""}
+    <div class="row">${t2.application ? button("복사", `data-opp="copy" data-id="${esc(t2.id)}"`, "small ghost") : ""}${manage ? button(t2.application ? "지원서 다시 만들기" : "지원서 초안 만들기", `data-opp="draft" data-id="${esc(t2.id)}"`, "small") + (aiOn() ? button("AI로 지원서 쓰기", `data-opp="ai" data-id="${esc(t2.id)}"`, "small") : "") + button("상태·수정", `data-opp="edit" data-id="${esc(t2.id)}"`, "small ghost") + button("삭제", `data-opp="remove" data-id="${esc(t2.id)}"`, "small ghost") : ""}${t2.url ? button("공식 페이지에서 제출", `data-opp="open" data-url="${esc(t2.url)}"`, "small ghost") : ""}</div></li>`;
+}
+function opportunitiesView() {
+  if (!oppData) {
+    loadOpportunities();
+    return `<div class="loading">글로벌 해커톤과 프로그램을 불러오는 중이에요.</div>`;
+  }
+  if (oppData.error) return panel("기회 보드를 불러오지 못했어요", empty(oppData.error));
+  const manage = oppData.can_manage;
+  const tracked = new Set(oppData.tracks.map((t2) => t2.ref));
+  const prefs = oppData.prefs.themes;
+  const q = oppFilter.q.toLocaleLowerCase();
+  const live = oppData.live.filter((o) => !oppFilter.online || o.online).filter((o) => !oppFilter.theme || o.themes.includes(oppFilter.theme)).filter((o) => !q || [o.title, o.organizer, ...o.themes].join(" ").toLocaleLowerCase().includes(q)).map((o) => ({ o, score: o.themes.filter((t2) => prefs.includes(t2)).length })).sort((a, b) => b.score - a.score || String(a.o.ends_on || "9").localeCompare(String(b.o.ends_on || "9"))).map(({ o }) => o);
+  const themes2 = [...new Set(oppData.live.flatMap((o) => o.themes))].sort();
+  const sync = oppData.sync.devpost;
+  const syncLine = sync ? `${sync.ok ? `Devpost에서 ${sync.count}개 동기화` : `동기화 실패 (${esc(sync.error)})`} · ${esc(timeOf(sync.synced_at))}` : "아직 동기화하지 않았어요";
+  const tracks = oppData.tracks;
+  const active = tracks.filter((t2) => !["won", "lost", "dropped"].includes(t2.status));
+  const done = tracks.filter((t2) => ["won", "lost", "dropped"].includes(t2.status));
+  const trackSection = `<section class="home-card"><header><h2>우리 팀 지원 현황</h2>${manage ? button("＋ 직접 추가", 'data-opp="custom"', "small ghost") : ""}</header>
+    ${tracks.length ? `<ul class="opp-tracks">${active.map((t2) => trackCard(t2, manage)).join("")}</ul>${done.length ? `<details><summary class="meta">끝난 지원 ${done.length}건</summary><ul class="opp-tracks">${done.map((t2) => trackCard(t2, manage)).join("")}</ul></details>` : ""}` : `<p class="meta">아래에서 해커톤이나 프로그램의 "지원 준비"를 누르면 여기에 모이고, 팀 기록으로 지원서 초안을 만들 수 있어요.</p>`}
+    <p class="meta">이 플랫폼들은 외부 제출 API가 없어서 제출은 각 공식 페이지에서 해요. Pulse는 초안 작성과 마감·상태 관리를 맡아요.</p></section>`;
+  const filters = `<div class="opp-filters"><label class="platform-search">검색<input type="search" id="oppSearch" value="${esc(oppFilter.q)}" placeholder="이름, 주최, 분야 (예: AI, Web3, Health)"></label>
+    <label>분야<select id="oppTheme"><option value="">전체</option>${themes2.map((t2) => `<option value="${esc(t2)}" ${t2 === oppFilter.theme ? "selected" : ""}>${esc(t2)}${prefs.includes(t2) ? " ★" : ""}</option>`).join("")}</select></label>
+    <label class="inline-check"><input type="checkbox" id="oppOnline" ${oppFilter.online ? "checked" : ""}> 온라인만</label>
+    ${manage ? button("관심 분야 저장", 'data-opp="prefs"', "small ghost") : ""}</div>`;
+  const liveSection = `<section class="panel"><div class="section-title"><h2>지금 열린 글로벌 해커톤</h2><span class="meta">${syncLine}${manage ? " · " + button("새로 고침", 'data-opp="refresh"', "small ghost") : ""}</span></div>
+    ${prefs.length ? `<p class="meta">관심 분야(${prefs.map(esc).join(", ")})와 맞는 해커톤이 먼저 보여요.</p>` : ""}${filters}
+    ${live.length ? `<div class="opp-grid">${live.slice(0, 60).map((o) => liveCard(o, tracked.has(o.id), manage)).join("")}</div>` : empty(oppData.live.length ? "조건에 맞는 해커톤이 없어요." : "아직 받은 목록이 없어요. 새로 고침을 눌러 주세요.")}</section>`;
+  const group = (kind) => {
+    const items = oppData.catalog.filter((c) => c.kind === kind && (oppFilter.kind === "all" || oppFilter.kind === kind));
+    if (!items.length) return "";
+    const row = (c) => `<li class="opp-program"><div><a href="${esc(c.url)}" target="_blank" rel="noopener noreferrer"><strong>${esc(c.title)}</strong></a>${c.region === "kr" ? badge("한국") : badge("Global", "active")}<p class="meta">${esc(c.desc)}</p></div>${tracked.has("catalog:" + c.id) ? badge("지원 목록에 있음", "good") : manage ? button("지원 준비", `data-opp="track" data-ref="catalog:${esc(c.id)}"`, "small") : ""}</li>`;
+    return `<section class="home-card"><header><h2>${esc(kindNames[kind])}</h2></header><ul class="opp-programs">${items.filter((c) => c.region !== "kr").map(row).join("")}${items.filter((c) => c.region === "kr").map(row).join("")}</ul></section>`;
+  };
+  return hero("글로벌 해커톤·기회", "전 세계 해커톤, 액셀러레이터, 크라우드펀딩, 창업대회를 한곳에서 찾고, 팀 기록으로 지원서를 만들어 마감까지 관리해요.", false, "오늘 " + dateLabel(today())) + trackSection + liveSection + `<h2 class="goal-title">글로벌 프로그램</h2><div class="pulse-grid">${["hackathon", "accelerator", "crowdfunding", "competition"].map(group).join("")}</div>`;
+}
+function editTrack(t2) {
+  modal(
+    "지원 상태·지원서",
+    field("상태", select("status", Object.entries(trackStates).map(([id, [name]]) => ({ id, name })), t2.status)) + field("마감일", input("deadline", t2.deadline || "", 'type="date"')) + field("언어", select("lang", [{ id: "en", name: "English" }, { id: "ko", name: "한국어" }], t2.lang)) + field("메모 · 팀 구성, 제출물, 결과", area("notes", t2.notes, 2e3), true) + `<label class="wide">지원서<textarea name="application" rows="16" maxlength="12000">${esc(t2.application)}</textarea></label>`,
+    async (values) => {
+      await rpc("gs_opportunity", { input: { action: "update", id: t2.id, version: t2.version, ...values } });
+      await loadOpportunities(true);
+      return {};
+    }
+  );
+}
+document.addEventListener("input", (event) => {
+  if (event.target.id !== "oppSearch") return;
+  oppFilter.q = event.target.value;
+  clearTimeout(oppFilter.timer);
+  oppFilter.timer = setTimeout(() => {
+    render();
+    const box = $("oppSearch");
+    box?.focus();
+    box?.setSelectionRange(box.value.length, box.value.length);
+  }, 250);
+});
+document.addEventListener("change", (event) => {
+  if (event.target.id === "oppTheme") oppFilter.theme = event.target.value;
+  else if (event.target.id === "oppOnline") oppFilter.online = event.target.checked;
+  else return;
+  render();
+});
+document.addEventListener("click", async (event) => {
+  const control = event.target.closest("[data-opp]");
+  if (!control || !oppData) return;
+  const act = control.dataset.opp;
+  const t2 = oppData.tracks?.find((x2) => x2.id === control.dataset.id);
+  if (act === "open") return window.open(control.dataset.url, "_blank", "noopener,noreferrer");
+  if (act === "edit") return editTrack(t2);
+  if (act === "copy") {
+    await navigator.clipboard?.writeText(t2.application).then(() => flash("지원서를 복사했어요. 공식 페이지에 붙여 넣으세요."), () => flash("복사하지 못했어요. 상태·수정에서 직접 선택해 복사해 주세요."));
+    return;
+  }
+  if (act === "custom") {
+    return modal(
+      "직접 추가",
+      field("이름 *", input("title", "", 'required maxlength="200" placeholder="예: Seoul AI Hackathon 2027"')) + field("종류", select("kind", Object.entries(kindNames).map(([id, name]) => ({ id, name })), "hackathon")) + field("공식 페이지", input("url", "", 'type="url" placeholder="https://"'), true) + field("마감일", input("deadline", "", 'type="date"')),
+      async (values) => {
+        await rpc("gs_opportunity", { input: { action: "track", ...values } });
+        await loadOpportunities(true);
+        return {};
+      },
+      "추가"
+    );
+  }
+  if (act === "remove" && !confirm(`'${t2.title}'을(를) 지원 목록에서 뺄까요?`)) return;
+  control.disabled = true;
+  const label = control.textContent;
+  try {
+    if (act === "refresh") {
+      control.textContent = "불러오는 중…";
+      oppData = { ...await rpc("gs_opportunity", { input: { action: "refresh" } }) };
+      flash(oppData.sync.devpost?.ok ? "해커톤 목록을 새로 받았어요." : "Devpost에서 목록을 받지 못했어요. 잠시 후 다시 시도해 주세요.");
+      return render();
+    }
+    if (act === "prefs") {
+      const themes2 = oppFilter.theme ? [.../* @__PURE__ */ new Set([...oppData.prefs.themes, oppFilter.theme])] : oppData.prefs.themes;
+      await rpc("gs_opportunity", { input: { action: "prefs", themes: themes2, online_only: oppFilter.online } });
+      flash(oppFilter.theme ? `'${oppFilter.theme}'을(를) 관심 분야에 넣었어요.` : "온라인 조건을 저장했어요.");
+    }
+    if (act === "track") {
+      await rpc("gs_opportunity", { input: { action: "track", ref: control.dataset.ref } });
+      flash("지원 목록에 넣었어요. 지원서 초안을 만들어 보세요.");
+    }
+    if (act === "draft" || act === "ai") {
+      if (act === "ai") control.textContent = "AI가 쓰는 중…";
+      await rpc("gs_opportunity", { input: { action: "draft", id: t2.id, version: t2.version, lang: t2.lang, ai: act === "ai" } });
+      flash("지원서 초안을 만들었어요. 펼쳐서 확인하고 고쳐 주세요.");
+    }
+    if (act === "remove") await rpc("gs_opportunity", { input: { action: "remove", id: t2.id } });
+    await loadOpportunities(true);
+  } catch (error) {
+    flash(error.message);
+    control.disabled = false;
+    control.textContent = label;
+  }
+});
+var importState = { files: [], names: [], result: null, mapping: null, busy: "", progress: null, done: null, history: null, source: "", error: "", ai: false };
+Object.assign(iconPaths, { import: "M10 3v9 M6 8l4 4 4-4 M4 13v3h12v-3" });
+var IMPORT_MAX_BYTES = 30 * 1024 * 1024;
+var IMPORT_STATUSES = ["미확정", "확정", "진행 중", "완료", "지연", "보류", "취소"];
+var IMPORT_TYPES = { task: "태스크", decision: "주요 결정", issue: "미해결 이슈", milestone: "마일스톤으로", skip: "가져오지 않기" };
+var IMPORT_FIELDS = { title: "제목", status: "상태", assignee: "담당", email: "담당 이메일", due: "마감일", start: "시작일", priority: "우선순위", group: "파트(분류)", labels: "라벨", description: "설명", milestone: "마일스톤", type: "유형", id: "ID" };
+var IMPORT_SOURCES = [
+  ["jira", "Jira", "이슈 검색(필터) → 내보내기 → CSV(모든 필드). 또는 아래 연결로 프로젝트를 바로 읽어요.", ["site", "email", "token", "project"]],
+  ["trello", "Trello", "보드 메뉴 → 인쇄, 내보내기, 공유 → JSON으로 내보내기. 또는 API 키·토큰으로 연결해요.", ["board", "key", "token"]],
+  ["asana", "Asana", "프로젝트 이름 옆 ▾ → 내보내기/인쇄 → CSV. 또는 개인 액세스 토큰으로 연결해요.", ["project", "token"]],
+  ["linear", "Linear", "Settings → Import / Export → Export CSV. 또는 API 키로 연결해요.", ["token", "team"]],
+  ["github", "GitHub", "저장소 주소만 넣으면 이슈를 읽어요(비공개 저장소는 읽기 토큰). gh issue list --json 결과 파일도 돼요.", ["repo", "token"]],
+  ["notion", "Notion", "데이터베이스 ··· → 내보내기 → Markdown & CSV(하위 페이지 포함) → zip 그대로 올려요. 또는 통합 토큰으로 연결해요.", ["database", "token"]],
+  ["clickup", "ClickUp", "목록 ··· → 내보내기 → CSV.", []],
+  ["monday", "monday.com", "보드 ··· → 보드 내보내기 → Excel(.xlsx). 그룹은 파트로 바꿀 수 있어요.", []],
+  ["table", "Excel · Google Sheets · CSV", "제목 열이 있는 표면 어떤 것이든 돼요. 열 이름(제목·담당·상태·마감 등)을 알아서 맞추고, 직접 고칠 수 있어요.", []],
+  ["markdown", "회의록 · 문서 (.md)", "'- [ ] 할 일 @담당' 줄은 태스크로, '결정: …' 줄은 주요 결정으로 만들어요.", []]
+];
+var IMPORT_FIELD_LABELS = {
+  site: ["Jira 사이트", "회사이름.atlassian.net"],
+  email: ["Atlassian 계정 이메일", "you@company.com"],
+  token: ["토큰 · API 키", ""],
+  project: ["프로젝트 (키 · 주소 · ID)", ""],
+  board: ["보드 주소", "https://trello.com/b/…"],
+  key: ["Trello API 키", ""],
+  team: ["팀 키 · 선택", "ENG"],
+  repo: ["저장소", "owner/name 또는 https://github.com/owner/name"],
+  database: ["데이터베이스 주소", "https://www.notion.so/…"]
+};
+function parseCsv(text) {
+  text = text.replace(/^﻿/, "");
+  const firstLine = text.slice(0, text.indexOf("\n") >>> 0 || text.length);
+  const delimiter = [",", "	", ";"].map((d) => [d, firstLine.split(d).length]).sort((a, b) => b[1] - a[1])[0][0];
+  const rows = [];
+  let row = [];
+  let cell = "";
+  let quoted = false;
+  for (let i2 = 0; i2 < text.length; i2++) {
+    const c = text[i2];
+    if (quoted) {
+      if (c === '"' && text[i2 + 1] === '"') {
+        cell += '"';
+        i2++;
+      } else if (c === '"') quoted = false;
+      else cell += c;
+    } else if (c === '"' && cell === "") quoted = true;
+    else if (c === delimiter) {
+      row.push(cell);
+      cell = "";
+    } else if (c === "\n" || c === "\r") {
+      if (c === "\r" && text[i2 + 1] === "\n") i2++;
+      row.push(cell);
+      rows.push(row);
+      row = [];
+      cell = "";
+    } else cell += c;
+  }
+  if (cell !== "" || row.length) {
+    row.push(cell);
+    rows.push(row);
+  }
+  return rows;
+}
+async function unzipEntries(buffer) {
+  const view = new DataView(buffer);
+  let eocd = -1;
+  for (let i2 = buffer.byteLength - 22; i2 >= Math.max(0, buffer.byteLength - 65557); i2--) if (view.getUint32(i2, true) === 101010256) {
+    eocd = i2;
+    break;
+  }
+  if (eocd < 0) throw new Error("ZIP 파일을 읽지 못했어요.");
+  const count = view.getUint16(eocd + 10, true);
+  let p = view.getUint32(eocd + 16, true);
+  const out = [];
+  const decoder = new TextDecoder();
+  for (let n = 0; n < count; n++) {
+    if (view.getUint32(p, true) !== 33639248) break;
+    const method = view.getUint16(p + 10, true);
+    const size = view.getUint32(p + 20, true);
+    const nameLen = view.getUint16(p + 28, true), extraLen = view.getUint16(p + 30, true), commentLen = view.getUint16(p + 32, true);
+    const local = view.getUint32(p + 42, true);
+    const name = decoder.decode(new Uint8Array(buffer, p + 46, nameLen));
+    p += 46 + nameLen + extraLen + commentLen;
+    if (name.endsWith("/")) continue;
+    const start = local + 30 + view.getUint16(local + 26, true) + view.getUint16(local + 28, true);
+    out.push({ name, read: async () => {
+      const raw = new Uint8Array(buffer, start, size);
+      if (method === 0) return raw.slice().buffer;
+      if (method !== 8) throw new Error("지원하지 않는 압축 방식이에요.");
+      return new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer();
+    } });
+  }
+  return out;
+}
+var xmlDoc = (text) => new DOMParser().parseFromString(text, "application/xml");
+async function xlsxRows(buffer) {
+  const entries = await unzipEntries(buffer);
+  const get2 = async (name) => {
+    const e = entries.find((x2) => x2.name === name);
+    return e ? new TextDecoder().decode(await e.read()) : "";
+  };
+  const shared = [...xmlDoc(await get2("xl/sharedStrings.xml")).getElementsByTagName("si")].map((si) => [...si.getElementsByTagName("t")].map((t2) => t2.textContent).join(""));
+  let sheet = "xl/worksheets/sheet1.xml";
+  const workbook = xmlDoc(await get2("xl/workbook.xml"));
+  const firstSheet = workbook.getElementsByTagName("sheet")[0];
+  const rid = firstSheet?.getAttribute("r:id") || firstSheet?.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships", "id");
+  if (rid) {
+    const rel = [...xmlDoc(await get2("xl/_rels/workbook.xml.rels")).getElementsByTagName("Relationship")].find((r) => r.getAttribute("Id") === rid);
+    if (rel) sheet = "xl/" + rel.getAttribute("Target").replace(/^\/?xl\//, "").replace(/^\//, "");
+  }
+  const doc = xmlDoc(await get2(sheet));
+  const col = (ref) => [...ref.replace(/\d+/g, "")].reduce((n, ch) => n * 26 + ch.charCodeAt(0) - 64, 0) - 1;
+  return [...doc.getElementsByTagName("row")].map((r) => {
+    const row = [];
+    for (const c of r.getElementsByTagName("c")) {
+      const t2 = c.getAttribute("t");
+      const v = c.getElementsByTagName("v")[0]?.textContent ?? "";
+      const value = t2 === "s" ? shared[Number(v)] ?? "" : t2 === "inlineStr" ? [...c.getElementsByTagName("t")].map((x2) => x2.textContent).join("") : t2 === "b" ? v === "1" ? "TRUE" : "FALSE" : t2 === "str" ? v : v === "" ? "" : Number(v);
+      row[col(c.getAttribute("r") || "A")] = value;
+    }
+    return Array.from(row, (x2) => x2 ?? "");
+  });
+}
+async function decodeImportFile(name, buffer, depth = 0) {
+  const lower = name.toLowerCase();
+  const text = () => new TextDecoder().decode(buffer);
+  if (/\.(csv|tsv)$/.test(lower)) return [{ name, kind: "table", rows: parseCsv(text()) }];
+  if (/\.xlsx$/.test(lower)) return [{ name, kind: "table", rows: await xlsxRows(buffer) }];
+  if (/\.json$/.test(lower)) {
+    let data = JSON.parse(text().replace(/^﻿/, ""));
+    if (data && Array.isArray(data.cards) && Array.isArray(data.actions)) data = { ...data, actions: data.actions.filter((a) => a.type === "commentCard") };
+    return [{ name, kind: "json", data }];
+  }
+  if (/\.(md|markdown|txt)$/.test(lower)) return [{ name, kind: "text", text: text() }];
+  if (/\.zip$/.test(lower) && depth < 2) {
+    const out = [];
+    for (const entry of await unzipEntries(buffer)) {
+      if (/(^|\/)(__MACOSX|\.)/.test(entry.name) || !/\.(csv|tsv|xlsx|json|md|markdown|zip)$/i.test(entry.name)) continue;
+      out.push(...await decodeImportFile(entry.name, await entry.read(), depth + 1));
+    }
+    return out;
+  }
+  if (/\.xls$/.test(lower)) throw new Error("예전 Excel(.xls)은 .xlsx나 .csv로 다시 저장해 주세요.");
+  throw new Error(`${name}: 지원하지 않는 파일이에요 (CSV, XLSX, JSON, ZIP, MD).`);
+}
+async function loadImports(force = false) {
+  if (importState.history && !force) return;
+  try {
+    importState.history = (await rpc("gs_import", { input: { action: "list" } })).imports;
+  } catch (error) {
+    importState.history = [];
+    importState.error = error.message;
+  }
+  if (state.screen === "import") render();
+}
+var importSourceName = (id) => IMPORT_SOURCES.find(([s]) => s === id)?.[1] || ({ mixed: "여러 파일", table: "표" }[id] || id);
+function importView() {
+  if (!isManager()) return panel("가져오기", empty("관리자만 다른 도구의 데이터를 가져올 수 있어요."));
+  if (!importState.history) loadImports();
+  const s = importState;
+  const body = s.done ? importDoneView() : s.result ? importReviewView() : importStartView();
+  return hero("다른 도구에서 가져오기", "Jira · Trello · Asana · Linear · GitHub · Notion · 엑셀 등에서 업무를 옮겨 와 Pulse에 맞게 다시 만들어요. 원래 도구는 읽기만 해서 그쪽 데이터는 바뀌지 않아요.", false, "IMPORT") + (s.error ? `<p class="import-error" role="alert">${esc(s.error)}</p>` : "") + body + importHistoryView();
+}
+function importStartView() {
+  const s = importState;
+  const busy = s.busy ? `<div class="import-busy" role="status"><span class="spinner" aria-hidden="true"></span>${esc(s.busy)}</div>` : "";
+  const aiToggle = aiOn() && planAllows("ai") ? `<label class="import-ai"><input type="checkbox" id="importAi" ${s.ai ? "checked" : ""}> AI로 열과 상태를 맞추기 (알 수 없는 표·상태 이름일 때)</label>` : "";
+  const tiles = IMPORT_SOURCES.map(([id, name, how, fields]) => `<details class="import-source" ${s.source === id ? "open" : ""} data-import-source="${id}">
+      <summary><span class="opp-mono" aria-hidden="true">${esc(monogram(name))}</span><strong>${esc(name)}</strong>${fields.length ? badge("연결 가능", "active") : ""}</summary>
+      <p class="meta">${esc(how)}</p>
+      ${fields.length ? `<form class="import-connect" data-import-connect="${id}">
+        ${fields.map((f) => `<label>${esc(IMPORT_FIELD_LABELS[f][0])}<input name="${f}" ${f === "token" || f === "key" ? 'type="password" autocomplete="off"' : 'autocomplete="off"'} placeholder="${esc(IMPORT_FIELD_LABELS[f][1])}" ${f === "team" || id === "github" && f === "token" ? "" : "required"}></label>`).join("")}
+        ${id === "jira" ? `<label class="wide">JQL · 선택<input name="jql" autocomplete="off" placeholder='project = ABC AND created >= -180d'></label>` : ""}
+        <p class="meta wide">읽기 권한만 있는 토큰이면 충분해요. 토큰은 이번 요청에만 쓰고 저장하지 않아요.</p>
+        <div class="wide">${button("연결해서 읽기", 'type="submit"', "small primary")}</div>
+      </form>` : ""}
+    </details>`).join("");
+  return `<section class="panel import-drop" id="importDrop">
+      <div class="section-title"><h2>1. 파일 올리기</h2></div>
+      <label class="import-dropzone"><input type="file" id="importFile" multiple accept=".csv,.tsv,.xlsx,.json,.zip,.md,.markdown,.txt">
+        <strong>내보낸 파일을 여기에 끌어다 놓거나 눌러서 고르세요</strong>
+        <span class="meta">CSV · Excel(.xlsx) · JSON · ZIP(Notion 등) · Markdown — 어떤 도구에서 왔는지 자동으로 알아봐요. 파일은 브라우저에서 읽고, 표 내용만 보내요.</span>
+      </label>${aiToggle}${busy}
+    </section>
+    <section class="panel"><div class="section-title"><h2>2. 또는 도구별 안내 · 바로 연결</h2></div><div class="import-sources">${tiles}</div></section>`;
+}
+var impSelect = (attrs, list, value) => `<select ${attrs}>${list.map(([v, label]) => `<option value="${esc(v)}" ${v === value ? "selected" : ""}>${esc(label)}</option>`).join("")}</select>`;
+function importReviewView() {
+  const { result: r, mapping: m } = importState;
+  const items = importItems();
+  const ex = r.existing;
+  const fresh = items.filter((x2) => !x2.already);
+  const counts = importCounts(fresh);
+  const rows = (obj, render2) => Object.entries(obj).sort((a, b) => (b[1].count || 0) - (a[1].count || 0)).map(render2).join("");
+  const statusRows = rows(m.statuses, ([raw, v]) => `<tr><td data-raw>${esc(raw || "—")}${v.ai ? " " + badge("AI", "active") : ""}</td><td class="num">${v.count}</td><td>${impSelect(`data-imp-status="${esc(raw)}" aria-label="${esc(raw || "상태 없음")} → Pulse 상태"`, IMPORT_STATUSES.map((x2) => [x2, x2]), v.to)}</td></tr>`);
+  const groupRows = rows(m.groups, ([name, g]) => `<tr><td data-raw>${esc(name)}</td><td class="num">${g.count}</td><td>${impSelect(`data-imp-group="${esc(name)}" aria-label="${esc(name)} → 파트"`, [["create", "새 파트로 만들기"], ...ex.parts.map((p) => ["part:" + p.id, p.name]), ["none", "파트 없음 (메모에 남김)"]], g.action === "existing" ? "part:" + g.part : g.action)}</td></tr>`);
+  const peopleRows = rows(m.people, ([key, p]) => `<tr><td data-raw>${esc(p.name || p.email)}${p.email && p.email !== p.name ? `<span class="meta"> ${esc(p.email)}</span>` : ""}</td><td class="num">${p.count}</td><td>${impSelect(`data-imp-person="${esc(key)}" aria-label="${esc(p.name || p.email)} → 팀원"`, [...ex.people.map((x2) => ["member:" + x2.id, x2.name]), ...p.email ? [["invite", "팀원으로 초대 (" + p.email + ")"]] : [], ["none", "담당 없음 (이름은 메모에 남김)"]], p.action === "match" ? "member:" + p.member : p.action)}</td></tr>`);
+  const msRows = rows(m.milestones, ([name, ms]) => `<tr><td data-raw>${esc(name)}${ms.epic ? " " + badge("에픽", "draft") : ""}</td><td class="num">${ms.count}</td><td class="import-ms">${impSelect(`data-imp-ms="${esc(name)}" aria-label="${esc(name)} → 마일스톤"`, [["create", "새 마일스톤으로 만들기"], ...ex.milestones.map((x2) => ["ms:" + x2.id, x2.title]), ["none", "만들지 않기 (메모에 남김)"]], ms.action === "existing" ? "ms:" + ms.milestone : ms.action)}${ms.action === "create" ? `<input type="date" data-imp-ms-due="${esc(name)}" value="${esc(ms.due || "")}" aria-label="${esc(name)} 마감일" required>` : ""}</td></tr>`);
+  const typeRows = Object.keys(m.types).length > 1 || !m.types.task ? rows(m.types, ([t2, v]) => `<tr><td>${esc(IMPORT_TYPES[t2] || t2)}</td><td class="num">${v.count}</td><td>${impSelect(`data-imp-type="${esc(t2)}" aria-label="${esc(IMPORT_TYPES[t2] || t2)} → 기록 유형"`, Object.entries(IMPORT_TYPES).filter(([k]) => k !== "milestone" || t2 === "milestone"), v.to)}</td></tr>`) : "";
+  const table = (title, head2, body, hint = "") => body ? `<section class="panel import-map"><div class="section-title"><h2>${esc(title)}</h2></div>${hint ? `<p class="meta">${esc(hint)}</p>` : ""}<table><thead><tr><th>${esc(head2)}</th><th class="num">건수</th><th>Pulse에서</th></tr></thead><tbody>${body}</tbody></table></section>` : "";
+  const columns = ["table", "notion", "monday"].includes(r.source) && r.header?.length ? `<section class="panel import-map"><div class="section-title"><h2>열 맞추기</h2></div><p class="meta">표의 열이 무엇인지 자동으로 골랐어요. 틀렸다면 바꾸면 다시 읽어요.</p><div class="import-columns">${Object.entries(IMPORT_FIELDS).map(([field2, label]) => `<label>${esc(label)}${impSelect(`data-imp-column="${field2}"`, [["", "—"], ...r.header.filter(Boolean).map((h) => [h, h])], r.columns?.[field2] || "")}</label>`).join("")}</div></section>` : "";
+  const sample = fresh.slice(0, 12).map((x2) => {
+    const pv = importPreview(x2);
+    return `<li><strong data-raw>${esc(x2.title)}</strong><span class="meta">${[badge(pv.kind === "태스크" ? pv.status : `${pv.kind} · ${pv.status}`, badgeStyles[pv.status] || ""), pv.part && esc(pv.part), pv.person && esc(pv.person), pv.due && esc(dateLabel(pv.due)), pv.milestone && "◆ " + esc(pv.milestone)].filter(Boolean).join(" · ")}</span></li>`;
+  }).join("");
+  const opt = (key, label) => `<label><input type="checkbox" data-imp-option="${key}" ${m.options[key] !== false && (key !== "canceled" || m.options.canceled) ? "checked" : ""}> ${esc(label)}</label>`;
+  const warnings = (r.warnings || []).map((w) => w.startsWith("truncated:") ? `한 번에 ${r.max_items}건까지 가져와요 (${w.split(":")[1]}건 중). 나머지는 나눠서 올려 주세요.` : w.startsWith("skipped:") ? `제목이 없거나 중복된 ${w.split(":")[1]}행은 건너뛰어요.` : w.startsWith("unknown:") ? `${w.slice(8)}: 알아보지 못한 파일이라 건너뛰었어요.` : "").filter(Boolean);
+  return `<section class="panel import-summary">
+      <div class="section-title"><h2>${esc(r.source_name)}${r.label ? ` · <span data-raw>${esc(r.label)}</span>` : ""}</h2>${panelActions(button("처음으로", 'data-import="reset"', "small ghost"))}</div>
+      <p class="import-counts"><strong>${fresh.length}</strong>건 가져올 수 있어요${r.already ? ` · 이미 가져온 ${r.already}건은 건너뛰어요` : ""}${r.ai ? ` · AI(${esc(r.ai.model)})가 열 ${Object.keys(r.ai.columns).length}개, 상태 ${r.ai.statuses}개를 맞췄어요` : ""}</p>
+      <p class="meta">${[counts.task && `태스크 ${counts.task}`, counts.decision && `주요 결정 ${counts.decision}`, counts.issue && `미해결 이슈 ${counts.issue}`, counts.skipped && `제외 ${counts.skipped}`].filter(Boolean).join(" · ")}</p>
+      ${warnings.map((w) => `<p class="meta import-warn">${esc(w)}</p>`).join("")}
+      <div class="import-options">${opt("done", "완료된 업무도 가져오기")}${opt("canceled", "취소된 업무도 가져오기")}${opt("comments", "댓글을 메모에 붙이기")}</div>
+    </section>
+    ${columns}
+    <div class="import-grid">
+      ${table("상태", "원래 상태", statusRows, "원래 도구의 상태를 Pulse 상태로 바꿔요.")}
+      ${table("파트", "원래 분류", groupRows, "프로젝트·컴포넌트·목록·그룹을 파트로 만들거나 기존 파트에 넣어요.")}
+      ${table("사람", "원래 담당", peopleRows, "이메일·이름이 같은 팀원과 자동으로 연결했어요.")}
+      ${table("마일스톤", "스프린트·버전·에픽", msRows, "마감일이 있어야 마일스톤으로 만들 수 있어요.")}
+      ${table("기록 유형", "원래 유형", typeRows)}
+    </div>
+    <section class="panel"><div class="section-title"><h2>미리 보기</h2></div><ul class="import-preview">${sample || "<li>" + esc("가져올 새 항목이 없어요.") + "</li>"}</ul>${fresh.length > 12 ? `<p class="meta">외 ${fresh.length - 12}건</p>` : ""}</section>
+    <div class="import-go">${importState.busy ? `<div class="import-busy" role="status"><span class="spinner" aria-hidden="true"></span>${esc(importState.busy)}${importState.progress ? ` <progress max="${importState.progress.total}" value="${importState.progress.done}"></progress>` : ""}</div>` : button(`${fresh.length - counts.skipped}건 가져오기`, `data-import="commit" ${fresh.length - counts.skipped > 0 ? "" : "disabled"}`, "primary")}<p class="meta">가져온 뒤에도 '되돌리기'로 이번에 만든 기록을 지울 수 있어요 (그 뒤에 고친 기록은 남겨요).</p></div>`;
+}
+function importDoneView() {
+  const d = importState.done;
+  return `<section class="panel import-done"><div class="section-title"><h2>가져오기 완료</h2></div>
+    <p class="import-counts"><strong>${d.created}</strong>건을 만들었어요${d.already ? ` · 이미 있던 ${d.already}건 건너뜀` : ""}${d.skipped ? ` · 제외 ${d.skipped}건` : ""}${d.failed.length ? ` · 실패 ${d.failed.length}건` : ""}</p>
+    ${d.failed.length ? `<details><summary>실패한 항목</summary><ul>${d.failed.slice(0, 50).map((f) => `<li><span data-raw>${esc(f.title)}</span> — ${esc(f.reason)}</li>`).join("")}</ul></details>` : ""}
+    <div class="row">${button("주간 현황에서 보기", 'data-go="summary"', "small primary")}${button("내 업무 보기", 'data-go="mine"', "small")}${button("다른 파일 가져오기", 'data-import="reset"', "small ghost")}${button("이번 가져오기 되돌리기", `data-import="undo" data-id="${esc(d.id)}"`, "small ghost")}</div></section>`;
+}
+function importHistoryView() {
+  const list = importState.history || [];
+  if (!list.length) return "";
+  return panel("가져오기 기록", `<ul class="import-history">${list.map((h) => {
+    const s = h.summary || {};
+    const made = [s.record && `기록 ${s.record}`, s.part && `파트 ${s.part}`, s.milestone && `마일스톤 ${s.milestone}`, s.member && `팀원 ${s.member}`].filter(Boolean).join(" · ");
+    return `<li><div><strong>${esc(importSourceName(h.source))}</strong>${h.label ? ` <span class="meta" data-raw>${esc(h.label)}</span>` : ""}<span class="meta"> · ${esc(timeOf(h.created_at))} · ${esc(nameOf(h.created_by))}${made ? " · " + esc(made) : ""}</span>${h.status === "undone" ? " " + badge(`되돌림${s.undo?.kept ? ` · 고친 ${Object.values(s.undo.kept).reduce((a, b) => a + b, 0)}건은 남김` : ""}`, "draft") : ""}</div>${h.status === "done" ? button("되돌리기", `data-import="undo" data-id="${esc(h.id)}"`, "small ghost") : ""}</li>`;
+  }).join("")}</ul>`);
+}
+var importItems = () => importState.result?.items || [];
+function importPreview(x2) {
+  const m = importState.mapping;
+  const ex = importState.result.existing;
+  const typeTo = m.types[x2.type]?.to ?? x2.type;
+  const kind = { task: "태스크", decision: "주요 결정", issue: "미해결 이슈" }[typeTo] || "태스크";
+  const raw = x2.status || (x2.done ? "done" : "");
+  const status = m.statuses[raw]?.to || "미확정";
+  const g = x2.group && m.groups[x2.group];
+  const part = g ? g.action === "existing" ? ex.parts.find((p) => p.id === g.part)?.name : g.action === "create" ? x2.group : "" : "";
+  const p0 = x2.assignees[0];
+  const pm = p0 && m.people[(p0.email || p0.name).trim().toLocaleLowerCase()];
+  const person = pm ? pm.action === "match" ? ex.people.find((p) => p.id === pm.member)?.name : pm.action === "invite" ? p0.name || p0.email : "" : "";
+  const msName = x2.milestone || x2.parent;
+  const ms = msName && m.milestones[msName];
+  const milestone = ms ? ms.action === "existing" ? ex.milestones.find((y) => y.id === ms.milestone)?.title : ms.action === "create" ? msName : "" : "";
+  return { kind, typeTo, status, part, person, milestone, due: x2.due };
+}
+function importCounts(items) {
+  const c = { task: 0, decision: 0, issue: 0, skipped: 0 };
+  const m = importState.mapping;
+  for (const x2 of items) {
+    const pv = importPreview(x2);
+    if (pv.typeTo === "skip" || pv.typeTo === "milestone" || pv.status === "완료" && m.options.done === false || pv.status === "취소" && !m.options.canceled) c.skipped++;
+    else c[pv.typeTo] = (c[pv.typeTo] || 0) + 1;
+  }
+  return c;
+}
+async function importAnalyze(payload) {
+  importState.error = "";
+  importState.busy = payload.connect ? "연결해서 읽는 중이에요…" : "파일을 분석하는 중이에요…";
+  render();
+  try {
+    const result = await rpc("gs_import", { input: { action: "analyze", ai: importState.ai, ...payload } });
+    importState.result = result;
+    importState.mapping = result.mapping;
+  } catch (error) {
+    importState.error = error.message;
+  }
+  importState.busy = "";
+  render();
+}
+async function importFiles(fileList) {
+  const files = [...fileList];
+  if (!files.length) return;
+  importState.error = "";
+  importState.busy = "파일을 읽는 중이에요…";
+  render();
+  try {
+    const decoded = [];
+    for (const f of files) {
+      if (f.size > IMPORT_MAX_BYTES) throw new Error(`${f.name}: 30MB 이하 파일만 올릴 수 있어요.`);
+      decoded.push(...await decodeImportFile(f.name, await f.arrayBuffer()));
+    }
+    if (!decoded.length) throw new Error("가져올 수 있는 파일이 없어요.");
+    importState.files = decoded;
+    importState.names = files.map((f) => f.name);
+    await importAnalyze({ files: decoded });
+  } catch (error) {
+    importState.busy = "";
+    importState.error = error.message;
+    render();
+  }
+}
+async function importCommit() {
+  const s = importState;
+  const items = s.result.items.filter((x2) => !x2.already);
+  const total = { created: 0, skipped: 0, already: 0, failed: [] };
+  s.progress = { done: 0, total: items.length };
+  s.busy = "가져오는 중이에요…";
+  render();
+  try {
+    for (let i2 = 0; i2 < items.length; i2 += 200) {
+      const r = await rpc("gs_import", { input: { action: "commit", id: s.result.id, mapping: s.mapping, items: items.slice(i2, i2 + 200) } });
+      total.created += r.created;
+      total.skipped += r.skipped;
+      total.already += r.already;
+      total.failed.push(...r.failed);
+      s.progress.done = Math.min(items.length, i2 + 200);
+      render();
+    }
+    await rpc("gs_import", { input: { action: "finish", id: s.result.id, result: { skipped: total.skipped, already: total.already + (s.result.already || 0), failed: total.failed.length } } });
+    s.done = { id: s.result.id, ...total, already: total.already + (s.result.already || 0) };
+    s.result = null;
+    flash(`${total.created}건을 가져왔어요.`);
+    loadImports(true);
+    refresh(false, true);
+  } catch (error) {
+    s.error = error.message;
+  }
+  s.busy = "";
+  s.progress = null;
+  render();
+}
+async function importUndo(id) {
+  if (!confirm("이번 가져오기로 만든 기록·파트·마일스톤을 지울까요? 가져온 뒤에 고친 기록과 사용 중인 파트·마일스톤은 남겨요.")) return;
+  try {
+    const job = await rpc("gs_import", { input: { action: "undo", id } });
+    const u = job.summary?.undo || { removed: {}, kept: {} };
+    flash(`되돌렸어요 · 기록 ${u.removed.record || 0}건 삭제${u.kept.record ? ` · 고친 ${u.kept.record}건은 남김` : ""}`);
+    if (importState.done?.id === id) importState.done = null;
+    await loadImports(true);
+    refresh(false, true);
+  } catch (error) {
+    flash(error.message);
+  }
+}
+document.addEventListener("change", (event) => {
+  const el = event.target;
+  if (state.screen !== "import") return;
+  if (el.id === "importFile") return importFiles(el.files);
+  if (el.id === "importAi") {
+    importState.ai = el.checked;
+    return;
+  }
+  const m = importState.mapping;
+  if (!m) return;
+  const d = el.dataset;
+  if (d.impStatus !== void 0) m.statuses[d.impStatus].to = el.value;
+  else if (d.impGroup !== void 0) Object.assign(m.groups[d.impGroup], el.value.startsWith("part:") ? { action: "existing", part: el.value.slice(5) } : { action: el.value });
+  else if (d.impPerson !== void 0) Object.assign(m.people[d.impPerson], el.value.startsWith("member:") ? { action: "match", member: el.value.slice(7) } : { action: el.value });
+  else if (d.impMs !== void 0) Object.assign(m.milestones[d.impMs], el.value.startsWith("ms:") ? { action: "existing", milestone: el.value.slice(3) } : { action: el.value });
+  else if (d.impMsDue !== void 0) {
+    m.milestones[d.impMsDue].due = el.value;
+    return;
+  } else if (d.impType !== void 0) m.types[d.impType].to = el.value;
+  else if (d.impOption !== void 0) m.options[d.impOption] = el.checked;
+  else if (d.impColumn !== void 0) {
+    const columns = { ...importState.result.columns, [d.impColumn]: el.value };
+    if (!el.value) delete columns[d.impColumn];
+    return importAnalyze({ files: importState.files, columns });
+  } else return;
+  render();
+});
+document.addEventListener("click", (event) => {
+  const control = event.target.closest("[data-import]");
+  if (!control || state.screen !== "import") return;
+  const action = control.dataset.import;
+  if (action === "reset") {
+    Object.assign(importState, { files: [], result: null, mapping: null, done: null, error: "", source: "" });
+    render();
+  } else if (action === "commit") {
+    const missing = Object.entries(importState.mapping.milestones).find(([, ms]) => ms.action === "create" && !ms.due);
+    if (missing) return flash(`'${missing[0]}' 마일스톤의 마감일을 넣거나 '만들지 않기'를 골라 주세요.`);
+    importCommit();
+  } else if (action === "undo") importUndo(control.dataset.id);
+});
+document.addEventListener("toggle", (event) => {
+  const id = event.target.dataset?.importSource;
+  if (id && event.target.open) importState.source = id;
+}, true);
+document.addEventListener("submit", (event) => {
+  const form = event.target.closest("[data-import-connect]");
+  if (!form) return;
+  event.preventDefault();
+  const connect = { source: form.dataset.importConnect, ...Object.fromEntries(new FormData(form)) };
+  importState.files = [];
+  importAnalyze({ connect });
+});
+document.addEventListener("dragover", (event) => {
+  const zone = event.target.closest?.(".import-dropzone");
+  if (!zone) return;
+  event.preventDefault();
+  zone.classList.add("over");
+});
+document.addEventListener("dragleave", (event) => event.target.closest?.(".import-dropzone")?.classList.remove("over"));
+document.addEventListener("drop", (event) => {
+  const zone = event.target.closest?.(".import-dropzone");
+  if (!zone) return;
+  event.preventDefault();
+  zone.classList.remove("over");
+  importFiles(event.dataTransfer.files);
+});
+Object.assign(iconPaths, { launch: "M10 2c3 2 4.5 5 4.5 9l-2 2h-5l-2-2c0-4 1.5-7 4.5-9Z M10 8.5h.01 M7.5 13 5 16l3 .5 M12.5 13l2.5 3-3 .5 M8.5 15.5 10 18l1.5-2.5" });
+var launchData = null;
+var launchTab = "email";
+var launchLang = "en";
+var launchPick = /* @__PURE__ */ new Set();
+var LAUNCH_DOCS = [["email", "투자자 메일"], ["plan", "사업계획서"], ["ir", "IR 자료"]];
+var LAUNCH_STAGES = { new: "연락 전", contacted: "연락함", meeting: "미팅", passed: "보류·거절", invested: "투자" };
+var LAUNCH_SKIP = { opted_out: "수신 거부", recent: "최근에 보냄", not_found: "삭제됨" };
+async function loadLaunch(force = false) {
+  if (launchData && !launchData.error && !force) return;
+  try {
+    launchData = await rpc("gs_launch", { input: { action: "list" } });
+    const lang = Object.values(launchData.docs).find(Boolean)?.lang;
+    if (lang) launchLang = lang;
+    else if (!force) launchLang = isEn() ? "en" : launchLang;
+  } catch (error) {
+    launchData = { error: error.message };
+  }
+  if (state.screen === "launch") render();
+}
+function launchRich(body) {
+  let list = false;
+  const out = [];
+  const close2 = () => {
+    if (list) {
+      out.push("</ul>");
+      list = false;
+    }
+  };
+  for (const raw of String(body || "").split("\n")) {
+    const line = raw.trim();
+    if (!line) {
+      close2();
+      continue;
+    }
+    if (/^#{1,3}\s+/.test(line)) {
+      close2();
+      out.push(`<h3>${esc(line.replace(/^#{1,3}\s+/, ""))}</h3>`);
+      continue;
+    }
+    if (/^[-•*]\s+/.test(line)) {
+      if (!list) {
+        out.push("<ul>");
+        list = true;
+      }
+      out.push(`<li>${esc(line.replace(/^[-•*]\s+/, ""))}</li>`);
+      continue;
+    }
+    close2();
+    out.push(`<p>${esc(line)}</p>`);
+  }
+  close2();
+  return out.join("");
+}
+var launchPersonal = (s, inv) => String(s || "").replaceAll("{{name}}", inv.name.split(/\s+/)[0] || inv.name).replaceAll("{{firm}}", inv.firm || "");
+var launchMailto = (doc, inv) => `mailto:${encodeURIComponent(inv.email)}?subject=${encodeURIComponent(launchPersonal(doc.subject, inv))}&body=${encodeURIComponent(launchPersonal(doc.body, inv))}`;
+function launchView() {
+  if (!isManager()) return panel("런치 키트", empty("관리자만 투자자 자료와 메일을 다룰 수 있어요."));
+  if (!launchData) {
+    loadLaunch();
+    return `<div class="loading">런치 키트를 불러오는 중이에요.</div>`;
+  }
+  if (launchData.error) return panel("런치 키트를 불러오지 못했어요", empty(launchData.error));
+  const d = launchData;
+  const f = d.final;
+  const period = f ? `${f.days >= 0 ? `D-${f.days}` : `D+${-f.days}`} · ${dateLabel(f.due_on)}` : "LAUNCH";
+  const finalLine = f ? `<p class="launch-final">최종 마감 <strong data-raw>${esc(f.title)}</strong> · ${esc(dateLabel(f.due_on))} · ${f.days >= 0 ? `${f.days}일 남음` : `${-f.days}일 지남`}</p>` : `<p class="launch-final meta">마일스톤을 정하면 마지막 마감에 맞춰 준비 일정을 보여 줘요.</p>`;
+  const tabs2 = `<div class="view-switch launch-tabs" role="group" aria-label="문서">${LAUNCH_DOCS.map(([id, label]) => `<button type="button" class="small" data-launch-tab="${id}" aria-pressed="${launchTab === id}">${esc(label)}</button>`).join("")}</div>`;
+  return hero("런치 키트", "마지막 마감에 맞춰 기록·제품 피드백으로 투자자 메일, 사업계획서, IR 자료 초안을 만들어요. 업무 제목과 팀원 이름은 넣지 않아요. 아는 투자자에게 한 명씩 보내요.", false, period) + finalLine + tabs2 + launchDocView(launchTab) + launchInvestorsView();
+}
+function launchDocView(kind) {
+  const d = launchData;
+  const doc = d.docs[kind];
+  const label = LAUNCH_DOCS.find(([id]) => id === kind)[1];
+  const langPick = `<label class="launch-lang">언어 <select data-launch-lang aria-label="초안 언어"><option value="en" ${launchLang === "en" ? "selected" : ""}>English</option><option value="ko" ${launchLang === "ko" ? "selected" : ""}>한국어</option></select></label>`;
+  const ai = aiOn() && planAllows("ai");
+  if (!doc) {
+    const hint = { email: "제품·단계·마일스톤·지표로 짧은 첫 연락 메일을 써요. {{name}} 자리에 받는 분 이름이 들어가요.", plan: "요약·문제·해결책·시장·성과·로드맵·팀·리스크·투자 요청 순서로 쓰고, 기록에 없는 부분은 '작성 필요'로 남겨요.", ir: "표지부터 투자 요청까지 9장짜리 IR 슬라이드를 만들어요. 발표 모드와 PDF 저장도 돼요." }[kind];
+    return `<section class="panel launch-doc"><div class="section-title"><h2>${esc(label)}</h2>${langPick}</div><p class="meta">${esc(hint)}</p><div class="row">${button("기록으로 초안 만들기", `data-launch="facts" data-kind="${kind}"`, "small primary")}${ai ? button("AI로 초안 만들기", `data-launch="ai" data-kind="${kind}"`, "small") : ""}</div></section>`;
+  }
+  const sourceText = { facts: "기록에서 자동 생성", ai: "AI로 다듬음", edited: "직접 수정함" }[doc.source] || "";
+  const actions = [
+    button("수정", `data-launch="edit" data-kind="${kind}"`, "small primary"),
+    button("복사", `data-launch="copy" data-kind="${kind}"`, "small"),
+    kind === "ir" ? button("발표 모드", `data-launch="show"`, "small") : "",
+    kind !== "email" ? button("PDF로 저장·인쇄", `data-launch="print" data-kind="${kind}"`, "small") : "",
+    button("기록으로 다시 만들기", `data-launch="facts" data-kind="${kind}"`, "small ghost"),
+    ai ? button("AI로 다듬기", `data-launch="ai" data-kind="${kind}"`, "small ghost") : ""
+  ].join("");
+  const content = kind === "email" ? `<div class="launch-mail"><p class="launch-subject"><span class="meta">메일 제목</span> <strong data-raw>${esc(doc.subject)}</strong></p><pre data-raw>${esc(doc.body)}</pre></div><p class="meta">보낼 때 {{name}}은 받는 분 이름으로, {{firm}}은 소속으로 바뀌고, 맨 아래에 수신 거부 링크가 붙어요.</p>` : kind === "plan" ? `<article class="launch-plan" data-raw>${launchRich(doc.body)}</article>` : `<div class="deck-grid">${doc.slides.map((s, i2) => slideHtml(s, i2, doc.slides.length)).join("")}</div>`;
+  return `<section class="panel launch-doc"><div class="section-title"><h2>${esc(label)}</h2>${langPick}</div><p class="meta">${esc(doc.lang === "ko" ? "한국어" : "English")} · ${esc(sourceText)} · ${esc(timeOf(doc.updated_at))}</p><div class="row present-actions">${actions}</div>${content}</section>`;
+}
+function launchInvestorsView() {
+  const d = launchData;
+  const doc = d.docs.email;
+  const list = d.investors;
+  const lastSend = (id) => d.sends.find((s) => s.investor_id === id);
+  const rows = list.map((inv) => {
+    const s = lastSend(inv.id);
+    const status = inv.opted_out_at ? badge("수신 거부", "late") : s?.status === "failed" ? badge("실패", "late") : inv.last_sent_at ? badge(`보냄 ${dateLabel(inv.last_sent_at.slice(0, 10))}${inv.sends > 1 ? ` · ${inv.sends}회` : ""}`, "done") : "";
+    return `<tr>
+      <td><input type="checkbox" data-launch-pick="${esc(inv.id)}" ${launchPick.has(inv.id) ? "checked" : ""} ${inv.opted_out_at ? "disabled" : ""} aria-label="${esc(inv.name)} 선택"></td>
+      <td><strong data-raw>${esc(inv.name)}</strong>${inv.firm ? `<span class="meta" data-raw> · ${esc(inv.firm)}</span>` : ""}<br><span class="meta" data-raw>${esc(inv.email)}</span>${inv.note ? `<br><span class="meta" data-raw>${esc(inv.note)}</span>` : ""}</td>
+      <td><select data-launch-stage="${esc(inv.id)}" aria-label="${esc(inv.name)} 단계">${Object.entries(LAUNCH_STAGES).map(([k, v]) => `<option value="${k}" ${inv.stage === k ? "selected" : ""}>${esc(v)}</option>`).join("")}</select></td>
+      <td>${status}</td>
+      <td><div class="launch-row-actions">${doc && !inv.opted_out_at ? `<a class="launch-mailto" href="${esc(launchMailto(doc, inv))}">메일 앱으로</a>` : ""}${button("수정", `data-launch="investor" data-id="${esc(inv.id)}"`, "small ghost")}${button("삭제", `data-launch="remove" data-id="${esc(inv.id)}"`, "small ghost")}</div></td>
+    </tr>`;
+  }).join("");
+  const picked = [...launchPick].filter((id) => list.some((x2) => x2.id === id && !x2.opted_out_at));
+  const sendBar = list.length ? `<div class="launch-send">
+      ${button(picked.length ? `선택한 ${picked.length}명에게 보내기` : "보낼 투자자를 고르세요", `data-launch="send" ${picked.length && doc ? "" : "disabled"}`, "small primary")}
+      <span class="meta">${doc ? "" : "먼저 투자자 메일 초안을 만들어 주세요. "}${d.mail_ready ? `한 명씩 따로 보내요(한 번에 ${d.limits.per_send}명까지). 같은 분께는 ${d.limits.resend_after_days}일 안에 다시 보내지 않고, 수신 거부한 분께는 보내지 않아요. 답장은 내 이메일로 와요.` : "메일 발송이 설정되지 않았어요. '메일 앱으로'를 눌러 내 메일에서 보내 주세요."}</span>
+    </div>` : "";
+  const sends = d.sends.length ? `<details class="launch-log"><summary>보낸 기록 ${d.sends.length}건</summary><ul>${d.sends.map((s) => {
+    const inv = list.find((x2) => x2.id === s.investor_id);
+    return `<li>${esc(timeOf(s.sent_at))} · <span data-raw>${esc(inv?.name || "—")}</span> · <span data-raw>${esc(s.subject)}</span> · ${s.status === "sent" ? esc("보냄") : esc("실패") + (s.error ? ` (${esc(s.error)})` : "")}</li>`;
+  }).join("")}</ul></details>` : "";
+  return `<section class="panel launch-investors"><div class="section-title"><h2>투자자</h2>${panelActions(button("＋ 투자자 추가", 'data-launch="investor"', "small"))}</div>
+    <p class="meta">직접 알고 있거나 소개받은 투자자만 한 명씩 추가해 주세요. 명단 일괄 등록이나 주소 수집은 지원하지 않아요.</p>
+    ${list.length ? `<div class="table-scroll"><table class="launch-table"><thead><tr><th><span class="sr-only">선택</span></th><th>투자자</th><th>단계</th><th>상태</th><th><span class="sr-only">작업</span></th></tr></thead><tbody>${rows}</tbody></table></div>` : empty("아직 등록한 투자자가 없어요.")}
+    ${sendBar}${sends}</section>`;
+}
+function launchPrint(kind) {
+  const doc = launchData.docs[kind];
+  const holder = document.createElement("div");
+  holder.id = "deckPrint";
+  holder.innerHTML = kind === "ir" ? doc.slides.map((s, i2) => slideHtml(s, i2, doc.slides.length)).join("") : `<section class="deck-print-report launch-plan"><h2>${esc(doc.title)}</h2>${launchRich(doc.body)}</section>`;
+  document.body.append(holder);
+  document.body.classList.add("printing-deck");
+  const done = () => {
+    document.body.classList.remove("printing-deck");
+    holder.remove();
+    window.removeEventListener("afterprint", done);
+  };
+  window.addEventListener("afterprint", done);
+  window.print();
+  setTimeout(done, 1500);
+}
+var launchText = (kind, doc) => kind === "email" ? `${doc.subject}
+
+${doc.body}` : kind === "ir" ? deckToText(doc.slides) : doc.body;
+function launchEdit(kind) {
+  const doc = launchData.docs[kind];
+  const label = LAUNCH_DOCS.find(([id]) => id === kind)[1];
+  const body = kind === "email" ? field("메일 제목", input("subject", doc.subject, 'required maxlength="160"')) + `<label class="wide">본문 · {{name}} 받는 분 이름, {{firm}} 소속<textarea name="body" rows="16" maxlength="6000" required>${esc(doc.body)}</textarea></label>` : kind === "plan" ? field("제목", input("title", doc.title, 'maxlength="160"')) + `<label class="wide">본문 · "## 소제목", "- 항목"<textarea name="body" rows="22" maxlength="20000" required>${esc(doc.body)}</textarea></label>` : field("제목", input("title", doc.title, 'maxlength="160"')) + `<label class="wide">슬라이드 · "# 제목", "- 항목", "> 발표자 메모"<textarea name="deck" rows="20" maxlength="40000" class="deck-text">${esc(deckToText(doc.slides))}</textarea></label>`;
+  modal(`${label} 수정`, body, async (values) => {
+    const payload = { action: "save", kind, version: doc.version, title: values.title ?? values.subject, subject: values.subject, body: values.body };
+    if (kind === "ir") {
+      payload.slides = textToDeck(values.deck);
+      if (!payload.slides.length) throw new Error("슬라이드가 한 장 이상 있어야 해요. '# 제목'으로 시작해 주세요.");
+    }
+    await rpc("gs_launch", { input: payload });
+    await loadLaunch(true);
+    return {};
+  });
+}
+function launchInvestorForm(inv) {
+  modal(
+    inv ? "투자자 수정" : "투자자 추가",
+    field("이름", input("name", inv?.name || "", 'required maxlength="80" autocomplete="off"')) + field("이메일", input("email", inv?.email || "", 'type="email" required maxlength="200" autocomplete="off"')) + field("소속 · 선택", input("firm", inv?.firm || "", 'maxlength="120" autocomplete="off"')) + `<label class="wide">메모 · 선택 (어떻게 알게 됐는지, 관심 분야)<textarea name="note" rows="3" maxlength="1000">${esc(inv?.note || "")}</textarea></label>`,
+    async (values) => {
+      await rpc("gs_launch", { input: { action: "investor_save", id: inv?.id, version: inv?.version, stage: inv?.stage || "new", ...values } });
+      await loadLaunch(true);
+      return {};
+    },
+    inv ? "저장" : "추가"
+  );
+}
+document.addEventListener("click", async (event) => {
+  if (state.screen !== "launch" || !launchData || launchData.error) return;
+  const tab = event.target.closest("[data-launch-tab]");
+  if (tab) {
+    launchTab = tab.dataset.launchTab;
+    return render();
+  }
+  const control = event.target.closest("[data-launch]");
+  if (!control) return;
+  const act = control.dataset.launch;
+  const kind = control.dataset.kind;
+  const doc = kind && launchData.docs[kind];
+  if (act === "edit") return launchEdit(kind);
+  if (act === "print") return launchPrint(kind);
+  if (act === "show") return presentDeck({ slides: launchData.docs.ir.slides });
+  if (act === "copy") {
+    await navigator.clipboard?.writeText(launchText(kind, doc)).then(() => flash("복사했어요."), () => flash("복사하지 못했어요."));
+    return;
+  }
+  if (act === "investor") return launchInvestorForm(launchData.investors.find((x2) => x2.id === control.dataset.id));
+  if (act === "remove") {
+    if (!confirm("이 투자자를 목록에서 지울까요? 보낸 기록은 남아요.")) return;
+  }
+  if ((act === "facts" || act === "ai") && doc?.source === "edited" && !confirm("직접 고친 내용이 새 초안으로 바뀌어요. 계속할까요?")) return;
+  let picked = [];
+  if (act === "send") {
+    picked = [...launchPick].filter((id) => launchData.investors.some((x2) => x2.id === id && !x2.opted_out_at));
+    if (!launchData.mail_ready) return flash("메일 발송이 설정되지 않았어요. '메일 앱으로'를 눌러 보내 주세요.");
+    if (!confirm(`투자자 ${picked.length}명에게 메일을 한 통씩 따로 보낼까요?`)) return;
+  }
+  control.disabled = true;
+  const label = control.textContent;
+  if (act === "ai") control.textContent = "AI가 쓰는 중…";
+  try {
+    if (act === "facts" || act === "ai") await rpc("gs_launch", { input: { action: "generate", kind, lang: launchLang, ai: act === "ai", version: doc?.version } });
+    if (act === "remove") await rpc("gs_launch", { input: { action: "investor_remove", id: control.dataset.id } });
+    if (act === "send") {
+      const r = await rpc("gs_launch", { input: { action: "send", ids: picked, origin: location.origin } });
+      const skipped = r.skipped.map((s) => LAUNCH_SKIP[s.reason] || s.reason);
+      flash(`${r.sent}명에게 보냈어요${skipped.length ? ` · 건너뜀 ${skipped.length}명 (${[...new Set(skipped)].join(", ")})` : ""}${r.failed.length ? ` · 실패 ${r.failed.length}명` : ""}`);
+      launchPick.clear();
+    }
+    await loadLaunch(true);
+  } catch (error) {
+    flash(error.message);
+    control.disabled = false;
+    control.textContent = label;
+  }
+});
+document.addEventListener("change", async (event) => {
+  if (state.screen !== "launch" || !launchData) return;
+  const el = event.target;
+  if (el.matches("[data-launch-lang]")) {
+    launchLang = el.value;
+    return;
+  }
+  if (el.dataset.launchPick) {
+    if (el.checked) launchPick.add(el.dataset.launchPick);
+    else launchPick.delete(el.dataset.launchPick);
+    return render();
+  }
+  if (el.dataset.launchStage) {
+    const inv = launchData.investors.find((x2) => x2.id === el.dataset.launchStage);
+    try {
+      await rpc("gs_launch", { input: { action: "investor_save", ...inv, stage: el.value } });
+    } catch (error) {
+      flash(error.message);
+    }
+    loadLaunch(true);
+  }
+});
+Object.assign(iconPaths, { myrecord: "M5 2h7l4 4v12H5z M12 2v4h4 M8 10h5 M8 13h5 M8 7h2" });
+var mrData = null;
+var mrFilter = { from: "", to: "", part: "", milestone: "", status: "", type: "", q: "", evidence: false };
+var mrPick = /* @__PURE__ */ new Set();
+var mrPreview = false;
+var mrLog = null;
+var mrLinks = null;
+var mrLinkOn = false;
+var mrSeal = null;
+var mrRef = (item) => mrSeal?.items[item.id];
+var MR_TYPES = [
+  ["task", "태스크"],
+  ["decision", "주요 결정"],
+  ["issue", "미해결 이슈"],
+  ["meeting", "회의록"],
+  ["standup", "스탠드업"],
+  ["daily", "데일리 스크럼"],
+  ["other", "기타 기록"],
+  ["reflection", "회고"],
+  ["kudos", "칭찬 카드"],
+  ["badge", "배지"]
+];
+var mrType = (item) => item.kind === "태스크" ? "task" : item.kind === "주요 결정" ? "decision" : item.kind === "미해결 이슈" ? "issue" : item.kind === "회의록" ? "meeting" : ["오전 스크럼", "저녁 스크럼", "태스크 기록"].includes(item.kind) ? "standup" : ["daily", "kudos", "badge", "reflection"].includes(item.kind) ? item.kind : "other";
+var MR_ROLES = { assignee: "담당", coowner: "공동 담당", dri: "최종 책임자", author: "작성", attendee: "참석", team: "팀 공유", owner: "담당", collaborator: "협업", received: "받음" };
+var MR_ACTIONS = { create: "작성함", edit: "수정함", carry: "이어 씀", ...recordActions };
+var MR_FIELDS = { ...labels, start: "시작일", coowners: "공동 담당", milestoneId: "마일스톤", dri: "최종 책임자" };
+var MR_STANDUP = { goal: "목표", planned: "계획", schedule: "일정", coordination: "조율", done: "한 일", ongoing: "진행 중", delayReason: "지연 사유", incidents: "이슈", nextPlan: "다음 계획" };
+var MR_SECTIONS = { finished: "끝낸 일", learned: "배운 점", blocked: "막힌 일", problem: "문제", actions: "내가 한 일", result: "결과" };
+var MR_MEETING = { agenda: "안건", decisions: "결정 사항", pending: "보류 사항", followup: "후속 조치" };
+var MR_POLICY_MEETINGS = { none: "내보내지 않음", attended: "작성·참석한 회의록만", all: "팀 회의록 전체" };
+var MR_POLICY_NAMES = { hide: '숨김 ("다른 팀원"으로 표시)', show: "이름 표시" };
+async function loadMyRecord(force = false) {
+  if (mrData && !mrData.error && !force) return;
+  try {
+    mrData = await rpc("gs_my_record", { input: { action: "list" } });
+  } catch (error) {
+    mrData = { error: error.message };
+  }
+  if (state.screen === "myrecord") render();
+}
+async function loadMrLinks() {
+  try {
+    mrLinks = (await rpc("gs_my_record", { input: { action: "links" } })).links;
+  } catch (error) {
+    mrLinks = [];
+  }
+  if (state.screen === "myrecord") render();
+}
+async function loadMrLog() {
+  try {
+    mrLog = await rpc("gs_my_record", { input: { action: "exports" } });
+  } catch (error) {
+    mrLog = { error: error.message };
+  }
+  if (state.screen === "myrecord") render();
+}
+var mrDay = (item) => String(item.done_at || item.date || item.due || item.created_at || "").slice(0, 10);
+var mrMilestone = (id) => mrData?.milestones.find((m) => m.id === id);
+var mrPart = (id) => mrData?.parts.find((p) => p.id === id)?.name || "";
+var mrWho = (by) => by === "me" ? t("나") : by === "teammate" ? t("다른 팀원") : by;
+function mrTitle(item) {
+  if (item.kind === "daily") return `${t("데일리 스크럼")} · ${t(item.phase === "morning" ? "오전" : "저녁")}`;
+  if (item.kind === "kudos") return `${stickers[item.sticker]?.[0] || "💐"} ${t(stickers[item.sticker]?.[1] || "칭찬 카드")}`;
+  if (item.kind === "badge") return `${badgeInfo[item.badge]?.[0] || "🏅"} ${t(badgeInfo[item.badge]?.[1] || item.badge)}`;
+  return item.title || t("제목 없음");
+}
+function mrFiltered() {
+  if (!mrData?.items) return [];
+  const f = mrFilter;
+  const q = f.q.trim().toLocaleLowerCase();
+  return mrData.items.filter((item) => {
+    const day = mrDay(item);
+    if (f.from && day < f.from) return false;
+    if (f.to && day > f.to) return false;
+    if (f.part && item.part !== f.part) return false;
+    if (f.milestone && item.milestoneId !== f.milestone) return false;
+    if (f.status && item.status !== f.status) return false;
+    if (f.type && mrType(item) !== f.type) return false;
+    if (f.evidence && !(item.evidence || item.link)) return false;
+    if (q && !JSON.stringify([item.title, item.note, item.evidence, item.fields, item.meeting]).toLocaleLowerCase().includes(q)) return false;
+    return true;
+  }).sort((a, b) => mrDay(b).localeCompare(mrDay(a)));
+}
+var mrSelected = () => mrFiltered().filter((item) => mrPick.has(item.id));
+function mrFacts(item) {
+  const out = [];
+  const add2 = (label, value) => {
+    if (value != null && value !== "") out.push([t(label), String(value)]);
+  };
+  add2("기록 유형", item.kind === "reflection" ? t(item.reflection === "weekly" ? "주간 회고" : "마일스톤 사례") : t(MR_TYPES.find(([id]) => id === mrType(item))?.[1] || item.kind));
+  add2("역할", t(MR_ROLES[item.role] || item.role));
+  add2("상태", item.status && t(item.status));
+  add2("우선순위", item.priority && item.priority !== "미지정" ? t(item.priority) : "");
+  add2("파트", mrPart(item.part));
+  add2("마일스톤", mrMilestone(item.milestoneId)?.title);
+  add2("시작일", item.start);
+  add2("기한", item.due);
+  add2("완료일", item.done_at && seoulDate(item.done_at));
+  add2("기록일", item.kind === "badge" ? item.period : item.date);
+  if (item.kind === "kudos") add2("보낸 사람", mrWho(item.from));
+  if (Array.isArray(item.with)) add2("함께한 사람", item.with.join(", "));
+  else if (item.with) add2("함께한 팀원 수", item.with);
+  add2("근거 메모", item.evidence);
+  add2("근거 링크", item.link);
+  for (const [k, v] of Object.entries(item.fields || {})) add2(MR_STANDUP[k] || k, v);
+  if (item.meeting) {
+    add2("회의 유형", item.meeting.type);
+    add2("참석", item.meeting.attendees ? `${item.meeting.attendees}` : "");
+    for (const k of Object.keys(MR_MEETING)) add2(MR_MEETING[k], item.meeting[k]);
+  }
+  for (const [k, v] of Object.entries(item.sections || {})) add2(MR_SECTIONS[k] || k, v);
+  add2("내용", item.note);
+  return out;
+}
+var mrHistoryLine = (h) => `${seoulDate(h.at)} · ${t(MR_ACTIONS[h.action] || h.action)} · ${mrWho(h.by)}${h.fields.length ? ` · ${h.fields.map((k) => t(MR_FIELDS[k] || k)).join(", ")}` : ""}${h.change.status ? ` (${h.change.status.map((s) => t(s) || "—").join(" → ")})` : ""}${h.change.due ? ` (${t("기한")} ${h.change.due.map((s) => s || "—").join(" → ")})` : ""}`;
+var mrCount = (n) => isEn() ? `${n} ${n === 1 ? "record" : "records"}` : `${n}건`;
+function mrPeriod(items) {
+  const days = items.map(mrDay).filter(Boolean).sort();
+  return days.length ? `${days[0]} – ${days[days.length - 1]}` : "";
+}
+function mrMeta(items) {
+  const d = mrData;
+  return {
+    title: isEn() ? `${d.me.name} — Work record` : `${d.me.name} — 업무 기록`,
+    lines: [
+      [t("이름"), [d.me.name, d.me.position].filter(Boolean).join(" · ")],
+      [t("워크스페이스"), d.workspace.brand || d.workspace.title],
+      [t("기간"), mrPeriod(items)],
+      [t("기록 수"), mrCount(items.length)],
+      [t("내보낸 시각"), timeOf((/* @__PURE__ */ new Date()).toISOString())],
+      [t("검증 페이지"), mrSeal?.url || ""]
+    ].filter(([, v]) => v)
+  };
+}
+var mrSections = (items) => MR_TYPES.map(([id, label]) => [t(label), items.filter((i2) => mrType(i2) === id)]).filter(([, list]) => list.length);
+function mrMarkdown(items) {
+  const m = mrMeta(items);
+  const lines = [`# ${m.title}`, "", ...m.lines.map(([k, v]) => `- **${k}**: ${v}`), ""];
+  for (const [label, list] of mrSections(items)) {
+    lines.push(`## ${label} (${list.length})`, "");
+    for (const item of list) {
+      const sealed = mrRef(item);
+      lines.push(`### ${mrTitle(item).replace(/\n/g, " ")}`, "", `\`${sealed ? `${sealed.ref} · ` : ""}ID ${item.id}\``, "");
+      if (sealed) lines.push(`- **SHA-256**: \`${sealed.hash}\``);
+      for (const [k, v] of mrFacts(item)) lines.push(v.includes("\n") ? `- **${k}**:
+${v.split("\n").map((l) => `  ${l}`).join("\n")}` : `- **${k}**: ${v}`);
+      if (item.history?.length) lines.push(`- **${t("기록 변경 이력")}**:`, ...item.history.map((h) => `  - ${mrHistoryLine(h)}`));
+      lines.push("");
+    }
+  }
+  lines.push("---", mrFoot());
+  return lines.join("\n");
+}
+var mrFoot = () => mrSeal?.url ? t("Sysnal Pulse에서 내보낸 기록이에요. 참조 번호(PR-…)와 SHA-256을 검증 페이지에서 확인할 수 있어요.") : t("Sysnal Pulse에서 내보낸 기록이에요. ID로 원래 기록과 변경 이력을 찾을 수 있어요.");
+function mrHtmlBody(items) {
+  const m = mrMeta(items);
+  const card = (item) => `<article class="mr-item"><h3>${esc(mrTitle(item))}</h3><p class="mr-id">${mrRef(item) ? `${esc(mrRef(item).ref)} · ` : ""}ID ${esc(item.id)}${mrRef(item) ? `<br>SHA-256 ${esc(mrRef(item).hash)}` : ""}</p><dl>${mrFacts(item).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v).replace(/\n/g, "<br>")}</dd>`).join("")}</dl>${item.history?.length ? `<details open><summary>${esc(t("기록 변경 이력"))}</summary><ul>${item.history.map((h) => `<li>${esc(mrHistoryLine(h))}</li>`).join("")}</ul></details>` : ""}</article>`;
+  return `<header class="mr-cover"><h1>${esc(m.title)}</h1><dl>${m.lines.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl></header>
+    ${mrSections(items).map(([label, list]) => `<section><h2>${esc(label)} <small>${list.length}</small></h2>${list.map(card).join("")}</section>`).join("")}
+    <footer class="mr-foot">${esc(mrFoot())}</footer>`;
+}
+var MR_CSS = "body{font:15px/1.55 system-ui,-apple-system,'Segoe UI',sans-serif;color:#1d2433;max-width:820px;margin:32px auto;padding:0 16px}h1{font-size:1.6rem;margin:0 0 8px}h2{font-size:1.2rem;border-bottom:2px solid #1d2433;padding-bottom:4px;margin-top:32px}h2 small{color:#667;font-weight:400}h3{font-size:1.02rem;margin:0}.mr-item{border:1px solid #d6dae3;border-radius:8px;padding:12px 14px;margin:12px 0;break-inside:avoid}.mr-id{font:12px ui-monospace,monospace;color:#667;margin:2px 0 8px}dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 12px;margin:0}dt{color:#667}dd{margin:0;overflow-wrap:anywhere}.mr-cover dl{margin-top:8px}details{margin-top:8px;font-size:.9rem;color:#445}ul{margin:4px 0;padding-left:18px}.mr-foot{margin-top:32px;color:#667;font-size:.85rem}";
+function mrHtml(items) {
+  const m = mrMeta(items);
+  return `<!doctype html><html lang="${LANG}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(m.title)}</title><style>${MR_CSS}</style></head><body>${mrHtmlBody(items)}</body></html>`;
+}
+var mrCsvCell = (v) => /[",\n\r]/.test(v = String(v ?? "")) ? `"${v.replace(/"/g, '""')}"` : v;
+function mrCsv(items) {
+  const head2 = ["ref", "hash", "id", "type", "title", "role", "status", "part", "milestone", "start", "due", "done_at", "date", "evidence", "link", "note", "history", "url"];
+  const rows = items.map((item) => [
+    mrRef(item)?.ref || "",
+    mrRef(item)?.hash || "",
+    item.id,
+    mrType(item),
+    mrTitle(item),
+    item.role,
+    item.status ? t(item.status) : "",
+    mrPart(item.part),
+    mrMilestone(item.milestoneId)?.title || "",
+    item.start || "",
+    item.due || "",
+    item.done_at ? seoulDate(item.done_at) : "",
+    item.date || "",
+    item.evidence || "",
+    item.link || "",
+    [item.note, ...Object.entries(item.fields || {}).map(([k, v]) => `${t(MR_STANDUP[k] || k)}: ${v}`)].filter(Boolean).join("\n"),
+    (item.history || []).map(mrHistoryLine).join("\n"),
+    mrSeal?.url || ""
+  ]);
+  return "\uFEFF" + [head2, ...rows].map((r) => r.map(mrCsvCell).join(",")).join("\r\n");
+}
+function mrFileName(ext) {
+  const day = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+  return `${filenamePart(mrData.me.name)}-${isEn() ? "work-record" : "업무기록"}-${day}.${ext}`;
+}
+function mrPrint(items) {
+  const holder = document.createElement("div");
+  holder.id = "deckPrint";
+  holder.innerHTML = `<style>${MR_CSS.replace(/body\{[^}]*\}/, "")}</style><div class="mr-print">${mrHtmlBody(items)}</div>`;
+  document.body.append(holder);
+  document.body.classList.add("printing-deck");
+  const done = () => {
+    document.body.classList.remove("printing-deck");
+    holder.remove();
+    window.removeEventListener("afterprint", done);
+  };
+  window.addEventListener("afterprint", done);
+  window.print();
+  setTimeout(done, 1500);
+}
+async function mrExport(format) {
+  const items = mrSelected();
+  if (!items.length) return flash("내보낼 기록을 골라 주세요.");
+  let r;
+  try {
+    r = await rpc("gs_my_record", { input: { action: "seal", ids: items.map((i2) => i2.id), formats: [format], filters: { ...mrFilter }, link: mrLinkOn, lang: LANG } });
+  } catch (error) {
+    return flash(error.message);
+  }
+  mrSeal = { items: Object.fromEntries(r.items.map((x2) => [x2.id, x2])), url: r.link ? location.origin + r.link.path : "" };
+  try {
+    if (format === "pdf") mrPrint(items);
+    if (format === "md") download(new Blob([mrMarkdown(items)], { type: "text/markdown;charset=utf-8" }), mrFileName("md"));
+    if (format === "html") download(new Blob([mrHtml(items)], { type: "text/html;charset=utf-8" }), mrFileName("html"));
+    if (format === "csv") download(new Blob([mrCsv(items)], { type: "text/csv;charset=utf-8" }), mrFileName("csv"));
+  } finally {
+    const url = mrSeal.url;
+    mrSeal = null;
+    if (url) {
+      mrLinkOn = false;
+      await navigator.clipboard?.writeText(url).catch(() => {
+      });
+      flash("검증 링크를 만들어 파일에 넣고 복사했어요.");
+      loadMrLinks();
+      if (mrLog) loadMrLog();
+    } else if (format !== "pdf") flash(`${items.length}건을 내보냈어요.`);
+  }
+}
+function myRecordView() {
+  if (!mrData) {
+    loadMyRecord();
+    return `<div class="loading">내 기록을 불러오는 중이에요.</div>`;
+  }
+  if (mrData.error) return panel("내 기록을 불러오지 못했어요", empty(mrData.error));
+  const d = mrData;
+  const list = mrFiltered();
+  const picked = list.filter((item) => mrPick.has(item.id));
+  const f = mrFilter;
+  const opt = (value, label, current) => `<option value="${esc(value)}" ${current === value ? "selected" : ""}>${esc(label)}</option>`;
+  const statusesUsed = [...new Set(d.items.map((i2) => i2.status).filter(Boolean))];
+  const filters = `<form id="mrFilter" class="toolbar mr-filters" role="search">
+    <label>시작<input type="date" name="from" value="${esc(f.from)}"></label>
+    <label>끝<input type="date" name="to" value="${esc(f.to)}"></label>
+    <select name="type" aria-label="기록 유형">${opt("", "모든 유형", f.type)}${MR_TYPES.map(([id, label]) => opt(id, label, f.type)).join("")}</select>
+    <select name="status" aria-label="상태">${opt("", "모든 상태", f.status)}${statusesUsed.map((s) => opt(s, s, f.status)).join("")}</select>
+    ${d.parts.length ? `<select name="part" aria-label="파트">${opt("", "모든 파트", f.part)}${d.parts.map((p) => `<option value="${esc(p.id)}" data-raw ${f.part === p.id ? "selected" : ""}>${esc(p.name)}</option>`).join("")}</select>` : ""}
+    ${d.milestones.length ? `<select name="milestone" aria-label="마일스톤">${opt("", "모든 마일스톤", f.milestone)}${d.milestones.map((m) => `<option value="${esc(m.id)}" data-raw ${f.milestone === m.id ? "selected" : ""}>${esc(m.title)}</option>`).join("")}</select>` : ""}
+    <input type="search" name="q" value="${esc(f.q)}" placeholder="검색" aria-label="검색">
+    <label class="inline-check">${check("evidence", f.evidence)} 근거가 있는 기록만</label>
+  </form>`;
+  const rows = list.map((item) => `<li class="mr-row"><label class="mr-pick"><input type="checkbox" data-mr-pick="${esc(item.id)}" ${mrPick.has(item.id) ? "checked" : ""} aria-label="선택"></label>
+      <div><strong data-raw>${esc(mrTitle(item))}</strong>
+      <p class="meta">${esc(t(MR_TYPES.find(([id]) => id === mrType(item))?.[1] || item.kind))} · ${esc(t(MR_ROLES[item.role] || item.role))}${item.status ? ` · ${esc(t(item.status))}` : ""}${mrDay(item) ? ` · ${esc(dateLabel(mrDay(item)))}` : ""}${item.evidence || item.link ? ` · ${esc(t("근거 있음"))}` : ""}${item.history?.length > 1 ? ` · ${esc(t("변경"))} ${item.history.length - 1}` : ""}</p></div></li>`).join("");
+  const bar = `<div class="mr-bar">
+    <span class="meta">${esc(t("선택함"))} ${picked.length} / ${list.length}${picked.length ? ` · ${esc(mrPeriod(picked))}` : ""}</span>
+    <div class="row">${button(picked.length === list.length && list.length ? "선택 해제" : "보이는 기록 모두 선택", `data-mr="all" ${list.length ? "" : "disabled"}`, "small")}
+    ${button(mrPreview ? "미리 보기 닫기" : "미리 보기", `data-mr="preview" ${picked.length ? "" : "disabled"}`, "small")}
+    <label class="inline-check"><input type="checkbox" data-mr-link ${mrLinkOn ? "checked" : ""}> 검증 링크 함께 만들기</label>
+    ${[["pdf", "PDF"], ["md", "Markdown"], ["html", "HTML"], ["csv", "CSV"]].map(([id, label]) => button(label, `data-mr-export="${id}" ${picked.length ? "" : "disabled"}`, id === "pdf" ? "small primary" : "small")).join("")}</div></div>`;
+  const preview = mrPreview && picked.length ? `<section class="panel mr-preview"><div class="mr-print" data-raw>${mrHtmlBody(picked)}</div></section>` : "";
+  const policyNote = `<p class="meta">${esc(t("내가 맡거나 함께한 기록만 담겨요. 다른 팀원의 이름은 워크스페이스 정책에 따라 숨겨지고, 예산·투자자 자료는 넣지 않아요. '개인 기록 내보내기에서 제외'로 표시한 기록도 빠져요."))} ${esc(t("회의록"))}: ${esc(t(MR_POLICY_MEETINGS[d.policy.meetings]))}</p>`;
+  return hero("내 기록", "내가 한 일을 골라 PDF·Markdown·HTML·CSV로 내보내요. 포트폴리오·이력서·회고의 근거로 쓸 수 있어요.", false, mrCount(d.items.length)) + policyNote + mrReflectView() + filters + bar + preview + `<section class="panel">${list.length ? `<ul class="mr-list">${rows}</ul>` : empty(d.items.length ? "조건에 맞는 기록이 없어요." : "아직 내 기록이 없어요. 태스크를 맡거나 스크럼을 쓰면 여기에 쌓여요.")}</section>` + mrLinksView() + (isManager() ? mrPolicyView() : "");
+}
+var MR_LINK_STATUS = { active: "열림", expired: "만료", revoked: "해지" };
+function mrLinkLine(l, manage) {
+  const endorsed = l.endorsed_at ? `${t("팀 확인")} · <span data-raw>${esc(l.endorsed_name)}</span>` : esc(t("팀 확인 전"));
+  const acts = l.status === "active" ? [
+    manage ? l.endorsed_at ? button("확인 취소", `data-mr-link-act="unendorse" data-id="${esc(l.id)}"`, "small ghost") : button("팀으로 확인", `data-mr-link-act="endorse" data-id="${esc(l.id)}"`, "small") : "",
+    button("링크 해지", `data-mr-link-act="revoke" data-id="${esc(l.id)}"`, "small ghost")
+  ].join("") : "";
+  return `<li>${manage ? `<span data-raw>${esc(l.member)}</span> · ` : ""}${esc(timeOf(l.created_at))} · ${esc(mrCount(l.count))} · ${esc(t(MR_LINK_STATUS[l.status]))} · ${esc(t("열람"))} ${l.views} · ${endorsed}${l.status === "active" ? ` · ${esc(t("열람 기한"))} ${esc(dateLabel(l.expires_at.slice(0, 10)))}` : ""} <span class="row">${acts}</span></li>`;
+}
+function mrLinksView() {
+  if (mrLinks === null) {
+    loadMrLinks();
+    return "";
+  }
+  return `<section class="panel"><div class="section-title"><h2>내 검증 링크</h2></div>
+    <p class="meta">검증 링크를 함께 만들면 내보낸 파일의 각 기록에 참조 번호(PR-…)와 SHA-256이 붙고, 받는 사람은 로그인 없이 공개 페이지에서 기록이 실제로 있었는지 확인할 수 있어요. 링크는 180일 뒤 만료되고 언제든 해지할 수 있어요. 관리자가 팀으로 확인하면 페이지에 표시돼요.</p>
+    ${mrLinks.length ? `<ul class="mr-log">${mrLinks.map((l) => mrLinkLine(l, false)).join("")}</ul>` : empty("아직 만든 검증 링크가 없어요.")}</section>`;
+}
+function mrPolicyView() {
+  const p = mrData.policy;
+  const sel = (name, map, value) => `<select name="${name}">${Object.entries(map).map(([k, v]) => `<option value="${k}" ${value === k ? "selected" : ""}>${esc(v)}</option>`).join("")}</select>`;
+  const log = mrLog?.exports ? mrLog.exports.length ? `<ul class="mr-log">${mrLog.exports.map((e) => `<li>${esc(timeOf(e.created_at))} · <span data-raw>${esc(e.member || "—")}</span> · ${esc(mrCount(e.count))} · ${esc(e.formats.map((x2) => x2.toUpperCase()).join(", "))}</li>`).join("")}</ul>` : empty("아직 내보낸 기록이 없어요.") : mrLog?.error ? empty(mrLog.error) : "";
+  return `<section class="panel mr-policy"><div class="section-title"><h2>내보내기 정책</h2></div>
+    <p class="meta">팀원이 개인 기록으로 내보낼 수 있는 범위예요. 예산·회계, 투자자, 런치 키트 자료는 언제나 빠져요.</p>
+    <form id="mrPolicy" class="mr-policy-form">
+      <label>회의록${sel("meetings", MR_POLICY_MEETINGS, p.meetings)}</label>
+      <label>변경 이력의 다른 팀원 이름${sel("names", MR_POLICY_NAMES, p.names)}</label>
+      ${button("정책 저장", 'type="submit"', "small primary")}
+    </form>
+    <details class="mr-log-box" ${mrLog ? "open" : ""}><summary data-mr="log">내보내기 기록과 검증 링크</summary>${log || `<p class="meta">불러오는 중이에요.</p>`}
+    ${mrLog?.links?.length ? `<h3>검증 링크</h3><ul class="mr-log">${mrLog.links.map((l) => mrLinkLine(l, true)).join("")}</ul>` : ""}</details></section>`;
+}
+document.addEventListener("input", (event) => {
+  const form = event.target.closest("#mrFilter");
+  if (!form || state.screen !== "myrecord") return;
+  const fd2 = new FormData(form);
+  mrFilter = { from: fd2.get("from") || "", to: fd2.get("to") || "", part: fd2.get("part") || "", milestone: fd2.get("milestone") || "", status: fd2.get("status") || "", type: fd2.get("type") || "", q: fd2.get("q") || "", evidence: fd2.get("evidence") === "on" };
+  const caret = event.target.name === "q" ? event.target.selectionStart : null;
+  render();
+  if (caret != null) {
+    const q = document.querySelector('#mrFilter [name="q"]');
+    q?.focus();
+    q?.setSelectionRange(caret, caret);
+  }
+});
+document.addEventListener("change", (event) => {
+  if (state.screen !== "myrecord") return;
+  if (event.target.matches("[data-mr-link]")) {
+    mrLinkOn = event.target.checked;
+    return;
+  }
+  const box = event.target.closest("[data-mr-pick]");
+  if (!box) return;
+  if (box.checked) mrPick.add(box.dataset.mrPick);
+  else mrPick.delete(box.dataset.mrPick);
+  render();
+});
+document.addEventListener("submit", async (event) => {
+  if (event.target.id === "mrFilter") return event.preventDefault();
+  if (event.target.id !== "mrPolicy") return;
+  event.preventDefault();
+  const fd2 = new FormData(event.target);
+  try {
+    const r = await rpc("gs_my_record", { input: { action: "policy", meetings: fd2.get("meetings"), names: fd2.get("names") } });
+    mrData.policy = r.policy;
+    flash("내보내기 정책을 저장했어요.");
+    await loadMyRecord(true);
+  } catch (error) {
+    flash(error.message);
+  }
+});
+document.addEventListener("click", (event) => {
+  if (state.screen !== "myrecord" || !mrData || mrData.error) return;
+  const linkAct = event.target.closest("[data-mr-link-act]");
+  if (linkAct) return mrLinkAction(linkAct);
+  const exp = event.target.closest("[data-mr-export]");
+  if (exp) return mrExport(exp.dataset.mrExport);
+  const control = event.target.closest("[data-mr]");
+  if (!control) return;
+  const act = control.dataset.mr;
+  if (act === "all") {
+    const list = mrFiltered();
+    const allPicked = list.length && list.every((i2) => mrPick.has(i2.id));
+    for (const item of list) allPicked ? mrPick.delete(item.id) : mrPick.add(item.id);
+    return render();
+  }
+  if (act === "preview") {
+    mrPreview = !mrPreview;
+    return render();
+  }
+  if (act === "log" && !mrLog) loadMrLog();
+});
+async function mrLinkAction(control) {
+  const act = control.dataset.mrLinkAct;
+  if (act === "revoke" && !confirm("이 검증 링크를 해지할까요? 받은 사람은 더 이상 열 수 없어요.")) return;
+  control.disabled = true;
+  try {
+    await rpc("gs_my_record", { input: act === "revoke" ? { action: "revoke", id: control.dataset.id } : { action: "endorse", id: control.dataset.id, on: act === "endorse" } });
+    flash(act === "revoke" ? "검증 링크를 해지했어요." : act === "endorse" ? "팀으로 확인했어요. 검증 페이지에 표시돼요." : "확인을 취소했어요.");
+    await Promise.all([loadMrLinks(), isManager() && mrLog ? loadMrLog() : null]);
+  } catch (error) {
+    flash(error.message);
+    control.disabled = false;
+  }
+}
+var mrRefl = null;
+async function loadReflections(force = false) {
+  if (mrRefl && !force) return;
+  try {
+    mrRefl = await rpc("gs_reflection", { input: { action: "list" } });
+  } catch (error) {
+    mrRefl = { error: error.message, reflections: [], prompts: { weekly: {}, cases: [] }, milestones: [] };
+  }
+  if (["myrecord", "home"].includes(state.screen)) render();
+}
+var REFLECT_FIELDS = {
+  weekly: [["finished", "끝낸 일"], ["learned", "배운 점"], ["blocked", "막힌 일"]],
+  case: [["problem", "문제"], ["actions", "내가 한 일"], ["result", "결과"]]
+};
+var mrCanAi = () => Boolean(mrRefl?.ai) && aiOn() && planAllows("ai");
+function reflectHomeCard() {
+  if (state.screen === "home" && !mrRefl) {
+    loadReflections();
+    return "";
+  }
+  const p = mrRefl?.prompts;
+  if (!p || !p.weekly?.due && !p.cases?.length) return "";
+  const lines = [
+    p.weekly.due ? `<li><span>${esc(t("이번 주를 세 줄로 남겨 보세요: 끝낸 일, 배운 점, 막힌 일."))}</span> ${button("주간 회고 쓰기", 'data-reflect="weekly"', "small")}</li>` : "",
+    ...p.cases.map((c) => `<li><span>${esc(t("마일스톤 달성"))} · <strong data-raw>${esc(c.title)}</strong> — ${esc(t("내가 해결한 일을 정리해 두세요."))}</span> ${button("사례 정리", `data-reflect="case" data-milestone="${esc(c.milestone_id)}"`, "small")}</li>`)
+  ].join("");
+  return `<section class="home-card reflect-card"><header><h2>회고</h2><span class="meta">${esc(t("나만 볼 수 있어요"))}</span></header><ul class="reflect-prompts">${lines}</ul></section>`;
+}
+function mrReflectView() {
+  if (!mrRefl) {
+    loadReflections();
+    return "";
+  }
+  const p = mrRefl.prompts;
+  const list = mrRefl.reflections.map((r) => `<li><div><strong data-raw>${esc(r.title || (r.kind === "weekly" ? r.period : ""))}</strong>
+      <p class="meta">${esc(t(r.kind === "weekly" ? "주간 회고" : "마일스톤 사례"))} · ${esc(dateLabel(r.kind === "weekly" ? r.period : r.created_at.slice(0, 10)))}${r.source === "ai" ? ` · ${esc(t("AI 초안에서 시작"))}` : ""}</p></div>
+      <div class="row">${button("수정", `data-reflect-edit="${esc(r.id)}"`, "small ghost")}${button("삭제", `data-reflect-remove="${esc(r.id)}"`, "small ghost")}</div></li>`).join("");
+  const cases = (mrRefl.milestones || []).filter((m) => m.reached && !mrRefl.reflections.some((r) => r.kind === "case" && r.period === m.id));
+  return `<section class="panel reflect-panel"><div class="section-title"><h2>회고</h2>${panelActions(p.weekly.written ? "" : button("주간 회고 쓰기", 'data-reflect="weekly"', "small"))}</div>
+    <p class="meta">${esc(t("나만 볼 수 있는 회고예요. 내 기록으로 초안을 채우고, 내보내기에 함께 넣을 수 있어요. AI 초안도 내 기록만 쓰고 근거 번호(PR-…)를 달아요."))}</p>
+    ${cases.length ? `<ul class="reflect-prompts">${cases.map((m) => `<li><span>${esc(t("마일스톤 달성"))} · <strong data-raw>${esc(m.title)}</strong></span> <span class="row">${button("기록으로 초안", `data-reflect="case" data-milestone="${esc(m.id)}"`, "small")}${mrCanAi() ? button("AI 초안", `data-reflect="case" data-milestone="${esc(m.id)}" data-ai="1"`, "small primary") : ""}</span></li>`).join("")}</ul>` : ""}
+    ${list ? `<ul class="reflect-list">${list}</ul>` : ""}</section>`;
+}
+function reflectForm(r) {
+  const fields = REFLECT_FIELDS[r.kind];
+  modal(
+    r.id ? "회고 수정" : r.kind === "weekly" ? "주간 회고" : "마일스톤 사례",
+    field("제목", input("title", r.title || "", 'maxlength="200"')) + fields.map(([k, label]) => `<label class="wide">${esc(label)}<textarea name="${k}" rows="${k === "learned" ? 2 : 5}" maxlength="4000">${esc(r.body?.[k] || "")}</textarea></label>`).join("") + (r.model ? `<p class="meta wide">${esc(t("AI 초안"))} · ${esc(r.model)} — ${esc(t("기록에 없는 내용은 (작성 필요) 자리로 남겨요. 저장 전에 꼭 확인해 주세요."))}</p>` : ""),
+    async (values) => {
+      await rpc("gs_reflection", { input: {
+        action: "save",
+        id: r.id,
+        version: r.version,
+        kind: r.kind,
+        period: r.period,
+        title: values.title,
+        refs: r.refs || [],
+        source: r.source || "manual",
+        body: Object.fromEntries(fields.map(([k]) => [k, values[k] || ""]))
+      } });
+      await Promise.all([loadReflections(true), state.screen === "myrecord" ? loadMyRecord(true) : null]);
+      flash("회고를 저장했어요.");
+      return {};
+    },
+    "저장"
+  );
+}
+async function reflectStart(control) {
+  const kind = control.dataset.reflect;
+  control.disabled = true;
+  const label = control.textContent;
+  if (control.dataset.ai) control.textContent = "AI가 쓰는 중…";
+  try {
+    const draft = await rpc("gs_reflection", { input: { action: "draft", kind, milestone_id: control.dataset.milestone, ai: Boolean(control.dataset.ai) } });
+    reflectForm(draft);
+  } catch (error) {
+    flash(error.message);
+  }
+  control.disabled = false;
+  control.textContent = label;
+}
+document.addEventListener("click", async (event) => {
+  if (!["myrecord", "home"].includes(state.screen)) return;
+  const start = event.target.closest("[data-reflect]");
+  if (start) return reflectStart(start);
+  const edit2 = event.target.closest("[data-reflect-edit]");
+  if (edit2) return reflectForm(mrRefl.reflections.find((r) => r.id === edit2.dataset.reflectEdit));
+  const remove2 = event.target.closest("[data-reflect-remove]");
+  if (remove2) {
+    if (!confirm("이 회고를 지울까요?")) return;
+    try {
+      await rpc("gs_reflection", { input: { action: "remove", id: remove2.dataset.reflectRemove } });
+      await Promise.all([loadReflections(true), loadMyRecord(true)]);
+    } catch (error) {
+      flash(error.message);
+    }
+  }
+});
+if (isEn()) {
+  const en = (s) => s ? t(s) : s;
+  for (const p of Object.values(presets)) {
+    p.name = en(p.name);
+    p.desc = en(p.desc);
+    p.parts = p.parts.map(en);
+    p.milestones = p.milestones.map(([title, months]) => [en(title), months]);
+  }
+  for (const [id, list] of Object.entries(partTemplates)) partTemplates[id] = list.map(en);
+  for (const id of Object.keys(partTemplateNames)) partTemplateNames[id] = en(partTemplateNames[id]);
+  evidenceTemplates.splice(0, evidenceTemplates.length, ...evidenceTemplates.map(en));
+}
 function resetProjectSession() {
   state.project = null;
   state.projectError = "";
@@ -25135,15 +29501,23 @@ auth.onAuthStateChange((event, session) => {
       return;
     }
     if (!session) {
+      if (event === "SIGNED_OUT") clearHomeCache();
       signedIn = null;
+      state.offline = false;
       state.data = null;
       state.request++;
       state.loading = false;
       resetProjectSession();
       finance.reset();
       workspaceTools.reset();
+      state.recognition = null;
+      state.badges = [];
+      rewardsData = rewardsDraft = teamReward = perksData = retroData = pushState = null;
+      pushSynced = false;
       if ($("editor").open) $("editor").close();
-      showAuth();
+      platform = null;
+      $("platformView").hidden = true;
+      showAuth(location.hash === "#signup" && event !== "SIGNED_OUT" ? "signup" : "login");
       return;
     }
     if (!recovering() && signedIn !== session.user.id) {
@@ -25152,7 +29526,11 @@ auth.onAuthStateChange((event, session) => {
       resetProjectSession();
       finance.reset();
       workspaceTools.reset();
-      refresh(true);
+      state.recognition = null;
+      state.badges = [];
+      rewardsData = rewardsDraft = teamReward = perksData = retroData = pushState = null;
+      pushSynced = false;
+      startWorkspace();
     }
   }, 0);
 });
@@ -25164,7 +29542,13 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
   window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {
   }));
 }
-window.addEventListener("offline", () => flash("오프라인 상태예요. 연결되면 다시 불러올게요."));
+window.addEventListener("offline", () => {
+  flash("오프라인 상태예요. 연결되면 다시 불러올게요.");
+  if (state.data && homeScreen()) {
+    state.offline = true;
+    render();
+  }
+});
 window.addEventListener("online", () => {
   flash("다시 연결됐어요.");
   if (signedIn && safeToSync()) refresh();

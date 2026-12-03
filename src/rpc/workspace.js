@@ -1,10 +1,14 @@
 // Workspace snapshot, directory (members / parts), settings, milestones, sign-up approval, export.
 import {
-  all, first, stmt, parse, nowIso, uuid, text, optDate, oneOf, int, bool, isDate, monday, seoulDate,
+  all, first, stmt, parse, ids, nowIso, uuid, text, optDate, oneOf, int, bool, isDate, monday, seoulDate,
   fail, denied, conflict, notFound, guard, guardNew, commit
 } from '../lib.js';
 import { memberJson, requireManager } from '../context.js';
 import { aiEnabled } from './ai.js';
+import { notifyLater, L } from '../push.js';
+import { milestoneMembers } from './reflection.js';
+import { defaultKinds, SUGGESTION_KINDS } from './suggestions.js';
+import { activeGoals } from './goals.js';
 import { loadRecords, decorate, TASK, SOURCE_KINDS, EVIDENCE_POLICIES } from './records.js';
 
 async function settingsRow(db) {
@@ -12,24 +16,28 @@ async function settingsRow(db) {
 }
 
 const partJson = (p) => ({ id: p.id, name: p.name, version: p.version });
+// Team-type presets (PRD-v3 F6): startup / game·content / general.
+export const PRESETS = ['startup', 'game', 'general'];
+const presetOf = (ws) => PRESETS.includes(ws?.preset) ? ws.preset : 'game';
+// UI templates (PRD-v3 F16). Keep in sync with web/src/40-themes.js.
+export const THEMES = ['business', 'slate', 'fresh', 'paper', 'rose', 'contrast'];
+const themeOf = (v, fallback = 'rose') => THEMES.includes(v) ? v : fallback;
 
-export async function gs_snapshot(ctx, { week_start }) {
-  const week = isDate(week_start) ? monday(week_start) : monday(seoulDate());
-  const prev = new Date(Date.parse(week + 'T12:00:00Z') - 7 * 864e5).toISOString().slice(0, 10);
-  const [ws, people, parts, records] = await Promise.all([
+// viewer · settings · people · parts — shared by gs_snapshot and gs_home.
+export async function workspaceHeader(ctx) {
+  const [ws, people, parts, goals] = await Promise.all([
     settingsRow(ctx.db),
     all(ctx.db, 'SELECT * FROM members ORDER BY active DESC, created_at'),
     all(ctx.db, 'SELECT * FROM parts WHERE active = 1 ORDER BY sort_order, name'),
-    loadRecords(ctx.db)
+    activeGoals(ctx.db)
   ]);
-  const byId = new Map(records.map((r) => [r.id, r]));
-  const live = records.filter((r) => !r.deletedAt);
-  const items = decorate(live.filter((r) => r.week === week || r.week === prev), byId);
   return {
-    viewer: { id: ctx.me, name: ctx.member.name, role: ctx.role, manager: ctx.manager },
+    viewer: { id: ctx.me, name: ctx.member.name, role: ctx.role, manager: ctx.manager, lead_parts: ctx.leadParts || [], ai_muted: parse(ctx.member.ai_muted, []) },
     settings: {
       title: ws.title, brand: ws.brand, members_confirm_decisions: Boolean(ws.members_confirm_decisions),
-      evidence_policy: ws.evidence_policy || 'strict', setup_done: Boolean(ws.setup_at), ai_enabled: aiEnabled(ctx.env), version: ws.version
+      evidence_policy: ws.evidence_policy || 'strict', setup_done: Boolean(ws.setup_at), ai_enabled: aiEnabled(ctx.env, ws.ai_provider),
+      ai_kinds: { ...defaultKinds(), ...parse(ws.ai_kinds, {}) }, ai_provider: ws.ai_provider || 'auto', preset: presetOf(ws),
+      theme: themeOf(ws.theme), member_theme: THEMES.includes(ws.member_theme) ? ws.member_theme : '', theme_personal: ws.theme_personal !== 0, version: ws.version
     },
     people: people.map((p) => {
       const j = memberJson(p);
@@ -37,6 +45,20 @@ export async function gs_snapshot(ctx, { week_start }) {
       return j;
     }),
     parts: parts.map(partJson),
+    // Squad goals (PRD-v3 F8) for the task editor's goal picker.
+    goals
+  };
+}
+
+export async function gs_snapshot(ctx, { week_start }) {
+  const week = isDate(week_start) ? monday(week_start) : monday(seoulDate());
+  const prev = new Date(Date.parse(week + 'T12:00:00Z') - 7 * 864e5).toISOString().slice(0, 10);
+  const [header, records] = await Promise.all([workspaceHeader(ctx), loadRecords(ctx.db)]);
+  const byId = new Map(records.map((r) => [r.id, r]));
+  const live = records.filter((r) => !r.deletedAt);
+  const items = decorate(live.filter((r) => r.week === week || r.week === prev), byId);
+  return {
+    ...header,
     items,
     refs: live.filter((r) => SOURCE_KINDS.includes(r.kind)).map((r) => ({ id: r.id, week: r.week, kind: r.kind, title: r.title })),
     taskRefs: live.filter((r) => r.kind === TASK).map((r) => ({ id: r.id, week: r.week, title: r.title })),
@@ -61,7 +83,7 @@ export async function gs_project_snapshot(ctx) {
   };
 }
 
-const milestoneJson = (m) => ({
+export const milestoneJson = (m) => ({
   id: m.id, round_no: m.round_no, title: m.title, due_on: m.due_on, completed_on: m.completed_on,
   outcome: m.outcome, goal: m.goal, version: m.version
 });
@@ -96,6 +118,12 @@ export async function gs_milestone_save(ctx, { input = {} }) {
     stmt(ctx.db, 'INSERT INTO milestone_history (milestone_id, actor, happened_at, before, after) VALUES (?,?,?,?,?)',
       id, ctx.me, now, prior ? JSON.stringify(milestoneJson(prior)) : null, JSON.stringify(next))
   ]);
+  // v5 F4: a milestone just met → members with tasks in it are asked to save what they solved.
+  if (next.outcome === 'met' && prior?.outcome !== 'met') {
+    const to = await milestoneMembers(ctx.db, id);
+    notifyLater(ctx, { to, kind: 'reflection', message: { title: L(`마일스톤 "${next.title}" 달성!`, `Milestone "${next.title}" met!`),
+      body: L('내가 해결한 일을 기록으로 남겨 두세요. 내 기록에서 초안을 만들 수 있어요.', 'Save what you solved — draft it from your records in My record.'), url: '/app/#myrecord', tag: `case-${id}` } });
+  }
   return { id, version, ...next };
 }
 
@@ -141,17 +169,21 @@ export async function gs_save_directory(ctx, { input = {} }) {
     email: email || null,
     position: text(input.position, 100, { label: '직책' }),
     operations: list(input.operations),
-    development: list(input.development)
+    development: list(input.development),
+    // F5: parts this person leads (kept as they are when not sent).
+    lead_parts: Array.isArray(input.lead_parts)
+      ? JSON.stringify(ids(input.lead_parts, new Set((await all(ctx.db, 'SELECT id FROM parts WHERE active = 1')).map((p) => p.id))))
+      : prior?.lead_parts || '[]'
   };
   if (prior) {
     await commit(ctx.db, [guard(ctx.db, 'members', prior.id, prior.version),
-      stmt(ctx.db, `UPDATE members SET name=?, email=?, position=?, operations=?, development=?, access_role=?, active=?, version = version + 1, updated_at=? WHERE id=?`,
-        row.name, row.email, row.position, row.operations, row.development, access_role, active, now, prior.id)]);
+      stmt(ctx.db, `UPDATE members SET name=?, email=?, position=?, operations=?, development=?, lead_parts=?, access_role=?, active=?, version = version + 1, updated_at=? WHERE id=?`,
+        row.name, row.email, row.position, row.operations, row.development, row.lead_parts, access_role, active, now, prior.id)]);
     return { id: prior.id };
   }
   const id = uuid();
-  await commit(ctx.db, [stmt(ctx.db, `INSERT INTO members (id, email, name, position, operations, development, access_role, active, created_at, updated_at)
-    VALUES (?,?,?,?,?,?,?,?,?,?)`, id, row.email, row.name, row.position, row.operations, row.development, access_role, active, now, now)]);
+  await commit(ctx.db, [stmt(ctx.db, `INSERT INTO members (id, email, name, position, operations, development, lead_parts, access_role, active, created_at, updated_at)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?)`, id, row.email, row.name, row.position, row.operations, row.development, row.lead_parts, access_role, active, now, now)]);
   return { id };
 }
 
@@ -161,17 +193,38 @@ export async function gs_save_settings(ctx, { input = {} }) {
   const policy = input.evidence_policy == null || input.evidence_policy === ''
     ? ws.evidence_policy
     : oneOf(input.evidence_policy, EVIDENCE_POLICIES, '근거 정책');
-  await commit(ctx.db, [stmt(ctx.db, 'UPDATE workspace SET title = ?, brand = ?, members_confirm_decisions = ?, evidence_policy = ?, version = version + 1, updated_at = ? WHERE id = ?',
+  // AI 제안함 switches (PRD-v3 F3) — kept as they are when not sent.
+  const kinds = input.ai_kinds && typeof input.ai_kinds === 'object'
+    ? JSON.stringify(Object.fromEntries(SUGGESTION_KINDS.map((k) => [k, input.ai_kinds[k] !== false])))
+    : ws.ai_kinds;
+  const provider = input.ai_provider == null || input.ai_provider === '' ? ws.ai_provider : oneOf(input.ai_provider, ['auto', 'workers'], 'AI 사용 범위');
+  const preset = input.preset == null || input.preset === '' ? presetOf(ws) : oneOf(input.preset, PRESETS, '팀 유형');
+  await commit(ctx.db, [stmt(ctx.db, 'UPDATE workspace SET title = ?, brand = ?, members_confirm_decisions = ?, evidence_policy = ?, ai_kinds = ?, ai_provider = ?, preset = ?, version = version + 1, updated_at = ? WHERE id = ?',
     text(input.title, 80, { required: true, label: '프로젝트 이름' }), text(input.brand, 60, { required: true, label: '팀 이름' }),
-    bool(input.members_confirm_decisions) ? 1 : 0, policy, nowIso(), 'main')]);
+    bool(input.members_confirm_decisions) ? 1 : 0, policy, kinds, provider, preset, nowIso(), 'main')]);
   return {};
+}
+
+// UI templates: admin console, member pages ('' = same as the console), members' own choice.
+export async function gs_save_theme(ctx, { input = {} }) {
+  requireManager(ctx);
+  const ws = await settingsRow(ctx.db);
+  if (input.version != null && Number(input.version) !== ws.version) conflict();
+  const theme = oneOf(input.theme, THEMES, '관리자 화면 템플릿');
+  const member = input.member_theme == null || input.member_theme === '' ? '' : oneOf(input.member_theme, THEMES, '팀원 화면 템플릿');
+  await commit(ctx.db, [
+    guard(ctx.db, 'workspace', 'main', ws.version),
+    stmt(ctx.db, 'UPDATE workspace SET theme = ?, member_theme = ?, theme_personal = ?, version = version + 1, updated_at = ? WHERE id = ?',
+      theme, member, input.personal === false ? 0 : 1, nowIso(), 'main')
+  ]);
+  return { theme, member_theme: member, theme_personal: input.personal !== false, version: ws.version + 1 };
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // First-run setup wizard (PRD F1): owner only, once, before the workspace is used.
-// Applies project / team names, the owner profile, parts, invited member slots, rules and an
-// optional first milestone in one transaction.
+// Applies the team-type preset, project / team names, the owner profile, parts, invited member slots,
+// rules and the milestone template in one transaction.
 export async function gs_workspace_setup(ctx, { input = {} }) {
   if (!ctx.owner) denied('소유자만 워크스페이스를 설정할 수 있어요.');
   const ws = await settingsRow(ctx.db);
@@ -209,14 +262,15 @@ export async function gs_workspace_setup(ctx, { input = {} }) {
     if (dup) fail(`${dup.email} 이메일의 팀원이 이미 있어요.`, '23505');
   }
 
-  let milestone = null;
-  const ms = input.milestone || {};
-  if (ms.title || ms.due_on) {
-    milestone = {
-      title: text(ms.title, 160, { required: true, label: '마일스톤 제목' }),
-      due_on: optDate(ms.due_on, '마일스톤 마감일') || fail('마일스톤 마감일을 입력해 주세요.', '22007')
-    };
-  }
+  const preset = oneOf(input.preset || 'game', PRESETS, '팀 유형');
+  const theme = themeOf(input.theme, 'business');
+  // Milestone template (F6): `milestones` (list) or the V2 single `milestone`; blank rows are skipped.
+  const rawMs = Array.isArray(input.milestones) ? input.milestones : input.milestone ? [input.milestone] : [];
+  if (rawMs.length > 12) fail('마일스톤은 처음에 12개까지 만들 수 있어요.', '22023');
+  const milestones = rawMs.filter((ms) => ms && (String(ms.title || '').trim() || ms.due_on)).map((ms, i) => ({
+    title: text(ms.title, 160, { required: true, label: `${i + 1}번째 마일스톤 제목` }),
+    due_on: optDate(ms.due_on, '마일스톤 마감일') || fail(`'${String(ms.title).trim()}' 마일스톤의 마감일을 입력해 주세요.`, '22007')
+  }));
 
   const now = nowIso();
   const db = ctx.db;
@@ -247,25 +301,30 @@ export async function gs_workspace_setup(ctx, { input = {} }) {
     statements.push(stmt(db, `INSERT INTO members (id, email, name, position, access_role, active, created_at, updated_at)
       VALUES (?,?,?,?, 'member', ?, ?, ?)`, uuid(), m.email, m.name, m.position, m.email ? 1 : 0, now, now));
   }
-  if (milestone) {
-    const id = uuid();
-    const round = await first(db, 'SELECT COALESCE(MAX(round_no), 0) + 1 AS n FROM milestones');
-    const after = { round_no: round.n, title: milestone.title, due_on: milestone.due_on, completed_on: null, outcome: 'pending', goal: '' };
-    statements.push(
-      stmt(db, 'INSERT INTO milestones (id, round_no, title, due_on, goal, created_at, updated_at) VALUES (?,?,?,?,?,?,?)', id, round.n, milestone.title, milestone.due_on, '', now, now),
-      stmt(db, 'INSERT INTO milestone_history (milestone_id, actor, happened_at, before, after) VALUES (?,?,?,?,?)', id, ctx.me, now, null, JSON.stringify(after))
-    );
+  if (milestones.length) {
+    const round = await first(db, 'SELECT COALESCE(MAX(round_no), 0) AS n FROM milestones');
+    milestones.forEach((milestone, i) => {
+      const id = uuid();
+      const after = { round_no: round.n + i + 1, title: milestone.title, due_on: milestone.due_on, completed_on: null, outcome: 'pending', goal: '' };
+      statements.push(
+        stmt(db, 'INSERT INTO milestones (id, round_no, title, due_on, goal, created_at, updated_at) VALUES (?,?,?,?,?,?,?)', id, after.round_no, milestone.title, milestone.due_on, '', now, now),
+        stmt(db, 'INSERT INTO milestone_history (milestone_id, actor, happened_at, before, after) VALUES (?,?,?,?,?)', id, ctx.me, now, null, JSON.stringify(after))
+      );
+    });
   }
-  statements.push(stmt(db, `UPDATE workspace SET title = ?, brand = ?, members_confirm_decisions = ?, evidence_policy = ?, setup_at = ?,
-    version = version + 1, updated_at = ? WHERE id = 'main'`, title, brand, bool(input.members_confirm_decisions) ? 1 : 0, policy, now, now));
+  statements.push(stmt(db, `UPDATE workspace SET title = ?, brand = ?, members_confirm_decisions = ?, evidence_policy = ?, preset = ?, theme = ?, setup_at = ?,
+    version = version + 1, updated_at = ? WHERE id = 'main'`, title, brand, bool(input.members_confirm_decisions) ? 1 : 0, policy, preset, theme, now, now));
   await commit(db, statements);
-  return { title, brand, parts: partNames.length, members: members.length, milestone: Boolean(milestone) };
+  return { title, brand, preset, parts: partNames.length, members: members.length, milestone: milestones.length > 0, milestones: milestones.length };
 }
 
+// Sign-up approval queue: only the original team (D1) has one. Workspaces in their own
+// database invite people by e-mail (team directory) instead.
 export async function gs_signup_queue(ctx) {
   requireManager(ctx);
+  if (ctx.env.WORKSPACE_ID) return [];
   const rows = await all(ctx.db, `SELECT u.id, u.email, u.email_confirmed_at, u.signup_status, u.created_at, m.active AS member_active
-    FROM auth_users u LEFT JOIN members m ON m.auth_user_id = u.id ORDER BY u.created_at DESC`);
+    FROM auth_users u LEFT JOIN members m ON m.auth_user_id = u.id WHERE u.signup_workspace = 'main' OR m.id IS NOT NULL ORDER BY u.created_at DESC`);
   const rank = { pending: 0, rejected: 1, active: 2 };
   return rows.map((r) => ({
     id: r.id,
@@ -278,7 +337,8 @@ export async function gs_signup_queue(ctx) {
 
 export async function gs_signup_decide(ctx, { input = {} }) {
   requireManager(ctx);
-  const user = await first(ctx.db, 'SELECT * FROM auth_users WHERE id = ?', input.user_id);
+  if (ctx.env.WORKSPACE_ID) fail('이 워크스페이스는 팀 설정에서 이메일로 팀원을 초대해요.', '55000');
+  const user = await first(ctx.db, "SELECT * FROM auth_users WHERE id = ? AND signup_workspace = 'main'", input.user_id);
   if (!user) notFound('가입 요청을 찾을 수 없어요.');
   const linked = await first(ctx.db, 'SELECT id FROM members WHERE auth_user_id = ?', user.id);
   if (linked) fail('이미 팀원 자리에 연결된 계정이에요.', '23505');
@@ -306,13 +366,16 @@ export async function gs_export(ctx) {
   const db = ctx.db;
   const q = (sql) => all(db, sql);
   const [workspace, members, parts, records, history, milestones, milestoneHistory, scrumEntries, scrumShared, scrumSettings, scrumHistory,
-    finSettings, finRoles, rounds, purchases, subscriptions, receipts, events, purge] = await Promise.all([
+    finSettings, finRoles, rounds, purchases, subscriptions, receipts, events, purge, goalRows, kudosRows, awardRows, rewardRows, roundRows, perkRows, perkRequestRows] = await Promise.all([
     q('SELECT * FROM workspace'), q('SELECT * FROM members'), q('SELECT * FROM parts'), loadRecords(db),
     q('SELECT * FROM record_history ORDER BY id'), q('SELECT * FROM milestones'), q('SELECT * FROM milestone_history ORDER BY id'),
     q('SELECT * FROM scrum_entries'), q('SELECT * FROM scrum_shared'), q('SELECT * FROM scrum_settings'), q('SELECT * FROM scrum_history ORDER BY id'),
     q('SELECT * FROM finance_settings'), q('SELECT * FROM finance_roles'), q('SELECT * FROM finance_rounds'),
     q('SELECT * FROM finance_purchases'), q('SELECT * FROM finance_subscriptions'),
-    q('SELECT * FROM finance_receipts WHERE committed_at IS NOT NULL'), q('SELECT * FROM finance_events ORDER BY id'), q('SELECT * FROM finance_purge_log ORDER BY id')
+    q('SELECT * FROM finance_receipts WHERE committed_at IS NOT NULL'), q('SELECT * FROM finance_events ORDER BY id'), q('SELECT * FROM finance_purge_log ORDER BY id'),
+    q('SELECT * FROM goals'), q('SELECT * FROM kudos'), q('SELECT * FROM badge_awards'),
+    q('SELECT * FROM reward_settings'), q('SELECT * FROM contribution_rounds'),
+    q('SELECT * FROM perks'), q('SELECT * FROM perk_requests')
   ]);
   const unpack = (rows, key) => rows.map((r) => ({ ...r, [key]: parse(r[key]) }));
   return {
@@ -324,6 +387,10 @@ export async function gs_export(ctx) {
     records,
     record_history: unpack(history, 'before_payload'),
     milestones,
+    goals: unpack(goalRows, 'metrics'),
+    recognition: { kudos: kudosRows, badge_awards: unpack(awardRows, 'evidence') },
+    rewards: { settings: rewardRows[0] ? { ...rewardRows[0], weights: parse(rewardRows[0].weights, {}) } : null, rounds: roundRows.map((r) => ({ ...r, rows: parse(r.rows, []), money: parse(r.money, {}) })) },
+    perks: { catalogue: perkRows, requests: perkRequestRows },
     milestone_history: milestoneHistory.map((h) => ({ ...h, before: parse(h.before), after: parse(h.after) })),
     scrum: {
       entries: scrumEntries.map((e) => ({ ...e, content: parse(e.content), profile: parse(e.profile) })),

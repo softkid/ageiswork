@@ -81,7 +81,7 @@ function initProject(ui) {
     const audit = manager && chosen ? milestoneHistory.filter((h) => h.milestone_id === chosen.id) : [];
     const auditView = audit.length ? `<details class="milestone-audit"><summary>일정 변경 이력 (${audit.length})</summary><ol>${audit.map((h) => {
       const actor = state2.data.people.find((person) => person.id === h.actor)?.name || h.actor;
-      const stamp = new Date(h.happened_at).toLocaleString("ko-KR", { timeZone: "Asia/Seoul" });
+      const stamp = new Date(h.happened_at).toLocaleString(LOCALE, { timeZone: "Asia/Seoul" });
       return `<li><span class="meta">${esc2(actor)} \xB7 ${esc2(stamp)}</span>
         <div>${h.before ? esc2(h.before.title) + " \xB7 " + dateTime(h.before.due_on) + " \xB7 " + esc2(outcomes2[h.before.outcome]) + " \u2192 " : ""}
         ${esc2(h.after.title)} \xB7 ${dateTime(h.after.due_on)} \xB7 ${esc2(outcomes2[h.after.outcome])}

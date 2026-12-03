@@ -41,15 +41,24 @@ auth.onAuthStateChange((event, session) => {
       return;
     }
     if (!session) {
+      if (event === "SIGNED_OUT") clearHomeCache();
       signedIn = null;
+      state.offline = false;
       state.data = null;
       state.request++;
       state.loading = false;
       resetProjectSession();
       finance.reset();
       workspaceTools.reset();
+      state.recognition = null;
+      state.badges = [];
+      rewardsData = rewardsDraft = teamReward = perksData = retroData = pushState = null;
+      pushSynced = false;
       if ($("editor").open) $("editor").close();
-      showAuth();
+      platform = null;
+      $("platformView").hidden = true;
+      // Landing page CTAs link to /app/#signup (Start free trial).
+      showAuth(location.hash === "#signup" && event !== "SIGNED_OUT" ? "signup" : "login");
       return;
     }
     if (!recovering() && signedIn !== session.user.id) {
@@ -58,7 +67,11 @@ auth.onAuthStateChange((event, session) => {
       resetProjectSession();
       finance.reset();
       workspaceTools.reset();
-      refresh(true);
+      state.recognition = null;
+      state.badges = [];
+      rewardsData = rewardsDraft = teamReward = perksData = retroData = pushState = null;
+      pushSynced = false;
+      startWorkspace();
     }
   }, 0);
 });
@@ -71,7 +84,13 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
   window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {
   }));
 }
-window.addEventListener("offline", () => flash("오프라인 상태예요. 연결되면 다시 불러올게요."));
+window.addEventListener("offline", () => {
+  flash("오프라인 상태예요. 연결되면 다시 불러올게요.");
+  if (state.data && homeScreen()) {
+    state.offline = true;
+    render();
+  }
+});
 window.addEventListener("online", () => {
   flash("다시 연결됐어요.");
   if (signedIn && safeToSync()) refresh();

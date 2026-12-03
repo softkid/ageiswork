@@ -1,4 +1,5 @@
 // Team budget & expense workflow. Receipts live in R2 (bucket binding RECEIPTS).
+import { notifyLater, approverIds, pushConfigured, L } from '../push.js';
 import {
   all, first, stmt, parse, nowIso, uuid, text, optDate, url, int, oneOf, bool, seoulDate,
   fail, denied, conflict, notFound, guard, guardNew, commit
@@ -98,6 +99,8 @@ export async function gs_finance_snapshot(ctx) {
       rounds: rounds.map((r) => ({ id: r.id, round_no: r.round_no, amount: r.amount, scheduled_on: r.scheduled_on, received_on: r.received_on, status: r.status, version: r.version }))
     },
     settings: { policy: settings.policy, reminder_days: settings.reminder_days, version: settings.version },
+    // Runway inputs (PRD-v3 F7): company cash, so only finance managers and managers see them.
+    ...(f.fm ? { runway: { cash_on_hand: settings.cash_on_hand, cash_as_of: settings.cash_as_of, monthly_fixed_cost: settings.monthly_fixed_cost || 0 } } : {}),
     purchases: visible,
     ...(f.fm ? { retired: list.filter((p) => p.retired_kind) } : {}),
     receipts: receipts.filter((r) => f.fm || (byId.get(r.purchase_id) && isParty(byId.get(r.purchase_id), f.me))).map(receiptJson),
@@ -168,6 +171,7 @@ export async function gs_finance_create(ctx, { input = {} }) {
     if (!p.vendor) fail('구매처를 입력해 주세요.', '22023');
   }
   await commit(f.db, [...savePurchase(f, p, null), event(f, id, 'create', { to: { status: 'pending' }, retrospective: retro })]);
+  if (pushConfigured(ctx.env)) notifyLater(ctx, { to: await approverIds(f.db, { finance: true }), kind: 'approval', message: { title: L(`${ctx.member.name}님의 지출 승인 요청`, `${ctx.member.name} requested spending approval`), body: p.title || '', url: '/app/#approvals', tag: `purchase-${id}` } });
   return loadPurchase(f, id);
 }
 
@@ -308,7 +312,7 @@ export async function gs_finance_manage(ctx, { input = {} }) {
     case 'purge': {
       if (!p.purge_eligible) bad();
       const basis = oneOf(input.basis, ['test', 'misentry'], '영구 삭제 유형');
-      if (input.confirm !== '영구 삭제') fail('확인 문구를 정확히 입력해 주세요.', '22023');
+      if (!['영구 삭제', 'DELETE'].includes(String(input.confirm || '').trim())) fail('확인 문구를 정확히 입력해 주세요.', '22023');
       await commit(f.db, [
         guard(f.db, 'finance_purchases', p.id, prior.version),
         stmt(f.db, 'DELETE FROM finance_purchases WHERE id = ?', p.id),
@@ -508,6 +512,23 @@ export async function gs_finance_save_round(ctx, { input = {} }) {
         id, round_no, amount, optDate(input.scheduled_on, '예정일'), received_on, status, now)
   ]);
   return { id };
+}
+
+// Runway inputs (PRD-v3 F7): cash on hand as of a date and the monthly fixed cost (payroll, rent …).
+export async function gs_finance_runway(ctx, { input = {} }) {
+  const f = await financeCtx(ctx);
+  requireFm(f);
+  const s = await first(f.db, 'SELECT version FROM finance_settings WHERE id = ?', 'main');
+  if (Number(input.version) !== s.version) conflict();
+  const cash = input.cash_on_hand == null || input.cash_on_hand === '' ? null : int(input.cash_on_hand, { min: 0, max: 1e13, label: '현재 현금' });
+  const asOf = cash == null ? null : (optDate(input.cash_as_of, '현금 기준일') || seoulDate());
+  if (asOf && asOf > seoulDate()) fail('현금 기준일은 오늘 이전이어야 해요.', '22007');
+  const fixed = int(input.monthly_fixed_cost ?? 0, { min: 0, max: 1e12, label: '월 고정비' });
+  await commit(f.db, [
+    guard(f.db, 'finance_settings', 'main', s.version),
+    stmt(f.db, 'UPDATE finance_settings SET cash_on_hand = ?, cash_as_of = ?, monthly_fixed_cost = ?, version = version + 1, updated_at = ? WHERE id = ?', cash, asOf, fixed, nowIso(), 'main')
+  ]);
+  return {};
 }
 
 export async function gs_finance_classify_purchase(ctx, { input = {} }) {

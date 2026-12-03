@@ -61,21 +61,29 @@ function sortItems(items, sort = "priority") {
   const key = sorters[sort] || sorters.priority;
   return [...items].sort((a, b) => key(a, b) || a.title.localeCompare(b.title, "ko"));
 }
-function workRow(item, { quick = true } = {}) {
+function workRow(item, { quick = true, swipe = false } = {}) {
   const isTask = item.kind === task;
   const meta = [groupName(state.data.people, item.person, "담당 미지정")];
   if (item.part) meta.push(groupName(state.data.parts, item.part, "파트 미지정"));
+  if (item.dri && item.dri !== item.person) meta.push("DRI " + groupName(state.data.people, item.dri, ""));
   if (!isTask) meta.push(item.kind);
   meta.push(item.week ? dateLabel(item.week).slice(5) + " 주" : "주차 미배정");
   const due = isTask && !["완료", "취소"].includes(item.status) && item.due ? projectUI.dueBadge(item.due, item.status) : "";
   const editable = canEdit(item);
   const actions = [];
+  // swipe (V3 홈): → runs the next step (시작, or 완료 once started), ← puts the task on 보류.
+  // Each swipe only clicks a button that is also on the row (docs/PRD-v3.md §7 접근성).
+  let swipeable = false;
   if (quick && isTask && editable) {
-    if (!["진행 중", "완료", "취소"].includes(item.status)) actions.push(button("시작", `data-quick-status="${esc(item.id)}" data-to="진행 중" aria-label="${esc(item.title)} 진행 중으로 변경"`, "small ghost", "progress"));
-    if (!["완료", "취소"].includes(item.status)) actions.push(button("완료", `data-quick-status="${esc(item.id)}" data-to="완료" aria-label="${esc(item.title)} 완료로 변경"`, "small ghost", "done"));
+    const start = !["진행 중", "완료", "취소"].includes(item.status);
+    const right = (to) => swipe && (to === "진행 중" ? start : !start) ? ' data-swipe="right"' : "";
+    if (start) actions.push(button("시작", `data-quick-status="${esc(item.id)}" data-to="진행 중" aria-label="${esc(item.title)} 진행 중으로 변경"${right("진행 중")}`, "small ghost", "progress"));
+    if (!["완료", "취소"].includes(item.status)) actions.push(button("완료", `data-quick-status="${esc(item.id)}" data-to="완료" aria-label="${esc(item.title)} 완료로 변경"${right("완료")}`, "small ghost", "done"));
+    if (swipe && !["보류", "완료", "취소"].includes(item.status)) actions.push(button("보류", `data-quick-status="${esc(item.id)}" data-to="보류" aria-label="${esc(item.title)} 보류로 변경" data-swipe="left"`, "small ghost"));
+    swipeable = swipe && !["완료", "취소"].includes(item.status);
   }
   if (editable) actions.push(button("수정", `data-edit="${esc(item.id)}" aria-label="${esc(item.title)} 수정"`, "small ghost", "edit"));
-  return `<li class="work-row">${badge(item.status, badgeStyles[item.status])}<div class="work-main"><button type="button" class="work-title" data-view-source="${esc(item.id)}">${esc(item.title)}</button><span class="meta">${esc(meta.join(" · "))}</span></div>${due}<div class="work-actions">${actions.join("")}</div></li>`;
+  return `<li class="work-row${swipeable ? " swipe" : ""}">${badge(item.status, badgeStyles[item.status])}<div class="work-main"><button type="button" class="work-title" data-view-source="${esc(item.id)}">${esc(item.title)}</button><span class="meta">${esc(meta.join(" · "))}</span></div>${due}<div class="work-actions">${actions.join("")}</div></li>`;
 }
 var workList = (items, message = "등록된 업무가 없어요.", opts) => items.length ? `<ul class="work-list">${items.map((item) => workRow(item, opts)).join("")}</ul>` : empty(message);
 var kanbanColumns = ["미확정", "확정", "진행 중", "지연", "보류", "완료"];
@@ -90,12 +98,12 @@ function quickAddForm({ person = "", part = "" } = {}) {
   const owner = person || state.data.viewer.id;
   const people = state.data.people.filter((entry) => entry.active || entry.id === owner);
   return `<form id="quickAdd" class="quick-add" autocomplete="off">
-    <label class="quick-title"><span class="sr-only">빠른 태스크 등록 · 제목</span><input id="quickTitle" name="title" required maxlength="160" placeholder="할 일을 입력하고 Enter — 제목만으로 바로 등록돼요"></label>
+    <label class="quick-title"><span class="sr-only">빠른 태스크 등록 · 제목</span><input id="quickTitle" name="title" required maxlength="160" data-voice placeholder="할 일을 입력하고 Enter · 예: @민수 금요일까지 시안 만들기"></label>
     <label><span class="sr-only">담당자</span><select name="person">${options(people, owner, "담당 미지정")}</select></label>
     <label><span class="sr-only">마감일 (선택)</span><input type="date" name="due" title="마감일 (선택)"></label>
     <input type="hidden" name="part" value="${esc(part)}">
     <button class="primary small">등록</button>
-  </form><p class="meta quick-help">기준 주 ${esc(range(state.week))}에 등록돼요. 파트·마일스톤·근거는 나중에 수정에서 채워도 돼요.</p>`;
+  </form><p class="meta quick-help">기준 주 ${esc(range(state.week))}에 등록돼요. @이름 · #파트 · 내일/금요일/12/10 처럼 적으면 담당·파트·마감이 채워져요.</p>`;
 }
 var normalizeTitle = (title) => String(title || "").replace(/\s+/g, " ").trim().toLocaleLowerCase();
 function openTasks() {
@@ -137,7 +145,7 @@ function quickInput(values) {
 }
 async function quickAdd(form) {
   if (saving) return;
-  const values = Object.fromEntries(new FormData(form));
+  const values = smartQuick(Object.fromEntries(new FormData(form)));
   if (!values.title?.trim()) return;
   const input2 = quickInput(values);
   const duplicate = openTasks().find((item) => normalizeTitle(item.title) === normalizeTitle(input2.title));
@@ -248,10 +256,11 @@ function setupMemberRow() {
 function setupView() {
   const viewer = state.data.viewer;
   if (viewer.role !== "owner") return hero("워크스페이스 준비 중", "소유자가 설정을 마치면 이용할 수 있어요.") + panel("설정 대기", empty("잠시 후 새로고침해 주세요."));
-  const step = (no, title, body) => `<section class="panel setup-step"><div class="section-title"><h2><span class="step-no" aria-hidden="true">${no}</span>${esc(title)}</h2></div>${body}</section>`;
+  const step = (no, title, body) => `<section class="panel setup-step"><div class="section-title"><h2><span class="step-no" aria-hidden="true">${no}</span><span data-part-word="${esc(title)}">${esc(title)}</span></h2></div>${body}</section>`;
   const chips = Object.entries(partTemplateNames).map(([id, name]) => `<button type="button" class="small" data-setup-template="${id}" aria-pressed="${id === "basic"}">${esc(name)}</button>`).join("");
-  return `<section class="hero"><div class="section-code">GETTING STARTED</div><h1>워크스페이스 만들기</h1><p>우리 팀의 프로젝트와 팀 정보를 입력하면 바로 시작할 수 있어요. 모든 항목은 나중에 팀·파트 설정에서 바꿀 수 있어요.</p></section>
-  <form id="setupForm" class="setup-form">` + step(1, "프로젝트와 팀", `<div class="fields">${field("프로젝트 이름 *", input("title", "", 'required maxlength="80" placeholder="예: 2027 신규 서비스 런칭"'))}${field("팀 이름 *", input("brand", "", 'required maxlength="60" placeholder="예: 런칭 TF"'))}${field("내 이름 *", input("owner_name", viewer.name, 'required maxlength="80"'))}${field("내 직책 · 선택", input("owner_position", "", 'maxlength="100" placeholder="예: PM"'))}</div>`) + step(2, "업무 파트", `<p class="meta">업무를 나누는 단위예요. 템플릿을 고른 뒤 자유롭게 고칠 수 있어요.</p><div class="row" role="group" aria-label="파트 템플릿">${chips}</div><label class="wide">파트 목록 * · 한 줄에 하나<textarea id="setupParts" name="parts" required rows="6" maxlength="900">${esc(partTemplates.basic.join("\n"))}</textarea></label>`) + step(3, "팀원 초대 · 선택", `<p class="meta">이메일을 적어 두면 그 주소로 가입할 때 승인 없이 바로 연결돼요. 비워 두고 나중에 팀·파트 설정에서 초대해도 돼요.</p><div id="setupMembers" class="setup-members">${setupMemberRow()}${setupMemberRow()}${setupMemberRow()}</div>${button("＋ 팀원 행 추가", 'data-setup-add-member="1"', "small ghost")}`) + step(4, "운영 규칙", `<fieldset class="setup-policy"><legend>완료·확정 근거 정책</legend>${evidencePolicies.map((policy) => `<label class="radio"><input type="radio" name="evidence_policy" value="${policy.id}" ${policy.id === "important" ? "checked" : ""}> ${esc(policy.name)}</label>`).join("")}</fieldset><label class="inline-check"><input type="checkbox" name="members_confirm_decisions"> 일반 팀원도 주요 결정을 확정할 수 있게 하기</label><div class="fields">${field("첫 마일스톤 · 선택", input("ms_title", "", 'maxlength="160" placeholder="예: 알파 빌드"'))}${field("마일스톤 마감일", input("ms_due", "", 'type="date"'))}</div>`) + `<p class="error" id="setupError" role="alert" hidden></p><div class="row setup-submit"><button class="primary">설정 완료하고 시작하기</button></div></form>`;
+  const brand = [currentWorkspaceInfo()?.name].filter((name) => name && name !== "새 프로젝트")[0] || "";
+  return `<section class="hero"><div class="section-code">GETTING STARTED</div><h1>워크스페이스 만들기</h1><p>필수 항목은 프로젝트 이름과 팀 이름뿐이에요. 나머지는 기본값으로 시작하고 나중에 팀·파트 설정에서 바꿀 수 있어요.</p></section>` + setupCoachCard() + `
+  <form id="setupForm" class="setup-form">` + step(1, "어떤 팀인가요?", `<p class="meta">팀 유형에 맞춰 용어, 기본 파트, 마일스톤과 켜지는 화면이 정해져요. 나중에 프로젝트 설정에서 바꿀 수 있어요.</p>${presetChooser("general")}`) + step(2, "프로젝트와 팀", `<div class="fields">${field("프로젝트 이름 *", input("title", "", 'required maxlength="80" placeholder="예: 2027 신규 서비스 런칭"'))}${field("팀 이름 *", input("brand", brand, 'required maxlength="60" placeholder="예: 런칭 TF"'))}${field("내 이름 *", input("owner_name", viewer.name, 'required maxlength="80"'))}${field("내 직책 · 선택", input("owner_position", "", 'maxlength="100" placeholder="예: PM"'))}</div>`) + step(3, "업무 파트", `<p class="meta" data-part-word="업무를 나누는 단위예요. 템플릿을 고른 뒤 자유롭게 고칠 수 있어요.">업무를 나누는 단위예요. 템플릿을 고른 뒤 자유롭게 고칠 수 있어요.</p><div class="row" role="group" aria-label="파트 템플릿">${chips}</div><label class="wide"><span data-part-word="파트 목록 * · 한 줄에 하나">파트 목록 * · 한 줄에 하나</span><textarea id="setupParts" name="parts" required rows="6" maxlength="900">${esc(partTemplates.basic.join("\n"))}</textarea></label>`) + `<details class="setup-more"><summary>더 설정하기 · 팀원 초대, 운영 규칙, 마일스톤 (선택)</summary>` + step(4, "팀원 초대 · 선택", `<p class="meta">이메일을 적어 두면 그 주소로 가입할 때 승인 없이 바로 연결돼요. 비워 두고 나중에 팀·파트 설정에서 초대해도 돼요.</p><div id="setupMembers" class="setup-members">${setupMemberRow()}${setupMemberRow()}${setupMemberRow()}</div>${button("＋ 팀원 행 추가", 'data-setup-add-member="1"', "small ghost")}`) + step(5, "운영 규칙", `<fieldset class="setup-policy"><legend>완료·확정 근거 정책</legend>${evidencePolicies.map((policy) => `<label class="radio"><input type="radio" name="evidence_policy" value="${policy.id}" ${policy.id === "important" ? "checked" : ""}> ${esc(policy.name)}</label>`).join("")}</fieldset><label class="inline-check"><input type="checkbox" name="members_confirm_decisions"> 일반 팀원도 주요 결정을 확정할 수 있게 하기</label><h3 class="setup-sub">마일스톤 · 선택</h3><p class="meta">팀 유형의 템플릿이에요. 이름이나 날짜를 고치고, 필요 없으면 이름을 지우면 돼요.</p><div id="setupMilestones" class="setup-members">${setupMilestoneRows("general")}</div>${button("＋ 마일스톤 추가", 'data-setup-add-milestone="1"', "small ghost")}`) + `</details><p class="error" id="setupError" role="alert" hidden></p><div class="row setup-submit"><button class="primary">설정 완료하고 시작하기</button></div></form>`;
 }
 async function submitSetup(form) {
   const data = new FormData(form);
@@ -268,9 +277,11 @@ async function submitSetup(form) {
     members: data.getAll("m_name").map((name, i2) => ({ name: String(name).trim(), email: String(emails[i2] || "").trim(), position: String(positions[i2] || "").trim() })).filter((m) => m.name || m.email),
     evidence_policy: text("evidence_policy") || "important",
     members_confirm_decisions: data.get("members_confirm_decisions") === "on",
-    milestone: text("ms_title") || text("ms_due") ? { title: text("ms_title"), due_on: text("ms_due") } : null
+    preset: text("preset") || "general",
+    milestones: data.getAll("ms_title").map((title, i2) => ({ title: String(title).trim(), due_on: String(data.getAll("ms_due")[i2] || "") })).filter((m) => m.title || m.due_on)
   };
   const submit = form.querySelector(".setup-submit button");
+  const firstTasks = coachTasks();
   submit.disabled = true;
   try {
     await rpc("gs_workspace_setup", { input: input2 });
@@ -278,7 +289,17 @@ async function submitSetup(form) {
     state.filters = {};
     history.replaceState(null, "", "#mine");
     await refresh(true);
-    flash("워크스페이스를 만들었어요. 첫 태스크를 등록해 보세요.");
+    // First tasks from the AI setup coach, assigned to the owner.
+    let added = 0;
+    for (const t of firstTasks) {
+      try {
+        await api("/api/records", quickInput({ title: t.title, person: state.data.viewer.id, part: state.data.parts.find((p) => p.name === t.part)?.id || "", due: "" }));
+        added++;
+      } catch {
+      }
+    }
+    if (added) await refresh(false, true);
+    flash(added ? `워크스페이스를 만들고 첫 태스크 ${added}개를 등록했어요.` : "워크스페이스를 만들었어요. 첫 태스크를 등록해 보세요.");
     $("quickTitle")?.focus();
   } catch (failure) {
     error.textContent = failure.message;

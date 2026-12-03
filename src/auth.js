@@ -101,10 +101,10 @@ const mailEnabled = (env) => Boolean(env.RESEND_API_KEY && env.MAIL_FROM);
 function safeRedirect(request, target) {
   const origin = new URL(request.url).origin;
   try {
-    const u = new URL(target || '/', origin);
-    return u.origin === origin ? u.href.split('#')[0] : origin + '/';
+    const u = new URL(target || '/app/', origin);
+    return u.origin === origin ? u.href.split('#')[0] : origin + '/app/';
   } catch {
-    return origin + '/';
+    return origin + '/app/';
   }
 }
 
@@ -122,17 +122,31 @@ async function linkEmail(env, request, user, kind, redirectTo) {
     await sha256(token), user.id, kind, now + LINK_TTL, now);
   const origin = new URL(request.url).origin;
   const link = `${origin}/auth/v1/verify?type=${kind === 'confirm' ? 'signup' : 'recovery'}&token=${token}&redirect_to=${encodeURIComponent(safeRedirect(request, redirectTo))}`;
-  const subject = kind === 'confirm' ? '[워크스페이스] 가입 확인' : '[워크스페이스] 비밀번호 재설정';
-  const body = kind === 'confirm'
-    ? `아래 링크를 열어 가입을 확인해 주세요. (24시간 유효)\n\n${link}\n\n가입 확인 후 팀 관리자가 승인하면 접속할 수 있어요.`
-    : `아래 링크를 열어 새 비밀번호를 설정해 주세요. (24시간 유효)\n\n${link}\n\n요청하지 않았다면 이 메일을 무시해 주세요.`;
+  // The app sends its language (x-pulse-lang) with every request, sign-up and reset included.
+  const en = request.headers.get('x-pulse-lang') === 'en';
+  const subject = en
+    ? (kind === 'confirm' ? '[Sysnal Pulse] Confirm your e-mail' : '[Sysnal Pulse] Reset your password')
+    : (kind === 'confirm' ? '[Sysnal Pulse] 가입 확인' : '[Sysnal Pulse] 비밀번호 재설정');
+  const body = en
+    ? (kind === 'confirm'
+      ? `Open this link to confirm your sign-up (valid for 24 hours):\n\n${link}\n\nOnce confirmed, you can sign in as soon as your team admin approves you.`
+      : `Open this link to set a new password (valid for 24 hours):\n\n${link}\n\nIf you didn't ask for this, you can ignore this e-mail.`)
+    : (kind === 'confirm'
+      ? `아래 링크를 열어 가입을 확인해 주세요. (24시간 유효)\n\n${link}\n\n가입 확인 후 팀 관리자가 승인하면 접속할 수 있어요.`
+      : `아래 링크를 열어 새 비밀번호를 설정해 주세요. (24시간 유효)\n\n${link}\n\n요청하지 않았다면 이 메일을 무시해 주세요.`);
   await sendMail(env, user.email, subject, body);
 }
+
+// New accounts join the original team's approval queue only in single-team mode.
+const signupWorkspace = (env) => (env.TENANCY === 'multi' ? null : 'main');
 
 // First account (or OWNER_EMAIL) becomes workspace owner.
 async function bootstrapOwner(env, user) {
   const owner = await first(env.DB, "SELECT id FROM members WHERE access_role = 'owner' AND auth_user_id IS NOT NULL");
   if (owner) return false;
+  // Multi-tenant (Sysnal Pulse): new accounts create their own workspace instead of claiming the
+  // original team, unless OWNER_EMAIL names them.
+  if (env.TENANCY === 'multi' && !env.OWNER_EMAIL) return false;
   if (env.OWNER_EMAIL && env.OWNER_EMAIL.toLowerCase() !== user.email.toLowerCase()) return false;
   const now = nowIso();
   const slot = await first(env.DB, "SELECT id FROM members WHERE access_role = 'owner' AND auth_user_id IS NULL");
@@ -233,8 +247,8 @@ async function googleCallback(request, env, u) {
     || await first(env.DB, 'SELECT * FROM auth_users WHERE email = ?', email);
   if (!user) {
     user = { id: uuid(), email, created_at: stamp, updated_at: stamp, email_confirmed_at: stamp };
-    await run(env.DB, 'INSERT INTO auth_users (id, email, password_hash, email_confirmed_at, google_sub, created_at, updated_at) VALUES (?,?,?,?,?,?,?)',
-      user.id, email, 'google$' + randomToken(), stamp, claims.sub, stamp, stamp);
+    await run(env.DB, 'INSERT INTO auth_users (id, email, password_hash, email_confirmed_at, google_sub, signup_workspace, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?)',
+      user.id, email, 'google$' + randomToken(), stamp, claims.sub, signupWorkspace(env), stamp, stamp);
     await bootstrapOwner(env, user);
   } else {
     // Google verified the address: confirm it and remember the Google account.
@@ -275,8 +289,8 @@ export async function handleAuth(request, env, path) {
     }
     const now = nowIso();
     const user = { id: uuid(), email, created_at: now, updated_at: now, email_confirmed_at: mailEnabled(env) ? null : now };
-    await run(env.DB, 'INSERT INTO auth_users (id, email, password_hash, email_confirmed_at, created_at, updated_at) VALUES (?,?,?,?,?,?)',
-      user.id, email, await hashPassword(password), user.email_confirmed_at, now, now);
+    await run(env.DB, 'INSERT INTO auth_users (id, email, password_hash, email_confirmed_at, signup_workspace, created_at, updated_at) VALUES (?,?,?,?,?,?,?)',
+      user.id, email, await hashPassword(password), user.email_confirmed_at, signupWorkspace(env), now, now);
     await bootstrapOwner(env, user);
     if (mailEnabled(env)) {
       await linkEmail(env, request, user, 'confirm', u.searchParams.get('redirect_to'));

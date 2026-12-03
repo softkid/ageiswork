@@ -190,5 +190,5 @@ export async function gs_scrum_history(ctx, { record_topic, record_entity }) {
   if (!row) notFound();
   if (!ctx.manager && row.created_by !== ctx.me) denied('작성자나 관리자만 이력을 볼 수 있어요.');
   const rows = await all(ctx.db, 'SELECT * FROM scrum_history WHERE topic = ? AND entity = ? ORDER BY id DESC', topic, record_entity);
-  return rows.map((h) => ({ actor: h.actor, changed_at: h.changed_at, version: h.version, before: parse(h.before), after: parse(h.after) }));
+  return rows.map((h) => ({ actor: h.actor, changed_at: h.changed_at, version: h.version, before: parse(h.before), after: parse(h.after), via: h.via || null }));
 }
