@@ -33,6 +33,7 @@ var screens = [
   ["archive", "보관함"],
   ["finance", "예산\xB7회계 관리", "관리"],
   ["settings", "팀\xB7파트 설정"],
+  ["import", "가져오기"],
   ["design", "디자인 템플릿"],
   ["billing", "요금제·결제"],
   ["news", "업데이트 소식"]
@@ -180,10 +181,10 @@ function updateMenu() {
   updateToday();
   const financeScreen = state.screen === "finance";
   const personal = memberScreenIds.includes(state.screen);
-  $("new").hidden = financeScreen || personal || ["daily", "news", "pulse", "approvals", "goals", "investor", "kudos", "rewards", "design", "perks", "billing", "product", "present", "opportunities"].includes(state.screen) || currentWorkspaceInfo()?.access === "read_only";
+  $("new").hidden = financeScreen || personal || ["daily", "news", "pulse", "approvals", "goals", "investor", "kudos", "rewards", "design", "perks", "billing", "product", "present", "opportunities", "import"].includes(state.screen) || currentWorkspaceInfo()?.access === "read_only";
   $("financeAction").hidden = !financeScreen || !finance.ready() || state.loading;
   $("financeAction").innerHTML = $("financeAction").hidden ? "" : finance.toolbar();
-  $("weekPicker").hidden = financeScreen || personal || ["pulse", "approvals", "goals", "investor", "kudos", "rewards", "design", "perks", "billing", "product", "present", "opportunities"].includes(state.screen);
+  $("weekPicker").hidden = financeScreen || personal || ["pulse", "approvals", "goals", "investor", "kudos", "rewards", "design", "perks", "billing", "product", "present", "opportunities", "import"].includes(state.screen);
   document.querySelector('[data-roadmap="open"]').hidden = member;
   $("new").disabled = !state.data || state.loading;
   $("new").textContent = ["summary", "mine"].includes(state.screen) ? "\uFF0B 태스크 추가" : state.screen === "sources" ? "\uFF0B 회의록 추가" : "\uFF0B 기록 추가";
@@ -552,6 +553,7 @@ function render() {
     product: productView,
     present: presentView,
     opportunities: opportunitiesView,
+    import: importView,
     parts: () => boards(current, true),
     people: () => boards(current, false),
     compare: () => compare(current, old),
@@ -825,6 +827,7 @@ function loadCurrentExtras() {
   if (state.screen === "product") loadProducts(true);
   if (state.screen === "present") loadPresentations(true);
   if (state.screen === "opportunities") loadOpportunities(true);
+  if (state.screen === "import" && isManager()) loadImports(true);
   if (usesScrum() && !state.scrumData && !state.scrumError) refresh();
   // Back on a member tab with full data: reload through gs_home (suggestions, fresh counts).
   if (homeScreen() && !state.data.partial && !state.loading) refresh();

@@ -25,6 +25,7 @@ import m0014 from '../migrations/0014_push.sql';
 import m0017 from '../migrations/0017_products.sql';
 import m0018 from '../migrations/0018_presentations.sql';
 import m0020 from '../migrations/0020_opportunity_tracks.sql';
+import m0021 from '../migrations/0021_imports.sql';
 
 // Workspace schema = the single-team migrations 0001–0014 (0015+ are platform-only, D1).
 // Add new workspace migrations here as well as in migrations/ (they run in D1 for 'main').
@@ -45,7 +46,8 @@ export const WORKSPACE_MIGRATIONS = [
   ['0014_push.sql', m0014],
   ['0017_products.sql', m0017],
   ['0018_presentations.sql', m0018],
-  ['0020_opportunity_tracks.sql', m0020]
+  ['0020_opportunity_tracks.sql', m0020],
+  ['0021_imports.sql', m0021]
 ];
 
 // Durable Object SQLite runs foreign keys on and rejects PRAGMA / explicit transactions.

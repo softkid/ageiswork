@@ -16,6 +16,7 @@ Three goals from the PM's request:
 | F7 | Presentation day: progress report + slide deck, shared and editable | Done (v3.11.0) |
 | F8a | Global hackathons (live Devpost feed), program catalog, applications with EN/KO drafts | Done (v3.12.0) |
 | F8b | Launch kit: investor e-mail, business plan, IR material; investor mailing | Next |
+| F9 | Import from other tools (files and read-only connectors), mapping review, undo | Done (v3.14.0) |
 
 ## Where writing costs too much today (and what changes)
 
@@ -122,3 +123,34 @@ At the final deadline (last milestone) Pulse drafts the investor e-mail, a busin
 material from the same records and product feedback (English first). Investors the team adds
 receive individual e-mails through the workspace's mail sender (Resend) with an opt-out line; no
 bulk lists, no scraping.
+
+## F9 — Import from other tools
+
+Move a team's work into Pulse without touching the tool it comes from. Screen **가져오기**
+(`/app/#import`, admins), `gs_import`, `0021_imports.sql` (workspace schema: `imports`, `import_links`).
+
+- **Files** (decoded in the browser, only rows are sent): CSV/TSV, Excel `.xlsx` (own ZIP reader +
+  `DecompressionStream`), JSON, `.zip` exports (Notion "Markdown & CSV", nested once) and Markdown.
+  Recognized: Jira (CSV with repeated columns, JSON), Trello (board JSON), Asana (CSV/JSON),
+  Linear (CSV), GitHub (`gh issue list --json` or REST), ClickUp, monday.com (grouped sheets),
+  Notion (database CSV + page `.md` as notes) and any table with a title column (EN/KO column
+  synonyms; the admin can re-map columns). Markdown: `- [ ] item @name` → task, `Decision:` /
+  `결정:` → key decision.
+- **Connectors** (`src/connectors.js`): GitHub, Trello, Jira Cloud, Asana, Linear, Notion. Read-only
+  calls (GET, Linear GraphQL query, Notion database query), up to 30 pages, with a token typed for
+  that one request — never stored or logged. Nothing is written to the source tool.
+- **Mapping review** before anything is created: statuses → Pulse statuses, groups (project /
+  component / list / section) → new or existing parts, people → matched members (email or name),
+  invited members (email) or none (name kept in the note), sprints / versions / epics → new
+  (due date required) or existing milestones, types → task / key decision / open issue / skip.
+  Options: completed work (on), canceled work (off), comments into the note. Optional AI hints
+  (plan feature `ai`) match unfamiliar columns and statuses.
+- **Create**: records go through the normal validation (`prepareSave`), with evidence
+  "가져옴 · <source key>", the https link back to the original and the original status / labels /
+  comments in the note. Open tasks land on this week's board, finished ones on the week they
+  finished. Up to 5,000 items per import, committed in chunks.
+- **Idempotent**: `import_links` remembers each source key, so importing the same export again
+  only adds what is new.
+- **Undo**: removes what one import created that nobody changed since (records still at version 1,
+  unused parts / milestones / invited members); edited records are kept and counted.
+
