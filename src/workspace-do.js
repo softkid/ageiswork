@@ -115,6 +115,7 @@ export class WorkspaceDO extends DurableObject {
       const { day, tomorrow } = await request.json();
       return json(await push.sendDueDigest(env, day, tomorrow));
     }
+    if (path === '/_checkin') return json(await push.sendCheckinReminders(env));
     return json({ message: 'not found' }, 404);
   }
 

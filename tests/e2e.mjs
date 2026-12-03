@@ -624,6 +624,30 @@ if (!pushStatus.configured) {
     await new Promise((r) => setTimeout(r, 1000));
     assert.equal(received.filter((r) => r.path === '/bob').length, 0, 'digest is sent once a day');
   }
+  // V4.6 check-in reminders: a 15-minute cron pushes once when the check-in window opens (weekdays, KST).
+  const explorerCron = (cron) => fetch(`${BASE}/cdn-cgi/local/explorer/api/local/scheduled?worker=ageiswork`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ cron }) }).then((r) => r.json()).catch(() => null);
+  const kstNow = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', weekday: 'short', hour12: false }).formatToParts(new Date());
+  const kp = Object.fromEntries(kstNow.map((p) => [p.type, p.value]));
+  const minutes = (Number(kp.hour) % 24) * 60 + Number(kp.minute);
+  const hhmm = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+  let checkinChecked = 'skipped';
+  if (!['Sat', 'Sun'].includes(kp.weekday) && minutes >= 5 && minutes <= 1430) {
+    const scrumNow = await rpc(owner, 'gs_scrum_snapshot');
+    const settings = scrumNow.settings;
+    // Open the morning window around now; put the evening window where it is not now.
+    const evening = minutes < 720 ? [hhmm(1380), hhmm(1435)] : [hhmm(0), hhmm(4)];
+    await rpc(owner, 'gs_scrum_settings_save', { input: { guidance: settings.guidance || '', morning_start: hhmm(minutes - 5), morning_end: hhmm(Math.min(minutes + 5, 1439)), evening_start: evening[0], evening_end: evening[1], version: settings.version } });
+    // Bob already checked in this morning (above), so no reminder (tests/checkin.mjs covers the push itself).
+    received.length = 0;
+    const fired = await explorerCron('*/15 * * * *');
+    if (fired?.result?.outcome === 'ok') {
+      await new Promise((r) => setTimeout(r, 800));
+      assert.equal(received.filter((r) => r.path === '/bob').length, 0, 'no reminder after checking in');
+      checkinChecked = 'skipped once checked in';
+    }
+    const fresh = await rpc(owner, 'gs_scrum_snapshot');
+    await rpc(owner, 'gs_scrum_settings_save', { input: { guidance: settings.guidance || '', morning_start: settings.morning_start, morning_end: settings.morning_end, evening_start: settings.evening_start, evening_end: settings.evening_end, version: fresh.settings.version } });
+  }
   // v4: pushes follow the device's app language (x-pulse-lang on gs_push lang)
   const bobToken = (await bob.auth.getSession()).data.session.access_token;
   const langRes = await fetch(`${BASE}/rest/v1/rpc/gs_push`, { method: 'POST', headers: { authorization: `Bearer ${bobToken}`, apikey: 'ageiswork-public', 'content-type': 'application/json', 'x-pulse-lang': 'en' },
@@ -643,7 +667,7 @@ if (!pushStatus.configured) {
   await rpc(bob, 'gs_push', { input: { action: 'unsubscribe', endpoint: bobDev.endpoint } });
   assert.equal((await rpc(bob, 'gs_push', { input: { action: 'status' } })).devices.length, 0);
   server.close();
-  step(`V3.5 web push: endpoint/key validation, encrypted payload + VAPID verify, assignment push, prefs, English per device, ${digestChecked ? 'daily digest once' : 'digest skipped (no test-scheduled)'}, 410 cleanup`);
+  step(`V3.5 web push: endpoint/key validation, encrypted payload + VAPID verify, assignment push, prefs, English per device, ${digestChecked ? 'daily digest once' : 'digest skipped (no test-scheduled)'}, check-in reminder ${checkinChecked}, 410 cleanup`);
 }
 if (process.env.STALL_E2E === '1') {
   const escalated = (await rpc(bob, 'gs_home')).home.suggestions.find((x) => x.kind === 'stalled' && x.target_id === ownersTask.id);

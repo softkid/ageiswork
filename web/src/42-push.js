@@ -10,7 +10,8 @@ var pushKinds = {
   due: ["마감 임박", "오늘·내일 마감인 업무를 아침 8시 40분쯤 한 번"],
   kudos: ["칭찬 카드", "칭찬 카드를 받으면"],
   product: ["제품 피드백", "제품에 대한 AI 시장 피드백이 도착하면"],
-  reflection: ["마일스톤 회고", "내 태스크가 있는 마일스톤을 달성하면"]
+  reflection: ["마일스톤 회고", "내 태스크가 있는 마일스톤을 달성하면"],
+  checkin: ["체크인 알림", "평일 팀 체크인 시간이 시작될 때, 아직 체크인하지 않았으면"]
 };
 var pushState = null; // gs_push status + { endpoint } of this browser
 var pushLoading = false;

@@ -1,6 +1,8 @@
 {
  "roadmap": {
-  "building": [
+  "building": [],
+  "planned": [],
+  "done": [
    {
     "title": "체크인 알림",
     "when": "V4.6",
@@ -9,10 +11,7 @@
      "title": "Check-in reminders",
      "desc": "Get a reminder at your team's check-in times and check in right from Today."
     }
-   }
-  ],
-  "planned": [],
-  "done": [
+   },
    {
     "title": "기록 통합 검색",
     "when": "V4.5",
@@ -358,6 +357,24 @@
   ]
  },
  "releases": [
+  {
+   "version": "4.6.0",
+   "date": "2026-12-04",
+   "title": "체크인 알림",
+   "notes": [
+    "팀이 정한 오전·오후 체크인 시간이 시작되면(평일), 아직 체크인하지 않은 사람에게 휴대폰 알림이 한 번 가요.",
+    "체크인 시간에는 오늘 화면 입력창 위에 \"오전 체크인 시간이에요\"가 떠요. 입력창에 적으면 그대로 체크인으로 남아요.",
+    "내 정보 › 알림의 \"체크인 알림\"에서 끌 수 있어요."
+   ],
+   "en": {
+    "title": "Check-in reminders",
+    "notes": [
+     "When your team's morning or evening check-in window opens (weekdays), anyone who hasn't checked in yet gets one phone notification.",
+     "During a check-in window, Today shows \"Morning check-in is open\" above the box. Whatever you write there is saved as your check-in.",
+     "Turn it off under \"Check-in reminders\" in Me › Notifications."
+    ]
+   }
+  },
   {
    "version": "4.5.0",
    "date": "2026-12-04",

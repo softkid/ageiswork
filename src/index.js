@@ -54,6 +54,7 @@ const SECURITY_HEADERS = {
 };
 
 const DUE_DIGEST_CRON = '41 23 * * *';
+const CHECKIN_CRON = '*/15 * * * *';   // V4.6 check-in reminders (each workspace's window, KST)
 
 export default {
   async fetch(request, env, executionCtx) {
@@ -121,6 +122,15 @@ export default {
   },
 
   async scheduled(event, env) {
+    if (event?.cron === CHECKIN_CRON) {
+      if (!push.pushConfigured(env)) return;
+      await push.sendCheckinReminders(env).catch((error) => console.error('checkin', error));
+      const { results } = await env.DB.prepare("SELECT id FROM workspaces WHERE storage = 'do' AND status = 'active' AND archived_at IS NULL").all().catch(() => ({ results: [] }));
+      for (const { id } of results) {
+        await callWorkspace(env, id, '/_checkin', { method: 'GET' }).catch((error) => console.error('checkin', id, error));
+      }
+      return;
+    }
     // 23:41 UTC = 08:41 KST: morning due-date digest (web push). Other crons: auth cleanup.
     if (event?.cron === DUE_DIGEST_CRON) {
       const day = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date());
