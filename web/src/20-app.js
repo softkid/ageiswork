@@ -8,23 +8,27 @@ var dateLabel = (value) => value?.replaceAll("-", ".");
 var range = (week) => `${dateLabel(week)} \u2013 ${dateLabel(shift(week, 6)).slice(5)}`;
 var find = (items, id) => items.find((item) => id === item.id);
 var groupName = (items, id, fallback = "미지정") => find(items, id)?.name || fallback;
+// Admin console: 6 groups (docs/PRD-v3.md F4) — 펄스 / 보드 / 승인함 / 목표 / 기록 / 관리.
 var screens = [
-  ["home", "홈 \xB7 내 업무", "주간 운영"],
-  ["summary", "주간 현황"],
+  ["pulse", "펄스", "펄스"],
+  ["home", "홈 \xB7 내 업무"],
+  ["summary", "주간 현황", "보드"],
   ["parts", "파트별 보드"],
   ["people", "팀원별 업무"],
   ["issues", "미해결 이슈"],
   ["collab", "협업 확인"],
-  ["priorities", priorityKind],
   ["compare", "지난주 비교"],
-  ["finance", "예산\xB7회계 관리", "회계"],
-  ["daily", "데일리 스크럼", "기록 및 설정"],
-  ["sources", "회의록"],
+  ["approvals", "승인함", "승인함"],
+  ["goals", "마일스톤", "목표"],
+  ["priorities", priorityKind],
+  ["sources", "회의록", "기록"],
+  ["daily", "데일리 스크럼"],
   ["archive", "보관함"],
+  ["finance", "예산\xB7회계 관리", "관리"],
   ["settings", "팀\xB7파트 설정"],
   ["news", "업데이트 소식"]
 ];
-var navGroups = { "주간 운영": "01 / OPERATIONS", "회계": "02 / FINANCE", "기록 및 설정": "03 / WORKSPACE" };
+var navGroups = { "펄스": "01 / PULSE", "보드": "02 / BOARDS", "승인함": "03 / APPROVALS", "목표": "04 / GOALS", "기록": "05 / RECORDS", "관리": "06 / ADMIN" };
 var iconPaths = {
   mine: "M10 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z M4 17v-1.5a6 6 0 0 1 12 0V17 M13.5 12.5l1.5 1.5 3-3",
   news: "M4 4h10v12H5a1 1 0 0 1-1-1z M14 7h2v8a1 1 0 0 1-2 0 M7 7h4m-4 3h4m-4 3h2",
@@ -52,7 +56,7 @@ var icon = (name) => `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor"
 var screenKinds = { summary: "주간 요약", issues: "미해결 이슈", collab: "협업 확인", priorities: priorityKind, sources: "회의록" };
 var state = {
   week: monday(today()),
-  screen: "summary",
+  screen: "pulse",
   data: null,
   project: null,
   projectError: "",
@@ -151,7 +155,7 @@ function updateMenu() {
   $("nav").innerHTML = (member ? memberNav() : screens).map(([id, title, group]) => {
     const heading = group ? `<div class="nav-title" aria-label="${group}">${navGroups[group] || group}</div>` : "";
     return heading + `<a class="nav-link" data-go="${id}" href="#${id}" ${state.screen === id ? 'aria-current="page"' : ""}>
-      <span class="nav-icon" aria-hidden="true">${icon(id)}</span>${title}</a>`;
+      <span class="nav-icon" aria-hidden="true">${icon(id)}</span>${title}${id === "approvals" && state.data?.viewer && approvalsCount() ? `<b class="nav-badge" aria-label="대기 ${approvalsCount()}건">${approvalsCount()}</b>` : ""}</a>`;
   }).join("") + shellSwitch();
   renderTabbar(member);
   $("workspace").classList.toggle("member-shell", member);
@@ -165,10 +169,10 @@ function updateMenu() {
   updateToday();
   const financeScreen = state.screen === "finance";
   const personal = memberScreenIds.includes(state.screen);
-  $("new").hidden = financeScreen || personal || ["daily", "news"].includes(state.screen);
+  $("new").hidden = financeScreen || personal || ["daily", "news", "pulse", "approvals", "goals"].includes(state.screen);
   $("financeAction").hidden = !financeScreen || !finance.ready() || state.loading;
   $("financeAction").innerHTML = $("financeAction").hidden ? "" : finance.toolbar();
-  $("weekPicker").hidden = financeScreen || personal;
+  $("weekPicker").hidden = financeScreen || personal || ["pulse", "approvals", "goals"].includes(state.screen);
   document.querySelector('[data-roadmap="open"]').hidden = member;
   $("new").disabled = !state.data || state.loading;
   $("new").textContent = ["summary", "mine"].includes(state.screen) ? "\uFF0B 태스크 추가" : state.screen === "sources" ? "\uFF0B 회의록 추가" : "\uFF0B 기록 추가";
@@ -235,6 +239,8 @@ async function refresh(showLoading = false, forceRender = false) {
     if (showLoading || forceRender || !drafting) {
       if (state.screen === "finance") await finance.load(showLoading || forceRender);
       if (state.screen === "settings" && isManager()) await workspaceTools.loadQueue();
+      if (state.screen === "approvals" && isManager()) await Promise.all([finance.load(showLoading || forceRender), workspaceTools.loadQueue()]);
+      if (state.screen === "pulse" && isManager()) await finance.load(showLoading || forceRender);
     }
   } catch (error) {
     if (request !== state.request) return;
@@ -521,6 +527,9 @@ function render() {
     mine: myWork,
     news: newsView,
     summary: () => summary(current, old),
+    pulse: pulseView,
+    approvals: approvalsView,
+    goals: goalsView,
     parts: () => boards(current, true),
     people: () => boards(current, false),
     compare: () => compare(current, old),
@@ -787,6 +796,10 @@ function loadCurrentExtras() {
   // Back on a member tab with full data: reload through gs_home (suggestions, fresh counts).
   if (homeScreen() && !state.data.partial && !state.loading) refresh();
   if (state.screen === "settings" && isManager()) workspaceTools.loadQueue();
+  if (["approvals", "pulse"].includes(state.screen) && isManager()) finance.load();
+  if (state.screen === "approvals" && isManager()) {
+    workspaceTools.loadQueue();
+  }
 }
 window.addEventListener("popstate", () => {
   state.screen = readHash();

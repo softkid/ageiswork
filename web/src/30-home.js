@@ -34,10 +34,12 @@ function shellMode() {
 }
 function setShell(mode) {
   setPref("shell", mode);
-  go(mode === "member" ? "home" : "summary");
+  go(mode === "member" ? "home" : "pulse");
   flash(mode === "member" ? "내 업무 모드로 바꿨어요." : "관리자 모드로 바꿨어요.");
 }
-var memberNav = () => [...memberTabs.map(([id, title]) => [id, title]), ...teamScreens.map(([id, title], i2) => [id, title, i2 === 0 ? "TEAM" : void 0])];
+// Part leads also get 승인함 (PRD-v3 F4/F5).
+var teamScreenList = () => isLead() ? [["approvals", "승인함"], ...teamScreens] : teamScreens;
+var memberNav = () => [...memberTabs.map(([id, title]) => [id, title]), ...teamScreenList().map(([id, title], i2) => [id, title, i2 === 0 ? "TEAM" : void 0])];
 var screenTitle = (id) => (memberTabs.find(([key]) => key === id) || screens.find(([key]) => key === id) || teamScreens.find(([key]) => key === id) || [id, "워크스페이스"])[1];
 function shellSwitch() {
   if (!state.data?.viewer || !isManager()) return "";
@@ -264,7 +266,7 @@ function inboxView() {
 function meView() {
   const viewer = state.data.viewer;
   const person = find(state.data.people, viewer.id) || {};
-  const links = teamScreens.map(([id, title]) => `<li><a href="#${id}" data-go="${id}"><span aria-hidden="true">${icon(id)}</span>${esc(title)}</a></li>`).join("");
+  const links = teamScreenList().map(([id, title]) => `<li><a href="#${id}" data-go="${id}"><span aria-hidden="true">${icon(id)}</span>${esc(title)}</a></li>`).join("");
   return `<section class="home-hero me-hero"><span class="me-mark" aria-hidden="true">${esc(monogram(viewer.name))}</span><div><h1>${esc(viewer.name)}</h1><p class="meta">${esc([person.position, roleLabel(viewer), person.email].filter(Boolean).join(" · "))}</p></div></section>
     ${isManager() ? `<section class="home-card"><header><h2>화면 모드</h2></header><p class="meta">관리자 모드에서는 전체 운영 메뉴를, 내 업무 모드에서는 내 일만 간단히 봐요.</p>${shellSwitch()}</section>` : ""}
     ${mutedSection()}

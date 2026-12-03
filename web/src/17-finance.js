@@ -913,5 +913,8 @@ function initFinance(ui) {
     selectedExpenses.clear();
     render2();
   }
-  return { view, load, reset, act, backup, applyFilters, ready: () => Boolean(data), toolbar: () => financeButton("\uFF0B 지출 사전 신청", "new", "", "primary") };
+  // 승인함 (PRD-v3 F4): requests waiting for a finance manager's decision.
+  const canApprove = () => Boolean(data?.manager);
+  const pendingApprovals = () => canApprove() ? data.purchases.filter((p) => !p.retired_kind && reviewable.has(p.status)) : [];
+  return { view, load, reset, act, backup, applyFilters, canApprove, pendingApprovals, ready: () => Boolean(data), toolbar: () => financeButton("\uFF0B 지출 사전 신청", "new", "", "primary") };
 }
