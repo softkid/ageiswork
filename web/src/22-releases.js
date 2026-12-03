@@ -4,7 +4,7 @@ var localized = (entry) => isEn() && entry?.en ? { ...entry, ...entry.en } : ent
 // Source restored from the V2 bundle. Files in web/src share one scope (joined in name order by scripts/build-web.mjs).
 
 // Keep APP_VERSION equal to package.json "version" and changelog.json releases[0] (npm run check:release).
-var APP_VERSION = "4.2.0";
+var APP_VERSION = "4.3.0";
 var releaseState = { data: null, loadedAt: 0, loading: false };
 var latestRelease = () => releaseState.data?.releases?.[0];
 function compareVersions(a, b) {

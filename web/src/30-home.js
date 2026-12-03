@@ -38,9 +38,6 @@ Object.assign(iconPaths, {
 });
 
 // V6: one shell for everyone (docs/PRD-v6.md). The old admin console / member mode switch is gone;
-// shellMode() stays for code that still asks.
-var shellMode = () => "member";
-var shellSwitch = () => "";
 // Part leads also get 승인 (PRD-v3 F5); kept for the 나 screen's list of team screens.
 var teamScreenList = () => spaces.filter((s) => !s.bottom && s.id !== "today" && s.id !== "inbox").flatMap((s) => spaceScreens(s)).filter((id) => id !== "mine").map((id) => [id, screenTitle(id)]);
 

@@ -45,7 +45,6 @@ export const RPC = {
   gs_project_snapshot: workspace.gs_project_snapshot,
   gs_save_directory: workspace.gs_save_directory,
   gs_save_settings: workspace.gs_save_settings,
-  gs_save_theme: workspace.gs_save_theme,
   gs_milestone_save: workspace.gs_milestone_save,
   gs_signup_queue: workspace.gs_signup_queue,
   gs_signup_decide: workspace.gs_signup_decide,

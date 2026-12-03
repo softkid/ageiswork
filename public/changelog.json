@@ -2,28 +2,19 @@
  "roadmap": {
   "building": [
    {
-    "title": "옛 디자인 정리",
-    "when": "V4.3",
-    "desc": "예전 템플릿과 쓰지 않는 화면 코드를 지워 앱을 더 가볍게 만들어요.",
-    "en": {
-     "title": "Legacy design cleanup",
-     "desc": "Remove the old templates and unused screen code to make the app lighter."
-    }
-   }
-  ],
-  "planned": [
-   {
     "title": "태스크 의존성",
-    "when": "V4.1",
+    "when": "V4.4",
     "desc": "먼저 끝나야 하는 일을 연결하고, 풀리면 \"시작할 수 있어요\" 카드를 띄워요.",
     "en": {
      "title": "Task dependencies",
      "desc": "Link work that has to finish first, and get a \"Ready to start\" card once it's unblocked."
     }
-   },
+   }
+  ],
+  "planned": [
    {
     "title": "카드 안 대화",
-    "when": "V4.1",
+    "when": "V4.4",
     "desc": "태스크·결정 안에서 짧은 댓글과 @멘션, 결정에는 확정 요청까지.",
     "en": {
      "title": "Conversations in cards",
@@ -32,7 +23,7 @@
    },
    {
     "title": "알림 메일 다이제스트",
-    "when": "V4.2",
+    "when": "V4.5",
     "desc": "마감 임박 업무와 나에게 온 협업 요청을 아침 메일 한 통으로 모아 받아요.",
     "en": {
      "title": "Email notification digest",
@@ -41,7 +32,7 @@
    },
    {
     "title": "기록 통합 검색",
-    "when": "V4.2",
+    "when": "V4.5",
     "desc": "태스크·회의록·스크럼·결정·회고를 한 번에 검색해요.",
     "en": {
      "title": "Unified search across records",
@@ -50,6 +41,15 @@
    }
   ],
   "done": [
+   {
+    "title": "옛 디자인 정리",
+    "when": "V4.3",
+    "desc": "예전 템플릿과 쓰지 않는 화면 코드를 지워 앱을 더 가볍게 만들어요.",
+    "en": {
+     "title": "Legacy design cleanup",
+     "desc": "Remove the old templates and unused screen code to make the app lighter."
+    }
+   },
    {
     "title": "받은함 · 나머지 화면 새 디자인",
     "when": "V4.2",
@@ -350,6 +350,22 @@
   ]
  },
  "releases": [
+  {
+   "version": "4.3.0",
+   "date": "2026-12-04",
+   "title": "옛 디자인 정리",
+   "notes": [
+    "팀 화면 템플릿(비즈니스·슬레이트·프레시·페이퍼·로즈·고대비)을 없앴어요. 밝기와 강조 색은 사람마다 설정 › 화면에서 골라요.",
+    "예전 내 업무·파트별·팀원별·지난주 비교 화면 코드를 지웠어요. 같은 주소는 계속 작업 화면의 보기로 열려요. 앱이 조금 더 가벼워졌어요."
+   ],
+   "en": {
+    "title": "Legacy design cleanup",
+    "notes": [
+     "Team screen templates (Business, Slate, Fresh, Paper, Rose, High contrast) are gone. Everyone picks brightness and accent color in Settings › Appearance.",
+     "The old My work, By part, By person and Compare-with-last-week screens were removed; their links still open the matching Work view. The app is a little lighter."
+    ]
+   }
+  },
   {
    "version": "4.2.0",
    "date": "2026-12-04",

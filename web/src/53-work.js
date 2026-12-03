@@ -20,6 +20,7 @@ var workRoutes = {
   parts: { view: "all", group: "part" }, people: { view: "all", group: "person" }, compare: { view: "all", compare: "1" }
 };
 var newLabels = { [task]: "새 작업", "미해결 이슈": "새 이슈", "협업 확인": "새 협업 요청", "주요 결정": "새 결정", [priorityKind]: "새 우선순위" };
+var boardColumns = ["미확정", "확정", "진행 중", "지연", "보류", "완료"];
 var workGroups = [["status", "상태"], ["part", "파트"], ["person", "담당"], ["week", "주차"], ["none", "묶지 않기"]];
 var workPeriods = [["open", "열린 것"], ["week", "선택한 주"], ["all", "전체 기간"]];
 var workView = () => workViews.find((v) => v.id === state.filters.view) || workViews[getPref("work.view", "mine") === "all" ? 0 : 1];
@@ -99,7 +100,7 @@ function groupedList(items, group, compare) {
 }
 function boardLayout(items, group, compare) {
   const by = group === "part" || group === "person" ? group : "status";
-  const keys = by === "status" ? [...kanbanColumns, ...items.some((i) => i.status === "취소") ? ["취소"] : []] : groupOrder([...new Set(items.map((i) => groupKey(i, by)))], by);
+  const keys = by === "status" ? [...boardColumns, ...items.some((i) => i.status === "취소") ? ["취소"] : []] : groupOrder([...new Set(items.map((i) => groupKey(i, by)))], by);
   return `<div class="board">${keys.map((key) => {
     const list = workSort(items.filter((i) => groupKey(i, by) === key));
     const head = by === "status" ? `<span class="ring s-${ringTones[key] ?? ""}" aria-hidden="true"></span>` : "";

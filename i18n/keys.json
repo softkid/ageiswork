@@ -259,9 +259,6 @@
  "{0} {1} / 목표 {2}": [
   "web/src/37-investor.js"
  ],
- "{0} {1}건": [
-  "web/src/21-v2.js"
- ],
  "{0} → Pulse 상태": [
   "web/src/49-import.js"
  ],
@@ -352,9 +349,6 @@
  ],
  "{0} 알림을 켰어요.": [
   "web/src/42-push.js"
- ],
- "{0} 업무": [
-  "web/src/20-app.js"
  ],
  "{0} 오전": [
   "web/src/12-scrum.js"
@@ -555,9 +549,6 @@
  "{0}님이 단계를 {1} → {2}로 바꿨어요.": [
   "src/rpc/product.js"
  ],
- "{0}님이 맡은 업무를 기한과 상태 순으로 모았어요. 행에서 바로 시작·완료할 수 있어요.": [
-  "web/src/21-v2.js"
- ],
  "{0}님이 수정했어요": [
   "web/src/54-inbox.js"
  ],
@@ -641,9 +632,6 @@
  ],
  "{0}에서 찾을 수 없어요. 주소나 ID를 확인해 주세요.": [
   "src/connectors.js"
- ],
- "{0}와 비교합니다. 이어온 기록의 상태와 우선순위 변경을 확인할 수 있어요.": [
-  "web/src/20-app.js"
  ],
  "{0}원": [
   "web/src/32-admin.js"
@@ -1495,12 +1483,6 @@
  "개발 담당 파트": [
   "web/src/20-app.js"
  ],
- "개발·운영 유형": [
-  "web/src/20-app.js"
- ],
- "개발·운영 전체": [
-  "web/src/20-app.js"
- ],
  "개발·운영 태스크가 선택 주간에 집계돼요.": [
   "web/src/20-app.js"
  ],
@@ -1874,9 +1856,6 @@
  ],
  "관리자 콘솔을 열 수 없어요": [
   "web/src/43-platform.js"
- ],
- "관리자 화면 템플릿": [
-  "src/rpc/workspace.js"
  ],
  "관리자가 꺼 둠": [
   "web/src/31-suggestions.js"
@@ -2449,9 +2428,6 @@
  "기준 주 {0}에 등록돼요. @이름 · #파트 · 내일/금요일/12/10 처럼 적으면 담당·파트·마감이 채워져요.": [
   "web/src/21-v2.js"
  ],
- "기준 주가 없는 내 업무예요.": [
-  "web/src/21-v2.js"
- ],
  "기준 주를 비우면 주차 미배정 업무로 저장돼요.": [
   "web/src/20-app.js"
  ],
@@ -2497,12 +2473,7 @@
   "web/src/37-investor.js"
  ],
  "기한 초과": [
-  "web/src/18-project.js",
-  "web/src/20-app.js",
-  "web/src/21-v2.js"
- ],
- "기한 초과·임박": [
-  "web/src/21-v2.js"
+  "web/src/18-project.js"
  ],
  "기한이 지난 업무가 {0}건 있어요. 마감을 조정하거나 먼저 끝내 볼까요?": [
   "web/src/30-home.js"
@@ -2562,9 +2533,6 @@
  "나에게 온 제안만 처리할 수 있어요.": [
   "src/rpc/suggestions.js"
  ],
- "나에게 온 협업 요청": [
-  "web/src/21-v2.js"
- ],
  "나에게 온 확인 요청이 없어요.": [
   "web/src/54-inbox.js"
  ],
@@ -2622,9 +2590,6 @@
  "내 기록을 불러오지 못했어요": [
   "web/src/51-myrecord.js"
  ],
- "내 미완료": [
-  "web/src/21-v2.js"
- ],
  "내 배지": [
   "web/src/38-recognition.js"
  ],
@@ -2633,9 +2598,6 @@
  ],
  "내 신청만 취소할 수 있어요.": [
   "src/rpc/perks.js"
- ],
- "내 업무": [
-  "web/src/21-v2.js"
  ],
  "내 업무 보기": [
   "web/src/49-import.js"
@@ -2848,26 +2810,14 @@
  "다른 사람이 먼저 수정했어요. 새로고침 후 다시 시도해 주세요.": [
   "src/lib.js"
  ],
- "다른 주의 미완료": [
-  "web/src/21-v2.js"
- ],
  "다른 팀원": [
   "web/src/51-myrecord.js"
- ],
- "다른 팀원의 기록에서 내 확인이 필요한 항목이에요.": [
-  "web/src/21-v2.js"
  ],
  "다른 파일 가져오기": [
   "web/src/49-import.js"
  ],
- "다른 파트 확인이 필요한 일": [
-  "web/src/21-v2.js"
- ],
  "다른 파트·팀원의 확인이 필요한 일": [
   "web/src/30-home.js"
- ],
- "다른 파트의 확인이 필요한 항목과 합의된 내용을 기록합니다.": [
-  "web/src/20-app.js"
  ],
  "다시 계산": [
   "web/src/39-rewards.js"
@@ -3048,9 +2998,6 @@
   "web/src/32-admin.js",
   "web/src/53-work.js"
  ],
- "담당 업무가 모두 정리됐어요": [
-  "web/src/21-v2.js"
- ],
  "담당 없음": [
   "web/src/19-workspace-tools.js"
  ],
@@ -3125,9 +3072,6 @@
  "대상 {0} ·": [
   "web/src/47-present.js"
  ],
- "대상 주간 {0}": [
-  "web/src/20-app.js"
- ],
  "대장 수정": [
   "web/src/17-finance.js"
  ],
@@ -3158,9 +3102,6 @@
   "web/src/20-app.js",
   "web/src/30-home.js",
   "web/src/51-myrecord.js"
- ],
- "데일리 스크럼 — 목표를 태스크와 연결할 수 있어요.": [
-  "web/src/21-v2.js"
  ],
  "데일리 스크럼 바로가기": [
   "web/src/12-scrum.js"
@@ -3447,7 +3388,6 @@
   "web/src/31-suggestions.js"
  ],
  "마감 임박": [
-  "web/src/20-app.js",
   "web/src/42-push.js"
  ],
  "마감 조정": [
@@ -3464,9 +3404,6 @@
  ],
  "마감을 바꿨어요.": [
   "web/src/31-suggestions.js"
- ],
- "마감이 지났거나 3일 안에 돌아오는 업무예요.": [
-  "web/src/21-v2.js"
  ],
  "마감일": [
   "src/importers.js",
@@ -3485,9 +3422,6 @@
  ],
  "마감일 *": [
   "web/src/18-project.js"
- ],
- "마감일 미정": [
-  "web/src/20-app.js"
  ],
  "마감일 임박순": [
   "web/src/20-app.js"
@@ -3632,11 +3566,7 @@
  "마지막 지급 회차까지 합산한 현재 가용액 {0} · 미사용액은 다음 회차로 이월됩니다.{1}": [
   "web/src/17-finance.js"
  ],
- "막혀서 도움이 필요한 일": [
-  "web/src/21-v2.js"
- ],
  "막힌 일": [
-  "web/src/21-v2.js",
   "web/src/51-myrecord.js"
  ],
  "막힌 일, 도움이 필요한 일": [
@@ -4100,9 +4030,6 @@
   "web/src/53-work.js",
   "web/src/55-records.js"
  ],
- "미해결 이슈 — 담당자와 다음 조치를 적어요.": [
-  "web/src/21-v2.js"
- ],
  "미해결 이슈 {0}": [
   "web/src/49-import.js"
  ],
@@ -4122,6 +4049,7 @@
   "web/src/30-home.js",
   "web/src/32-admin.js",
   "web/src/49-import.js",
+  "web/src/53-work.js",
   "web/src/54-inbox.js"
  ],
  "미활성": [
@@ -4440,7 +4368,6 @@
   "web/src/53-work.js"
  ],
  "보기 방식": [
-  "web/src/21-v2.js",
   "web/src/53-work.js"
  ],
  "보내기": [
@@ -4690,9 +4617,6 @@
  "비활성 팀원의 스크럼은 새로 작성할 수 없어요.": [
   "src/rpc/scrum.js"
  ],
- "빈 그룹 숨기기": [
-  "web/src/20-app.js"
- ],
  "빌드에서 확인": [
   "web/src/21-v2.js"
  ],
@@ -4826,12 +4750,10 @@
   "web/src/18-project.js"
  ],
  "상세 모두 접기": [
-  "web/src/12-scrum.js",
-  "web/src/20-app.js"
+  "web/src/12-scrum.js"
  ],
  "상세 모두 펼치기": [
-  "web/src/12-scrum.js",
-  "web/src/20-app.js"
+  "web/src/12-scrum.js"
  ],
  "상세 목표": [
   "src/rpc/workspace.js",
@@ -4876,9 +4798,6 @@
   "web/src/48-opportunity.js"
  ],
  "상태를 바꾸지 못했어요": [
-  "web/src/21-v2.js"
- ],
- "상태별 칸반": [
   "web/src/21-v2.js"
  ],
  "상태와 근거로 정리돼요 · Ctrl+Enter": [
@@ -4982,9 +4901,6 @@
  "새로 온 것이 없어요. 누군가 업무를 배정하거나 확인을 요청하면 여기에 모여요.": [
   "web/src/54-inbox.js"
  ],
- "새로 할 일이 생기면 위에서 바로 등록해 주세요.": [
-  "web/src/21-v2.js"
- ],
  "새로고침": [
   "public/app/index.html",
   "web/src/22-releases.js",
@@ -5037,9 +4953,6 @@
  ],
  "선택한 주": [
   "web/src/53-work.js"
- ],
- "선택한 주가 아닌 주에 남아 있는 업무예요.": [
-  "web/src/21-v2.js"
  ],
  "선택한 주의 개발·운영 태스크만 집계해요.": [
   "web/src/20-app.js"
@@ -5206,9 +5119,6 @@
  ],
  "스쿼드별 목표, 런웨이, 투자자 업데이트": [
   "web/src/34-preset.js"
- ],
- "스크럼": [
-  "web/src/20-app.js"
  ],
  "스크럼 구분": [
   "src/rpc/scrum.js"
@@ -5654,9 +5564,6 @@
  "어둡게": [
   "web/src/40-themes.js"
  ],
- "어디에 기록할까요?": [
-  "web/src/21-v2.js"
- ],
  "어떤 PM이 어떤 프로젝트를 운영하는지, 팀 규모와 활동, 체험 상태를 한눈에 봐요.": [
   "web/src/43-platform.js"
  ],
@@ -5741,9 +5648,6 @@
  "업무 일정과 겹치지 않게 리드와 날짜를 맞춰요": [
   "web/src/41-incentives.js"
  ],
- "업무 조회 범위": [
-  "web/src/20-app.js"
- ],
  "업무 파트": [
   "web/src/20-app.js",
   "web/src/21-v2.js"
@@ -5769,8 +5673,6 @@
  "없음": [
   "src/rpc/product.js",
   "web/src/12-scrum.js",
-  "web/src/20-app.js",
-  "web/src/21-v2.js",
   "web/src/32-admin.js",
   "web/src/46-product.js",
   "web/src/53-work.js"
@@ -6082,7 +5984,6 @@
  "오늘": [
   "public/app/index.html",
   "web/src/12-scrum.js",
-  "web/src/21-v2.js",
   "web/src/24-shell.js",
   "web/src/32-admin.js",
   "web/src/37-investor.js",
@@ -6126,9 +6027,6 @@
  ],
  "오늘 할 일 {0}건이에요. 마감이 가까운 것부터 처리해 볼까요?": [
   "web/src/30-home.js"
- ],
- "오늘 할 일·한 일 공유": [
-  "web/src/21-v2.js"
  ],
  "오늘: {0}": [
   "src/rpc/ai.js",
@@ -6358,9 +6256,6 @@
  ],
  "요약": [
   "src/rpc/launch.js"
- ],
- "요약 목록": [
-  "web/src/21-v2.js"
  ],
  "요약 추가": [
   "web/src/20-app.js"
@@ -6593,9 +6488,6 @@
  ],
  "웹 푸시가 아직 설정되지 않았어요. 관리자에게 VAPID 키 설정을 요청해 주세요.": [
   "src/rpc/push.js"
- ],
- "위 입력창에 할 일을 적고 Enter를 누르면 끝이에요. 담당자와 마감일은 선택이에요.": [
-  "web/src/21-v2.js"
  ],
  "위로": [
   "web/src/12-scrum.js"
@@ -6919,12 +6811,8 @@
  "이번 기간 성과": [
   "src/rpc/present.js"
  ],
- "이번 주 신규 기록": [
-  "web/src/20-app.js"
- ],
  "이번 주 완료": [
-  "src/rpc/ai.js",
-  "web/src/21-v2.js"
+  "src/rpc/ai.js"
  ],
  "이번 주 요약": [
   "web/src/20-app.js"
@@ -6944,9 +6832,6 @@
  "이번 주 태스크 {0}건을 마쳤고, 전체 진행률은 {1}%예요.": [
   "web/src/37-investor.js"
  ],
- "이번 주 할 일": [
-  "web/src/21-v2.js"
- ],
  "이번 주 핵심 변화": [
   "web/src/32-admin.js"
  ],
@@ -6955,9 +6840,6 @@
  ],
  "이번 주 회고가 이미 있어요. 그 회고를 고쳐 주세요.": [
   "src/rpc/reflection.js"
- ],
- "이번 주로 이어오지 않은 기록": [
-  "web/src/20-app.js"
  ],
  "이번 주를 세 줄로 남겨 보세요: 끝낸 일, 배운 점, 막힌 일.": [
   "web/src/51-myrecord.js"
@@ -7006,17 +6888,8 @@
  "이어서 고치기": [
   "web/src/39-rewards.js"
  ],
- "이어온 기록에서 변경된 항목이 없어요.": [
-  "web/src/20-app.js"
- ],
- "이어온 기록의 변경": [
-  "web/src/20-app.js"
- ],
  "이어올 기록을 찾을 수 없어요.": [
   "src/rpc/records.js"
- ],
- "이어올 지난주 기록이 없어요.": [
-  "web/src/20-app.js"
  ],
  "이용 {0} · 결제 {1} · {2} ~ {3} · 다음 결제 {4} · 자동 갱신 {5}": [
   "web/src/17-finance.js"
@@ -7372,39 +7245,20 @@
  "전체 담당 팀원": [
   "web/src/20-app.js"
  ],
- "전체 담당자": [
-  "web/src/20-app.js"
- ],
  "전체 등록 업무 완료율": [
   "web/src/18-project.js"
  ],
- "전체 마감": [
-  "web/src/20-app.js"
- ],
- "전체 마일스톤": [
-  "web/src/20-app.js"
- ],
  "전체 미완료": [
-  "web/src/20-app.js"
- ],
- "전체 미해결": [
   "web/src/20-app.js"
  ],
  "전체 보기": [
   "web/src/20-app.js"
  ],
  "전체 상태": [
-  "web/src/17-finance.js",
-  "web/src/20-app.js"
+  "web/src/17-finance.js"
  ],
  "전체 업무 {0}건 중 {1}건 완료": [
   "src/rpc/launch.js"
- ],
- "전체 업무 유형": [
-  "web/src/20-app.js"
- ],
- "전체 우선순위": [
-  "web/src/20-app.js"
  ],
  "전체 워크스페이스": [
   "web/src/43-platform.js"
@@ -7418,12 +7272,6 @@
  ],
  "전체 참석자": [
   "web/src/14-meetings.js"
- ],
- "전체 팀원": [
-  "web/src/20-app.js"
- ],
- "전체 파트": [
-  "web/src/20-app.js"
  ],
  "전체 편집": [
   "web/src/53-work.js"
@@ -7445,8 +7293,7 @@
   "web/src/14-meetings.js"
  ],
  "정렬": [
-  "web/src/14-meetings.js",
-  "web/src/20-app.js"
+  "web/src/14-meetings.js"
  ],
  "정리하기": [
   "web/src/41-incentives.js"
@@ -7653,15 +7500,6 @@
  "조건에 맞는 작성 기록이 없어요.": [
   "web/src/12-scrum.js"
  ],
- "조건에 맞는 태스크 {0}건": [
-  "web/src/20-app.js"
- ],
- "조건에 맞는 태스크가 없는 {0} {1}곳을 숨겼어요.": [
-  "web/src/20-app.js"
- ],
- "조건에 맞는 태스크가 없어요.": [
-  "web/src/20-app.js"
- ],
  "조건에 맞는 해커톤이 없어요.": [
   "web/src/48-opportunity.js"
  ],
@@ -7683,9 +7521,6 @@
  ],
  "조회 날짜 확인": [
   "web/src/12-scrum.js"
- ],
- "조회 범위와 마일스톤을 선택해 개발·운영 태스크를 확인합니다.": [
-  "web/src/20-app.js"
  ],
  "조회 조건에 맞는 기록이 없어요.": [
   "web/src/20-app.js"
@@ -7790,9 +7625,6 @@
  "주간: {0} 시작": [
   "src/rpc/ai.js"
  ],
- "주간에 배정된 업무예요.": [
-  "web/src/21-v2.js"
- ],
  "주를 골라 주세요.": [
   "src/rpc/reflection.js"
  ],
@@ -7833,9 +7665,6 @@
   "web/src/53-work.js",
   "web/src/54-inbox.js",
   "web/src/55-records.js"
- ],
- "주요 결정 — 확정할 때 근거를 남겨요.": [
-  "web/src/21-v2.js"
  ],
  "주요 결정 {0}": [
   "web/src/49-import.js"
@@ -8011,9 +7840,6 @@
  "지난 피드백에서 팀이 수용한 것: {0}": [
   "src/rpc/product.js"
  ],
- "지난주 기록": [
-  "web/src/20-app.js"
- ],
  "지난주 기록 없음": [
   "web/src/20-app.js"
  ],
@@ -8026,9 +7852,6 @@
  "지난주 비교": [
   "web/src/20-app.js",
   "web/src/24-shell.js"
- ],
- "지난주 열기": [
-  "web/src/20-app.js"
  ],
  "지난주와 비교": [
   "web/src/53-work.js"
@@ -8047,22 +7870,17 @@
   "web/src/21-v2.js",
   "web/src/32-admin.js",
   "web/src/49-import.js",
-  "web/src/52-today.js"
+  "web/src/52-today.js",
+  "web/src/53-work.js"
  ],
  "지연 사유": [
   "web/src/51-myrecord.js"
- ],
- "지연 원인과 다음 조치, 담당 팀원을 정리합니다.": [
-  "web/src/20-app.js"
  ],
  "지연 태스크": [
   "web/src/20-app.js"
  ],
  "지연·보류": [
   "web/src/32-admin.js"
- ],
- "지연·보류 상태예요. 이슈로 올리거나 상태를 정리해 주세요.": [
-  "web/src/21-v2.js"
  ],
  "지우기": [
   "web/src/38-recognition.js",
@@ -8406,9 +8224,6 @@
  "첫 태스크": [
   "web/src/45-easy.js"
  ],
- "첫 태스크를 등록해 보세요": [
-  "web/src/21-v2.js"
- ],
  "체크리스트": [
   "src/rpc/scrum.js"
  ],
@@ -8528,9 +8343,6 @@
  "최근 7일 동안 새로 생기거나 바뀐 기록에 표시했어요 · {0}건": [
   "web/src/53-work.js"
  ],
- "최근 7일 동안 완료한 업무예요.": [
-  "web/src/21-v2.js"
- ],
  "최근 7일 활동": [
   "web/src/43-platform.js"
  ],
@@ -8545,9 +8357,6 @@
  ],
  "최근 수정순": [
   "web/src/20-app.js"
- ],
- "최근 완료": [
-  "web/src/21-v2.js"
  ],
  "최근 활동": [
   "web/src/43-platform.js"
@@ -8700,9 +8509,6 @@
   "src/rpc/recognition.js",
   "web/src/38-recognition.js"
  ],
- "카드": [
-  "web/src/21-v2.js"
- ],
  "카테고리": [
   "src/importers.js",
   "src/rpc/finance.js",
@@ -8746,9 +8552,6 @@
   "web/src/49-import.js",
   "web/src/51-myrecord.js"
  ],
- "태스크 — 위 빠른 등록에 제목만 적으면 돼요.": [
-  "web/src/21-v2.js"
- ],
  "태스크 · 실제 개발·운영 업무": [
   "web/src/20-app.js"
  ],
@@ -8761,9 +8564,6 @@
  ],
  "태스크 {0}건 완료{1}": [
   "web/src/32-admin.js"
- ],
- "태스크 검색": [
-  "web/src/20-app.js"
  ],
  "태스크 기록": [
   "src/rpc/myrecord.js",
@@ -8800,9 +8600,6 @@
  ],
  "태스크 제목 *": [
   "web/src/14-meetings.js"
- ],
- "태스크 추가": [
-  "web/src/20-app.js"
  ],
  "태스크·스크럼·참고 자료 연결": [
   "web/src/14-meetings.js"
@@ -9038,9 +8835,6 @@
  "팀원 가입": [
   "web/src/10-connection.js"
  ],
- "팀원 등록": [
-  "web/src/20-app.js"
- ],
  "팀원 로그인": [
   "web/src/10-connection.js"
  ],
@@ -9049,9 +8843,6 @@
  ],
  "팀원 선택": [
   "web/src/38-recognition.js"
- ],
- "팀원 설정": [
-  "web/src/20-app.js"
  ],
  "팀원 수(활성 {0}명)만큼 결제돼요. 팀원이 늘거나 줄면 다음 결제에 일할 계산돼요. 결제는 판매 대행사 Polar가 처리하며 부가세·판매세가 포함될 수 있어요.": [
   "web/src/44-billing.js"
@@ -9086,23 +8877,14 @@
  "팀원 초대 · 선택": [
   "web/src/21-v2.js"
  ],
- "팀원 초대·파트 관리": [
-  "web/src/21-v2.js"
- ],
  "팀원 포인트": [
   "web/src/41-incentives.js"
- ],
- "팀원 화면 템플릿": [
-  "src/rpc/workspace.js"
  ],
  "팀원과 역할": [
   "web/src/20-app.js"
  ],
  "팀원별": [
   "web/src/24-shell.js"
- ],
- "팀원별 담당 업무": [
-  "web/src/20-app.js"
  ],
  "팀원별 업무": [
   "web/src/20-app.js",
@@ -9140,9 +8922,6 @@
   "src/rpc/suggestions.js",
   "src/rpc/workspace.js"
  ],
- "팀원을 추가하면 담당 업무를 사람별로 모아 볼 수 있어요.": [
-  "web/src/20-app.js"
- ],
  "팀원이 개인 기록으로 내보낼 수 있는 범위예요. 예산·회계, 투자자, 런치 키트 자료는 언제나 빠져요.": [
   "web/src/51-myrecord.js"
  ],
@@ -9175,9 +8954,6 @@
  ],
  "팀이 정한 방향: {0}": [
   "src/rpc/product.js"
- ],
- "팀이 합의한 사항": [
-  "web/src/21-v2.js"
  ],
  "팀이 합의할 사항": [
   "web/src/30-home.js"
@@ -9276,9 +9052,6 @@
  "파트별 업무 완료율": [
   "web/src/18-project.js"
  ],
- "파트별 작업 건수": [
-  "web/src/20-app.js"
- ],
  "파트별 진행, 알파 → 베타 → 출시, 예산·회계": [
   "web/src/34-preset.js"
  ],
@@ -9355,15 +9128,6 @@
   "web/src/20-app.js"
  ],
  "프로젝트 설정 및 백업": [
-  "web/src/20-app.js"
- ],
- "프로젝트 업무 미등록": [
-  "web/src/20-app.js"
- ],
- "프로젝트 업무 완료율 {0}% · {1}/{2}건": [
-  "web/src/20-app.js"
- ],
- "프로젝트 업무를 불러오는 중이에요.": [
   "web/src/20-app.js"
  ],
  "프로젝트 이름": [
@@ -9553,9 +9317,6 @@
  "해결": [
   "web/src/12-scrum.js"
  ],
- "해결된 이슈": [
-  "web/src/20-app.js"
- ],
  "해결책": [
   "src/rpc/launch.js"
  ],
@@ -9564,9 +9325,6 @@
  ],
  "해당 없음": [
   "src/rpc/present.js"
- ],
- "해야 할 일": [
-  "web/src/21-v2.js"
  ],
  "해지": [
   "web/src/43-platform.js",
@@ -9678,12 +9436,6 @@
  "협업 최고": [
   "web/src/38-recognition.js"
  ],
- "협업 팀원": [
-  "web/src/20-app.js"
- ],
- "협업 파트": [
-  "web/src/20-app.js"
- ],
  "협업 파트너": [
   "web/src/38-recognition.js"
  ],
@@ -9705,9 +9457,6 @@
   "web/src/24-shell.js",
   "web/src/53-work.js",
   "web/src/55-records.js"
- ],
- "협업 확인 — 확인할 팀원·파트를 지정해요.": [
-  "web/src/21-v2.js"
  ],
  "협업 확인 필요": [
   "web/src/20-app.js"
@@ -9802,9 +9551,6 @@
  ],
  "확인 필요": [
   "web/src/17-finance.js"
- ],
- "확인된 항목": [
-  "web/src/20-app.js"
  ],
  "확인을 위해 워크스페이스 이름 \"{0}\"을(를) 입력해 주세요": [
   "web/src/44-billing.js"
@@ -9976,9 +9722,6 @@
  "회의 날짜를 입력해 주세요.": [
   "src/rpc/records.js"
  ],
- "회의 내용": [
-  "web/src/21-v2.js"
- ],
  "회의 내용과 후속 업무": [
   "web/src/30-home.js"
  ],
@@ -10019,9 +9762,6 @@
   "web/src/30-home.js",
   "web/src/51-myrecord.js",
   "web/src/55-records.js"
- ],
- "회의록 — 후속 업무는 기존 태스크에 연결하거나 새로 만들어요.": [
-  "web/src/21-v2.js"
  ],
  "회의록 · 문서 (.md)": [
   "web/src/49-import.js"

@@ -23777,18 +23777,6 @@ var state = {
 };
 var taskStatuses = [...statuses, "취소"];
 var expandedTasks = /* @__PURE__ */ new Set();
-var taskScopes = [
-  { id: "project", name: "프로젝트 전체" },
-  { id: "week", name: "선택 주간" },
-  { id: "unfinished", name: "전체 미완료" },
-  { id: "unassigned", name: "주차 미배정 업무" }
-];
-var taskSorts = [
-  { id: "due", name: "마감일 임박순" },
-  { id: "priority", name: "우선순위순" },
-  { id: "created", name: "최근 등록순" },
-  { id: "updated", name: "최근 수정순" }
-];
 var badgeStyles = { "완료": "good", "확정": "good", "진행 중": "active", "지연": "late", "보류": "wait", "미확정": "draft", "취소": "draft" };
 var button = (label, attrs = "", style = "small", iconName = "") => `<button type="button" class="${style}${iconName ? " icon-button" : ""}" ${attrs}>${iconName ? icon(iconName) : ""}${esc(label)}</button>`;
 var add = (kind, attrs = "", name = "추가") => button(`＋ ${name}`, `data-add="${esc(kind)}" ${attrs}`);
@@ -24073,81 +24061,6 @@ var filter = (key, label, items, defaultValue) => `<select aria-label="${label}"
 )}</select>`;
 var textFilter = (key, label) => `<label>${label}<input type="date" data-filter="${key}" value="${esc(state.filters[key])}"></label>`;
 var searchControls = (placeholder) => `<input type="search" id="search" aria-label="${placeholder}" placeholder="${placeholder}" value="${esc(state.filters.q)}"><button class="small">검색</button>${button("초기화", 'id="resetFilters"', "small ghost")}`;
-var taskBoardScope = () => state.filters.scope || "project";
-function boards(items, isPart) {
-  const key = isPart ? "part" : "person";
-  const groups = isPart ? state.data.parts : state.data.people;
-  const f = state.filters;
-  const query = (f.q || "").toLocaleLowerCase();
-  const scope = taskBoardScope();
-  const sort = f.sort || "due";
-  const todayDate = today();
-  const filtered = scopedTasks(scope, state.project?.tasks || [], workInWeek(items, state.week)).filter((item) => (!f.group || (isPart ? (item.part || "-") === f.group : f.group === "-" ? !item.person && !item.coowners?.length : assigned(item, f.group))) && (!f.cross || (isPart ? f.cross === "-" ? !item.person && !item.coowners?.length : assigned(item, f.cross) : (item.part || "-") === f.cross)) && (!f.workType || typeOf(item) === f.workType) && (!f.status || item.status === f.status) && (!f.priority || item.priority === f.priority) && (!f.category || item.category === f.category) && (!f.milestone || (item.milestoneId || "unassigned") === f.milestone) && (!f.deadline || matchesDeadline(item, f.deadline, todayDate)) && (!query || [item.title, item.note, item.evidence].filter(Boolean).join(" ").toLocaleLowerCase().includes(query)));
-  const unassigned = { id: "-", name: isPart ? "파트 미지정" : "담당 미지정" };
-  const visible = [...groups, unassigned].filter((group) => !f.group || f.group === group.id);
-  const toolbar = `<form id="filterForm" class="toolbar board-filters">
-    ${filter("scope", "업무 조회 범위", taskScopes, scope)}
-    ${filter("group", isPart ? "전체 파트" : "전체 팀원", [...groups, unassigned])}
-    ${filter("cross", isPart ? "전체 담당자" : "전체 파트", [...isPart ? state.data.people : state.data.parts, { id: "-", name: "미지정" }])}
-    ${filter("workType", "개발·운영 전체", ["개발", "운영"])}${filter("status", "전체 상태", taskStatuses)}
-    ${filter("priority", "전체 우선순위", priorities)}${filter("category", "전체 업무 유형", categories)}
-    ${filter("milestone", "전체 마일스톤", [{ id: "unassigned", name: "마일스톤 미지정" }, ...projectUI.milestoneOptions()])}
-    ${filter("deadline", "전체 마감", [{ id: "soon", name: "마감 임박" }, { id: "overdue", name: "기한 초과" }, { id: "unset", name: "마감일 미정" }])}
-    ${filter("sort", "정렬", taskSorts, sort)}${searchControls("태스크 검색")}
-  </form>`;
-  const view = boardView();
-  const hideEmpty = getPref("hideEmpty", "1") === "1" && !f.group;
-  const panels = view === "kanban" ? [] : visible.map(({ id, name, position: role }) => {
-    const inGroup = (item) => isPart ? (item.part || "-") === id : id === "-" ? !item.person && !item.coowners?.length : assigned(item, id);
-    const records = filtered.filter(inGroup);
-    if (hideEmpty && !records.length) return "";
-    const counts = ["완료", "진행 중", "지연"].map((value) => badge(`${value} ${taskCount(records, value)}`, badgeStyles[value])).join("");
-    const completion = progress((state.project?.tasks || []).filter(inGroup));
-    const percent = completion.total ? `프로젝트 업무 완료율 ${completion.percent}% · ${completion.done}/${completion.total}건` : "프로젝트 업무 미등록";
-    const controls = (!isPart && id !== "-" ? button("스크럼", `data-person-scrum="${esc(id)}"`, "small ghost", "sources") : "") + add(task, `data-${key}="${id === "-" ? "" : esc(id)}"`, "태스크 추가");
-    const list = view === "compact" ? workList(sortItems(records, sort), "조건에 맞는 태스크가 없어요.") : isPart ? itemList(records, "조건에 맞는 태스크가 없어요.", sort) : ["개발", "운영"].filter((type) => !f.workType || type === f.workType).map((type) => `<section class="board-group"><h3>${type} 업무</h3>${itemList(records.filter((item) => typeOf(item) === type), "조건에 맞는 태스크가 없어요.", sort)}</section>`).join("");
-    return `<section class="panel board-card"><header class="board-heading">
-      <div class="section-title"><div class="board-identity"><span class="board-icon">${icon(isPart ? "parts" : "people")}</span>
-        <div><h2>${esc(name)}</h2>${role ? `<p class="meta board-role">${esc(role)}</p>` : ""}</div></div>${panelActions(controls)}</div>
-      <div class="counts">${counts}${badge(percent)}</div></header><div class="board-list">${list}</div></section>`;
-  });
-  if (!isPart && !groups.length) panels.unshift(panel("팀원 등록", empty("팀원을 추가하면 담당 업무를 사람별로 모아 볼 수 있어요."), open("settings", "팀원 설정")));
-  const shownPanels = panels.filter(Boolean);
-  const hiddenCount = visible.length - shownPanels.length;
-  const caption = scope === "week" ? range(state.week) : taskScopes.find((entry) => entry.id === scope).name;
-  const quickDefaults = isPart ? { part: f.group && f.group !== "-" ? f.group : "", person: f.cross && f.cross !== "-" ? f.cross : "" } : { person: f.group && f.group !== "-" ? f.group : "", part: f.cross && f.cross !== "-" ? f.cross : "" };
-  const body = view === "kanban" ? kanban(filtered, sort) : grid(...shownPanels) + (view !== "kanban" && hideEmpty && hiddenCount > 0 ? `<p class="meta board-hidden-note">조건에 맞는 태스크가 없는 ${isPart ? "파트" : "팀원"} ${hiddenCount}곳을 숨겼어요.</p>` : "");
-  return hero(isPart ? "파트별 보드" : "팀원별 담당 업무", "조회 범위와 마일스톤을 선택해 개발·운영 태스크를 확인합니다.", false, caption) + quickAddForm(quickDefaults) + toolbar + (scope !== "week" && !state.project ? state.projectError ? empty(state.projectError) : loader("프로젝트 업무를 불러오는 중이에요.") : "") + `<div class="row task-batch-actions">${viewSwitch(view)}
-      <label class="inline-check"><input type="checkbox" data-board-hide ${getPref("hideEmpty", "1") === "1" ? "checked" : ""}> 빈 그룹 숨기기</label>
-      <span class="flex"></span>${workspaceTools.addBatchButton()}
-      ${view === "cards" ? button("상세 모두 펼치기", 'data-expand-tasks="open"', "small ghost") + button("상세 모두 접기", 'data-expand-tasks="close"', "small ghost") : ""}</div><p class="meta board-count" role="status">조건에 맞는 태스크 ${filtered.length}건</p>` + body;
-}
-function compare(current, previous) {
-  const oldBySeries = new Map(previous.map((item) => [item.series, item]));
-  const newBySeries = new Map(current.map((item) => [item.series, item]));
-  const fields = ["title", "kind", "status", "priority", "part", "person", "category", "workType", "start", "due", "note", "evidence", "link", "source", "coowners", "collabPeople", "collabParts", "relatedTasks", "milestoneId", "goalId"];
-  const comparisonLabels = { ...labels, workType: "개발·운영 유형", start: "시작일", coowners: "공동 담당", collabPeople: "협업 팀원", collabParts: "협업 파트", relatedTasks: "연결 태스크", milestoneId: "목표 마일스톤", goalId: "파트 목표" };
-  const value = (key, val) => Array.isArray(val) ? val.map((id) => key === "collabParts" ? groupName(state.data.parts, id) : key === "relatedTasks" ? find(state.data.taskRefs, id)?.title || "연결 태스크" : nameOf(id)).join(", ") || "없음" : key === "milestoneId" ? projectUI.taskName(val) || "미지정" : key === "goalId" ? (state.data.goals || []).find((g) => g.id === val)?.title || (val ? "보관된 목표" : "미지정") : key === "part" ? groupName(state.data.parts, val) : key === "person" ? groupName(state.data.people, val) : key === "source" ? find(state.data.refs, val)?.title || "없음" : val || "없음";
-  const changed = current.flatMap((item) => {
-    const old = oldBySeries.get(item.series);
-    if (!old) return [];
-    const keys = fields.filter((key) => JSON.stringify(old[key] || "") !== JSON.stringify(item[key] || ""));
-    if (!keys.length) return [];
-    return [`<article class="item"><div class="row"><strong>${esc(item.title)}</strong><span class="flex"></span>${canEdit(item) ? button("수정", `data-edit="${esc(item.id)}"`, "small ghost") : ""}</div>${keys.map((key) => `<p><span class="meta">${comparisonLabels[key]}</span> ${esc(value(key, old[key]))} → ${esc(value(key, item[key]))}</p>`).join("")}</article>`];
-  });
-  const priorOnly = previous.filter((item) => !newBySeries.has(item.series));
-  const deltas = state.data.parts.map((part) => {
-    const counts = (list) => byKind(list, task).filter((x2) => x2.part === part.id);
-    const format = (status) => `${taskCount(counts(previous), status)} → ${taskCount(counts(current), status)}`;
-    return `<tr><th scope="row">${esc(part.name)}</th>${["완료", "진행 중", "지연"].map((status) => `<td>${format(status)}</td>`).join("")}</tr>`;
-  }).join("");
-  return hero("지난주 비교", `${range(previousWeek())}와 비교합니다. 이어온 기록의 상태와 우선순위 변경을 확인할 수 있어요.`) + panel("파트별 작업 건수", `<div class="table-wrap"><table><thead><tr><th scope="col">파트</th><th scope="col">완료</th><th scope="col">진행 중</th><th scope="col">지연</th></tr></thead><tbody>${deltas}</tbody></table></div>`) + `<div class="compare-grid">${grid(
-    panel("이어온 기록의 변경", changed.join("") || empty("이어온 기록에서 변경된 항목이 없어요.")),
-    panel("이번 주 신규 기록", itemList(current.filter((item) => !oldBySeries.has(item.series)))),
-    panel("이번 주로 이어오지 않은 기록", priorOnly.length ? priorOnly.map((item) => `<div class="item row"><strong>${esc(item.title)}</strong>${badge(item.status, badgeStyles[item.status])}<span class="flex"></span>${canEdit(item) ? button("이번 주에 이어오기", `data-carry="${esc(item.id)}"`) : ""}</div>`).join("") : empty("이어올 지난주 기록이 없어요.")),
-    panel("지난주 기록", itemList(previous), button("지난주 열기", `data-week="${previousWeek()}"`))
-  )}</div>`;
-}
 function directory() {
   const manage = (kind, title, label) => panel(title, state.data[kind].map((entry) => {
     const team = kind === "people";
@@ -24189,26 +24102,6 @@ function legacyScrum(current) {
     itemList(byKind(shown, kind), "조회 조건에 맞는 기록이 없어요.", sort)
   ))));
 }
-function kindsView(current, screen) {
-  const kind = screenKinds[screen];
-  const cumulative = ["issues", "collab"].includes(screen);
-  const scope = cumulative ? state.filters.scope || "all" : "week";
-  const all = byKind(scope === "all" ? state.project?.records || [] : current, kind);
-  const views = {
-    issues: ["미해결 이슈", "지연 원인과 다음 조치, 담당 팀원을 정리합니다.", all.filter((x2) => !["완료", "취소"].includes(x2.status)), "해결된 이슈"],
-    collab: ["협업 확인 필요", "다른 파트의 확인이 필요한 항목과 합의된 내용을 기록합니다.", all.filter(unclosed), "확인된 항목"],
-    priorities: [priorityKind, `대상 주간 ${range(shift(state.week, 7))}`, all, ""]
-  };
-  const [title, desc, pending, closedTitle] = views[screen];
-  const closed = all.filter((x2) => !pending.includes(x2));
-  const selector = cumulative ? `<form class="toolbar">${filter(
-    "scope",
-    "기록 조회 범위",
-    [{ id: "all", name: screen === "issues" ? "전체 미해결" : "전체 기간" }, { id: "week", name: "선택 주간" }],
-    scope
-  )}</form>` : "";
-  return hero(title, desc, false, scope === "all" ? "프로젝트 전체" : range(state.week)) + selector + (scope === "all" && state.projectError ? empty(state.projectError) : "") + panel(title, itemList(pending), add(kind)) + (closedTitle && closed.length && (screen !== "issues" || scope === "week") ? panel(closedTitle, itemList(closed)) : "");
-}
 function render() {
   updateMenu();
   if (!state.data || state.loading) return;
@@ -24229,7 +24122,6 @@ function render() {
     add: addView,
     inbox: inboxView,
     me: meView,
-    mine: myWork,
     work: workScreen,
     timeline: timelineView,
     news: newsView,
@@ -24249,9 +24141,6 @@ function render() {
     import: importView,
     launch: launchView,
     myrecord: myRecordView,
-    parts: () => boards(current, true),
-    people: () => boards(current, false),
-    compare: () => compare(current, old),
     settings: directory,
     archive,
     finance: finance.view,
@@ -24261,7 +24150,7 @@ function render() {
   $("viewer").textContent = state.data.viewer.name + " · " + roleLabel(state.data.viewer);
   const scroll = window.scrollY;
   if (!screenAllowed(state.screen) && screenOn(state.screen) && state.screen !== "billing") state.screen = "home";
-  $("view").innerHTML = spaceTabs() + (!screenOn(state.screen) ? state.screen === "billing" ? panel("요금제·결제", empty("워크스페이스 소유자만 요금제를 바꿀 수 있어요.")) : planLockedView(state.screen) : views[state.screen]?.() ?? kindsView(current, state.screen));
+  $("view").innerHTML = spaceTabs() + (!screenOn(state.screen) ? state.screen === "billing" ? panel("요금제·결제", empty("워크스페이스 소유자만 요금제를 바꿀 수 있어요.")) : planLockedView(state.screen) : (views[state.screen] || homeView)());
   if (state.screen === "daily") window.scrollTo(0, scroll);
   state.renderedDate = today();
   state.needsRender = false;
@@ -24693,11 +24582,6 @@ document.addEventListener("click", async (event) => {
   if (d.linkExisting) return linkExistingTask(d.linkExisting);
   if (d.aiMeeting) return aiMeetingTasks(d.aiMeeting);
   if (d.aiBrief) return aiWeeklyBrief(button2);
-  if (d.boardView) {
-    setPref("boardView", d.boardView);
-    render();
-    return;
-  }
   if (d.evidenceChip) {
     const field2 = $("fields").querySelector("[name=evidence]");
     if (field2) {
@@ -24883,12 +24767,6 @@ function setPref(key, value) {
   } catch {
   }
 }
-var boardViews = [{ id: "compact", name: "요약 목록" }, { id: "cards", name: "카드" }, { id: "kanban", name: "상태별 칸반" }];
-var boardView = () => {
-  const value = getPref("boardView", "compact");
-  return boardViews.some((view) => view.id === value) ? value : "compact";
-};
-var viewSwitch = (view) => `<div class="view-switch" role="group" aria-label="보기 방식">${boardViews.map((entry) => `<button type="button" class="small" data-board-view="${entry.id}" aria-pressed="${entry.id === view}">${esc(entry.name)}</button>`).join("")}</div>`;
 var evidencePolicy = () => state.data?.settings?.evidence_policy || "strict";
 var linkableKinds = ["미해결 이슈", "협업 확인", "주요 결정"];
 var evidenceTemplates = ["PR·커밋 링크 첨부", "회의에서 합의", "검수 완료", "문서에 반영", "빌드에서 확인"];
@@ -24960,14 +24838,6 @@ function statusMark(item, editable = canEdit(item)) {
   return `<span class="ring s-${tone}" role="img" title="${esc(item.status)}" aria-label="${esc(item.status)}"></span>`;
 }
 var workList = (items, message = "등록된 업무가 없어요.", opts) => items.length ? `<ul class="work-list">${items.map((item) => workRow(item, opts)).join("")}</ul>` : empty(message);
-var kanbanColumns = ["미확정", "확정", "진행 중", "지연", "보류", "완료"];
-function kanban(items, sort) {
-  const columns = [...kanbanColumns, ...items.some((item) => item.status === "취소") ? ["취소"] : []];
-  return `<div class="kanban">${columns.map((status) => {
-    const list = sortItems(items.filter((item) => item.status === status), sort);
-    return `<section class="kanban-col" aria-label="${esc(status)} ${list.length}건"><header>${badge(status, badgeStyles[status])}<strong>${list.length}</strong></header>${list.length ? workList(list) : '<p class="meta kanban-empty">없음</p>'}</section>`;
-  }).join("")}</div>`;
-}
 function quickAddForm({ person = "", part = "" } = {}) {
   const owner = person || state.data.viewer.id;
   const people = state.data.people.filter((entry) => entry.active || entry.id === owner);
@@ -25086,44 +24956,6 @@ function linkExistingTask(recordId) {
     "연결"
   );
 }
-var recordGuide = [
-  ["해야 할 일", "태스크 — 위 빠른 등록에 제목만 적으면 돼요."],
-  ["오늘 할 일·한 일 공유", "데일리 스크럼 — 목표를 태스크와 연결할 수 있어요."],
-  ["회의 내용", "회의록 — 후속 업무는 기존 태스크에 연결하거나 새로 만들어요."],
-  ["팀이 합의한 사항", "주요 결정 — 확정할 때 근거를 남겨요."],
-  ["막혀서 도움이 필요한 일", "미해결 이슈 — 담당자와 다음 조치를 적어요."],
-  ["다른 파트 확인이 필요한 일", "협업 확인 — 확인할 팀원·파트를 지정해요."]
-];
-function myWork() {
-  const me = state.data.viewer.id;
-  const current = today();
-  const source = state.project?.tasks || state.data.items.filter((item) => item.kind === task);
-  const mine = source.filter((item) => validTask(item) && assigned(item, me));
-  const open2 = mine.filter((item) => item.status !== "완료");
-  const taken = /* @__PURE__ */ new Set();
-  const take = (list) => {
-    list.forEach((item) => taken.add(item.id));
-    return list;
-  };
-  const daysLeft = (item) => deadline(item.due, current, item.status).days;
-  const urgent = take(open2.filter((item) => daysLeft(item) !== null && daysLeft(item) <= 3).sort(sorters.due));
-  const blocked = take(open2.filter((item) => !taken.has(item.id) && ["지연", "보류"].includes(item.status)));
-  const thisWeek = take(sortItems(open2.filter((item) => !taken.has(item.id) && item.week === state.week), "due"));
-  const unscheduled = take(sortItems(open2.filter((item) => !taken.has(item.id) && !item.week), "due"));
-  const otherWeeks = sortItems(open2.filter((item) => !taken.has(item.id)), "due");
-  const records = [...state.project?.records || [], ...state.project?.tasks || []];
-  const requests = records.filter((item) => !item.deletedAt && (item.collabPeople || []).includes(me) && unclosed(item) && !assigned(item, me));
-  const weekAgo = shift(current, -7);
-  const done = mine.filter((item) => item.status === "완료" && item.updatedAt && seoulDate(item.updatedAt) >= weekAgo).sort(sorters.updated).slice(0, 5);
-  const overdue = urgent.filter((item) => daysLeft(item) < 0).length;
-  const doneThisWeek = mine.filter((item) => item.status === "완료" && item.week === state.week).length;
-  const section = (title, desc, list, tone = "") => list.length ? `<section class="panel my-section ${tone}"><div class="section-title"><h2>${esc(title)} <span class="count">${list.length}</span></h2></div><p class="meta">${esc(desc)}</p>${workList(list)}</section>` : "";
-  const stats = [["내 미완료", open2.length, "progress", "active"], ["기한 초과", overdue, "late", "late"], ["이번 주 완료", doneThisWeek, "done", "good"]].map(([label, count, iconName, tone]) => `<div class="stat"><span class="stat-label">${label}</span><strong>${count}</strong><span class="stat-icon ${tone}" aria-hidden="true">${icon(iconName)}</span></div>`).join("");
-  const sections2 = section("기한 초과·임박", "마감이 지났거나 3일 안에 돌아오는 업무예요.", urgent, "urgent") + section("막힌 일", "지연·보류 상태예요. 이슈로 올리거나 상태를 정리해 주세요.", blocked) + section("이번 주 할 일", range(state.week) + " 주간에 배정된 업무예요.", thisWeek) + section("나에게 온 협업 요청", "다른 팀원의 기록에서 내 확인이 필요한 항목이에요.", requests) + section("주차 미배정", "기준 주가 없는 내 업무예요.", unscheduled) + section("다른 주의 미완료", "선택한 주가 아닌 주에 남아 있는 업무예요.", otherWeeks);
-  const welcome = state.project && !state.project.tasks.length ? panel("첫 태스크를 등록해 보세요", `<p class="meta">위 입력창에 할 일을 적고 Enter를 누르면 끝이에요. 담당자와 마감일은 선택이에요.</p>${isManager() ? `<div class="row">${open("settings", "팀원 초대·파트 관리")}</div>` : ""}`) : "";
-  const allClear = !sections2 && !welcome ? panel("담당 업무가 모두 정리됐어요", empty("새로 할 일이 생기면 위에서 바로 등록해 주세요.")) : "";
-  return hero("내 업무", `${state.data.viewer.name}님이 맡은 업무를 기한과 상태 순으로 모았어요. 행에서 바로 시작·완료할 수 있어요.`, false, "오늘 " + dateLabel(current)) + quickAddForm() + `<div class="stats my-stats">${stats}</div>` + (state.projectError ? empty(state.projectError) : "") + welcome + `<div class="my-work">${sections2 || allClear}</div>` + section("최근 완료", "최근 7일 동안 완료한 업무예요.", done) + `<details class="panel record-guide"><summary>어디에 기록할까요?</summary><dl>${recordGuide.map(([when, where]) => `<dt>${esc(when)}</dt><dd>${esc(where)}</dd>`).join("")}</dl></details>`;
-}
 function setupMemberRow() {
   return `<div class="setup-member" role="group" aria-label="초대할 팀원"><input name="m_name" maxlength="80" placeholder="이름" aria-label="팀원 이름"><input name="m_email" type="email" maxlength="254" placeholder="가입할 이메일" aria-label="팀원 이메일"><input name="m_position" maxlength="100" placeholder="직책 (선택)" aria-label="팀원 직책"></div>`;
 }
@@ -25183,7 +25015,7 @@ async function submitSetup(form) {
   }
 }
 var localized = (entry) => isEn() && entry?.en ? { ...entry, ...entry.en } : entry;
-var APP_VERSION = "4.2.0";
+var APP_VERSION = "4.3.0";
 var releaseState = { data: null, loadedAt: 0, loading: false };
 var latestRelease = () => releaseState.data?.releases?.[0];
 function compareVersions(a, b) {
@@ -29690,6 +29522,7 @@ var workRoutes = {
   compare: { view: "all", compare: "1" }
 };
 var newLabels = { [task]: "새 작업", "미해결 이슈": "새 이슈", "협업 확인": "새 협업 요청", "주요 결정": "새 결정", [priorityKind]: "새 우선순위" };
+var boardColumns = ["미확정", "확정", "진행 중", "지연", "보류", "완료"];
 var workGroups = [["status", "상태"], ["part", "파트"], ["person", "담당"], ["week", "주차"], ["none", "묶지 않기"]];
 var workPeriods = [["open", "열린 것"], ["week", "선택한 주"], ["all", "전체 기간"]];
 var workView = () => workViews.find((v) => v.id === state.filters.view) || workViews[getPref("work.view", "mine") === "all" ? 0 : 1];
@@ -29721,12 +29554,12 @@ var initials = (id) => {
   const name = groupName(state.data.people, id, "");
   return name ? [...name.trim()].slice(0, 2).join("") : "";
 };
-function lineRow(item, compare2 = false) {
+function lineRow(item, compare = false) {
   const editable = canEdit(item);
   const due = item.kind === task && !finished(item) && item.due ? projectUI.dueBadge(item.due, item.status) : "";
   const part = item.part ? `<span class="line-part" data-raw>${esc(groupName(state.data.parts, item.part, ""))}</span>` : "";
   const who = item.person ? `<span class="avatar" title="${esc(nameOf(item.person))}" data-raw>${esc(initials(item.person))}</span>` : `<span class="avatar empty" title="담당 미지정"></span>`;
-  const mark = compare2 ? recentDays(item.createdAt) ? `<span class="op-tag new">새로</span>` : recentDays(item.updatedAt) ? `<span class="op-tag">바뀜</span>` : "" : "";
+  const mark = compare ? recentDays(item.createdAt) ? `<span class="op-tag new">새로</span>` : recentDays(item.updatedAt) ? `<span class="op-tag">바뀜</span>` : "" : "";
   const evidence = item.evidence || item.link || item.source ? `<span class="line-ev" title="근거 있음" aria-label="근거 있음">◆</span>` : "";
   const actions = editable && item.kind === task && !finished(item) ? button(item.status === "진행 중" ? "보류" : "시작", `data-quick-status="${esc(item.id)}" data-to="${item.status === "진행 중" ? "보류" : "진행 중"}"`, "small ghost") : "";
   return `<li class="line-row${panelId === item.id ? " is-open" : ""}" tabindex="-1" data-row="${esc(item.id)}">${statusMark(item, editable)}<button type="button" class="line-title" data-view-source="${esc(item.id)}">${esc(item.title)}</button>${mark}${evidence}${part}${due}<span class="line-actions">${actions}</span>${who}</li>`;
@@ -29751,23 +29584,23 @@ function groupOrder(keys, group) {
   return [...keys].sort().reverse();
 }
 var workSort = (items) => [...items].sort((a, b) => Number(finished(a)) - Number(finished(b)) || sorters.due(a, b) || sorters.priority(a, b) || (b.updatedAt || "").localeCompare(a.updatedAt || ""));
-function groupedList(items, group, compare2) {
+function groupedList(items, group, compare) {
   if (!items.length) return "";
-  if (group === "none") return `<ul class="line-list">${workSort(items).map((i2) => lineRow(i2, compare2)).join("")}</ul>`;
+  if (group === "none") return `<ul class="line-list">${workSort(items).map((i2) => lineRow(i2, compare)).join("")}</ul>`;
   const keys = [...new Set(items.map((i2) => groupKey(i2, group)))];
   return groupOrder(keys, group).map((key) => {
     const list = workSort(items.filter((i2) => groupKey(i2, group) === key));
     const head2 = group === "status" ? `<span class="ring s-${ringTones[key] ?? ""}" aria-hidden="true"></span>` : "";
-    return `<section class="line-group"><h3>${head2}<span ${group === "status" ? "" : "data-raw"}>${esc(groupLabel(key, group))}</span><span class="meta">${list.length}</span></h3><ul class="line-list">${list.map((i2) => lineRow(i2, compare2)).join("")}</ul></section>`;
+    return `<section class="line-group"><h3>${head2}<span ${group === "status" ? "" : "data-raw"}>${esc(groupLabel(key, group))}</span><span class="meta">${list.length}</span></h3><ul class="line-list">${list.map((i2) => lineRow(i2, compare)).join("")}</ul></section>`;
   }).join("");
 }
-function boardLayout(items, group, compare2) {
+function boardLayout(items, group, compare) {
   const by = group === "part" || group === "person" ? group : "status";
-  const keys = by === "status" ? [...kanbanColumns, ...items.some((i2) => i2.status === "취소") ? ["취소"] : []] : groupOrder([...new Set(items.map((i2) => groupKey(i2, by)))], by);
+  const keys = by === "status" ? [...boardColumns, ...items.some((i2) => i2.status === "취소") ? ["취소"] : []] : groupOrder([...new Set(items.map((i2) => groupKey(i2, by)))], by);
   return `<div class="board">${keys.map((key) => {
     const list = workSort(items.filter((i2) => groupKey(i2, by) === key));
     const head2 = by === "status" ? `<span class="ring s-${ringTones[key] ?? ""}" aria-hidden="true"></span>` : "";
-    return `<section class="board-col"><h3>${head2}<span ${by === "status" ? "" : "data-raw"}>${esc(groupLabel(key, by))}</span><span class="meta">${list.length}</span></h3>${list.length ? `<ul class="line-list">${list.map((i2) => lineRow(i2, compare2)).join("")}</ul>` : '<p class="meta board-empty">없음</p>'}</section>`;
+    return `<section class="board-col"><h3>${head2}<span ${by === "status" ? "" : "data-raw"}>${esc(groupLabel(key, by))}</span><span class="meta">${list.length}</span></h3>${list.length ? `<ul class="line-list">${list.map((i2) => lineRow(i2, compare)).join("")}</ul>` : '<p class="meta board-empty">없음</p>'}</section>`;
   }).join("")}</div>`;
 }
 function workScreen() {
@@ -29775,7 +29608,7 @@ function workScreen() {
   const view = workView();
   const layout = workLayout();
   const group = workGroup();
-  const compare2 = state.filters.compare === "1";
+  const compare = state.filters.compare === "1";
   const items = workItems(view);
   const period = state.filters.period || (view.id === "priorities" ? "week" : "open");
   const chip = (attr, value, label, on) => `<button type="button" class="chip-toggle" ${attr}="${esc(value)}" aria-pressed="${on}">${esc(label)}</button>`;
@@ -29783,20 +29616,20 @@ function workScreen() {
   const sel = (key, label, list, value) => `<label class="mini-select"><span class="sr-only">${esc(label)}</span><select data-work="${key}" aria-label="${esc(label)}">${list.map(([id, name]) => `<option value="${esc(id)}" ${id === value ? "selected" : ""}>${esc(name)}</option>`).join("")}</select></label>`;
   const people = [["", "모든 담당"], ...state.data.people.filter((p) => p.active).map((p) => [p.id, p.name]), ["-", "담당 미지정"]];
   const parts = [["", "모든 파트"], ...state.data.parts.map((p) => [p.id, p.name]), ["-", "파트 미지정"]];
-  const changed = compare2 ? items.filter((i2) => recentDays(i2.updatedAt)).length : 0;
+  const changed = compare ? items.filter((i2) => recentDays(i2.updatedAt)).length : 0;
   const bar = `<div class="work-bar">
     ${sel("period", "기간", workPeriods, period)}
     ${view.id === "mine" ? "" : sel("person", "담당", people, state.filters.person || "")}
     ${sel("part", "파트", parts, state.filters.part || "")}
     ${view.id === "collab" ? chip("data-work-to", state.filters.to === "me" ? "" : "me", "나에게 온 요청", state.filters.to === "me") : ""}
-    ${chip("data-work-compare", compare2 ? "" : "1", "지난주와 비교", compare2)}
+    ${chip("data-work-compare", compare ? "" : "1", "지난주와 비교", compare)}
     <span class="spacer"></span>
     ${layout === "list" ? sel("group", "묶기", workGroups, group) : ""}
     <div class="seg" role="group" aria-label="보기 방식">${chip("data-work-layout", "list", "목록", layout === "list")}${chip("data-work-layout", "board", "보드", layout === "board")}</div>
     ${state.offline ? "" : button(newLabels[view.kind] || "새 기록", `data-work-new="${esc(view.kind)}"`, "small primary", "plus")}
   </div>`;
-  const note = compare2 ? `<p class="meta work-note">최근 7일 동안 새로 생기거나 바뀐 기록에 표시했어요 · ${changed}건</p>` : "";
-  const body = items.length ? layout === "board" ? boardLayout(items, group, compare2) : groupedList(items, group, compare2) : `<p class="empty">${esc(period === "open" ? "열린 기록이 없어요." : "이 조건의 기록이 없어요.")}</p>`;
+  const note = compare ? `<p class="meta work-note">최근 7일 동안 새로 생기거나 바뀐 기록에 표시했어요 · ${changed}건</p>` : "";
+  const body = items.length ? layout === "board" ? boardLayout(items, group, compare) : groupedList(items, group, compare) : `<p class="empty">${esc(period === "open" ? "열린 기록이 없어요." : "이 조건의 기록이 없어요.")}</p>`;
   return `<div class="work">${viewsBar}${bar}${note}${state.projectError ? empty(state.projectError) : ""}${body}<p class="today-foot">j / k 이동 · Enter 열기 · x 완료 · c 새로 만들기</p></div>`;
 }
 var panelId = "";
