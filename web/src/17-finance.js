@@ -40,7 +40,7 @@ var purchaseActions = {
 };
 var managedActions = /* @__PURE__ */ new Set(["approve", "hold", "reject", "revise", "settle", "refund"]);
 var number = new Intl.NumberFormat("ko-KR");
-var money = (value) => value == null ? "\u2014" : number.format(value) + "원";
+var money = (value) => value == null ? "\u2014" : isEn() ? "₩" + number.format(value) : number.format(value) + "원";
 var choices = (dictionary) => Object.entries(dictionary).map(([id, name]) => ({ id, name }));
 var canUpload = (purchase, manager) => !purchase.retired_kind && (["purchased", "awaiting", "revise"].includes(purchase.status) || manager && ["review", "settled"].includes(purchase.status));
 var recordActions = {
@@ -470,7 +470,7 @@ function initFinance(ui) {
       ["라이선스", esc2(p.license || "\u2014")],
       ["비고", esc2(p.notes || "\u2014")],
       ["처리 사유", esc2(p.reason || "\u2014")],
-      ["승인", p.approved_at ? esc2(name(p.approved_by)) + " \xB7 " + esc2(new Date(p.approved_at).toLocaleString("ko-KR", { timeZone: "Asia/Seoul" })) : "\u2014"],
+      ["승인", p.approved_at ? esc2(name(p.approved_by)) + " \xB7 " + esc2(new Date(p.approved_at).toLocaleString(LOCALE, { timeZone: "Asia/Seoul" })) : "\u2014"],
       ["증빙 제출", p.submitted_at ? esc2(name(p.submitted_by)) + " \xB7 " + esc2(shortDate(p.submitted_at)) : "\u2014"],
       ["정산", esc2(p.settled_at ? shortDate(p.settled_at) : "\u2014")]
     ];
@@ -546,7 +546,7 @@ function initFinance(ui) {
       [{ id: "test", name: "테스트" }, { id: "misentry", name: "오등록" }],
       "",
       "유형 선택"
-    ).replace("<select ", "<select required "), true) + field2("확인 문구 \xB7 영구 삭제 *", input2("confirm", "", 'required pattern="영구 삭제" autocomplete="off"'), true) : "");
+    ).replace("<select ", "<select required "), true) + field2("확인 문구 \xB7 영구 삭제 *", input2("confirm", "", `required pattern="(영구 삭제|DELETE)" autocomplete="off" placeholder="${isEn() ? "DELETE" : "영구 삭제"}"`), true) : "");
     modal2(
       recordActions[action],
       form,
@@ -890,7 +890,7 @@ function initFinance(ui) {
           budget_category: "예산 분류 수정"
         }[event.action] || event.action),
         esc2(name(event.actor)),
-        esc2(new Date(event.occurred_at).toLocaleString("ko-KR", { timeZone: "Asia/Seoul" })),
+        esc2(new Date(event.occurred_at).toLocaleString(LOCALE, { timeZone: "Asia/Seoul" })),
         esc2(event.action === "budget_category" ? budgetCategories[event.detail.to] : event.detail.reason || event.detail.to?.reason || financeStatus[event.detail.to?.status] || "\u2014")
       ])) + "</div>");
     }

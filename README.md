@@ -119,7 +119,11 @@ UI 소스는 `web/src/*.js`에 있고, `public/app.js`는 빌드 결과물입니
 ```bash
 npm run build          # web/src → public/app.js (esbuild, supabase-js 2.119.2 포함)
 npm run check:build    # public/app.js가 소스와 일치하는지 확인 (CI에서도 실행)
+npm run i18n           # 한국어 UI 문자열 추출(i18n/keys.json) → i18n/en.json으로 web/src/02-i18n-en.js 생성
+npm run check:i18n     # 영어가 없는 UI 문자열이 있으면 실패 (CI에서도 실행)
 ```
+
+- **영어 UI**: 소스의 한국어 문구는 그대로 두고 `i18n/en.json`에 영어를 넣습니다. 새 한국어 문구를 추가하면 `npm run i18n` → `npm run check:i18n`이 알려 주는 키를 `i18n/en.json`에 추가하고 다시 `npm run i18n`, `npm run build` 하세요. 자세한 규칙은 `docs/PRD-pulse.md` P4.
 
 - 파일은 이름 순서(`00-config` … `24-boot`)대로 하나로 합쳐지고, 원래 번들처럼 **한 스코프를 공유**합니다. 다른 파일의 함수·변수를 그대로 쓸 수 있습니다. V3 작업에서 파일별 ES 모듈(import/export)로 하나씩 옮길 예정입니다.
 - `15-fflate.vendor.js`는 ZIP 내보내기에 쓰는 [fflate](https://github.com/101arrowz/fflate)(MIT)의 일부를 그대로 옮긴 것입니다.
@@ -178,6 +182,7 @@ src/
 migrations/0001_init.sql, 0002_v2_setup.sql (설정·근거 정책), 0003_google_login.sql (Google 계정 연결), 0004_ai_suggestions.sql (AI 제안함), 0005_leads_dri.sql (파트 리드), 0006_preset.sql (팀 유형 프리셋), 0007_runway.sql (런웨이), 0008_goals.sql (스쿼드 목표), 0009_share_links.sql (투자자 업데이트 공유 링크), 0010_recognition.sql (칭찬 카드·배지), 0011_rewards.sql (성과 보상), 0012_themes.sql (디자인 템플릿), 0013_incentives.sql (혜택 포인트·보너스 단계·베스팅), 0014_push.sql (웹 푸시), 0015_platform.sql (플랫폼: 워크스페이스 목록·소속, D1 전용), 0016_billing.sql (Polar 구독·웹훅 기록, D1 전용), 0017_products.sql (제품 단계·AI 시장 피드백·결정을 마친 주제), 0018_presentations.sql (발표 자료), 0019_opportunities.sql (글로벌 해커톤 피드, D1 전용), 0020_opportunity_tracks.sql (팀 지원 현황)
 web/src/            UI 소스 (빌드: npm run build)
 scripts/build-web.mjs  web/src → public/app.js 빌드·검사
+scripts/i18n-*.mjs  UI 문자열 추출·필터·영어 사전 빌드 (i18n/en.json → web/src/02-i18n-en.js)
 public/             정적 자산 (app.js는 빌드 결과물)
 tests/e2e.mjs       supabase-js로 전체 흐름 검증 (단일 팀 모드)
 tests/tenancy.mjs   멀티 테넌시: 워크스페이스 생성·초대·격리·공유 링크·영수증·관리자 콘솔 (PLATFORM_ADMINS=root@example.com)

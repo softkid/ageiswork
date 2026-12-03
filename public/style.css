@@ -1291,3 +1291,8 @@ td:first-child { min-width: 98px; }
 .opp-program { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
 .opp-program p { margin: 2px 0 0; }
 .opp-program .chip { margin-left: 6px; }
+/* language switch (Me tab, sign-in) */
+.lang-switch { display: inline-flex; gap: 4px; padding: 3px; border: 1px solid var(--line); border-radius: 999px; margin-top: 6px; }
+.lang-switch button { border: 0; background: transparent; padding: 6px 14px; border-radius: 999px; font: inherit; font-size: 13px; color: var(--muted); cursor: pointer; }
+.lang-switch button[aria-pressed="true"] { background: var(--accent-soft, var(--line)); color: var(--text); font-weight: 600; }
+.auth-lang { display: flex; justify-content: center; margin-top: 18px; }

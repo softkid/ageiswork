@@ -259,10 +259,11 @@ function inboxItems() {
 }
 function relativeTime(iso) {
   const minutes = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 6e4));
+  const days = Math.floor(minutes / 1440);
+  if (isEn()) return minutes < 1 ? "just now" : minutes < 60 ? `${minutes}m ago` : minutes < 1440 ? `${Math.floor(minutes / 60)}h ago` : days < 7 ? `${days}d ago` : dateLabel(seoulDate(iso));
   if (minutes < 1) return "방금";
   if (minutes < 60) return `${minutes}분 전`;
   if (minutes < 60 * 24) return `${Math.floor(minutes / 60)}시간 전`;
-  const days = Math.floor(minutes / 1440);
   return days < 7 ? `${days}일 전` : dateLabel(seoulDate(iso));
 }
 function inboxView() {
@@ -286,6 +287,7 @@ function meView() {
     ${workspaceSection()}
     ${pushSection()}
     ${myThemeSection()}
+    <section class="home-card" data-raw><header><h2>Language · 언어</h2></header>${langSwitch()}</section>
     ${mutedSection()}
     <section class="home-card"><header><h2>팀 화면</h2></header><ul class="me-links">${links}</ul></section>
     <section class="home-card"><header><h2>앱</h2></header><p class="meta">버전 v${esc(APP_VERSION)} · 휴대폰에서는 브라우저 메뉴의 "홈 화면에 추가"로 앱처럼 쓸 수 있어요.</p>

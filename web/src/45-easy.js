@@ -153,6 +153,18 @@ function parseQuick(text, { people = [], parts = [] } = {}) {
     else if (!which && offset < 0) offset += 7;
     setDue(quickDate(offset));
   });
+  // English: "today", "by tomorrow", "Fri", "next friday", "due Monday", "in 3 days"
+  if (!out.due) take(/\s(?:by |due |on )?(today|tomorrow|tmrw)(?=\s)/i, (_, w) => setDue(quickDate(/^tod/i.test(w) ? 0 : 1)));
+  if (!out.due) take(/\s(by |due |on )?(this |next )?(mon|tue|wed|thu|fri|sat|sun)(day|sday|nesday|rsday|urday)?\.?(?=\s)/i, (_, by, which, d, full) => {
+    if (!by && !which && !full) return false; // a bare "sun" / "sat" is just a word
+    const day = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"].indexOf(d.toLowerCase());
+    let offset = day - weekdayOf(today());
+    if (/next/i.test(which || "")) offset += 7;
+    else if (!which && offset < 0) offset += 7;
+    else if (/this/i.test(which || "") && offset < 0) offset += 7;
+    setDue(quickDate(offset));
+  });
+  if (!out.due) take(/\s(?:by |due )?in (\d{1,3}) days?(?=\s)/i, (_, n) => setDue(quickDate(Number(n))));
   // 12/10, 12월 10일 always; 12.10 only with "~" or "까지" (so "v1.2" or "1.2 배포" stay in the title).
   if (!out.due) take(new RegExp(`\\s~?(\\d{1,2})\\s?(?:/|월\\s?)(\\d{1,2})일?${until}(?=\\s)|\\s~(\\d{1,2})\\.(\\d{1,2})(?:\\s*까지)?(?=\\s)|\\s(\\d{1,2})\\.(\\d{1,2})\\s*까지(?=\\s)`, "u"), (_, m1, d1, m2, d2, m3, d3) => {
     const m = m1 || m2 || m3, d = d1 || d2 || d3;
@@ -213,7 +225,7 @@ document.addEventListener("click", (event) => {
     return;
   }
   const rec = new Speech();
-  rec.lang = "ko-KR";
+  rec.lang = isEn() ? "en-US" : "ko-KR";
   rec.interimResults = false;
   rec.onresult = (e) => {
     const said = [...e.results].map((r) => r[0].transcript).join(" ").trim();

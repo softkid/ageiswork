@@ -1,8 +1,10 @@
 // Release banner + news / roadmap page
+// changelog.json entries carry an `en` copy ({title, notes} / {title, desc}) for the English UI.
+var localized = (entry) => isEn() && entry?.en ? { ...entry, ...entry.en } : entry;
 // Source restored from the V2 bundle. Files in web/src share one scope (joined in name order by scripts/build-web.mjs).
 
 // Keep APP_VERSION equal to package.json "version" and changelog.json releases[0] (npm run check:release).
-var APP_VERSION = "3.12.0";
+var APP_VERSION = "3.13.0";
 var releaseState = { data: null, loadedAt: 0, loading: false };
 var latestRelease = () => releaseState.data?.releases?.[0];
 function compareVersions(a, b) {
@@ -32,7 +34,7 @@ async function loadChangelog(force = false) {
 function renderReleaseBar() {
   const bar = $("releaseBar");
   $("appVersion").textContent = "v" + APP_VERSION;
-  const latest = latestRelease();
+  const latest = localized(latestRelease());
   if (!latest || !state.data?.settings?.setup_done) {
     bar.hidden = true;
     return;
@@ -51,7 +53,7 @@ function renderReleaseBar() {
   bar.hidden = false;
 }
 function markReleaseSeen() {
-  const latest = latestRelease();
+  const latest = localized(latestRelease());
   if (latest && compareVersions(latest.version, APP_VERSION) <= 0) setPref("seenVersion", latest.version);
 }
 function releaseAction(action) {
@@ -69,7 +71,7 @@ function newsView() {
   }
   markReleaseSeen();
   renderReleaseBar();
-  const column = (key, label) => `<section class="roadmap-col ${key}"><h3>${label}</h3>${(data.roadmap?.[key] || []).map((item) => `<article class="roadmap-item"><strong>${esc(item.title)}</strong><span class="meta">${esc(item.when || "")}</span>${item.desc ? `<p>${esc(item.desc)}</p>` : ""}</article>`).join("") || empty("아직 없어요.")}</section>`;
-  const releases = (data.releases || []).map((release, i2) => `<details class="release-item" ${i2 === 0 ? "open" : ""}><summary><span class="chip ${i2 === 0 ? "good" : ""}">v${esc(release.version)}</span><strong>${esc(release.title)}</strong><time datetime="${esc(release.date)}">${esc(release.date)}</time></summary><ul>${(release.notes || []).map((note) => `<li>${esc(note)}</li>`).join("")}</ul></details>`).join("");
+  const column = (key, label) => `<section class="roadmap-col ${key}"><h3>${label}</h3>${(data.roadmap?.[key] || []).map(localized).map((item) => `<article class="roadmap-item"><strong>${esc(item.title)}</strong><span class="meta">${esc(item.when || "")}</span>${item.desc ? `<p>${esc(item.desc)}</p>` : ""}</article>`).join("") || empty("아직 없어요.")}</section>`;
+  const releases = (data.releases || []).map(localized).map((release, i2) => `<details class="release-item" ${i2 === 0 ? "open" : ""}><summary><span class="chip ${i2 === 0 ? "good" : ""}">v${esc(release.version)}</span><strong>${esc(release.title)}</strong><time datetime="${esc(release.date)}">${esc(release.date)}</time></summary><ul>${(release.notes || []).map((note) => `<li>${esc(note)}</li>`).join("")}</ul></details>`).join("");
   return heading + `<h2 class="news-heading">로드맵</h2><div class="roadmap">${column("building", "🔨 진행 중")}${column("planned", "🕘 예정")}${column("done", "✅ 완료")}</div><h2 class="news-heading">변경 이력</h2><div class="panel release-list">${releases || empty("아직 기록된 릴리스가 없어요.")}</div>`;
 }

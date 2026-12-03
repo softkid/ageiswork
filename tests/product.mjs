@@ -161,6 +161,18 @@ try {
   const next = await rpc(owner, 'gs_presentation', { input: { action: 'create', title: '1월 보고', present_on: new Date(Date.now() + 37 * 864e5).toISOString().slice(0, 10) } });
   const after = new Date(Date.parse(on) + 864e5).toISOString().slice(0, 10);
   assert.equal(next.period_from, after);
+  // English UI (x-pulse-lang: en): the facts draft is written in English and the AI is told to answer in English
+  const token = (await owner.auth.getSession()).data.session.access_token;
+  const english = async (input) => {
+    const r = await fetch(`${BASE}/rest/v1/rpc/gs_presentation`, { method: 'POST', headers: { authorization: `Bearer ${token}`, apikey: 'ageiswork-public', 'content-type': 'application/json', 'x-pulse-lang': 'en' }, body: JSON.stringify({ input }) });
+    assert.equal(r.status, 200, await r.clone().text());
+    return r.json();
+  };
+  let en = await english({ action: 'regenerate', id: next.id, version: next.version });
+  assert.deepEqual([en.slides[1].title, en.slides.at(-1).title], ['At a glance', 'Asks']);
+  assert.ok(en.report.includes('■ Wins this period'));
+  en = await english({ action: 'regenerate', id: next.id, version: en.version, ai: true });
+  assert.ok(prompts.at(-1).system.includes('natural English'));
   step('presentation: facts draft, AI polish, edit, share; members read');
 
   // F8 global opportunity board

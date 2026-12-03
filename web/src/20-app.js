@@ -129,7 +129,7 @@ var previousWeek = () => shift(state.week, -7);
 var taskCount = (items, status) => items.filter((x2) => x2.status === status).length;
 var isManager = () => state.data?.viewer?.manager;
 var nameOf = (id) => groupName(state.data.people, id, "미기록");
-var timeOf = (value) => value ? new Date(value).toLocaleString("ko-KR", { timeZone: "Asia/Seoul" }) : "미기록";
+var timeOf = (value) => value ? new Date(value).toLocaleString(LOCALE, { timeZone: "Asia/Seoul" }) : "미기록";
 var typeOf = taskType;
 var lookupRecord = (id) => find(state.data.items, id) || find(state.project?.tasks || [], id) || find(state.project?.records || [], id);
 var unclosed = (item) => !["확정", "완료", "취소"].includes(item.status);

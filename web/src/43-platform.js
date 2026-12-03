@@ -165,7 +165,7 @@ document.addEventListener("click", (event) => {
 // ── Integrated admin console (PLATFORM_ADMINS) ──
 var platformFilter = "";
 var presetLabels = { startup: "스타트업", game: "게임·콘텐츠", general: "일반" };
-var dateOf = (iso) => iso ? new Intl.DateTimeFormat("ko-KR", { dateStyle: "medium", timeZone: "Asia/Seoul" }).format(new Date(iso)) : "—";
+var dateOf = (iso) => iso ? new Intl.DateTimeFormat(LOCALE, { dateStyle: "medium", timeZone: "Asia/Seoul" }).format(new Date(iso)) : "—";
 var planNames = { team: "Team", growth: "Growth", scale: "Scale" };
 var planLabel = (w) => w.plan === "legacy" || w.storage === "legacy" ? "기존 팀"
   : w.access === "trial" ? `체험 ${w.trial_days_left ?? ""}일`

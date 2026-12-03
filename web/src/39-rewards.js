@@ -43,6 +43,7 @@ async function loadTeamReward() {
 var moneyShort = (value) => {
   if (value == null) return "—";
   const abs = Math.abs(value);
+  if (isEn() && abs >= 1e4) return "₩" + new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 }).format(value);
   if (abs >= 1e8) return `${(Math.round(value / 1e7) / 10).toLocaleString("ko-KR")}억원`;
   if (abs >= 1e4) return `${Math.round(value / 1e4).toLocaleString("ko-KR")}만원`;
   return money(value);

@@ -89,7 +89,11 @@ export async function ask(ctx, system, user, schema, maxTokens = 900) {
   const order = providers(ctx.env, pref);
   if (!order.length) fail('이 배포에는 AI(KRAFTON Raon 또는 Workers AI)가 연결되어 있지 않아요.', '0A000', 501);
   await throttle(ctx);
-  const messages = [{ role: 'system', content: system }, { role: 'user', content: user }];
+  // The prompts are written in Korean; English-UI users get English answers (ctx.aiLang wins when a
+  // feature lets the user pick the output language, e.g. application drafts).
+  const lang = ctx.aiLang || ctx.lang;
+  const tail = lang === 'en' ? '\n\nWrite every human-readable text value in natural English, even though these instructions are in Korean. Keep JSON keys and fixed enum values exactly as specified.' : '';
+  const messages = [{ role: 'system', content: system + tail }, { role: 'user', content: user }];
   for (const provider of order) {
     try {
       const response = provider === 'raon'

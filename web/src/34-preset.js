@@ -7,6 +7,7 @@ var presets = {
     name: "스타트업",
     desc: "스쿼드별 목표, 런웨이, 투자자 업데이트",
     part: "스쿼드",
+    partEn: "Squad",
     parts: ["코어 프로덕트", "결제·온보딩", "그로스", "운영"],
     // [title, months from today]
     milestones: [["MVP", 1], ["PMF 검증", 3], ["투자 유치", 6], ["그로스", 9]],
@@ -16,6 +17,7 @@ var presets = {
     name: "게임·콘텐츠",
     desc: "파트별 진행, 알파 → 베타 → 출시, 예산·회계",
     part: "파트",
+    partEn: "Part",
     parts: ["기획", "레벨", "프로그래밍", "사운드", "UI", "애니", "아트", "운영"],
     milestones: [["알파 빌드", 2], ["베타", 4], ["출시", 6]],
     modules: {}
@@ -24,6 +26,7 @@ var presets = {
     name: "일반",
     desc: "파트와 마일스톤을 직접 정해요",
     part: "파트",
+    partEn: "Part",
     parts: ["기획", "디자인", "개발", "운영"],
     milestones: [["", 0]],
     modules: {}
@@ -59,6 +62,13 @@ function applyTerms(root) {
 }
 var skipTerms = (el) => Boolean(el.closest?.("textarea, input, select, [contenteditable], [data-raw], .work-title, .approval-note, .record-note"));
 function swapText(node) {
+  if (isEn()) {
+    // English UI: "Part" → "Squad" on text the translator already turned into English.
+    const word = presets[currentPreset()].partEn;
+    if (!/\bparts?\b/i.test(node.nodeValue) || skipTerms(node.parentElement)) return;
+    node.nodeValue = node.nodeValue.replace(/\bpart(s?)\b/gi, (w, s2) => (w[0] === "P" ? word : word.toLowerCase()) + s2);
+    return;
+  }
   if (!node.nodeValue.includes("파트") || skipTerms(node.parentElement)) return;
   node.nodeValue = node.nodeValue.replaceAll("파트", partWord());
 }
@@ -83,7 +93,7 @@ function choosePreset(id) {
   if (parts) parts.value = p.parts.join("\n");
   const rows = $("setupMilestones");
   if (rows) rows.innerHTML = setupMilestoneRows(id);
-  for (const el of document.querySelectorAll("[data-part-word]")) el.textContent = el.dataset.partWord.replaceAll("파트", p.part);
+  for (const el of document.querySelectorAll("[data-part-word]")) el.textContent = isEn() ? t(el.dataset.partWord).replace(/\bpart(s?)\b/gi, (w, s2) => (w[0] === "P" ? p.partEn : p.partEn.toLowerCase()) + s2) : el.dataset.partWord.replaceAll("파트", p.part);
   for (const chip of document.querySelectorAll("[data-setup-template]")) chip.setAttribute("aria-pressed", "false");
 }
 document.addEventListener("change", (event) => {

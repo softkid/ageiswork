@@ -9,7 +9,7 @@ admin console, then Polar billing.
 | P1 | Branded landing page (EN default, KO toggle) at `/`; app moves to `/app/` | Done (v3.6.0) |
 | P2 | Multi-tenancy (one Durable Object SQLite DB per workspace), self-serve workspace creation, integrated admin console | Done (v3.7.0) |
 | P3 | Polar billing: trial → per-member subscription, webhooks, entitlements, read-only after trial | Done (v3.8.0) |
-| P4 | App UI in English | Planned |
+| P4 | App UI in English (default outside Korea), KO toggle | Done (v3.13.0) |
 
 ## P1 — Landing page
 
@@ -122,3 +122,35 @@ seats, renewal / cancel date; trials can be extended by 14 days or ended now (`a
 | `POLAR_PRODUCTS` | var | JSON `{"team":{"month":"<product id>","year":"…"},"growth":{…},"scale":{…}}` (seat-based prices) |
 | `POLAR_ACCESS_TOKEN` | secret | Organization access token (checkouts, subscriptions, customer sessions) |
 | `POLAR_WEBHOOK_SECRET` | secret | Webhook signing secret; endpoint `https://pulse.sysnal.com/billing/polar/webhook` |
+
+## P4 — English app UI
+
+Global first: the app opens in English unless the browser prefers Korean. Same rule and storage as
+the landing page: `?lang=` → `localStorage pulse.lang` → browser language (`ko*` → Korean). The
+switch is in the Me tab and on the sign-in card (reloads the page).
+
+- **Source stays Korean; English is a dictionary.** `scripts/i18n-extract.mjs` lexes `web/src`,
+  `src` and the app shell and writes every Korean UI string to `i18n/keys.json` — one key per text
+  node or attribute (`placeholder`, `title`, `aria-label`, `alt`), each `${…}` as `{0}`, `{1}`, ….
+  `scripts/i18n-filter.mjs` drops SQL and AI prompt text. `i18n/en.json` holds the English;
+  `npm run i18n` regenerates `web/src/02-i18n-en.js`. **CI (`npm run check:i18n`) fails when a UI
+  string has no English**, so new Korean strings need an `en.json` entry in the same change.
+- **Runtime** (`web/src/02-i18n.js`): a MutationObserver translates rendered text and attributes,
+  plus `confirm` / `alert` / `prompt`. Lookup: exact key → `{n}` keys compiled to regexes (most
+  specific first; a result that still contains Korean is rejected, and a slot may stay Korean only
+  when it is a member / part / team name) → `A · B` piece by piece → number + unit (`3건`, `₩`).
+  Text split across elements (`가용액 <strong>…</strong> · 이월`) is matched as one sentence with the
+  elements kept in their slots. User content is never translated: form fields, `[data-raw]`,
+  record titles / notes.
+- **Data defaults**: in English, preset parts / milestones, part templates and evidence snippets
+  start in English (`web/src/89-i18n-data.js`); the startup preset says "Squad".
+  `changelog.json` entries carry an `en` copy.
+- **Server**: the client sends `x-pulse-lang`; `ctx.lang` makes `ask()` tell the model to answer in
+  English (a feature's explicit output language, e.g. application drafts, wins) and the
+  presentation facts draft is written in English. The permanent-delete confirmation accepts
+  `DELETE` as well as `영구 삭제`.
+- **Not yet in English**: push notifications and e-mails (sent server-side in Korean), server-made
+  record text such as the "방향 유지: …" decision a closed product topic writes.
+- **Checking**: an EN-mode Playwright crawl of every screen (single and multi-tenant, setup coach,
+  admin console) listed zero Korean text nodes left.
+

@@ -312,7 +312,7 @@ export async function gs_finance_manage(ctx, { input = {} }) {
     case 'purge': {
       if (!p.purge_eligible) bad();
       const basis = oneOf(input.basis, ['test', 'misentry'], '영구 삭제 유형');
-      if (input.confirm !== '영구 삭제') fail('확인 문구를 정확히 입력해 주세요.', '22023');
+      if (!['영구 삭제', 'DELETE'].includes(String(input.confirm || '').trim())) fail('확인 문구를 정확히 입력해 주세요.', '22023');
       await commit(f.db, [
         guard(f.db, 'finance_purchases', p.id, prior.version),
         stmt(f.db, 'DELETE FROM finance_purchases WHERE id = ?', p.id),

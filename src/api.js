@@ -81,7 +81,7 @@ export const RPC = {
 
 export const CORS = {
   'access-control-allow-origin': '*',
-  'access-control-allow-headers': 'authorization, apikey, x-workspace, content-type, x-client-info, x-upsert, cache-control, x-supabase-api-version, accept-profile, content-profile, prefer',
+  'access-control-allow-headers': 'authorization, apikey, x-workspace, x-pulse-lang, content-type, x-client-info, x-upsert, cache-control, x-supabase-api-version, accept-profile, content-profile, prefer',
   'access-control-allow-methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS'
 };
 
@@ -100,6 +100,7 @@ export async function handleRpc(request, env, name, executionCtx, user) {
   try {
     const args = await request.json().catch(() => ({}));
     const ctx = await loadContext(env, user);
+    ctx.lang = request.headers.get('x-pulse-lang') === 'en' ? 'en' : 'ko';
     if (executionCtx) ctx.waitUntil = (promise) => executionCtx.waitUntil(promise);
     const result = await fn(ctx, args || {});
     return json(result === undefined ? null : result);

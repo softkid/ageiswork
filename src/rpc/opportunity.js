@@ -84,6 +84,7 @@ export function factsApplication(f, target, lang = 'en') {
 }
 
 async function aiApplication(ctx, f, target, lang) {
+  ctx.aiLang = lang;
   const system = [
     lang === 'ko' ? '한국어로 쓰세요.' : 'Write in clear, natural English for an international jury.',
     'You help a startup team apply to a hackathon, accelerator, crowdfunding launch or competition.',

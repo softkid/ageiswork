@@ -58,29 +58,48 @@ async function gather(ctx, from, on) {
   return { ws, from, on, name, tasks, done, late, decisions, issues, nextTasks, milestones, msDone, upcoming, prods };
 }
 
-const VERDICT = { go: '이 방향으로 계속', adjust: '방향 유지·조정 중', rethink: '가정 재검토 중' };
+// Wording of the facts draft, per UI language (ctx.lang).
+const WORDS = {
+  ko: {
+    verdict: { go: '이 방향으로 계속', adjust: '방향 유지·조정 중', rethink: '가정 재검토 중' },
+    done: (d) => ` 완료(${d})`, notMet: ' 미달성', period: (a, b) => `보고 기간 ${a} ~ ${b}`, glance: '한눈에 보기',
+    msCount: (a, b) => `마일스톤 ${a}/${b} 달성`, doneCount: (n) => `기간 내 완료한 업무 ${n}건`, decisionCount: (n) => `확정한 주요 결정 ${n}건`,
+    issueCount: (a, b) => `열린 이슈 ${a}건 · 지연 업무 ${b}건`, stage: (t, s) => `${t}: ${s} 단계`, milestones: '마일스톤', wins: '이번 기간 성과',
+    decisions: '주요 결정', product: '제품·시장', direction: '방향', aiFeedback: 'AI 피드백', accepted: '반영 중', risks: '리스크·이슈', issue: '이슈',
+    late: '지연', due: '마감', next: '다음 계획', asks: '요청 사항', askHint: '경영진께 요청드릴 내용을 적어 주세요 (예: 예산, 채용, 의사결정)', none: '해당 없음', audience: '대상'
+  },
+  en: {
+    verdict: { go: 'Keep going', adjust: 'Holding course, adjusting', rethink: 'Revisiting assumptions' },
+    done: (d) => ` done (${d})`, notMet: ' not met', period: (a, b) => `Period ${a} – ${b}`, glance: 'At a glance',
+    msCount: (a, b) => `Milestones ${a}/${b} reached`, doneCount: (n) => `${n} tasks finished this period`, decisionCount: (n) => `${n} key decisions confirmed`,
+    issueCount: (a, b) => `${a} open issues · ${b} late tasks`, stage: (t, s) => `${t}: ${s} stage`, milestones: 'Milestones', wins: 'Wins this period',
+    decisions: 'Key decisions', product: 'Product & market', direction: 'Direction', aiFeedback: 'AI feedback', accepted: 'In progress', risks: 'Risks & issues', issue: 'Issue',
+    late: 'Late', due: 'due', next: 'Next steps', asks: 'Asks', askHint: 'Write what you need from leadership (e.g. budget, hiring, decisions)', none: 'None', audience: 'Audience'
+  }
+};
 // Deterministic draft: every line comes straight from a record.
-export function factsDraft(f, { title, audience }) {
-  const ms = (m) => `${m.title} · ${m.due_on}${m.completed_on ? ` 완료(${m.completed_on})` : m.outcome === 'not_met' ? ' 미달성' : ''}`;
+export function factsDraft(f, { title, audience }, lang = 'ko') {
+  const W = WORDS[lang] || WORDS.ko;
+  const ms = (m) => `${m.title} · ${m.due_on}${m.completed_on ? W.done(m.completed_on) : m.outcome === 'not_met' ? W.notMet : ''}`;
   const slides = [
-    { title: title, bullets: [`${f.ws?.title || ''} · ${f.ws?.brand || ''}`, `${audience ? audience + ' · ' : ''}${f.on}`, `보고 기간 ${f.from} ~ ${f.on}`], notes: '' },
-    { title: '한눈에 보기', bullets: [
-      `마일스톤 ${f.msDone.length}/${f.milestones.length} 달성`,
-      `기간 내 완료한 업무 ${f.done.length}건`,
-      `확정한 주요 결정 ${f.decisions.length}건`,
-      `열린 이슈 ${f.issues.length}건 · 지연 업무 ${f.late.length}건`,
-      ...f.prods.slice(0, 2).map((p) => `${p.title}: ${p.stage} 단계${p.verdict ? ` · ${VERDICT[p.verdict] || ''}` : ''}`)
+    { title: title, bullets: [`${f.ws?.title || ''} · ${f.ws?.brand || ''}`, `${audience ? audience + ' · ' : ''}${f.on}`, W.period(f.from, f.on)], notes: '' },
+    { title: W.glance, bullets: [
+      W.msCount(f.msDone.length, f.milestones.length),
+      W.doneCount(f.done.length),
+      W.decisionCount(f.decisions.length),
+      W.issueCount(f.issues.length, f.late.length),
+      ...f.prods.slice(0, 2).map((p) => `${W.stage(p.title, p.stage)}${p.verdict ? ` · ${W.verdict[p.verdict] || ''}` : ''}`)
     ], notes: '' },
-    { title: '마일스톤', bullets: f.milestones.slice(0, 8).map(ms), notes: '' },
-    { title: '이번 기간 성과', bullets: f.done.slice(0, 7).map((r) => `${clip(r.title, 90)}${f.name(r.person) ? ` (${f.name(r.person)})` : ''}`), notes: '' },
-    { title: '주요 결정', bullets: f.decisions.slice(0, 6).map((r) => clip(r.title, 120)), notes: '' },
-    ...f.prods.length ? [{ title: '제품·시장', bullets: f.prods.flatMap((p) => [`${p.title} · ${p.stage}${p.direction ? ` · 방향: ${clip(p.direction, 80)}` : ''}`, ...p.summary ? [`AI 피드백: ${clip(p.summary, 160)}`] : [], ...p.accepted.length ? [`반영 중: ${p.accepted.join(', ')}`] : []]).slice(0, 8), notes: '' }] : [],
-    { title: '리스크·이슈', bullets: [...f.issues.slice(0, 4).map((r) => `이슈: ${clip(r.title, 100)}`), ...f.late.slice(0, 4).map((r) => `지연: ${clip(r.title, 90)}${r.due ? ` (마감 ${r.due})` : ''}`)], notes: '' },
-    { title: '다음 계획', bullets: [...f.upcoming.map((m) => `${m.title} · ${m.due_on}`), ...f.nextTasks.map((r) => clip(r.title, 100))].slice(0, 7), notes: '' },
-    { title: '요청 사항', bullets: ['경영진께 요청드릴 내용을 적어 주세요 (예: 예산, 채용, 의사결정)'], notes: '' }
-  ].map((s) => ({ ...s, bullets: s.bullets.length ? s.bullets : ['해당 없음'] }));
+    { title: W.milestones, bullets: f.milestones.slice(0, 8).map(ms), notes: '' },
+    { title: W.wins, bullets: f.done.slice(0, 7).map((r) => `${clip(r.title, 90)}${f.name(r.person) ? ` (${f.name(r.person)})` : ''}`), notes: '' },
+    { title: W.decisions, bullets: f.decisions.slice(0, 6).map((r) => clip(r.title, 120)), notes: '' },
+    ...f.prods.length ? [{ title: W.product, bullets: f.prods.flatMap((p) => [`${p.title} · ${p.stage}${p.direction ? ` · ${W.direction}: ${clip(p.direction, 80)}` : ''}`, ...p.summary ? [`${W.aiFeedback}: ${clip(p.summary, 160)}`] : [], ...p.accepted.length ? [`${W.accepted}: ${p.accepted.join(', ')}`] : []]).slice(0, 8), notes: '' }] : [],
+    { title: W.risks, bullets: [...f.issues.slice(0, 4).map((r) => `${W.issue}: ${clip(r.title, 100)}`), ...f.late.slice(0, 4).map((r) => `${W.late}: ${clip(r.title, 90)}${r.due ? ` (${W.due} ${r.due})` : ''}`)], notes: '' },
+    { title: W.next, bullets: [...f.upcoming.map((m) => `${m.title} · ${m.due_on}`), ...f.nextTasks.map((r) => clip(r.title, 100))].slice(0, 7), notes: '' },
+    { title: W.asks, bullets: [W.askHint], notes: '' }
+  ].map((s) => ({ ...s, bullets: s.bullets.length ? s.bullets : [W.none] }));
   const section = (t, s) => `■ ${t}\n${s.bullets.map((b) => `- ${b}`).join('\n')}`;
-  const report = [`${title}`, `${f.ws?.title || ''} · 보고 기간 ${f.from} ~ ${f.on}${audience ? ` · 대상: ${audience}` : ''}`, '',
+  const report = [`${title}`, `${f.ws?.title || ''} · ${W.period(f.from, f.on)}${audience ? ` · ${W.audience}: ${audience}` : ''}`, '',
     ...slides.slice(1, -1).map((s) => section(s.title, s) + '\n')].join('\n').trim();
   return { slides, report };
 }
@@ -131,7 +150,7 @@ export async function gs_presentation(ctx, { input = {} }) {
     const present_on = optDate(input.present_on, '발표일') || fail('발표일을 정해 주세요.', '22007');
     const last = await first(db, 'SELECT MAX(present_on) AS d FROM presentations WHERE archived_at IS NULL AND present_on < ?', present_on);
     const period_from = last?.d ? shift(last.d, 1) : shift(present_on, -28);
-    const draft = factsDraft(await gather(ctx, period_from, present_on), { title, audience });
+    const draft = factsDraft(await gather(ctx, period_from, present_on), { title, audience }, ctx.lang);
     const id = uuid();
     await commit(db, [guardNew(db, 'presentations', id), stmt(db, `INSERT INTO presentations (id, title, audience, present_on, period_from, report, slides, source, created_by, created_at, updated_at)
       VALUES (?,?,?,?,?,?,?,?,?,?,?)`, id, title, audience, present_on, period_from, draft.report, JSON.stringify(draft.slides), 'facts', ctx.me, now, now)]);
@@ -141,7 +160,7 @@ export async function gs_presentation(ctx, { input = {} }) {
   if (!prior) notFound('발표를 찾을 수 없어요.');
   if (action === 'regenerate') {
     if (Number(input.version) !== prior.version) conflict();
-    let draft = factsDraft(await gather(ctx, prior.period_from, prior.present_on), prior);
+    let draft = factsDraft(await gather(ctx, prior.period_from, prior.present_on), prior, ctx.lang);
     let source = 'facts';
     if (input.ai) {
       // Plan feature `ai` is enforced by the Worker (src/billing.js featureOf).
