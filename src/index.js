@@ -10,10 +10,12 @@ import * as finance from './rpc/finance.js';
 import * as ai from './rpc/ai.js';
 import * as home from './rpc/home.js';
 import * as suggestions from './rpc/suggestions.js';
+import * as goals from './rpc/goals.js';
 
 const RPC = {
   gs_snapshot: workspace.gs_snapshot,
   gs_home: home.gs_home,
+  gs_goals: goals.gs_goals,
   gs_suggestions: suggestions.gs_suggestions,
   gs_project_snapshot: workspace.gs_project_snapshot,
   gs_save_directory: workspace.gs_save_directory,

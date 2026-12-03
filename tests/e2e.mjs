@@ -351,6 +351,27 @@ assert.ok(idSet((await rpc(bob, 'gs_home')).home.records).has(driDecision.id));
 const driEdit = await rpc(bob, 'gs_save_record', { input: { ...driDecision, note: 'DRI 메모' } });
 assert.equal(driEdit.note, 'DRI 메모');
 await rejects(rpc(bob, 'gs_save_record', { input: { ...driEdit, status: '확정', evidence: 'x' } }), '42501');
+// V3.1 squad goals (F8): managers and the squad lead manage; tasks link with goalId
+const goalA = await rpc(bob, 'gs_goals', { input: { action: 'save', part_id: leadPart, title: `리드 목표 ${tag}`, period: '2027 Q1', metrics: [{ name: 'WAU', current: 120, target: '400', unit: '명' }, { name: '' }] } });
+assert.deepEqual([goalA.part_id, goalA.metrics], [leadPart, [{ name: 'WAU', current: 120, target: 400, unit: '명' }]]);
+await rejects(rpc(bob, 'gs_goals', { input: { action: 'save', part_id: otherPart, title: 'x' } }), '42501');
+await rejects(rpc(owner, 'gs_goals', { input: { action: 'save', part_id: otherPart, title: 'x', metrics: [1, 2, 3, 4].map((n) => ({ name: 'm' + n })) } }), '22023');
+await rejects(rpc(owner, 'gs_goals', { input: { action: 'save', part_id: otherPart, title: 'x', metrics: [{ name: 'm', target: 'abc' }] } }), '22023');
+await rejects(rpc(owner, 'gs_goals', { input: { action: 'save', id: goalA.id, version: goalA.version - 1, title: 'y' } }), '40001');
+const goalB = await rpc(owner, 'gs_goals', { input: { action: 'save', id: goalA.id, version: goalA.version, title: `리드 목표 ${tag}`, metrics: [{ ...goalA.metrics[0], current: 150 }] } });
+assert.equal(goalB.metrics[0].current, 150);
+assert.ok((await rpc(bob, 'gs_home')).goals.some((g) => g.id === goalA.id), 'goals in the home header');
+const goalTask = await rec({ kind: '태스크', title: `목표 태스크 ${tag}`, part: leadPart, goalId: goalA.id });
+const noGoal = await rec({ kind: '주요 결정', title: `목표 없는 결정 ${tag}`, goalId: goalA.id });
+const badGoal = await rec({ kind: '태스크', title: `없는 목표 ${tag}`, goalId: crypto.randomUUID() });
+assert.deepEqual([goalTask.goalId, noGoal.goalId, badGoal.goalId], [goalA.id, '', '']);
+const archived = await rpc(bob, 'gs_goals', { input: { action: 'archive', id: goalA.id, version: goalB.version } });
+assert.equal(archived.archived, true);
+assert.ok(!(await rpc(bob, 'gs_home')).goals.some((g) => g.id === goalA.id));
+const keptLink = await rpc(owner, 'gs_save_record', { input: { ...goalTask, priority: '높음' } });
+assert.equal(keptLink.goalId, goalA.id, 'link to an archived goal is kept');
+assert.equal((await rec({ kind: '태스크', title: `보관 목표 새 연결 ${tag}`, goalId: goalA.id })).goalId, '', 'no new links to an archived goal');
+step('V3.1 squad goals: lead/manager only, metrics, task link, archive keeps links');
 if (process.env.STALL_E2E === '1') {
   const escalated = (await rpc(bob, 'gs_home')).home.suggestions.find((x) => x.kind === 'stalled' && x.target_id === ownersTask.id);
   assert.ok(escalated && escalated.payload.escalated && escalated.payload.assignee === ownerHome.viewer.id, 'stalled task escalates to the part lead');

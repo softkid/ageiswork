@@ -176,8 +176,9 @@ function goalsView() {
     return `<tr><th scope="row">${m.round_no}차 · ${esc(m.title)}</th><td>${esc(dateLabel(m.due_on))}</td><td>${outcome}</td><td><span class="load-bar" style="--w:${p.percent ?? 0}%"><b>${p.percent === null ? "—" : p.percent + "%"}</b></span></td><td>${p.done}/${p.total}</td></tr>`;
   }).join("");
   const unassigned = tasks.filter((t) => openTask(t) && !t.milestoneId).length;
-  return hero("목표", "마일스톤별 진행률과 다음 주 우선순위를 봐요.", false, "프로젝트 전체") + projectUI.summary() +
+  return hero("목표", goalsOn() ? "마일스톤과 파트 목표의 진행률을 봐요." : "마일스톤별 진행률과 다음 주 우선순위를 봐요.", false, "프로젝트 전체") + projectUI.summary() +
     `<section class="home-card"><header><h2>마일스톤별 진행률</h2><span class="meta">마일스톤 미지정 열린 태스크 ${unassigned}건</span></header>${rows ? `<div class="table-wrap"><table class="load-table"><thead><tr><th>마일스톤</th><th>마감</th><th>상태</th><th>진행률</th><th>완료</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<p class="meta">등록된 마일스톤이 없어요.</p>'}</section>` +
+    squadGoalsSection(tasks) +
     `<div class="row">${button(priorityKind + " 보기", 'data-go="priorities"', "small")}</div>`;
 }
 

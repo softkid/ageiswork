@@ -80,18 +80,20 @@ export function decorate(items, byId) {
 }
 
 export async function lookups(db) {
-  const [people, parts, milestones, shared, ws] = await Promise.all([
+  const [people, parts, milestones, shared, ws, goals] = await Promise.all([
     all(db, 'SELECT id, auth_user_id, access_role, active FROM members'),
     all(db, 'SELECT id FROM parts'),
     all(db, 'SELECT id FROM milestones'),
     all(db, 'SELECT id FROM scrum_shared'),
-    first(db, 'SELECT evidence_policy FROM workspace WHERE id = ?', 'main')
+    first(db, 'SELECT evidence_policy FROM workspace WHERE id = ?', 'main'),
+    all(db, 'SELECT id, archived_at FROM goals')
   ]);
   return {
     evidencePolicy: ws?.evidence_policy || 'strict',
     people: new Set(people.map((p) => p.id)),
     parts: new Set(parts.map((p) => p.id)),
     milestones: new Set(milestones.map((m) => m.id)),
+    goals: new Set(goals.filter((g) => !g.archived_at).map((g) => g.id)),
     shared: new Set(shared.map((s) => s.id))
   };
 }
@@ -132,6 +134,8 @@ export function cleanRecord(ctx, input, prior, refs) {
     collabParts: ids(input.collabParts, look.parts),
     relatedTasks: ids(input.relatedTasks, taskIds),
     milestoneId: isTask && input.milestoneId && look.milestones.has(input.milestoneId) ? input.milestoneId : '',
+    // Squad goal (PRD-v3 F8). A link to a goal archived later is kept as it was.
+    goalId: isTask && input.goalId && (look.goals.has(input.goalId) || input.goalId === prior?.goalId) ? input.goalId : '',
     // DRI (최종 책임자) for tasks and decisions; empty = the assignee.
     dri: DRI_KINDS.includes(kind) && input.dri && look.people.has(input.dri) ? input.dri : ''
   };

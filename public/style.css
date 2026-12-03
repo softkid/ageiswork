@@ -872,3 +872,16 @@ td:first-child { min-width: 98px; }
 .runway-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px 16px; margin: 0 0 8px; }
 .runway-grid dt { color: var(--muted); font-size: .8rem; }
 .runway-grid dd { margin: 0; font-weight: 650; }
+
+/* V3.1 · squad goals (docs/PRD-v3.md F8) */
+.goal-title { margin: 18px 0 2px; font-size: 1.05rem; }
+.goal-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.goal-card { display: grid; gap: 6px; padding: 10px 0; border-top: 1px solid var(--muted-line); }
+.goal-card:first-child { border-top: 0; padding-top: 0; }
+.goal-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+.goal-metrics { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: .9rem; }
+.goal-metrics li { display: grid; grid-template-columns: minmax(0, 1fr) auto 110px; gap: 8px; align-items: center; }
+.goal-progress { display: flex; align-items: center; gap: 8px; margin: 0; }
+.goal-progress .load-bar { width: 110px; flex: none; }
+.goal-metric-row { grid-template-columns: 2fr 1fr 1fr .7fr; margin-bottom: 6px; }
+@media (max-width: 720px) { .goal-metric-row { grid-template-columns: 1fr 1fr 1fr; } .goal-metric-row input[name="m_name"] { grid-column: 1 / -1; } }

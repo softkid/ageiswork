@@ -6,6 +6,7 @@ import {
 import { memberJson, requireManager } from '../context.js';
 import { aiEnabled } from './ai.js';
 import { defaultKinds, SUGGESTION_KINDS } from './suggestions.js';
+import { activeGoals } from './goals.js';
 import { loadRecords, decorate, TASK, SOURCE_KINDS, EVIDENCE_POLICIES } from './records.js';
 
 async function settingsRow(db) {
@@ -19,10 +20,11 @@ const presetOf = (ws) => PRESETS.includes(ws?.preset) ? ws.preset : 'game';
 
 // viewer · settings · people · parts — shared by gs_snapshot and gs_home.
 export async function workspaceHeader(ctx) {
-  const [ws, people, parts] = await Promise.all([
+  const [ws, people, parts, goals] = await Promise.all([
     settingsRow(ctx.db),
     all(ctx.db, 'SELECT * FROM members ORDER BY active DESC, created_at'),
-    all(ctx.db, 'SELECT * FROM parts WHERE active = 1 ORDER BY sort_order, name')
+    all(ctx.db, 'SELECT * FROM parts WHERE active = 1 ORDER BY sort_order, name'),
+    activeGoals(ctx.db)
   ]);
   return {
     viewer: { id: ctx.me, name: ctx.member.name, role: ctx.role, manager: ctx.manager, lead_parts: ctx.leadParts || [], ai_muted: parse(ctx.member.ai_muted, []) },
@@ -36,7 +38,9 @@ export async function workspaceHeader(ctx) {
       if (!ctx.manager && p.id !== ctx.me) j.email = '';
       return j;
     }),
-    parts: parts.map(partJson)
+    parts: parts.map(partJson),
+    // Squad goals (PRD-v3 F8) for the task editor's goal picker.
+    goals
   };
 }
 
@@ -330,13 +334,14 @@ export async function gs_export(ctx) {
   const db = ctx.db;
   const q = (sql) => all(db, sql);
   const [workspace, members, parts, records, history, milestones, milestoneHistory, scrumEntries, scrumShared, scrumSettings, scrumHistory,
-    finSettings, finRoles, rounds, purchases, subscriptions, receipts, events, purge] = await Promise.all([
+    finSettings, finRoles, rounds, purchases, subscriptions, receipts, events, purge, goalRows] = await Promise.all([
     q('SELECT * FROM workspace'), q('SELECT * FROM members'), q('SELECT * FROM parts'), loadRecords(db),
     q('SELECT * FROM record_history ORDER BY id'), q('SELECT * FROM milestones'), q('SELECT * FROM milestone_history ORDER BY id'),
     q('SELECT * FROM scrum_entries'), q('SELECT * FROM scrum_shared'), q('SELECT * FROM scrum_settings'), q('SELECT * FROM scrum_history ORDER BY id'),
     q('SELECT * FROM finance_settings'), q('SELECT * FROM finance_roles'), q('SELECT * FROM finance_rounds'),
     q('SELECT * FROM finance_purchases'), q('SELECT * FROM finance_subscriptions'),
-    q('SELECT * FROM finance_receipts WHERE committed_at IS NOT NULL'), q('SELECT * FROM finance_events ORDER BY id'), q('SELECT * FROM finance_purge_log ORDER BY id')
+    q('SELECT * FROM finance_receipts WHERE committed_at IS NOT NULL'), q('SELECT * FROM finance_events ORDER BY id'), q('SELECT * FROM finance_purge_log ORDER BY id'),
+    q('SELECT * FROM goals')
   ]);
   const unpack = (rows, key) => rows.map((r) => ({ ...r, [key]: parse(r[key]) }));
   return {
@@ -348,6 +353,7 @@ export async function gs_export(ctx) {
     records,
     record_history: unpack(history, 'before_payload'),
     milestones,
+    goals: unpack(goalRows, 'metrics'),
     milestone_history: milestoneHistory.map((h) => ({ ...h, before: parse(h.before), after: parse(h.after) })),
     scrum: {
       entries: scrumEntries.map((e) => ({ ...e, content: parse(e.content), profile: parse(e.profile) })),

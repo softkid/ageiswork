@@ -23855,9 +23855,9 @@ function boards(items, isPart) {
 function compare(current, previous) {
   const oldBySeries = new Map(previous.map((item) => [item.series, item]));
   const newBySeries = new Map(current.map((item) => [item.series, item]));
-  const fields = ["title", "kind", "status", "priority", "part", "person", "category", "workType", "start", "due", "note", "evidence", "link", "source", "coowners", "collabPeople", "collabParts", "relatedTasks", "milestoneId"];
-  const comparisonLabels = { ...labels, workType: "개발·운영 유형", start: "시작일", coowners: "공동 담당", collabPeople: "협업 팀원", collabParts: "협업 파트", relatedTasks: "연결 태스크", milestoneId: "목표 마일스톤" };
-  const value = (key, val) => Array.isArray(val) ? val.map((id) => key === "collabParts" ? groupName(state.data.parts, id) : key === "relatedTasks" ? find(state.data.taskRefs, id)?.title || "연결 태스크" : nameOf(id)).join(", ") || "없음" : key === "milestoneId" ? projectUI.taskName(val) || "미지정" : key === "part" ? groupName(state.data.parts, val) : key === "person" ? groupName(state.data.people, val) : key === "source" ? find(state.data.refs, val)?.title || "없음" : val || "없음";
+  const fields = ["title", "kind", "status", "priority", "part", "person", "category", "workType", "start", "due", "note", "evidence", "link", "source", "coowners", "collabPeople", "collabParts", "relatedTasks", "milestoneId", "goalId"];
+  const comparisonLabels = { ...labels, workType: "개발·운영 유형", start: "시작일", coowners: "공동 담당", collabPeople: "협업 팀원", collabParts: "협업 파트", relatedTasks: "연결 태스크", milestoneId: "목표 마일스톤", goalId: "파트 목표" };
+  const value = (key, val) => Array.isArray(val) ? val.map((id) => key === "collabParts" ? groupName(state.data.parts, id) : key === "relatedTasks" ? find(state.data.taskRefs, id)?.title || "연결 태스크" : nameOf(id)).join(", ") || "없음" : key === "milestoneId" ? projectUI.taskName(val) || "미지정" : key === "goalId" ? (state.data.goals || []).find((g) => g.id === val)?.title || (val ? "보관된 목표" : "미지정") : key === "part" ? groupName(state.data.parts, val) : key === "person" ? groupName(state.data.people, val) : key === "source" ? find(state.data.refs, val)?.title || "없음" : val || "없음";
   const changed = current.flatMap((item) => {
     const old = oldBySeries.get(item.series);
     if (!old) return [];
@@ -24050,8 +24050,9 @@ function edit(item = {}, mode = "new", origin) {
   const canArchive = mode === "edit" && (isManager() || x2.createdBy === state.data.viewer.id);
   modal(
     origin ? "주간 요약에서 태스크 만들기" : mode === "edit" ? "기록 수정" : mode === "carry" ? "이번 주에 이어오기" : mode === "duplicate" ? "태스크 복제" : kind + " 추가",
-    (mode === "carry" ? '<p class="meta wide">지난주 기록과 연결됩니다. 이번 주의 상태와 근거를 입력해 주세요.</p>' : "") + (origin ? `<p class="meta wide">원본 요약 · ${esc(origin.title)}<br>제목, 내용, 담당자와 일정을 가져왔어요. 저장하면 원본에 태스크가 연결됩니다.</p>` : "") + field("제목 *", input("title", x2.title, 'required maxlength="160"'), true) + field("기록 유형", select("kind", kindOptions, x2.kind).replace("<select ", lockedKind ? "<select disabled " : "<select ")) + field("기준 주 (월요일)", input("week", x2.week, `type="date" ${origin || mode === "carry" ? "readonly" : ""}`)) + `<div class="wide"><p class="meta" id="recordKindHint"></p></div>` + field("상태", select("status", taskStatuses, x2.status)) + field("담당 팀원 · 선택", select("person", state.data.people, x2.person, "미지정")) + `<div id="driField">${field("최종 책임자(DRI) · 선택", select("dri", state.data.people.filter((p) => p.active || p.id === x2.dri), x2.dri, "담당 팀원과 같음"))}</div>` + field("목표 완료일 · 선택", input("due", x2.due, 'type="date"')) + '<p class="meta wide evidence-hint" id="evidenceHint" hidden></p><div class="wide" id="scrumFields"></div>' + field("내용 및 다음 조치 · 선택", area("note", x2.note, 12e3), true) + `<details class="wide record-options"><summary>상세 설정 · 파트, 마일스톤, 우선순위, 협업 및 근거</summary><div class="record-options-grid">
+    (mode === "carry" ? '<p class="meta wide">지난주 기록과 연결됩니다. 이번 주의 상태와 근거를 입력해 주세요.</p>' : "") + (origin ? `<p class="meta wide">원본 요약 · ${esc(origin.title)}<br>제목, 내용, 담당자와 일정을 가져왔어요. 저장하면 원본에 태스크가 연결됩니다.</p>` : "") + field("제목 *", input("title", x2.title, 'required maxlength="160"'), true) + field("기록 유형", select("kind", kindOptions, x2.kind).replace("<select ", lockedKind ? "<select disabled " : "<select ")) + field("기준 주 (월요일)", input("week", x2.week, `type="date" ${origin || mode === "carry" ? "readonly" : ""}`)) + `<div class="wide"><p class="meta" id="recordKindHint"></p></div>` + field("상태", select("status", taskStatuses, x2.status)) + field("담당 팀원 · 선택", select("person", state.data.people, x2.person, "미지정")) + `<div id="driField">${field("최종 책임자(DRI) · 선택", select("dri", state.data.people.filter((p) => p.active || p.id === x2.dri), x2.dri, "담당 팀원과 같음"))}</div>` + field("목표 완료일 · 선택", input("due", x2.due, 'type="date"')) + '<p class="meta wide evidence-hint" id="evidenceHint" hidden></p><div class="wide" id="scrumFields"></div>' + field("내용 및 다음 조치 · 선택", area("note", x2.note, 12e3), true) + `<details class="wide record-options"><summary>상세 설정 · 파트, 마일스톤${goalsOn() ? ", 목표" : ""}, 우선순위, 협업 및 근거</summary><div class="record-options-grid">
       <div id="taskMilestoneField">${state.project ? field("목표 마일스톤", select("milestoneId", projectUI.milestoneOptions(), x2.milestoneId, "미지정")) : ""}</div>
+      <div id="taskGoalField">${goalsOn() ? field("파트 목표", select("goalId", [...goalOptions(), ...x2.goalId && !goalOptions().some((g) => g.id === x2.goalId) ? [{ id: x2.goalId, name: "보관된 목표" }] : []], x2.goalId, "미지정")) : ""}</div>
       ${field("담당 파트", select("part", state.data.parts, x2.part, "미지정"))}
       ${field("업무 유형", select("workType", ["개발", "운영"], x2.workType))}
       ${field("시작일", input("start", x2.start, 'type="date"'))}
@@ -24094,6 +24095,9 @@ function edit(item = {}, mode = "new", origin) {
     const isTask = kindInput.value === task;
     weekInput.required = !isTask || Boolean(origin) || mode === "carry";
     milestoneField.hidden = !isTask || !state.project;
+    $("taskGoalField").hidden = !isTask;
+    const goalInput = $("taskGoalField").querySelector("select");
+    if (goalInput) goalInput.disabled = !isTask;
     $("driField").hidden = !driKinds.includes(kindInput.value);
     const milestoneInput = milestoneField.querySelector("select");
     if (milestoneInput) milestoneInput.disabled = !isTask;
@@ -25005,7 +25009,7 @@ function setShell(mode) {
   go(mode === "member" ? "home" : "pulse");
   flash(mode === "member" ? "내 업무 모드로 바꿨어요." : "관리자 모드로 바꿨어요.");
 }
-var teamScreenList = () => isLead() ? [["approvals", "승인함"], ...teamScreens] : teamScreens;
+var teamScreenList = () => isLead() ? [["approvals", "승인함"], ...goalsOn() ? [["goals", "목표"]] : [], ...teamScreens] : teamScreens;
 var memberNav = () => [...memberTabs.map(([id, title]) => [id, title]), ...teamScreenList().map(([id, title], i2) => [id, title, i2 === 0 ? "TEAM" : void 0])];
 var screenTitle = (id) => (memberTabs.find(([key]) => key === id) || screens.find(([key]) => key === id) || teamScreens.find(([key]) => key === id) || [id, "워크스페이스"])[1];
 function shellSwitch() {
@@ -25532,7 +25536,7 @@ function goalsView() {
     return `<tr><th scope="row">${m.round_no}차 · ${esc(m.title)}</th><td>${esc(dateLabel(m.due_on))}</td><td>${outcome}</td><td><span class="load-bar" style="--w:${p.percent ?? 0}%"><b>${p.percent === null ? "—" : p.percent + "%"}</b></span></td><td>${p.done}/${p.total}</td></tr>`;
   }).join("");
   const unassigned = tasks.filter((t) => openTask(t) && !t.milestoneId).length;
-  return hero("목표", "마일스톤별 진행률과 다음 주 우선순위를 봐요.", false, "프로젝트 전체") + projectUI.summary() + `<section class="home-card"><header><h2>마일스톤별 진행률</h2><span class="meta">마일스톤 미지정 열린 태스크 ${unassigned}건</span></header>${rows ? `<div class="table-wrap"><table class="load-table"><thead><tr><th>마일스톤</th><th>마감</th><th>상태</th><th>진행률</th><th>완료</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<p class="meta">등록된 마일스톤이 없어요.</p>'}</section><div class="row">${button(priorityKind + " 보기", 'data-go="priorities"', "small")}</div>`;
+  return hero("목표", goalsOn() ? "마일스톤과 파트 목표의 진행률을 봐요." : "마일스톤별 진행률과 다음 주 우선순위를 봐요.", false, "프로젝트 전체") + projectUI.summary() + `<section class="home-card"><header><h2>마일스톤별 진행률</h2><span class="meta">마일스톤 미지정 열린 태스크 ${unassigned}건</span></header>${rows ? `<div class="table-wrap"><table class="load-table"><thead><tr><th>마일스톤</th><th>마감</th><th>상태</th><th>진행률</th><th>완료</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<p class="meta">등록된 마일스톤이 없어요.</p>'}</section>` + squadGoalsSection(tasks) + `<div class="row">${button(priorityKind + " 보기", 'data-go="priorities"', "small")}</div>`;
 }
 document.addEventListener("click", (event) => {
   const ask = event.target.closest("[data-pulse-ai]");
@@ -25760,6 +25764,87 @@ function editRunway() {
 }
 document.addEventListener("click", (event) => {
   if (event.target.closest("[data-runway-edit]")) editRunway();
+});
+var goalsOn = () => hasModule("goals") || (state.data?.goals || []).length > 0;
+var canManageGoal = (part) => isManager() || leadsPart(part);
+var goalLabel = (goal) => `${groupName(state.data.parts, goal.part_id, "")} · ${goal.title}`;
+var goalOptions = () => (state.data?.goals || []).map((goal) => ({ id: goal.id, name: goalLabel(goal) }));
+var metricValue = (value, unit) => value == null ? "—" : `${Number(value).toLocaleString("ko-KR")}${unit || ""}`;
+function metricLine(metric) {
+  const pct = metric.target ? Math.max(0, Math.min(100, Math.round(100 * (metric.current ?? 0) / metric.target))) : null;
+  return `<li><span>${esc(metric.name)}</span><span class="meta">${esc(metricValue(metric.current, metric.unit))} / ${esc(metricValue(metric.target, metric.unit))}</span>${pct === null ? "" : `<span class="load-bar" style="--w:${pct}%"><b>${pct}%</b></span>`}</li>`;
+}
+function goalCard(goal, tasks) {
+  const linked = tasks.filter((t) => t.goalId === goal.id);
+  const p = progress(linked);
+  const open2 = linked.filter(openTask).length;
+  const manage = canManageGoal(goal.part_id) ? `<div class="sugg-actions">${button("지표 갱신", `data-goal-metrics="${esc(goal.id)}"`, "small")}${button("수정", `data-goal-edit="${esc(goal.id)}"`, "small ghost")}${button("보관", `data-goal-archive="${esc(goal.id)}"`, "small ghost")}</div>` : "";
+  return `<li class="goal-card"><div class="goal-head"><strong data-raw>${esc(goal.title)}</strong>${goal.period ? `<span class="meta">${esc(goal.period)}</span>` : ""}</div>
+    ${goal.metrics.length ? `<ul class="goal-metrics">${goal.metrics.map(metricLine).join("")}</ul>` : ""}
+    <p class="meta goal-progress"><span class="load-bar" style="--w:${p.percent ?? 0}%"><b>${p.percent === null ? "—" : p.percent + "%"}</b></span> 연결된 태스크 ${p.done}/${p.total} 완료${open2 ? ` · 열린 ${open2}건` : ""}</p>${manage}</li>`;
+}
+function squadGoalsSection(tasks) {
+  if (!goalsOn()) return "";
+  const goals = state.data.goals || [];
+  const squads = state.data.parts.map((part) => {
+    const mine = goals.filter((goal) => goal.part_id === part.id);
+    const add2 = canManageGoal(part.id) ? button("＋ 목표", `data-goal-new="${esc(part.id)}"`, "small ghost") : "";
+    if (!mine.length && !add2) return "";
+    return `<section class="home-card goal-squad"><header><h2>${esc(part.name)}</h2>${add2}</header>${mine.length ? `<ul class="goal-list">${mine.map((goal) => goalCard(goal, tasks)).join("")}</ul>` : '<p class="meta">아직 목표가 없어요.</p>'}</section>`;
+  }).join("");
+  const unlinked = tasks.filter((t) => openTask(t) && !t.goalId).length;
+  return `<h2 class="goal-title">파트 목표</h2><p class="meta">파트마다 목표 한 줄과 핵심 지표 1~3개를 둬요. 태스크를 목표에 연결하면 진행률이 계산돼요. 목표에 연결되지 않은 열린 태스크 ${unlinked}건.</p><div class="pulse-grid">${squads}</div>`;
+}
+function metricRows(metrics) {
+  return [0, 1, 2].map((i2) => {
+    const m = metrics[i2] || {};
+    return `<div class="setup-member goal-metric-row" role="group" aria-label="${i2 + 1}번째 핵심 지표"><input name="m_name" maxlength="60" placeholder="지표 이름 (예: 주간 활성 사용자)" value="${esc(m.name || "")}" aria-label="지표 이름"><input name="m_current" type="number" step="any" placeholder="현재" value="${esc(m.current ?? "")}" aria-label="현재 값"><input name="m_target" type="number" step="any" placeholder="목표" value="${esc(m.target ?? "")}" aria-label="목표 값"><input name="m_unit" maxlength="12" placeholder="단위" value="${esc(m.unit || "")}" aria-label="단위"></div>`;
+  }).join("");
+}
+var readMetrics = (form) => form.getAll("m_name").map((name, i2) => ({ name: String(name).trim(), current: form.getAll("m_current")[i2], target: form.getAll("m_target")[i2], unit: String(form.getAll("m_unit")[i2] || "").trim() })).filter((m) => m.name);
+async function saveGoal(input2, message) {
+  const goal = await rpc("gs_goals", { input: { action: "save", ...input2 } });
+  const list = (state.data.goals || []).filter((g) => g.id !== goal.id);
+  state.data.goals = goal.archived ? list : [...list, goal];
+  flash(message);
+  return {};
+}
+function editGoal(goal, partId) {
+  const part = goal?.part_id || partId;
+  modal(
+    goal ? "목표 수정" : `${groupName(state.data.parts, part, "")} 목표 추가`,
+    field("목표 (한 줄)", input("title", goal?.title || "", 'required maxlength="160" placeholder="예: 신규 가입자의 첫 주 잔존율 40% 달성"'), true) + field("기간 · 선택", input("period", goal?.period || "", 'maxlength="40" placeholder="예: 2027 Q1"')) + `<fieldset class="wide settings-ai"><legend>핵심 지표 · 최대 3개</legend>${metricRows(goal?.metrics || [])}</fieldset>`,
+    (values, form) => saveGoal({ id: goal?.id, version: goal?.version, part_id: part, title: values.title, period: values.period, metrics: readMetrics(form) }, goal ? "목표를 고쳤어요." : "목표를 추가했어요."),
+    goal ? "저장" : "추가"
+  );
+}
+function editGoalMetrics(goal) {
+  if (!goal.metrics.length) return editGoal(goal);
+  modal(
+    "지표 갱신",
+    `<p class="wide"><strong>${esc(goal.title)}</strong></p>` + goal.metrics.map((m, i2) => field(`${m.name} · 목표 ${metricValue(m.target, m.unit)}`, input(`cur_${i2}`, m.current ?? "", 'type="number" step="any"'))).join(""),
+    (values) => saveGoal({ id: goal.id, version: goal.version, title: goal.title, period: goal.period, metrics: goal.metrics.map((m, i2) => ({ ...m, current: values[`cur_${i2}`] })) }, "지표를 갱신했어요."),
+    "갱신"
+  );
+}
+document.addEventListener("click", async (event) => {
+  const control = event.target.closest("[data-goal-new],[data-goal-edit],[data-goal-metrics],[data-goal-archive]");
+  if (!control) return;
+  const d = control.dataset;
+  if (d.goalNew) return editGoal(null, d.goalNew);
+  const goal = (state.data.goals || []).find((g) => g.id === (d.goalEdit || d.goalMetrics || d.goalArchive));
+  if (!goal) return;
+  if (d.goalEdit) return editGoal(goal);
+  if (d.goalMetrics) return editGoalMetrics(goal);
+  if (!confirm(`'${goal.title}' 목표를 보관할까요? 연결된 태스크의 연결은 그대로 남아요.`)) return;
+  try {
+    await rpc("gs_goals", { input: { action: "archive", id: goal.id, version: goal.version } });
+    state.data.goals = state.data.goals.filter((g) => g.id !== goal.id);
+    flash("목표를 보관했어요.");
+    render();
+  } catch (error) {
+    flash(error.message);
+  }
 });
 function resetProjectSession() {
   state.project = null;
