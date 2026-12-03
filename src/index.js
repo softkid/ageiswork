@@ -127,7 +127,7 @@ export default {
       await push.sendCheckinReminders(env).catch((error) => console.error('checkin', error));
       const { results } = await env.DB.prepare("SELECT id FROM workspaces WHERE storage = 'do' AND status = 'active' AND archived_at IS NULL").all().catch(() => ({ results: [] }));
       for (const { id } of results) {
-        await callWorkspace(env, id, '/_checkin', { body: '{}' }).catch((error) => console.error('checkin', id, error));
+        await callWorkspace(env, id, '/_checkin', { method: 'GET' }).catch((error) => console.error('checkin', id, error));
       }
       return;
     }
