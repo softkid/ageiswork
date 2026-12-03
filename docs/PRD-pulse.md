@@ -8,7 +8,7 @@ admin console, then Polar billing.
 | --- | --- | --- |
 | P1 | Branded landing page (EN default, KO toggle) at `/`; app moves to `/app/` | Done (v3.6.0) |
 | P2 | Multi-tenancy (one Durable Object SQLite DB per workspace), self-serve workspace creation, integrated admin console | Done (v3.7.0) |
-| P3 | Polar billing: trial → per-member subscription, webhooks, entitlements, read-only after trial | Planned |
+| P3 | Polar billing: trial → per-member subscription, webhooks, entitlements, read-only after trial | Done (v3.8.0) |
 | P4 | App UI in English | Planned |
 
 ## P1 — Landing page
@@ -74,14 +74,51 @@ admin console, then Polar billing.
   plan / trial days left, created, last activity, status; member list on demand; suspend / resume.
 - The console reads only the registry (no workspace content).
 
-## P3 — Billing with Polar (plan)
+## P3 — Billing with Polar
 
-- Polar is the merchant of record (global VAT / sales tax). **Check Polar payout support for the
-  seller's country before launch** (Polar pays out through Stripe Connect).
-- Products: Team / Growth / Scale, monthly + annual, per active member (seats).
-- Flow: trial (all features, no card) → "Upgrade" in the app → Polar checkout (workspace id in
-  metadata) → webhook (`subscription.created/updated/canceled`, signature verified) → registry
-  `plan`, `seats`, `polar_subscription_id`.
-- Trial end without a plan: workspace becomes read-only (exports allowed); nothing is deleted.
-- Seat count follows active members; plan features gate screens (rewards / perks / vesting on Scale).
-- Needs privacy policy and terms pages before taking payments.
+Polar is the merchant of record (global VAT / sales tax). **Check Polar payout support for the
+seller's country before launch** (payouts go through Stripe Connect). Privacy policy and terms
+pages are needed before taking payments.
+
+### Plans
+
+| Plan | Annual / monthly (per member / month) | Features |
+| --- | --- | --- |
+| Team | $6 / $8 | Core work tracking (tasks, standups, boards, roadmap, meetings, kudos, push) |
+| Growth | $12 / $15 | + `finance` (spend approvals, receipts, runway), `investor` (share links), `ai` |
+| Scale | $18 / $22 | + `rewards` (contribution rewards), `perks` (perks, bonus tiers, vesting) |
+
+- Trial (14 days, no card): every feature. The original team (`main`, legacy): every feature, no billing.
+- Paid access: subscription `active` / `trialing` / `past_due`, or `canceled` until `current_period_end`.
+- Otherwise **read-only**: reads and export work; every write (RPC or upload) fails with `PT402`.
+  Nothing is deleted. A feature outside the plan fails with `PT403`. Enforced in the Worker
+  (`checkAccess` in `src/billing.js`) before the request reaches the workspace; the app hides the
+  same screens (`web/src/44-billing.js`).
+
+### Flow
+
+1. Owner opens **요금제·결제** (`/app/#billing`) → `gs_platform {action:'checkout', id, plan, interval}`
+   → `POST /v1/checkouts/` with the product, `seats` = active members, `external_customer_id` =
+   workspace id and `metadata.workspace_id` → redirect to Polar.
+2. Polar → `POST /billing/polar/webhook` (Standard Webhooks signature, 5-minute timestamp window,
+   `webhook-id` stored in `billing_events` for replay protection). `subscription.*` events update the
+   registry row: `plan`, `plan_interval`, `subscription_status`, `seats`, `current_period_end`,
+   `cancel_at_period_end`. Out-of-order events are ignored by `modified_at`.
+3. Seats follow active members: after a workspace call changes the member count, the Worker
+   `PATCH`es the subscription seats with proration.
+4. Plan changes, payment method, invoices and cancellation: **결제 관리** →
+   `gs_platform {action:'portal'}` → Polar customer portal.
+
+### Admin console
+
+Totals add paid, read-only and MRR (USD, from list prices × seats). Each row shows plan, interval,
+seats, renewal / cancel date; trials can be extended by 14 days or ended now (`admin_trial`).
+
+### Configuration
+
+| Name | Kind | Value |
+| --- | --- | --- |
+| `POLAR_SERVER` | var | `sandbox` (default) or `production` |
+| `POLAR_PRODUCTS` | var | JSON `{"team":{"month":"<product id>","year":"…"},"growth":{…},"scale":{…}}` (seat-based prices) |
+| `POLAR_ACCESS_TOKEN` | secret | Organization access token (checkouts, subscriptions, customer sessions) |
+| `POLAR_WEBHOOK_SECRET` | secret | Webhook signing secret; endpoint `https://pulse.sysnal.com/billing/polar/webhook` |

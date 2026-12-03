@@ -20,7 +20,7 @@
     "directory": "./public",
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/auth/*", "/rest/*", "/storage/*", "/healthz", "/share/*"]
+    "run_worker_first": ["/auth/*", "/rest/*", "/storage/*", "/healthz", "/share/*", "/billing/*"]
   },
 
   // D1 (`npx wrangler d1 create ageiswork`)
@@ -70,12 +70,18 @@
     "VAPID_SUBJECT": "https://pulse.sysnal.com",
     // "multi": sign-ups create their own workspace (Sysnal Pulse). "single": the original one-team mode
     // (first account / OWNER_EMAIL claims the team, everyone else waits for approval).
-    "TENANCY": "multi"
+    "TENANCY": "multi",
+    // Polar billing (docs/PRD-pulse.md P3): "sandbox" while testing, "production" when live.
+    "POLAR_SERVER": "sandbox",
+    // Seat-based Polar products per plan and interval, e.g.
+    // {"team":{"month":"<id>","year":"<id>"},"growth":{…},"scale":{…}}. Empty = billing off.
+    "POLAR_PRODUCTS": ""
   }
   // Secrets (wrangler secret put …): JWT_SECRET (required, 32+ chars), RESEND_API_KEY (optional),
   // GOOGLE_CLIENT_ID + GOOGLE_CLIENT_SECRET (Google sign-in), RAON_API_KEY (KRAFTON Raon AI),
   // VAPID_PRIVATE_KEY (web push; pairs with VAPID_PUBLIC_KEY above),
   // PLATFORM_ADMINS (comma-separated e-mails that can open the Sysnal Pulse admin console),
+  // POLAR_ACCESS_TOKEN + POLAR_WEBHOOK_SECRET (Polar billing; webhook URL: https://pulse.sysnal.com/billing/polar/webhook),
   // OWNER_EMAIL (recommended: only this e-mail may claim the owner seat on first sign-up).
   // Set it as a secret or a dashboard variable (kept by keep_vars) so the address is not committed.
 }

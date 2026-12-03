@@ -40,7 +40,7 @@ function setShell(mode) {
   flash(mode === "member" ? "내 업무 모드로 바꿨어요." : "관리자 모드로 바꿨어요.");
 }
 // Part leads also get 승인함 (PRD-v3 F4/F5).
-var teamScreenList = () => isLead() ? [["approvals", "승인함"], ...goalsOn() ? [["goals", "목표"]] : [], ...teamScreens] : teamScreens;
+var teamScreenList = () => [...isLead() ? [["approvals", "승인함"], ...goalsOn() ? [["goals", "목표"]] : []] : [], ...teamScreens.filter(([id]) => screenOn(id)), ...ownsBilling() ? [["billing", "요금제·결제"]] : []];
 var memberNav = () => [...memberTabs.map(([id, title]) => [id, title]), ...teamScreenList().map(([id, title], i2) => [id, title, i2 === 0 ? "TEAM" : void 0])];
 var screenTitle = (id) => (memberTabs.find(([key]) => key === id) || screens.find(([key]) => key === id) || teamScreens.find(([key]) => key === id) || [id, "워크스페이스"])[1];
 function shellSwitch() {

@@ -146,6 +146,7 @@ function rewardsView() {
 
 // ── 나 탭: 팀 합계 (사람별 수치 없음) ──
 function teamRewardSection() {
+  if (!planAllows("rewards")) return "";
   if (!teamReward) loadTeamReward();
   const t = teamReward;
   if (!t || t.loading || !t.shown) return "";

@@ -31,6 +31,7 @@ var screens = [
   ["finance", "예산\xB7회계 관리", "관리"],
   ["settings", "팀\xB7파트 설정"],
   ["design", "디자인 템플릿"],
+  ["billing", "요금제·결제"],
   ["news", "업데이트 소식"]
 ];
 var navGroups = { "펄스": "01 / PULSE", "보드": "02 / BOARDS", "승인함": "03 / APPROVALS", "목표": "04 / GOALS", "기록": "05 / RECORDS", "관리": "06 / ADMIN" };
@@ -158,12 +159,13 @@ function updateToday() {
 function updateMenu() {
   applyTheme();
   const member = shellMode() === "member";
-  $("nav").innerHTML = (member ? memberNav() : screens.filter(([id]) => id !== "investor" || hasModule("investor"))).map(([id, title, group]) => {
+  $("nav").innerHTML = (member ? memberNav() : screens.filter(([id]) => (id !== "investor" || hasModule("investor")) && screenOn(id))).map(([id, title, group]) => {
     const heading = group ? `<div class="nav-title" aria-label="${group}">${navGroups[group] || group}</div>` : "";
     return heading + `<a class="nav-link" data-go="${id}" href="#${id}" ${state.screen === id ? 'aria-current="page"' : ""}>
       <span class="nav-icon" aria-hidden="true">${icon(id)}</span>${title}${id === "approvals" && state.data?.viewer && approvalsCount() ? `<b class="nav-badge" aria-label="대기 ${approvalsCount()}건">${approvalsCount()}</b>` : ""}</a>`;
   }).join("") + shellSwitch();
   renderTabbar(member);
+  renderPlanBar();
   $("workspace").classList.toggle("member-shell", member);
   $("workspace").classList.toggle("offline-mode", Boolean(state.offline));
   $("crumb").textContent = screenTitle(state.screen);
@@ -175,10 +177,10 @@ function updateMenu() {
   updateToday();
   const financeScreen = state.screen === "finance";
   const personal = memberScreenIds.includes(state.screen);
-  $("new").hidden = financeScreen || personal || ["daily", "news", "pulse", "approvals", "goals", "investor", "kudos", "rewards", "design", "perks"].includes(state.screen);
+  $("new").hidden = financeScreen || personal || ["daily", "news", "pulse", "approvals", "goals", "investor", "kudos", "rewards", "design", "perks", "billing"].includes(state.screen) || currentWorkspaceInfo()?.access === "read_only";
   $("financeAction").hidden = !financeScreen || !finance.ready() || state.loading;
   $("financeAction").innerHTML = $("financeAction").hidden ? "" : finance.toolbar();
-  $("weekPicker").hidden = financeScreen || personal || ["pulse", "approvals", "goals", "investor", "kudos", "rewards", "design", "perks"].includes(state.screen);
+  $("weekPicker").hidden = financeScreen || personal || ["pulse", "approvals", "goals", "investor", "kudos", "rewards", "design", "perks", "billing"].includes(state.screen);
   document.querySelector('[data-roadmap="open"]').hidden = member;
   $("new").disabled = !state.data || state.loading;
   $("new").textContent = ["summary", "mine"].includes(state.screen) ? "\uFF0B 태스크 추가" : state.screen === "sources" ? "\uFF0B 회의록 추가" : "\uFF0B 기록 추가";
@@ -243,10 +245,11 @@ async function refresh(showLoading = false, forceRender = false) {
     $("authView").hidden = true;
     $("workspace").hidden = false;
     if (showLoading || forceRender || !drafting) {
-      if (state.screen === "finance") await finance.load(showLoading || forceRender);
+      const fin = planAllows("finance");
+      if (state.screen === "finance" && fin) await finance.load(showLoading || forceRender);
       if (state.screen === "settings" && isManager()) await workspaceTools.loadQueue();
-      if (state.screen === "approvals" && isManager()) await Promise.all([finance.load(showLoading || forceRender), workspaceTools.loadQueue()]);
-      if (["pulse", "investor"].includes(state.screen) && isManager()) await finance.load(showLoading || forceRender);
+      if (state.screen === "approvals" && isManager()) await Promise.all([fin && finance.load(showLoading || forceRender), workspaceTools.loadQueue()]);
+      if (["pulse", "investor"].includes(state.screen) && isManager() && fin) await finance.load(showLoading || forceRender);
     }
   } catch (error) {
     if (request !== state.request) return;
@@ -542,6 +545,7 @@ function render() {
     rewards: rewardsView,
     design: designView,
     perks: perksView,
+    billing: billingView,
     parts: () => boards(current, true),
     people: () => boards(current, false),
     compare: () => compare(current, old),
@@ -553,7 +557,8 @@ function render() {
   };
   $("viewer").textContent = state.data.viewer.name + " \xB7 " + roleLabel(state.data.viewer);
   const scroll = window.scrollY;
-  $("view").innerHTML = views[state.screen]?.() ?? kindsView(current, state.screen);
+  $("view").innerHTML = !screenOn(state.screen) ? state.screen === "billing" ? panel("요금제·결제", empty("워크스페이스 소유자만 요금제를 바꿀 수 있어요.")) : planLockedView(state.screen)
+    : views[state.screen]?.() ?? kindsView(current, state.screen);
   if (state.screen === "daily") window.scrollTo(0, scroll);
   state.renderedDate = today();
   state.needsRender = false;
@@ -808,15 +813,17 @@ function go(screen, filters = {}) {
 }
 function loadCurrentExtras() {
   if (!state.data) return;
-  if (state.screen === "finance") finance.load();
+  const fin = planAllows("finance");
+  if (state.screen === "finance" && fin) finance.load();
+  if (state.screen === "billing") loadBilling(true);
   if (usesScrum() && !state.scrumData && !state.scrumError) refresh();
   // Back on a member tab with full data: reload through gs_home (suggestions, fresh counts).
   if (homeScreen() && !state.data.partial && !state.loading) refresh();
   if (state.screen === "settings" && isManager()) workspaceTools.loadQueue();
   if (state.screen === "kudos") loadRecognition(true);
-  if (state.screen === "perks") loadPerks(true);
-  if (state.screen === "rewards" && isManager()) loadRewards(true);
-  if (["approvals", "pulse", "investor"].includes(state.screen) && isManager()) finance.load();
+  if (state.screen === "perks" && planAllows("perks")) loadPerks(true);
+  if (state.screen === "rewards" && isManager() && planAllows("rewards")) loadRewards(true);
+  if (["approvals", "pulse", "investor"].includes(state.screen) && isManager() && fin) finance.load();
   if (state.screen === "approvals" && isManager()) {
     workspaceTools.loadQueue();
   }

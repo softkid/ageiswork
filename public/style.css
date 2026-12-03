@@ -1151,7 +1151,7 @@ td:first-child { min-width: 98px; }
 .platform-shell { max-width: 1320px; margin: 0 auto; padding: clamp(20px, 4vw, 48px) var(--gutter); }
 .platform-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
 .platform-head h1 { margin: 4px 0 6px; font-size: clamp(1.6rem, 3vw, 2.1rem); letter-spacing: var(--heading-tracking); }
-.platform-stats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin-bottom: 20px; }
+.platform-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin-bottom: 20px; }
 .platform-stat { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; display: grid; gap: 2px; }
 .platform-stat span { color: var(--muted); font-size: .82rem; }
 .platform-stat strong { font-size: 1.6rem; font-variant-numeric: tabular-nums; }
@@ -1171,3 +1171,20 @@ td:first-child { min-width: 98px; }
 .platform-members li { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 @media (max-width: 900px) { .platform-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 520px) { .platform-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Plans & billing (Sysnal Pulse P3) */
+.plan-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 12px; padding: 8px var(--gutter); font-size: .875rem; color: var(--wait-text); background: var(--wait-bg); border-bottom: 1px solid var(--wait-line); }
+.plan-bar.late { color: var(--late-text); background: var(--late-bg); border-bottom-color: var(--late-line); }
+.plan-bar[hidden] { display: none; }
+.plan-bar .meta { color: inherit; opacity: .85; }
+.billing-head .row { margin-top: 12px; }
+.billing-interval { display: inline-flex; gap: 6px; }
+.billing-plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 14px; }
+.billing-plan { display: grid; gap: 8px; align-content: start; padding: 18px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.billing-plan.featured { border-color: var(--accent); }
+.billing-plan.current { box-shadow: inset 0 0 0 1px var(--good-line); border-color: var(--good-line); }
+.billing-plan h2 { margin: 0; font: 700 1.2rem/1.3 var(--serif); }
+.billing-price { margin: 0; display: flex; align-items: baseline; gap: 6px; }
+.billing-price strong { font-size: 2rem; font-variant-numeric: tabular-nums; }
+.billing-price span { color: var(--muted); font-size: .85rem; }
+.billing-plan ul { margin: 4px 0 8px; padding-left: 18px; display: grid; gap: 4px; font-size: .9rem; }

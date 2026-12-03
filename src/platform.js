@@ -6,6 +6,7 @@
 //   'main'  — the original single-team data in D1 (storage 'legacy'), handled in the Worker.
 //   <uuid>  — one Durable Object (SQLite) per workspace (storage 'do'), src/workspace-do.js.
 import { json, nowIso, uuid, all, first, run, fail, denied, text, RpcError } from './lib.js';
+import { entitlement, billingInfo, createCheckout, customerPortal, syncSeats, PLANS } from './billing.js';
 
 export const LEGACY = 'main';
 export const TRIAL_DAYS = 14;
@@ -71,10 +72,13 @@ export async function ensureLegacy(env) {
   await refreshWorkspace(env, { id: LEGACY, storage: 'legacy' });
 }
 
-const workspaceJson = (w) => ({
-  id: w.id, name: w.name || w.brand || '새 워크스페이스', brand: w.brand, role: w.role, status: w.status,
-  plan: w.plan, trial_ends_at: w.trial_ends_at, storage: w.storage, setup: Boolean(w.setup_at)
-});
+const workspaceJson = (w) => {
+  const ent = entitlement(w);
+  return {
+    id: w.id, name: w.name || w.brand || '새 워크스페이스', brand: w.brand, role: w.role, status: w.status,
+    plan: ent.plan, access: ent.state, features: ent.features, trial_ends_at: w.trial_ends_at, storage: w.storage, setup: Boolean(w.setup_at)
+  };
+};
 
 export async function workspacesFor(env, user) {
   if (!user) return [];
@@ -107,12 +111,13 @@ export function afterCall(env, executionCtx, target, name, ok) {
   const job = (async () => {
     await run(env.DB, 'UPDATE workspaces SET last_active_at = ? WHERE id = ?', nowIso(), target.id);
     await refreshWorkspace(env, target.row);
+    await syncSeats(env, target.id);
   })().catch((error) => console.error('registry-sync', error));
   executionCtx?.waitUntil?.(job);
 }
 
 // ── gs_platform: account-level RPC (no workspace context) ──
-export async function gs_platform(env, user, args = {}) {
+export async function gs_platform(env, user, args = {}, origin = '') {
   if (!user) denied('로그인이 필요해요.');
   const action = args.action || 'me';
   const admin = isPlatformAdmin(env, user);
@@ -144,6 +149,17 @@ export async function gs_platform(env, user, args = {}) {
     return workspaceJson(row);
   }
 
+  // ── Billing (workspace owner) ──
+  if (['billing', 'checkout', 'portal'].includes(action)) {
+    const ws = (await workspacesFor(env, user)).find((w) => w.id === String(args.id || ''));
+    if (!ws || ws.storage !== 'do') fail('워크스페이스를 찾을 수 없어요.', 'P0002', 404);
+    if (ws.role !== 'owner') denied('워크스페이스 소유자만 요금제를 관리할 수 있어요.');
+    const base = env.PUBLIC_URL || origin;
+    if (action === 'billing') return billingInfo(env, ws);
+    if (action === 'checkout') return createCheckout(env, ws, user, { plan: args.plan, interval: args.interval, origin: base });
+    return customerPortal(env, ws, { origin: base });
+  }
+
   // ── Integrated admin console (PLATFORM_ADMINS only) ──
   if (!admin) denied('Sysnal Pulse 관리자만 볼 수 있어요.');
 
@@ -155,7 +171,9 @@ export async function gs_platform(env, user, args = {}) {
     const list = rows.map((w) => ({
       id: w.id, storage: w.storage, name: w.name, brand: w.brand, preset: w.preset,
       owner_email: w.owner_email, owner_name: w.owner_name, status: w.status, plan: w.plan, trial_ends_at: w.trial_ends_at,
-      trial_days_left: w.plan === 'trial' && w.trial_ends_at ? Math.ceil((Date.parse(w.trial_ends_at) - now) / 864e5) : null,
+      access: entitlement(w).state, interval: w.plan_interval, subscription_status: w.subscription_status, seats: w.seats,
+      current_period_end: w.current_period_end, cancel_at_period_end: Boolean(w.cancel_at_period_end),
+      trial_days_left: w.trial_ends_at ? Math.ceil((Date.parse(w.trial_ends_at) - now) / 864e5) : null,
       members: w.member_count, records: w.record_count, milestones: w.milestone_count, setup: Boolean(w.setup_at),
       created_at: w.created_at, last_active_at: w.last_active_at
     }));
@@ -164,8 +182,11 @@ export async function gs_platform(env, user, args = {}) {
       totals: {
         workspaces: list.length,
         active_7d: list.filter((w) => w.last_active_at && Date.parse(w.last_active_at) >= weekAgo).length,
-        trials: list.filter((w) => w.plan === 'trial').length,
-        paid: list.filter((w) => !['trial', 'legacy'].includes(w.plan)).length,
+        trials: list.filter((w) => w.access === 'trial').length,
+        paid: list.filter((w) => ['active', 'past_due'].includes(w.access) && PLANS[w.plan]).length,
+        read_only: list.filter((w) => w.access === 'read_only').length,
+        mrr: Math.round(list.filter((w) => ['active', 'past_due'].includes(w.access) && PLANS[w.plan])
+          .reduce((s, w) => s + PLANS[w.plan][w.interval === 'year' ? 'year' : 'month'] * (w.seats || w.members || 1), 0)),
         members: list.reduce((s, w) => s + (w.members || 0), 0),
         accounts: accounts.n || 0,
         accounts_7d: accounts.recent || 0
@@ -181,6 +202,23 @@ export async function gs_platform(env, user, args = {}) {
     await refreshWorkspace(env, row);
     const people = await all(env.DB, 'SELECT member_id, user_id, email, role, active FROM workspace_users WHERE workspace_id = ? ORDER BY role, email', row.id);
     return { id: row.id, members: people.map((p) => ({ email: p.email, role: p.role, active: Boolean(p.active), joined: Boolean(p.user_id) })) };
+  }
+
+  // Sales / support: extend a trial, or end it now (end: true) (days from today or from the current end, whichever is later).
+  if (action === 'admin_trial') {
+    if (row.storage !== 'do') fail('기존 팀은 체험 기간이 없어요.', '22023');
+    if (args.end === true) {
+      const now = nowIso();
+      await run(env.DB, 'UPDATE workspaces SET trial_ends_at = ?, updated_at = ? WHERE id = ?', now, now, row.id);
+      return { id: row.id, trial_ends_at: now };
+    }
+    const days = Number(args.days);
+    if (!Number.isInteger(days) || days < 1 || days > 90) fail('연장 일수는 1~90일로 입력해 주세요.', '22023');
+    if (row.storage !== 'do') fail('기존 팀은 체험 기간이 없어요.', '22023');
+    const from = Math.max(Date.now(), Date.parse(row.trial_ends_at || '') || 0);
+    const until = new Date(from + days * 864e5).toISOString();
+    await run(env.DB, 'UPDATE workspaces SET trial_ends_at = ?, updated_at = ? WHERE id = ?', until, nowIso(), row.id);
+    return { id: row.id, trial_ends_at: until };
   }
 
   if (action === 'admin_status') {

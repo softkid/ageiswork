@@ -79,6 +79,7 @@ function editPerk(perk) {
     }, perk ? "저장" : "추가");
 }
 function myPointsLine() {
+  if (!planAllows("perks")) return "";
   if (!perksData) { loadPerks(); return ""; }
   return `<p class="meta">혜택 포인트 <strong>${perksData.points.balance}점</strong> · ${button("혜택 보기", 'data-go="perks"', "small ghost")}</p>`;
 }

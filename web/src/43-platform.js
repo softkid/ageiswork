@@ -121,9 +121,10 @@ function renderWorkspaceSwitch() {
 function workspaceSection() {
   if (!platform || !(platform.workspaces.length > 1 || platform.admin || platform.tenancy === "multi")) return "";
   const info = currentWorkspaceInfo();
-  const trial = info?.plan === "trial" && info.trial_ends_at ? Math.max(0, Math.ceil((Date.parse(info.trial_ends_at) - Date.now()) / 864e5)) : null;
-  return `<section class="home-card"><header><h2>워크스페이스</h2></header>
-    ${trial != null ? `<p class="meta">무료 체험 ${trial}일 남았어요.</p>` : ""}
+  const trial = info?.access === "trial" ? trialDaysLeft(info) : null;
+  const plan = info?.access === "read_only" ? "읽기 전용이에요. 요금제를 고르면 다시 기록할 수 있어요." : info && ["active", "past_due"].includes(info.access) && planNames[info.plan] ? `${planNames[info.plan]} 요금제를 쓰고 있어요.` : "";
+  return `<section class="home-card"><header><h2>워크스페이스</h2>${ownsBilling() ? button("요금제·결제", 'data-go="billing"', "small ghost") : ""}</header>
+    ${trial != null ? `<p class="meta">무료 체험 ${trial}일 남았어요.</p>` : plan ? `<p class="meta">${esc(plan)}</p>` : ""}
     <label>지금 보는 워크스페이스<select data-ws-select>${workspaceOptions()}</select></label></section>`;
 }
 function switchWorkspace(id) {
@@ -157,6 +158,7 @@ document.addEventListener("click", (event) => {
   }
   if (act === "refresh") return showPlatformConsole();
   if (act === "detail") return platformDetail(control.dataset.id, control);
+  if (act === "extend" || act === "endtrial") return platformTrial(control.dataset.id, act, control);
   if (act === "suspend" || act === "resume") return platformStatus(control.dataset.id, act === "suspend" ? "suspended" : "active", control);
 });
 
@@ -164,7 +166,12 @@ document.addEventListener("click", (event) => {
 var platformFilter = "";
 var presetLabels = { startup: "스타트업", game: "게임·콘텐츠", general: "일반" };
 var dateOf = (iso) => iso ? new Intl.DateTimeFormat("ko-KR", { dateStyle: "medium", timeZone: "Asia/Seoul" }).format(new Date(iso)) : "—";
-var planLabel = (w) => w.plan === "trial" ? w.trial_days_left != null && w.trial_days_left < 0 ? "체험 종료" : `체험 ${w.trial_days_left ?? ""}일` : w.plan === "legacy" ? "기존 팀" : w.plan;
+var planNames = { team: "Team", growth: "Growth", scale: "Scale" };
+var planLabel = (w) => w.plan === "legacy" || w.storage === "legacy" ? "기존 팀"
+  : w.access === "trial" ? `체험 ${w.trial_days_left ?? ""}일`
+  : w.access === "read_only" ? "읽기 전용"
+  : `${planNames[w.plan] || w.plan} · ${w.interval === "year" ? "연" : "월"} ${w.seats || w.members}석${w.access === "past_due" ? " · 결제 실패" : w.cancel_at_period_end ? " · 해지 예정" : ""}`;
+var planTone = (w) => w.access === "read_only" || w.access === "past_due" ? "late" : w.access === "trial" ? "wait" : "good";
 async function showPlatformConsole() {
   const v = $("platformView");
   $("boot").hidden = true;
@@ -183,16 +190,16 @@ async function showPlatformConsole() {
         <td class="num">${esc(w.members)}</td>
         <td class="num">${esc(w.records)}</td>
         <td class="num">${esc(w.milestones)}</td>
-        <td><span class="chip ${w.plan === "trial" ? "wait" : "good"}">${esc(planLabel(w))}</span></td>
+        <td><span class="chip ${planTone(w)}">${esc(planLabel(w))}</span>${w.access === "trial" || w.access === "read_only" ? `<small>체험 종료 ${esc(dateOf(w.trial_ends_at))}</small>` : w.current_period_end ? `<small>${w.cancel_at_period_end ? "해지" : "갱신"} ${esc(dateOf(w.current_period_end))}</small>` : ""}</td>
         <td>${esc(dateOf(w.created_at))}</td>
         <td>${esc(w.last_active_at ? relativeTime(w.last_active_at) : "—")}</td>
         <td>${w.status === "suspended" ? '<span class="chip late">중지됨</span>' : '<span class="chip good">사용 중</span>'}</td>
-        <td class="platform-actions">${button("팀원", `data-platform="detail" data-id="${esc(w.id)}"`, "small ghost")}${w.status === "suspended" ? button("재개", `data-platform="resume" data-id="${esc(w.id)}"`, "small") : button("중지", `data-platform="suspend" data-id="${esc(w.id)}"`, "small ghost")}</td>
+        <td class="platform-actions">${button("팀원", `data-platform="detail" data-id="${esc(w.id)}"`, "small ghost")}${w.storage === "do" && (w.access === "trial" || w.access === "read_only") ? button("체험 +14일", `data-platform="extend" data-id="${esc(w.id)}"`, "small ghost") + (w.access === "trial" ? button("체험 종료", `data-platform="endtrial" data-id="${esc(w.id)}"`, "small ghost") : "") : ""}${w.status === "suspended" ? button("재개", `data-platform="resume" data-id="${esc(w.id)}"`, "small") : button("중지", `data-platform="suspend" data-id="${esc(w.id)}"`, "small ghost")}</td>
       </tr><tr class="platform-detail" id="detail-${esc(w.id)}" hidden><td colspan="10"></td></tr>`).join("");
     v.innerHTML = `<div class="platform-shell">
       <header class="platform-head"><div><p class="section-code">SYSNAL PULSE · ADMIN</p><h1>전체 워크스페이스</h1><p class="meta">어떤 PM이 어떤 프로젝트를 운영하는지, 팀 규모와 활동, 체험 상태를 한눈에 봐요.</p></div>
         <div class="row">${button("새로고침", 'data-platform="refresh"', "small")}${button("앱으로", 'data-platform="close"', "small ghost")}</div></header>
-      <div class="platform-stats">${stat("워크스페이스", t.workspaces)}${stat("최근 7일 활동", t.active_7d)}${stat("체험 중", t.trials)}${stat("유료", t.paid)}${stat("활성 팀원", t.members)}${stat("가입 계정", t.accounts, `최근 7일 +${t.accounts_7d}`)}</div>
+      <div class="platform-stats">${stat("워크스페이스", t.workspaces)}${stat("최근 7일 활동", t.active_7d)}${stat("체험 중", t.trials)}${stat("유료", t.paid, `읽기 전용 ${t.read_only}`)}${stat("MRR", "$" + t.mrr.toLocaleString("en-US"))}${stat("활성 팀원", t.members)}${stat("가입 계정", t.accounts, `최근 7일 +${t.accounts_7d}`)}</div>
       <label class="platform-search">검색<input type="search" id="platformSearch" placeholder="워크스페이스, PM 이름, 이메일" value="${esc(platformFilter)}"></label>
       <div class="platform-table-wrap"><table class="platform-table">
         <thead><tr><th>워크스페이스 · 프로젝트</th><th>PM (소유자)</th><th class="num">팀원</th><th class="num">기록</th><th class="num">마일스톤</th><th>요금제</th><th>만든 날</th><th>최근 활동</th><th>상태</th><th><span class="sr-only">작업</span></th></tr></thead>
@@ -227,6 +234,18 @@ async function platformDetail(id, control) {
   } catch (error) {
     $("platformNotice").textContent = error.message;
   } finally {
+    control.disabled = false;
+  }
+}
+async function platformTrial(id, act, control) {
+  if (act === "endtrial" && !confirm("체험을 지금 끝낼까요? 요금제를 고를 때까지 읽기 전용이 돼요.")) return;
+  control.disabled = true;
+  try {
+    await rpc("gs_platform", act === "extend" ? { action: "admin_trial", id, days: 14 } : { action: "admin_trial", id, end: true });
+    await showPlatformConsole();
+    $("platformNotice").textContent = act === "extend" ? "체험을 14일 연장했어요." : "체험을 종료했어요.";
+  } catch (error) {
+    $("platformNotice").textContent = error.message;
     control.disabled = false;
   }
 }

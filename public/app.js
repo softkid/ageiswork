@@ -23479,6 +23479,7 @@ var screens = [
   ["finance", "예산·회계 관리", "관리"],
   ["settings", "팀·파트 설정"],
   ["design", "디자인 템플릿"],
+  ["billing", "요금제·결제"],
   ["news", "업데이트 소식"]
 ];
 var navGroups = { "펄스": "01 / PULSE", "보드": "02 / BOARDS", "승인함": "03 / APPROVALS", "목표": "04 / GOALS", "기록": "05 / RECORDS", "관리": "06 / ADMIN" };
@@ -23604,12 +23605,13 @@ function updateToday() {
 function updateMenu() {
   applyTheme();
   const member = shellMode() === "member";
-  $("nav").innerHTML = (member ? memberNav() : screens.filter(([id]) => id !== "investor" || hasModule("investor"))).map(([id, title, group]) => {
+  $("nav").innerHTML = (member ? memberNav() : screens.filter(([id]) => (id !== "investor" || hasModule("investor")) && screenOn(id))).map(([id, title, group]) => {
     const heading = group ? `<div class="nav-title" aria-label="${group}">${navGroups[group] || group}</div>` : "";
     return heading + `<a class="nav-link" data-go="${id}" href="#${id}" ${state.screen === id ? 'aria-current="page"' : ""}>
       <span class="nav-icon" aria-hidden="true">${icon(id)}</span>${title}${id === "approvals" && state.data?.viewer && approvalsCount() ? `<b class="nav-badge" aria-label="대기 ${approvalsCount()}건">${approvalsCount()}</b>` : ""}</a>`;
   }).join("") + shellSwitch();
   renderTabbar(member);
+  renderPlanBar();
   $("workspace").classList.toggle("member-shell", member);
   $("workspace").classList.toggle("offline-mode", Boolean(state.offline));
   $("crumb").textContent = screenTitle(state.screen);
@@ -23621,10 +23623,10 @@ function updateMenu() {
   updateToday();
   const financeScreen = state.screen === "finance";
   const personal = memberScreenIds.includes(state.screen);
-  $("new").hidden = financeScreen || personal || ["daily", "news", "pulse", "approvals", "goals", "investor", "kudos", "rewards", "design", "perks"].includes(state.screen);
+  $("new").hidden = financeScreen || personal || ["daily", "news", "pulse", "approvals", "goals", "investor", "kudos", "rewards", "design", "perks", "billing"].includes(state.screen) || currentWorkspaceInfo()?.access === "read_only";
   $("financeAction").hidden = !financeScreen || !finance.ready() || state.loading;
   $("financeAction").innerHTML = $("financeAction").hidden ? "" : finance.toolbar();
-  $("weekPicker").hidden = financeScreen || personal || ["pulse", "approvals", "goals", "investor", "kudos", "rewards", "design", "perks"].includes(state.screen);
+  $("weekPicker").hidden = financeScreen || personal || ["pulse", "approvals", "goals", "investor", "kudos", "rewards", "design", "perks", "billing"].includes(state.screen);
   document.querySelector('[data-roadmap="open"]').hidden = member;
   $("new").disabled = !state.data || state.loading;
   $("new").textContent = ["summary", "mine"].includes(state.screen) ? "＋ 태스크 추가" : state.screen === "sources" ? "＋ 회의록 추가" : "＋ 기록 추가";
@@ -23688,10 +23690,11 @@ async function refresh(showLoading = false, forceRender = false) {
     $("authView").hidden = true;
     $("workspace").hidden = false;
     if (showLoading || forceRender || !drafting) {
-      if (state.screen === "finance") await finance.load(showLoading || forceRender);
+      const fin = planAllows("finance");
+      if (state.screen === "finance" && fin) await finance.load(showLoading || forceRender);
       if (state.screen === "settings" && isManager()) await workspaceTools.loadQueue();
-      if (state.screen === "approvals" && isManager()) await Promise.all([finance.load(showLoading || forceRender), workspaceTools.loadQueue()]);
-      if (["pulse", "investor"].includes(state.screen) && isManager()) await finance.load(showLoading || forceRender);
+      if (state.screen === "approvals" && isManager()) await Promise.all([fin && finance.load(showLoading || forceRender), workspaceTools.loadQueue()]);
+      if (["pulse", "investor"].includes(state.screen) && isManager() && fin) await finance.load(showLoading || forceRender);
     }
   } catch (error) {
     if (request !== state.request) return;
@@ -23986,6 +23989,7 @@ function render() {
     rewards: rewardsView,
     design: designView,
     perks: perksView,
+    billing: billingView,
     parts: () => boards(current, true),
     people: () => boards(current, false),
     compare: () => compare(current, old),
@@ -23997,7 +24001,7 @@ function render() {
   };
   $("viewer").textContent = state.data.viewer.name + " · " + roleLabel(state.data.viewer);
   const scroll = window.scrollY;
-  $("view").innerHTML = views[state.screen]?.() ?? kindsView(current, state.screen);
+  $("view").innerHTML = !screenOn(state.screen) ? state.screen === "billing" ? panel("요금제·결제", empty("워크스페이스 소유자만 요금제를 바꿀 수 있어요.")) : planLockedView(state.screen) : views[state.screen]?.() ?? kindsView(current, state.screen);
   if (state.screen === "daily") window.scrollTo(0, scroll);
   state.renderedDate = today();
   state.needsRender = false;
@@ -24254,14 +24258,16 @@ function go(screen, filters = {}) {
 }
 function loadCurrentExtras() {
   if (!state.data) return;
-  if (state.screen === "finance") finance.load();
+  const fin = planAllows("finance");
+  if (state.screen === "finance" && fin) finance.load();
+  if (state.screen === "billing") loadBilling(true);
   if (usesScrum() && !state.scrumData && !state.scrumError) refresh();
   if (homeScreen() && !state.data.partial && !state.loading) refresh();
   if (state.screen === "settings" && isManager()) workspaceTools.loadQueue();
   if (state.screen === "kudos") loadRecognition(true);
-  if (state.screen === "perks") loadPerks(true);
-  if (state.screen === "rewards" && isManager()) loadRewards(true);
-  if (["approvals", "pulse", "investor"].includes(state.screen) && isManager()) finance.load();
+  if (state.screen === "perks" && planAllows("perks")) loadPerks(true);
+  if (state.screen === "rewards" && isManager() && planAllows("rewards")) loadRewards(true);
+  if (["approvals", "pulse", "investor"].includes(state.screen) && isManager() && fin) finance.load();
   if (state.screen === "approvals" && isManager()) {
     workspaceTools.loadQueue();
   }
@@ -24876,7 +24882,7 @@ async function submitSetup(form) {
     submit.disabled = false;
   }
 }
-var APP_VERSION = "3.7.0";
+var APP_VERSION = "3.8.0";
 var releaseState = { data: null, loadedAt: 0, loading: false };
 var latestRelease = () => releaseState.data?.releases?.[0];
 function compareVersions(a, b) {
@@ -24947,7 +24953,7 @@ function newsView() {
   const releases = (data.releases || []).map((release, i2) => `<details class="release-item" ${i2 === 0 ? "open" : ""}><summary><span class="chip ${i2 === 0 ? "good" : ""}">v${esc(release.version)}</span><strong>${esc(release.title)}</strong><time datetime="${esc(release.date)}">${esc(release.date)}</time></summary><ul>${(release.notes || []).map((note) => `<li>${esc(note)}</li>`).join("")}</ul></details>`).join("");
   return heading + `<h2 class="news-heading">로드맵</h2><div class="roadmap">${column("building", "🔨 진행 중")}${column("planned", "🕘 예정")}${column("done", "✅ 완료")}</div><h2 class="news-heading">변경 이력</h2><div class="panel release-list">${releases || empty("아직 기록된 릴리스가 없어요.")}</div>`;
 }
-var aiOn = () => Boolean(state.data?.settings?.ai_enabled);
+var aiOn = () => Boolean(state.data?.settings?.ai_enabled) && planAllows("ai") && currentWorkspaceInfo()?.access !== "read_only";
 async function aiMeetingTasks(id) {
   const meeting = lookupRecord(id);
   if (!meeting || !canEdit(meeting) || saving) return;
@@ -25035,7 +25041,7 @@ function setShell(mode) {
   go(mode === "member" ? "home" : "pulse");
   flash(mode === "member" ? "내 업무 모드로 바꿨어요." : "관리자 모드로 바꿨어요.");
 }
-var teamScreenList = () => isLead() ? [["approvals", "승인함"], ...goalsOn() ? [["goals", "목표"]] : [], ...teamScreens] : teamScreens;
+var teamScreenList = () => [...isLead() ? [["approvals", "승인함"], ...goalsOn() ? [["goals", "목표"]] : []] : [], ...teamScreens.filter(([id]) => screenOn(id)), ...ownsBilling() ? [["billing", "요금제·결제"]] : []];
 var memberNav = () => [...memberTabs.map(([id, title]) => [id, title]), ...teamScreenList().map(([id, title], i2) => [id, title, i2 === 0 ? "TEAM" : void 0])];
 var screenTitle = (id) => (memberTabs.find(([key]) => key === id) || screens.find(([key]) => key === id) || teamScreens.find(([key]) => key === id) || [id, "워크스페이스"])[1];
 function shellSwitch() {
@@ -26321,6 +26327,7 @@ function rewardsView() {
   return hero("성과 보상", "목표 대비 성과로 분배 재원을 보고, 기록된 기여를 바탕으로 지분을 나눠요. 사람별 수치는 관리자만 봐요.", false, "오늘 " + dateLabel(today())) + rewardMoneyCard() + incentiveCard() + rewardRoundCard() + rewardHistory() + `<p class="meta reward-note">기여 지분과 금액은 분배를 논의하기 위한 참고 수치예요. 법적 지분이나 확정된 지급액이 아니에요.</p>`;
 }
 function teamRewardSection() {
+  if (!planAllows("rewards")) return "";
   if (!teamReward) loadTeamReward();
   const t = teamReward;
   if (!t || t.loading || !t.shown) return "";
@@ -26616,6 +26623,7 @@ function editPerk(perk) {
   );
 }
 function myPointsLine() {
+  if (!planAllows("perks")) return "";
   if (!perksData) {
     loadPerks();
     return "";
@@ -27004,9 +27012,10 @@ function renderWorkspaceSwitch() {
 function workspaceSection() {
   if (!platform || !(platform.workspaces.length > 1 || platform.admin || platform.tenancy === "multi")) return "";
   const info = currentWorkspaceInfo();
-  const trial = info?.plan === "trial" && info.trial_ends_at ? Math.max(0, Math.ceil((Date.parse(info.trial_ends_at) - Date.now()) / 864e5)) : null;
-  return `<section class="home-card"><header><h2>워크스페이스</h2></header>
-    ${trial != null ? `<p class="meta">무료 체험 ${trial}일 남았어요.</p>` : ""}
+  const trial = info?.access === "trial" ? trialDaysLeft(info) : null;
+  const plan = info?.access === "read_only" ? "읽기 전용이에요. 요금제를 고르면 다시 기록할 수 있어요." : info && ["active", "past_due"].includes(info.access) && planNames[info.plan] ? `${planNames[info.plan]} 요금제를 쓰고 있어요.` : "";
+  return `<section class="home-card"><header><h2>워크스페이스</h2>${ownsBilling() ? button("요금제·결제", 'data-go="billing"', "small ghost") : ""}</header>
+    ${trial != null ? `<p class="meta">무료 체험 ${trial}일 남았어요.</p>` : plan ? `<p class="meta">${esc(plan)}</p>` : ""}
     <label>지금 보는 워크스페이스<select data-ws-select>${workspaceOptions()}</select></label></section>`;
 }
 function switchWorkspace(id) {
@@ -27040,12 +27049,15 @@ document.addEventListener("click", (event) => {
   }
   if (act === "refresh") return showPlatformConsole();
   if (act === "detail") return platformDetail(control.dataset.id, control);
+  if (act === "extend" || act === "endtrial") return platformTrial(control.dataset.id, act, control);
   if (act === "suspend" || act === "resume") return platformStatus(control.dataset.id, act === "suspend" ? "suspended" : "active", control);
 });
 var platformFilter = "";
 var presetLabels = { startup: "스타트업", game: "게임·콘텐츠", general: "일반" };
 var dateOf = (iso) => iso ? new Intl.DateTimeFormat("ko-KR", { dateStyle: "medium", timeZone: "Asia/Seoul" }).format(new Date(iso)) : "—";
-var planLabel = (w) => w.plan === "trial" ? w.trial_days_left != null && w.trial_days_left < 0 ? "체험 종료" : `체험 ${w.trial_days_left ?? ""}일` : w.plan === "legacy" ? "기존 팀" : w.plan;
+var planNames = { team: "Team", growth: "Growth", scale: "Scale" };
+var planLabel = (w) => w.plan === "legacy" || w.storage === "legacy" ? "기존 팀" : w.access === "trial" ? `체험 ${w.trial_days_left ?? ""}일` : w.access === "read_only" ? "읽기 전용" : `${planNames[w.plan] || w.plan} · ${w.interval === "year" ? "연" : "월"} ${w.seats || w.members}석${w.access === "past_due" ? " · 결제 실패" : w.cancel_at_period_end ? " · 해지 예정" : ""}`;
+var planTone = (w) => w.access === "read_only" || w.access === "past_due" ? "late" : w.access === "trial" ? "wait" : "good";
 async function showPlatformConsole() {
   const v = $("platformView");
   $("boot").hidden = true;
@@ -27064,16 +27076,16 @@ async function showPlatformConsole() {
         <td class="num">${esc(w.members)}</td>
         <td class="num">${esc(w.records)}</td>
         <td class="num">${esc(w.milestones)}</td>
-        <td><span class="chip ${w.plan === "trial" ? "wait" : "good"}">${esc(planLabel(w))}</span></td>
+        <td><span class="chip ${planTone(w)}">${esc(planLabel(w))}</span>${w.access === "trial" || w.access === "read_only" ? `<small>체험 종료 ${esc(dateOf(w.trial_ends_at))}</small>` : w.current_period_end ? `<small>${w.cancel_at_period_end ? "해지" : "갱신"} ${esc(dateOf(w.current_period_end))}</small>` : ""}</td>
         <td>${esc(dateOf(w.created_at))}</td>
         <td>${esc(w.last_active_at ? relativeTime(w.last_active_at) : "—")}</td>
         <td>${w.status === "suspended" ? '<span class="chip late">중지됨</span>' : '<span class="chip good">사용 중</span>'}</td>
-        <td class="platform-actions">${button("팀원", `data-platform="detail" data-id="${esc(w.id)}"`, "small ghost")}${w.status === "suspended" ? button("재개", `data-platform="resume" data-id="${esc(w.id)}"`, "small") : button("중지", `data-platform="suspend" data-id="${esc(w.id)}"`, "small ghost")}</td>
+        <td class="platform-actions">${button("팀원", `data-platform="detail" data-id="${esc(w.id)}"`, "small ghost")}${w.storage === "do" && (w.access === "trial" || w.access === "read_only") ? button("체험 +14일", `data-platform="extend" data-id="${esc(w.id)}"`, "small ghost") + (w.access === "trial" ? button("체험 종료", `data-platform="endtrial" data-id="${esc(w.id)}"`, "small ghost") : "") : ""}${w.status === "suspended" ? button("재개", `data-platform="resume" data-id="${esc(w.id)}"`, "small") : button("중지", `data-platform="suspend" data-id="${esc(w.id)}"`, "small ghost")}</td>
       </tr><tr class="platform-detail" id="detail-${esc(w.id)}" hidden><td colspan="10"></td></tr>`).join("");
     v.innerHTML = `<div class="platform-shell">
       <header class="platform-head"><div><p class="section-code">SYSNAL PULSE · ADMIN</p><h1>전체 워크스페이스</h1><p class="meta">어떤 PM이 어떤 프로젝트를 운영하는지, 팀 규모와 활동, 체험 상태를 한눈에 봐요.</p></div>
         <div class="row">${button("새로고침", 'data-platform="refresh"', "small")}${button("앱으로", 'data-platform="close"', "small ghost")}</div></header>
-      <div class="platform-stats">${stat("워크스페이스", t.workspaces)}${stat("최근 7일 활동", t.active_7d)}${stat("체험 중", t.trials)}${stat("유료", t.paid)}${stat("활성 팀원", t.members)}${stat("가입 계정", t.accounts, `최근 7일 +${t.accounts_7d}`)}</div>
+      <div class="platform-stats">${stat("워크스페이스", t.workspaces)}${stat("최근 7일 활동", t.active_7d)}${stat("체험 중", t.trials)}${stat("유료", t.paid, `읽기 전용 ${t.read_only}`)}${stat("MRR", "$" + t.mrr.toLocaleString("en-US"))}${stat("활성 팀원", t.members)}${stat("가입 계정", t.accounts, `최근 7일 +${t.accounts_7d}`)}</div>
       <label class="platform-search">검색<input type="search" id="platformSearch" placeholder="워크스페이스, PM 이름, 이메일" value="${esc(platformFilter)}"></label>
       <div class="platform-table-wrap"><table class="platform-table">
         <thead><tr><th>워크스페이스 · 프로젝트</th><th>PM (소유자)</th><th class="num">팀원</th><th class="num">기록</th><th class="num">마일스톤</th><th>요금제</th><th>만든 날</th><th>최근 활동</th><th>상태</th><th><span class="sr-only">작업</span></th></tr></thead>
@@ -27111,6 +27123,18 @@ async function platformDetail(id, control) {
     control.disabled = false;
   }
 }
+async function platformTrial(id, act, control) {
+  if (act === "endtrial" && !confirm("체험을 지금 끝낼까요? 요금제를 고를 때까지 읽기 전용이 돼요.")) return;
+  control.disabled = true;
+  try {
+    await rpc("gs_platform", act === "extend" ? { action: "admin_trial", id, days: 14 } : { action: "admin_trial", id, end: true });
+    await showPlatformConsole();
+    $("platformNotice").textContent = act === "extend" ? "체험을 14일 연장했어요." : "체험을 종료했어요.";
+  } catch (error) {
+    $("platformNotice").textContent = error.message;
+    control.disabled = false;
+  }
+}
 async function platformStatus(id, status, control) {
   if (status === "suspended" && !confirm("이 워크스페이스를 중지할까요? 팀원 모두 접속할 수 없게 돼요.")) return;
   control.disabled = true;
@@ -27123,6 +27147,127 @@ async function platformStatus(id, status, control) {
     control.disabled = false;
   }
 }
+var billingData = null;
+var billingInterval = "year";
+var planFeatureNames = { finance: "지출·증빙", investor: "투자자 업데이트", ai: "AI 어시스트", rewards: "성과 보상", perks: "혜택 포인트" };
+var planIncludes = {
+  team: ["업무·스탠드업·주간 현황", "로드맵·회의·결정", "모바일 앱과 푸시 알림", "칭찬 카드와 배지"],
+  growth: ["Team의 모든 기능", "지출 승인과 증빙", "런웨이·목표·투자자 업데이트", "AI 어시스트"],
+  scale: ["Growth의 모든 기능", "기여 보상과 지급액", "혜택·보너스 구간·베스팅", "맞춤 템플릿과 우선 지원"]
+};
+var screenFeature = { finance: "finance", investor: "investor", rewards: "rewards", perks: "perks" };
+function planAllows(feature) {
+  const info = currentWorkspaceInfo();
+  if (!info || !feature) return true;
+  return info.access === "read_only" || (info.features || []).includes(feature);
+}
+var ownsBilling = () => {
+  const info = currentWorkspaceInfo();
+  return Boolean(info && info.storage === "do" && info.role === "owner");
+};
+function screenOn(id) {
+  if (id === "billing") return ownsBilling();
+  return planAllows(screenFeature[id]);
+}
+var trialDaysLeft = (info) => info?.trial_ends_at ? Math.max(0, Math.ceil((Date.parse(info.trial_ends_at) - Date.now()) / 864e5)) : null;
+function renderPlanBar() {
+  const bar = $("planBar");
+  if (!bar) return;
+  const info = currentWorkspaceInfo();
+  let text = "";
+  let tone = "wait";
+  if (info?.access === "read_only") {
+    text = "무료 체험이 끝나 읽기 전용이에요. 기록은 그대로 있고 내보내기도 할 수 있어요.";
+    tone = "late";
+  } else if (info?.access === "past_due") {
+    text = "결제가 실패해 다시 시도하고 있어요. 결제 수단을 확인해 주세요.";
+    tone = "late";
+  } else if (info?.access === "trial" && trialDaysLeft(info) <= 3) {
+    text = `무료 체험이 ${trialDaysLeft(info)}일 남았어요.`;
+  }
+  bar.hidden = !text;
+  bar.className = `plan-bar ${tone}`;
+  bar.innerHTML = text ? `<span>${esc(text)}</span>${ownsBilling() && state.screen !== "billing" ? button("요금제 선택", 'data-go="billing"', "small primary") : ownsBilling() ? "" : '<span class="meta">워크스페이스 소유자가 요금제를 선택할 수 있어요.</span>'}` : "";
+}
+function planLockedView(screen) {
+  const feature = screenFeature[screen];
+  const plan = ["rewards", "perks"].includes(feature) ? "Scale" : "Growth";
+  return panel(`${planFeatureNames[feature] || "이 기능"}은 ${plan} 요금제부터 쓸 수 있어요`, empty(ownsBilling() ? "요금제를 바꾸면 바로 쓸 수 있어요." : "워크스페이스 소유자에게 요금제 변경을 요청해 주세요."), ownsBilling() ? button("요금제 보기", 'data-go="billing"', "small primary") : "");
+}
+async function loadBilling(force = false) {
+  if (billingData && !force) return;
+  const info = currentWorkspaceInfo();
+  if (!info) return;
+  billingData = { loading: true };
+  try {
+    const [data] = await Promise.all([rpc("gs_platform", { action: "billing", id: info.id }), refreshPlatform()]);
+    billingData = data;
+    if (data.interval) billingInterval = data.interval;
+  } catch (error) {
+    billingData = { error: error.message };
+  }
+  if (state.screen === "billing") render();
+}
+async function refreshPlatform() {
+  try {
+    const me = await rpc("gs_platform", { action: "me" });
+    platform = me;
+    renderWorkspaceSwitch();
+  } catch {
+  }
+}
+var usd = (n) => "$" + n;
+function billingView() {
+  if (!billingData) {
+    loadBilling();
+    return `<div class="loading">요금제 정보를 불러오는 중이에요.</div>`;
+  }
+  const b = billingData;
+  if (b.loading) return `<div class="loading">요금제 정보를 불러오는 중이에요.</div>`;
+  if (b.error) return panel("요금제 정보를 불러오지 못했어요", empty(b.error), button("다시 시도", 'data-billing="reload"', "small"));
+  const info = currentWorkspaceInfo();
+  const days = trialDaysLeft(info);
+  const statusLine = b.access === "trial" ? `무료 체험 중 · ${days}일 남음 · 모든 기능을 쓸 수 있어요.` : b.access === "read_only" ? "무료 체험이 끝나 읽기 전용이에요. 요금제를 선택하면 바로 다시 기록할 수 있어요." : `${(b.plans.find((p) => p.id === b.plan) || {}).name || b.plan} · ${b.interval === "year" ? "연간" : "월간"} · 팀원 ${b.seats || b.members}명${b.current_period_end ? ` · ${b.cancel_at_period_end ? "해지 예정일" : "다음 결제일"} ${dateLabel(b.current_period_end.slice(0, 10))}` : ""}${b.access === "past_due" ? " · 결제 재시도 중" : ""}`;
+  const head2 = `<section class="home-hero billing-head"><p class="section-code">PLAN &amp; BILLING</p><h1>요금제·결제</h1><p class="meta">${esc(statusLine)}</p>
+    <div class="row">${b.subscribed || b.status ? button("결제 관리 (Polar)", 'data-billing="portal"', "small") : ""}${button("상태 새로고침", 'data-billing="reload"', "small ghost")}</div></section>`;
+  if (!b.configured) return head2 + panel("결제 준비 중", empty("아직 결제가 열리지 않았어요. 체험 기간 동안 모든 기능을 그대로 쓸 수 있어요."));
+  const toggle = `<div class="billing-interval" role="group" aria-label="결제 주기">${["year", "month"].map((i2) => `<button type="button" class="small ${billingInterval === i2 ? "primary" : "ghost"}" data-billing-interval="${i2}" aria-pressed="${billingInterval === i2}">${i2 === "year" ? "연간 결제" : "월간 결제"}</button>`).join("")}</div>`;
+  const cards = b.plans.map((p) => {
+    const current = b.subscribed && b.plan === p.id;
+    const available = p.available[billingInterval];
+    const action = current ? `<span class="chip good">지금 쓰는 요금제</span>` : b.subscribed ? button("결제 관리에서 변경", 'data-billing="portal"', "small ghost") : available ? button(`${p.name} 선택`, `data-billing="checkout" data-plan="${p.id}"`, p.id === "growth" ? "small primary" : "small") : `<span class="meta">이 결제 주기로는 준비 중이에요.</span>`;
+    return `<article class="billing-plan ${p.id === "growth" ? "featured" : ""} ${current ? "current" : ""}">
+      <h2>${esc(p.name)}</h2>
+      <p class="billing-price"><strong>${usd(p[billingInterval])}</strong><span>/ 팀원 / 월</span></p>
+      <p class="meta">${billingInterval === "year" ? `연간 결제 · 월간 결제 시 ${usd(p.month)}` : `연간 결제 시 ${usd(p.year)}`}</p>
+      <ul>${planIncludes[p.id].map((line) => `<li>${esc(line)}</li>`).join("")}</ul>
+      <div class="row">${action}</div></article>`;
+  }).join("");
+  return head2 + panel("요금제", `<p class="meta">팀원 수(활성 ${esc(b.members)}명)만큼 결제돼요. 팀원이 늘거나 줄면 다음 결제에 일할 계산돼요. 결제는 판매 대행사 Polar가 처리하며 부가세·판매세가 포함될 수 있어요.</p>
+    <div class="billing-plans">${cards}</div>`, toggle);
+}
+document.addEventListener("click", async (event) => {
+  const control = event.target.closest("[data-billing], [data-billing-interval]");
+  if (!control) return;
+  if (control.dataset.billingInterval) {
+    billingInterval = control.dataset.billingInterval;
+    return render();
+  }
+  const act = control.dataset.billing;
+  if (act === "reload") {
+    billingData = null;
+    return loadBilling(true);
+  }
+  const info = currentWorkspaceInfo();
+  control.disabled = true;
+  try {
+    const result = act === "checkout" ? await rpc("gs_platform", { action: "checkout", id: info.id, plan: control.dataset.plan, interval: billingInterval }) : await rpc("gs_platform", { action: "portal", id: info.id });
+    location.href = result.url;
+  } catch (error) {
+    flash(error.message);
+    control.disabled = false;
+  }
+});
 function resetProjectSession() {
   state.project = null;
   state.projectError = "";

@@ -6,6 +6,7 @@ import { CORS, handleRpc, handleStorage } from './api.js';
 import * as share from './rpc/share.js';
 import * as push from './rpc/push.js';
 import { gs_platform, resolveWorkspace, afterCall, callWorkspace, platformError } from './platform.js';
+import { checkAccess, handlePolarWebhook } from './billing.js';
 export { WorkspaceDO } from './workspace-do.js';
 
 // Forward a workspace API request to its Durable Object with the verified user attached.
@@ -22,9 +23,12 @@ async function workspaceApi(request, env, executionCtx, kind, rest) {
     user = await currentUser(request, env);
     if (kind === 'rpc' && rest === 'gs_platform') {
       if (request.method !== 'POST') return json({ code: 'PGRST', message: 'POST만 지원해요.' }, 405);
-      return json(await gs_platform(env, user, await request.json().catch(() => ({}))));
+      return json(await gs_platform(env, user, await request.json().catch(() => ({})), new URL(request.url).origin));
     }
     target = await resolveWorkspace(env, user, request.headers.get('x-workspace') || '');
+    // Plan / trial entitlements (src/billing.js): read-only after the trial, plan features.
+    const args = kind === 'rpc' ? await request.clone().json().catch(() => ({})) : {};
+    checkAccess(target.row, { kind, name: rest, args, method: request.method });
   } catch (error) {
     return kind === 'rpc' ? platformError(error) : json({ statusCode: String(error.status || 500), error: error.code || 'internal', message: error.message }, error.status || 500);
   }
@@ -66,6 +70,7 @@ export default {
     if (path.startsWith('/rest/v1/')) return json({ code: 'PGRST', message: '직접 테이블 접근은 지원하지 않아요. RPC를 사용해 주세요.' }, 404);
     if (path.startsWith('/storage/v1/')) return workspaceApi(request, env, executionCtx, 'storage', path.slice('/storage/v1/'.length));
     if (path === '/healthz') return json({ ok: true });
+    if (path === '/billing/polar/webhook') return handlePolarWebhook(request, env);
     // Investor update pages (PRD-v3 F9): public, read-only, expiring.
     if (path.startsWith('/share/')) {
       try {

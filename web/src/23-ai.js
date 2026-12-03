@@ -1,7 +1,7 @@
 // AI assist UI (meeting follow-ups, weekly brief)
 // Source restored from the V2 bundle. Files in web/src share one scope (joined in name order by scripts/build-web.mjs).
 
-var aiOn = () => Boolean(state.data?.settings?.ai_enabled);
+var aiOn = () => Boolean(state.data?.settings?.ai_enabled) && planAllows("ai") && currentWorkspaceInfo()?.access !== "read_only";
 // Meeting → follow-up tasks. Drafts are stored as suggestions (docs/PRD-v3.md F3): picked rows are
 // applied (with edits), unpicked rows are dismissed. Rows also wait in the author's 홈 · AI 제안.
 async function aiMeetingTasks(id) {
