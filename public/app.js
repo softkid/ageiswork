@@ -24683,12 +24683,12 @@ function quickAddForm({ person = "", part = "" } = {}) {
   const owner = person || state.data.viewer.id;
   const people = state.data.people.filter((entry) => entry.active || entry.id === owner);
   return `<form id="quickAdd" class="quick-add" autocomplete="off">
-    <label class="quick-title"><span class="sr-only">빠른 태스크 등록 · 제목</span><input id="quickTitle" name="title" required maxlength="160" placeholder="할 일을 입력하고 Enter — 제목만으로 바로 등록돼요"></label>
+    <label class="quick-title"><span class="sr-only">빠른 태스크 등록 · 제목</span><input id="quickTitle" name="title" required maxlength="160" data-voice placeholder="할 일을 입력하고 Enter · 예: @민수 금요일까지 시안 만들기"></label>
     <label><span class="sr-only">담당자</span><select name="person">${options(people, owner, "담당 미지정")}</select></label>
     <label><span class="sr-only">마감일 (선택)</span><input type="date" name="due" title="마감일 (선택)"></label>
     <input type="hidden" name="part" value="${esc(part)}">
     <button class="primary small">등록</button>
-  </form><p class="meta quick-help">기준 주 ${esc(range(state.week))}에 등록돼요. 파트·마일스톤·근거는 나중에 수정에서 채워도 돼요.</p>`;
+  </form><p class="meta quick-help">기준 주 ${esc(range(state.week))}에 등록돼요. @이름 · #파트 · 내일/금요일/12/10 처럼 적으면 담당·파트·마감이 채워져요.</p>`;
 }
 var normalizeTitle = (title) => String(title || "").replace(/\s+/g, " ").trim().toLocaleLowerCase();
 function openTasks() {
@@ -24730,7 +24730,7 @@ function quickInput(values) {
 }
 async function quickAdd(form) {
   if (saving) return;
-  const values = Object.fromEntries(new FormData(form));
+  const values = smartQuick(Object.fromEntries(new FormData(form)));
   if (!values.title?.trim()) return;
   const input2 = quickInput(values);
   const duplicate = openTasks().find((item) => normalizeTitle(item.title) === normalizeTitle(input2.title));
@@ -24843,8 +24843,9 @@ function setupView() {
   if (viewer.role !== "owner") return hero("워크스페이스 준비 중", "소유자가 설정을 마치면 이용할 수 있어요.") + panel("설정 대기", empty("잠시 후 새로고침해 주세요."));
   const step = (no, title, body) => `<section class="panel setup-step"><div class="section-title"><h2><span class="step-no" aria-hidden="true">${no}</span><span data-part-word="${esc(title)}">${esc(title)}</span></h2></div>${body}</section>`;
   const chips = Object.entries(partTemplateNames).map(([id, name]) => `<button type="button" class="small" data-setup-template="${id}" aria-pressed="${id === "basic"}">${esc(name)}</button>`).join("");
-  return `<section class="hero"><div class="section-code">GETTING STARTED</div><h1>워크스페이스 만들기</h1><p>우리 팀의 프로젝트와 팀 정보를 입력하면 바로 시작할 수 있어요. 모든 항목은 나중에 팀·파트 설정에서 바꿀 수 있어요.</p></section>
-  <form id="setupForm" class="setup-form">` + step(1, "어떤 팀인가요?", `<p class="meta">팀 유형에 맞춰 용어, 기본 파트, 마일스톤과 켜지는 화면이 정해져요. 나중에 프로젝트 설정에서 바꿀 수 있어요.</p>${presetChooser("general")}`) + step(2, "프로젝트와 팀", `<div class="fields">${field("프로젝트 이름 *", input("title", "", 'required maxlength="80" placeholder="예: 2027 신규 서비스 런칭"'))}${field("팀 이름 *", input("brand", "", 'required maxlength="60" placeholder="예: 런칭 TF"'))}${field("내 이름 *", input("owner_name", viewer.name, 'required maxlength="80"'))}${field("내 직책 · 선택", input("owner_position", "", 'maxlength="100" placeholder="예: PM"'))}</div>`) + step(3, "업무 파트", `<p class="meta" data-part-word="업무를 나누는 단위예요. 템플릿을 고른 뒤 자유롭게 고칠 수 있어요.">업무를 나누는 단위예요. 템플릿을 고른 뒤 자유롭게 고칠 수 있어요.</p><div class="row" role="group" aria-label="파트 템플릿">${chips}</div><label class="wide"><span data-part-word="파트 목록 * · 한 줄에 하나">파트 목록 * · 한 줄에 하나</span><textarea id="setupParts" name="parts" required rows="6" maxlength="900">${esc(partTemplates.basic.join("\n"))}</textarea></label>`) + step(4, "팀원 초대 · 선택", `<p class="meta">이메일을 적어 두면 그 주소로 가입할 때 승인 없이 바로 연결돼요. 비워 두고 나중에 팀·파트 설정에서 초대해도 돼요.</p><div id="setupMembers" class="setup-members">${setupMemberRow()}${setupMemberRow()}${setupMemberRow()}</div>${button("＋ 팀원 행 추가", 'data-setup-add-member="1"', "small ghost")}`) + step(5, "운영 규칙", `<fieldset class="setup-policy"><legend>완료·확정 근거 정책</legend>${evidencePolicies.map((policy) => `<label class="radio"><input type="radio" name="evidence_policy" value="${policy.id}" ${policy.id === "important" ? "checked" : ""}> ${esc(policy.name)}</label>`).join("")}</fieldset><label class="inline-check"><input type="checkbox" name="members_confirm_decisions"> 일반 팀원도 주요 결정을 확정할 수 있게 하기</label><h3 class="setup-sub">마일스톤 · 선택</h3><p class="meta">팀 유형의 템플릿이에요. 이름이나 날짜를 고치고, 필요 없으면 이름을 지우면 돼요.</p><div id="setupMilestones" class="setup-members">${setupMilestoneRows("general")}</div>${button("＋ 마일스톤 추가", 'data-setup-add-milestone="1"', "small ghost")}`) + `<p class="error" id="setupError" role="alert" hidden></p><div class="row setup-submit"><button class="primary">설정 완료하고 시작하기</button></div></form>`;
+  const brand = currentWorkspaceInfo()?.name || "";
+  return `<section class="hero"><div class="section-code">GETTING STARTED</div><h1>워크스페이스 만들기</h1><p>필수 항목은 프로젝트 이름과 팀 이름뿐이에요. 나머지는 기본값으로 시작하고 나중에 팀·파트 설정에서 바꿀 수 있어요.</p></section>` + setupCoachCard() + `
+  <form id="setupForm" class="setup-form">` + step(1, "어떤 팀인가요?", `<p class="meta">팀 유형에 맞춰 용어, 기본 파트, 마일스톤과 켜지는 화면이 정해져요. 나중에 프로젝트 설정에서 바꿀 수 있어요.</p>${presetChooser("general")}`) + step(2, "프로젝트와 팀", `<div class="fields">${field("프로젝트 이름 *", input("title", "", 'required maxlength="80" placeholder="예: 2027 신규 서비스 런칭"'))}${field("팀 이름 *", input("brand", brand, 'required maxlength="60" placeholder="예: 런칭 TF"'))}${field("내 이름 *", input("owner_name", viewer.name, 'required maxlength="80"'))}${field("내 직책 · 선택", input("owner_position", "", 'maxlength="100" placeholder="예: PM"'))}</div>`) + step(3, "업무 파트", `<p class="meta" data-part-word="업무를 나누는 단위예요. 템플릿을 고른 뒤 자유롭게 고칠 수 있어요.">업무를 나누는 단위예요. 템플릿을 고른 뒤 자유롭게 고칠 수 있어요.</p><div class="row" role="group" aria-label="파트 템플릿">${chips}</div><label class="wide"><span data-part-word="파트 목록 * · 한 줄에 하나">파트 목록 * · 한 줄에 하나</span><textarea id="setupParts" name="parts" required rows="6" maxlength="900">${esc(partTemplates.basic.join("\n"))}</textarea></label>`) + `<details class="setup-more"><summary>더 설정하기 · 팀원 초대, 운영 규칙, 마일스톤 (선택)</summary>` + step(4, "팀원 초대 · 선택", `<p class="meta">이메일을 적어 두면 그 주소로 가입할 때 승인 없이 바로 연결돼요. 비워 두고 나중에 팀·파트 설정에서 초대해도 돼요.</p><div id="setupMembers" class="setup-members">${setupMemberRow()}${setupMemberRow()}${setupMemberRow()}</div>${button("＋ 팀원 행 추가", 'data-setup-add-member="1"', "small ghost")}`) + step(5, "운영 규칙", `<fieldset class="setup-policy"><legend>완료·확정 근거 정책</legend>${evidencePolicies.map((policy) => `<label class="radio"><input type="radio" name="evidence_policy" value="${policy.id}" ${policy.id === "important" ? "checked" : ""}> ${esc(policy.name)}</label>`).join("")}</fieldset><label class="inline-check"><input type="checkbox" name="members_confirm_decisions"> 일반 팀원도 주요 결정을 확정할 수 있게 하기</label><h3 class="setup-sub">마일스톤 · 선택</h3><p class="meta">팀 유형의 템플릿이에요. 이름이나 날짜를 고치고, 필요 없으면 이름을 지우면 돼요.</p><div id="setupMilestones" class="setup-members">${setupMilestoneRows("general")}</div>${button("＋ 마일스톤 추가", 'data-setup-add-milestone="1"', "small ghost")}`) + `</details><p class="error" id="setupError" role="alert" hidden></p><div class="row setup-submit"><button class="primary">설정 완료하고 시작하기</button></div></form>`;
 }
 async function submitSetup(form) {
   const data = new FormData(form);
@@ -24865,6 +24866,7 @@ async function submitSetup(form) {
     milestones: data.getAll("ms_title").map((title, i2) => ({ title: String(title).trim(), due_on: String(data.getAll("ms_due")[i2] || "") })).filter((m) => m.title || m.due_on)
   };
   const submit = form.querySelector(".setup-submit button");
+  const firstTasks = coachTasks();
   submit.disabled = true;
   try {
     await rpc("gs_workspace_setup", { input: input2 });
@@ -24872,7 +24874,16 @@ async function submitSetup(form) {
     state.filters = {};
     history.replaceState(null, "", "#mine");
     await refresh(true);
-    flash("워크스페이스를 만들었어요. 첫 태스크를 등록해 보세요.");
+    let added = 0;
+    for (const t of firstTasks) {
+      try {
+        await api("/api/records", quickInput({ title: t.title, person: state.data.viewer.id, part: state.data.parts.find((p) => p.name === t.part)?.id || "", due: "" }));
+        added++;
+      } catch {
+      }
+    }
+    if (added) await refresh(false, true);
+    flash(added ? `워크스페이스를 만들고 첫 태스크 ${added}개를 등록했어요.` : "워크스페이스를 만들었어요. 첫 태스크를 등록해 보세요.");
     $("quickTitle")?.focus();
   } catch (failure) {
     error.textContent = failure.message;
@@ -24882,7 +24893,7 @@ async function submitSetup(form) {
     submit.disabled = false;
   }
 }
-var APP_VERSION = "3.8.0";
+var APP_VERSION = "3.9.0";
 var releaseState = { data: null, loadedAt: 0, loading: false };
 var latestRelease = () => releaseState.data?.releases?.[0];
 function compareVersions(a, b) {
@@ -27267,6 +27278,226 @@ document.addEventListener("click", async (event) => {
     flash(error.message);
     control.disabled = false;
   }
+});
+var coachPlan = null;
+function setupCoachCard() {
+  if (!state.data?.settings?.ai_enabled) return "";
+  return `<section class="panel setup-step setup-coach" aria-labelledby="coachTitle"><div class="section-title"><h2 id="coachTitle"><span class="step-no" aria-hidden="true">AI</span>AI 설정 도우미 · 선택</h2></div>
+    <p class="meta">무엇을 만드는지 한두 문장만 적으면 팀 유형·이름·파트·마일스톤·첫 태스크를 추천해요. 마음에 드는 것만 골라 적용하고, 아래 칸에서 얼마든지 고칠 수 있어요. 건너뛰고 직접 입력해도 돼요.</p>
+    <label class="wide">어떤 프로젝트인가요?<textarea id="coachIdea" rows="3" maxlength="1000" placeholder="예: 대학생끼리 중고 전공 교재를 사고파는 앱이에요. 3월 개강 전에 베타를 내고 싶어요."></textarea></label>
+    <div class="fields">${field("목표 마감일 · 선택", `<input id="coachDeadline" type="date" min="${today()}">`)}${field("팀 규모 · 선택", '<input id="coachSize" type="number" min="1" max="500" placeholder="예: 5">')}</div>
+    <div class="row">${button("AI 추천 받기", 'data-coach="ask"', "primary")}${button("직접 입력할게요", 'data-coach="skip"', "ghost")}</div>
+    <p class="meta">적은 설명은 추천을 만드는 데만 AI(KRAFTON Raon 또는 Workers AI)로 보내져요.</p>
+    <div id="coachResult" aria-live="polite"></div></section>`;
+}
+var coachCheck = (name, value, label, extra = "") => `<label class="coach-pick"><input type="checkbox" name="${name}" value="${esc(value)}" checked> <span>${label}</span>${extra}</label>`;
+function renderCoach() {
+  const box = $("coachResult");
+  if (!box || !coachPlan) return;
+  const p = coachPlan;
+  const preset = presets[p.preset];
+  const chips = (list, target) => list.map((name) => button(name, `data-coach-fill="${target}" data-value="${esc(name)}"`, "small ghost")).join("");
+  box.innerHTML = `<div class="coach-result">
+    ${p.tips.length ? `<div class="coach-tips"><h3>PM을 위한 조언</h3><ul>${p.tips.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div>` : ""}
+    <div class="coach-group"><h3>팀 유형</h3><label class="coach-pick"><input type="checkbox" name="coach_preset" checked> <span><strong>${esc(preset.name)}</strong>${p.preset_reason ? ` · ${esc(p.preset_reason)}` : ""}</span></label></div>
+    ${p.titles.length ? `<div class="coach-group"><h3>프로젝트 이름 <small class="meta">누르면 채워져요</small></h3><div class="row">${chips(p.titles, "title")}</div></div>` : ""}
+    ${p.team_names.length ? `<div class="coach-group"><h3>팀 이름</h3><div class="row">${chips(p.team_names, "brand")}</div></div>` : ""}
+    <div class="coach-group"><h3>${esc(preset.part)}</h3><div class="coach-list">${p.parts.map((name) => coachCheck("coach_part", name, esc(name))).join("")}</div></div>
+    ${p.milestones.length ? `<div class="coach-group"><h3>마일스톤</h3><div class="coach-list">${p.milestones.map((m, i2) => coachCheck("coach_ms", i2, `${esc(m.title)} <span class="meta">${esc(dateLabel(m.due_on))}</span>`)).join("")}</div></div>` : ""}
+    ${p.first_tasks.length ? `<div class="coach-group"><h3>첫 태스크 <small class="meta">설정을 마치면 내 업무로 등록돼요 · 고쳐 써도 돼요</small></h3><div class="coach-list">${p.first_tasks.map((t, i2) => `<div class="coach-task"><input type="checkbox" name="coach_task" value="${i2}" checked aria-label="등록"><input class="coach-task-title" data-coach-task="${i2}" maxlength="160" value="${esc(t.title)}" aria-label="태스크 제목">${t.part ? `<span class="chip draft">${esc(t.part)}</span>` : ""}</div>`).join("")}</div></div>` : ""}
+    <div class="row">${button("선택한 항목 적용", 'data-coach="apply"', "primary")}${button("다시 추천", 'data-coach="ask"', "ghost")}</div>
+    <p class="meta">${esc(p.model || "")}</p></div>`;
+}
+function applyCoach() {
+  const box = $("coachResult");
+  const form = $("setupForm");
+  if (!box || !form || !coachPlan) return;
+  const p = coachPlan;
+  const picked = (name) => [...box.querySelectorAll(`input[name=${name}]:checked`)].map((el) => el.value);
+  if (box.querySelector("input[name=coach_preset]")?.checked) {
+    const radio = form.querySelector(`input[name=preset][value=${p.preset}]`);
+    if (radio) radio.checked = true;
+    choosePreset(p.preset);
+  }
+  if (!form.elements.title.value.trim() && p.titles[0]) form.elements.title.value = p.titles[0];
+  if (!form.elements.brand.value.trim() && p.team_names[0]) form.elements.brand.value = p.team_names[0];
+  const parts = picked("coach_part");
+  if (parts.length) $("setupParts").value = parts.join("\n");
+  const ms = picked("coach_ms").map((i2) => p.milestones[i2]).filter(Boolean);
+  if (ms.length) {
+    $("setupMilestones").innerHTML = ms.map((m) => setupMilestoneRow(m.title, m.due_on)).join("");
+    form.querySelector(".setup-more")?.setAttribute("open", "");
+  }
+  flash("추천을 적용했어요. 아래에서 고친 뒤 설정을 마치면 돼요.");
+  form.querySelector("input[name=title]")?.scrollIntoView({ block: "center", behavior: "smooth" });
+}
+function coachTasks() {
+  const box = $("coachResult");
+  if (!box || !coachPlan) return [];
+  return [...box.querySelectorAll("input[name=coach_task]:checked")].map((el) => {
+    const t = coachPlan.first_tasks[el.value];
+    const title = box.querySelector(`[data-coach-task="${el.value}"]`)?.value.trim();
+    return title ? { title, part: t?.part || "" } : null;
+  }).filter(Boolean);
+}
+async function askCoach(control) {
+  const idea = $("coachIdea").value.trim();
+  if (idea.length < 4) {
+    $("coachIdea").focus();
+    return flash("어떤 프로젝트인지 한두 문장으로 적어 주세요.");
+  }
+  control.disabled = true;
+  $("coachResult").innerHTML = '<p class="meta">AI가 추천을 만들고 있어요. 10~20초쯤 걸려요.</p>';
+  try {
+    coachPlan = await rpc("gs_ai_assist", { input: { action: "setup_plan", idea, deadline: $("coachDeadline").value, team_size: Number($("coachSize").value) || 0 } });
+    renderCoach();
+  } catch (error) {
+    $("coachResult").innerHTML = `<p class="error">${esc(error.message)} 아래 칸에 직접 입력해도 돼요.</p>`;
+  } finally {
+    control.disabled = false;
+  }
+}
+document.addEventListener("click", (event) => {
+  const control = event.target.closest("[data-coach], [data-coach-fill]");
+  if (!control) return;
+  const form = $("setupForm");
+  if (control.dataset.coachFill) {
+    form.elements[control.dataset.coachFill].value = control.dataset.value;
+    for (const chip of control.parentElement.querySelectorAll("[data-coach-fill]")) chip.setAttribute("aria-pressed", String(chip === control));
+    return;
+  }
+  const act = control.dataset.coach;
+  if (act === "ask") return askCoach(control);
+  if (act === "apply") return applyCoach();
+  if (act === "skip") {
+    control.closest(".setup-coach")?.remove();
+    form?.querySelector("input[name=title]")?.focus();
+  }
+});
+var WEEKDAYS = "월화수목금토일";
+var quickDate = (offset) => {
+  const d = /* @__PURE__ */ new Date(`${today()}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + offset);
+  return d.toISOString().slice(0, 10);
+};
+var weekdayOf = (date) => ((/* @__PURE__ */ new Date(`${date}T12:00:00Z`)).getUTCDay() + 6) % 7;
+function parseQuick(text, { people = [], parts = [] } = {}) {
+  let title = ` ${String(text || "")} `;
+  const out = {};
+  const hints = [];
+  const take = (re, fn) => {
+    title = title.replace(re, (...m) => {
+      const keep = fn(...m);
+      return keep === false ? m[0] : " ";
+    });
+  };
+  const byPrefix = (list, token) => {
+    const t = token.toLocaleLowerCase();
+    return list.find((x2) => String(x2.name || "").toLocaleLowerCase() === t) || list.find((x2) => String(x2.name || "").toLocaleLowerCase().startsWith(t));
+  };
+  take(/\s@([^\s@#]+)/u, (_, token) => {
+    const person = byPrefix(people, token);
+    if (!person) return false;
+    out.person = person.id;
+    hints.push(`담당 ${person.name}`);
+  });
+  take(/\s#([^\s@#]+)/u, (_, token) => {
+    const part = byPrefix(parts, token);
+    if (!part) return false;
+    out.part = part.id;
+    hints.push(part.name);
+  });
+  const setDue = (date) => {
+    out.due = date;
+    hints.push(`마감 ${dateLabel(date)}`);
+  };
+  const until = "(?:\\s*까지)?";
+  const relative = { "오늘": 0, "내일": 1, "모레": 2, "글피": 3 };
+  take(new RegExp(`\\s~?(오늘|내일|모레|글피)${until}(?=\\s)`, "u"), (_, w) => setDue(quickDate(relative[w])));
+  if (!out.due) take(new RegExp(`\\s~?(이번\\s?주|다음\\s?주|담주)?\\s?([${WEEKDAYS}])요일${until}(?=\\s)|\\s~?(이번\\s?주|다음\\s?주|담주)\\s?([${WEEKDAYS}])${until}(?=\\s)`, "u"), (_, w1, d1, w2, d2) => {
+    const which = (w1 || w2 || "").replace(/\s/g, "");
+    const day = WEEKDAYS.indexOf(d1 || d2);
+    const now = weekdayOf(today());
+    let offset = day - now;
+    if (which === "다음주" || which === "담주") offset += 7;
+    else if (!which && offset < 0) offset += 7;
+    setDue(quickDate(offset));
+  });
+  if (!out.due) take(new RegExp(`\\s~?(\\d{1,2})\\s?(?:/|월\\s?)(\\d{1,2})일?${until}(?=\\s)|\\s~(\\d{1,2})\\.(\\d{1,2})(?:\\s*까지)?(?=\\s)|\\s(\\d{1,2})\\.(\\d{1,2})\\s*까지(?=\\s)`, "u"), (_, m1, d1, m2, d2, m3, d3) => {
+    const m = m1 || m2 || m3, d = d1 || d2 || d3;
+    const month = Number(m), day = Number(d);
+    if (month < 1 || month > 12 || day < 1 || day > 31) return false;
+    let year = Number(today().slice(0, 4));
+    let date = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+    if (date < quickDate(-30)) date = `${year + 1}${date.slice(4)}`;
+    if (Number.isNaN(Date.parse(date))) return false;
+    setDue(date);
+  });
+  if (!out.due) take(new RegExp(`\\s(\\d{1,3})일\\s?(?:뒤|후)${until}(?=\\s)`, "u"), (_, n) => setDue(quickDate(Number(n))));
+  out.title = title.replace(/\s+/g, " ").trim();
+  out.hints = hints;
+  return out;
+}
+var quickContext = () => ({ people: (state.data?.people || []).filter((p) => p.active), parts: (state.data?.parts || []).filter((p) => p.active !== false) });
+function smartQuick(values) {
+  const parsed = parseQuick(values.title, quickContext());
+  if (!parsed.hints.length || !parsed.title) return values;
+  return { ...values, title: parsed.title, ...parsed.person ? { person: parsed.person } : {}, ...parsed.part ? { part: parsed.part } : {}, ...parsed.due ? { due: parsed.due } : {} };
+}
+document.addEventListener("input", (event) => {
+  if (event.target.id !== "quickTitle") return;
+  const parsed = parseQuick(event.target.value, quickContext());
+  let hint = document.getElementById("quickParse");
+  if (!hint) {
+    hint = document.createElement("p");
+    hint.id = "quickParse";
+    hint.className = "meta quick-parse";
+    hint.setAttribute("aria-live", "polite");
+    event.target.closest("form")?.after(hint);
+  }
+  hint.textContent = parsed.hints.length && parsed.title ? `알아들었어요 · ${parsed.hints.join(" · ")} · 제목 "${parsed.title}"` : "";
+});
+var Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+var voiceTarget = (el) => el?.matches?.("textarea:not([readonly]):not([disabled]), input[data-voice]");
+document.addEventListener("focusin", (event) => {
+  const el = event.target;
+  if (!Speech || !voiceTarget(el) || el.nextElementSibling?.classList.contains("voice-btn")) return;
+  const mic = document.createElement("button");
+  mic.type = "button";
+  mic.className = "small ghost voice-btn";
+  mic.textContent = "🎙 말로 입력";
+  mic.setAttribute("aria-label", "말로 입력");
+  el.after(mic);
+});
+var listening = null;
+document.addEventListener("click", (event) => {
+  const mic = event.target.closest(".voice-btn");
+  if (!mic) return;
+  const el = mic.previousElementSibling;
+  if (listening) {
+    listening.stop();
+    return;
+  }
+  const rec = new Speech();
+  rec.lang = "ko-KR";
+  rec.interimResults = false;
+  rec.onresult = (e) => {
+    const said = [...e.results].map((r) => r[0].transcript).join(" ").trim();
+    if (!said) return;
+    el.value = el.value ? `${el.value.replace(/\s+$/, "")}${el.tagName === "TEXTAREA" ? "\n" : " "}${said}` : said;
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+  };
+  rec.onend = () => {
+    listening = null;
+    mic.textContent = "🎙 말로 입력";
+    mic.classList.remove("on");
+    el.focus();
+  };
+  rec.onerror = (e) => flash(e.error === "not-allowed" ? "마이크 권한을 허용해 주세요." : "음성을 알아듣지 못했어요. 다시 시도해 주세요.");
+  listening = rec;
+  mic.textContent = "■ 듣는 중 · 누르면 멈춤";
+  mic.classList.add("on");
+  rec.start();
 });
 function resetProjectSession() {
   state.project = null;

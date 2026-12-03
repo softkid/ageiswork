@@ -76,8 +76,8 @@ admin console, then Polar billing.
 
 ## P3 — Billing with Polar
 
-Polar is the merchant of record (global VAT / sales tax). **Check Polar payout support for the
-seller's country before launch** (payouts go through Stripe Connect). Privacy policy and terms
+Polar is the merchant of record (global VAT / sales tax) and pays out to Korean sellers.
+Privacy policy and terms
 pages are needed before taking payments.
 
 ### Plans

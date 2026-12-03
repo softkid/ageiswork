@@ -1188,3 +1188,22 @@ td:first-child { min-width: 98px; }
 .billing-price strong { font-size: 2rem; font-variant-numeric: tabular-nums; }
 .billing-price span { color: var(--muted); font-size: .85rem; }
 .billing-plan ul { margin: 4px 0 8px; padding-left: 18px; display: grid; gap: 4px; font-size: .9rem; }
+
+/* Lower the writing cost (PRD-v4 F1–F3) */
+.setup-coach textarea { width: 100%; }
+.coach-result { display: grid; gap: 14px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.coach-result h3 { margin: 0 0 6px; font-size: .95rem; }
+.coach-result h3 small { font-weight: 400; }
+.coach-tips { padding: 12px 14px; background: var(--active-bg, var(--surface)); border: 1px solid var(--active-line, var(--line)); border-radius: var(--radius); }
+.coach-tips ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.coach-list { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.coach-pick { display: inline-flex; align-items: center; gap: 6px; font-size: .92rem; }
+.coach-task { display: flex; align-items: center; gap: 8px; width: 100%; }
+.coach-task-title { flex: 1; min-width: 0; }
+.setup-more { margin: 0 0 16px; }
+.setup-more > summary { cursor: pointer; padding: 12px 0; font-weight: 650; color: var(--muted); }
+.setup-more[open] > summary { color: var(--text); }
+.voice-btn { margin-top: 6px; }
+.voice-btn.on { color: var(--late-text); border-color: var(--late-line); }
+.quick-parse { margin-top: -4px; color: var(--accent); }
+.quick-add .voice-btn { margin-top: 0; }

@@ -39,7 +39,7 @@ npx wrangler d1 create ageiswork             # 출력된 database_id를 wrangler
 npx wrangler r2 bucket create ageiswork
 npx wrangler secret put JWT_SECRET           # 32자 이상 랜덤 문자열 (openssl rand -hex 32)
 npx wrangler secret put VAPID_PRIVATE_KEY    # 선택: 웹 푸시 (npx web-push generate-vapid-keys의 Private Key)
-npx wrangler secret put PLATFORM_ADMINS      # Sysnal Pulse 관리자 콘솔을 볼 이메일 (쉼표로 구분)
+npx wrangler secret put PLATFORM_ADMINS      # Sysnal Pulse 관리자 콘솔을 볼 이메일 (쉼표로 구분). 공개 저장소라 이메일은 코드가 아닌 시크릿으로 둡니다
 npx wrangler secret put POLAR_ACCESS_TOKEN   # 선택: Polar 결제 (조직 액세스 토큰)
 npx wrangler secret put POLAR_WEBHOOK_SECRET # 선택: Polar 웹훅 서명 시크릿
 npm run db:migrate:remote
@@ -67,7 +67,7 @@ npm run deploy
 5. 마이그레이션 `0016_billing.sql`을 적용합니다(`npm run db:migrate:remote`).
 6. 시험이 끝나면 `POLAR_SERVER`를 `"production"`으로 바꾸고 운영용 상품 ID·토큰·웹훅 시크릿으로 교체합니다.
 
-체험(14일)이 끝나고 요금제가 없으면 워크스페이스는 읽기 전용이 됩니다(기록·내보내기는 그대로). 관리자 콘솔에서 체험을 14일 연장하거나 바로 끝낼 수 있습니다. Polar 판매자 정산이 사업자 국가에서 되는지, 개인정보 처리방침·이용약관 페이지가 있는지 결제를 열기 전에 확인하세요.
+체험(14일)이 끝나고 요금제가 없으면 워크스페이스는 읽기 전용이 됩니다(기록·내보내기는 그대로). 관리자 콘솔에서 체험을 14일 연장하거나 바로 끝낼 수 있습니다. Polar는 한국 판매자에게도 정산합니다. 결제를 열기 전에 개인정보 처리방침·이용약관 페이지를 준비하세요.
 
 배포 직후 **바로 본인 계정으로 가입**해 소유자 자리를 차지하세요. 공개 URL이므로 배포 전에 `npx wrangler secret put OWNER_EMAIL`로 소유자 이메일을 먼저 지정해 두는 것을 권장합니다(저장소에 이메일이 남지 않도록 시크릿으로 둡니다).
 
