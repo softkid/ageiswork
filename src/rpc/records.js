@@ -1,4 +1,5 @@
 // Weekly operations records: tasks, decisions, issues, meetings, summaries …
+import { leadsPart } from '../context.js';
 import {
   all, first, stmt, parse, nowIso, uuid, text, optDate, url, oneOf, ids, monday, isDate,
   fail, denied, conflict, notFound, guard, guardNew, commit as commitBatch
@@ -96,7 +97,10 @@ export async function lookups(db) {
 }
 
 export const assigned = (item, id) => item.person === id || (item.coowners || []).includes(id);
-export const canEdit = (ctx, item) => ctx.manager || item.createdBy === ctx.me || (item.kind === TASK && assigned(item, ctx.me));
+// Managers, the author, the assignee (tasks), the DRI, and the lead of the record's part (PRD-v3 F5).
+export const canEdit = (ctx, item) => ctx.manager || item.createdBy === ctx.me || (item.kind === TASK && assigned(item, ctx.me))
+  || (Boolean(item.dri) && item.dri === ctx.me) || leadsPart(ctx, item.part);
+export const DRI_KINDS = [TASK, '주요 결정'];
 
 // Validate client input into a stored body. `prior` is the existing item when editing.
 export function cleanRecord(ctx, input, prior, refs) {
@@ -127,7 +131,9 @@ export function cleanRecord(ctx, input, prior, refs) {
     collabPeople: ids(input.collabPeople, look.people),
     collabParts: ids(input.collabParts, look.parts),
     relatedTasks: ids(input.relatedTasks, taskIds),
-    milestoneId: isTask && input.milestoneId && look.milestones.has(input.milestoneId) ? input.milestoneId : ''
+    milestoneId: isTask && input.milestoneId && look.milestones.has(input.milestoneId) ? input.milestoneId : '',
+    // DRI (최종 책임자) for tasks and decisions; empty = the assignee.
+    dri: DRI_KINDS.includes(kind) && input.dri && look.people.has(input.dri) ? input.dri : ''
   };
   if (body.start && body.due && body.due < body.start) fail('목표 완료일은 시작일 이후여야 해요.', '22023');
   for (const key of SCRUM_FIELDS[kind] || []) body[key] = text(input[key], 2000);
@@ -155,8 +161,10 @@ export function cleanRecord(ctx, input, prior, refs) {
   return { kind, week, body };
 }
 
-async function confirmGuard(ctx, kind, status, prior) {
+async function confirmGuard(ctx, kind, status, prior, part) {
   if (kind !== '주요 결정' || status !== '확정' || prior?.status === '확정' || ctx.manager) return;
+  // Part leads confirm decisions of their parts (both before and after this save).
+  if (leadsPart(ctx, part) && (!prior || leadsPart(ctx, prior.part))) return;
   const ws = await first(ctx.db, 'SELECT members_confirm_decisions FROM workspace WHERE id = ?', 'main');
   if (!ws.members_confirm_decisions) denied('주요 결정 확정은 관리자만 할 수 있어요.');
 }
@@ -181,7 +189,7 @@ export async function prepareSave(ctx, input, refs, extra = {}) {
   }
   const { kind, week, body } = cleanRecord(ctx, input, prior, refs);
   Object.assign(body, extra.body || {});
-  await confirmGuard(ctx, kind, body.status, prior);
+  await confirmGuard(ctx, kind, body.status, prior, body.part);
   if (prior) {
     const version = prior.version + 1;
     const item = { ...body, id: prior.id, kind, week, series: prior.series, version, createdBy: prior.createdBy, createdAt: prior.createdAt, updatedBy: ctx.me, updatedAt: now };

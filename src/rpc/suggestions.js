@@ -3,18 +3,21 @@
 // batch with a claim on the suggestion, and the audit history carries via = suggestion id.
 //
 // Kinds in this slice:
-//   stalled          (rule)  my task 진행 중 with no change for 24h → 이슈로 올리기 / 마감 조정 / 도움 요청
+//   stalled          (rule)  my task 진행 중 with no change for 24h → 이슈로 올리기 / 마감 조정 / 도움 요청;
+//                            still stalled after 72h → the same suggestion to the part lead
 //   meeting_followup (AI)    meeting minutes → follow-up task drafts (or link an existing task)
 //   checkin_carry    (rule)  evening check-in with unfinished goals → carry them to the next morning
 import {
   all, first, stmt, parse, nowIso, uuid, text, optDate, ids, isDate, monday, seoulDate, shift,
   fail, denied, notFound, commit
 } from '../lib.js';
+import { leadsPart } from '../context.js';
 import { TASK, refsFor, prepareSave, linkTaskStatements, assigned, canEdit } from './records.js';
 import { ask, parseModelJson, modelLabel, aiEnabled, TASK_SCHEMA } from './ai.js';
 
 export const SUGGESTION_KINDS = ['stalled', 'meeting_followup', 'checkin_carry'];
 export const STALL_HOURS = 24;
+export const ESCALATE_FACTOR = 3;
 // vars.STALL_HOURS tunes the rule (tests use 0); defaults to 24.
 const stallHours = (env) => {
   const n = Number(env.STALL_HOURS);
@@ -89,6 +92,23 @@ export async function syncMine(ctx, openTasks) {
         dedupe: `stalled:${task.id}:${task.version}`,
         payload: { task_id: task.id, task_version: task.version, title: task.title, days: Math.max(1, Math.floor(hours / 24)), part: task.part || '' },
         evidence: [{ type: 'record', id: task.id, title: task.title, why: `진행 중으로 바꾼 뒤 ${Math.floor(hours)}시간째 변화가 없어요` }],
+        model: 'rule'
+      }));
+    }
+  }
+  // Escalation (PRD-v3 F3 "담당자 → 해결 안 되면 리드"): still stalled after 3× the limit → the part lead.
+  if (kindOn(prefs, 'stalled') && (ctx.leadParts || []).length) {
+    const now = Date.now();
+    const limit = stallHours(ctx.env) * ESCALATE_FACTOR;
+    for (const task of openTasks) {
+      if (task.status !== '진행 중' || !leadsPart(ctx, task.part) || assigned(task, ctx.me) || !task.updatedAt) continue;
+      const hours = (now - Date.parse(task.updatedAt)) / 36e5;
+      if (hours < limit) continue;
+      statements.push(insertStmt(db, {
+        kind: 'stalled', target_type: 'record', target_id: task.id, recipient: ctx.me,
+        dedupe: `stalled-lead:${task.id}:${task.version}:${ctx.me}`,
+        payload: { task_id: task.id, task_version: task.version, title: task.title, days: Math.max(1, Math.floor(hours / 24)), part: task.part || '', escalated: true, assignee: task.person || '' },
+        evidence: [{ type: 'record', id: task.id, title: task.title, why: `담당자에게 제안한 뒤에도 ${Math.floor(hours)}시간째 변화가 없어요` }],
         model: 'rule'
       }));
     }

@@ -8,6 +8,7 @@ export const memberJson = (m) => m && ({
   access_role: m.access_role,
   active: Boolean(m.active),
   operations: parse(m.operations, []),
+  lead_parts: parse(m.lead_parts, []),
   development: parse(m.development, []),
   version: m.version
 });
@@ -29,7 +30,14 @@ export async function loadContext(env, user) {
   }
   if (!member || !member.active) denied('팀 관리자의 승인이 필요해요.');
   const manager = member.access_role === 'owner' || member.access_role === 'admin';
-  return { env, db, user, member, me: member.id, role: member.access_role, manager, owner: member.access_role === 'owner' };
+  // F5: a lead is a member with lead parts (checked against live parts).
+  const leadParts = parse(member.lead_parts, []);
+  const live = leadParts.length ? new Set((await db.prepare('SELECT id FROM parts WHERE active = 1').all()).results.map((p) => p.id)) : new Set();
+  const lead = leadParts.filter((id) => live.has(id));
+  return { env, db, user, member, me: member.id, role: member.access_role, manager, owner: member.access_role === 'owner', leadParts: lead };
 }
+
+// Lead of the part the record belongs to (PRD-v3 F5).
+export const leadsPart = (ctx, part) => Boolean(part) && (ctx.leadParts || []).includes(part);
 
 export const requireManager = (ctx) => { if (!ctx.manager) denied('관리자만 처리할 수 있어요.'); };

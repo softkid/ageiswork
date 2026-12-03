@@ -65,6 +65,7 @@ function workRow(item, { quick = true } = {}) {
   const isTask = item.kind === task;
   const meta = [groupName(state.data.people, item.person, "담당 미지정")];
   if (item.part) meta.push(groupName(state.data.parts, item.part, "파트 미지정"));
+  if (item.dri && item.dri !== item.person) meta.push("DRI " + groupName(state.data.people, item.dri, ""));
   if (!isTask) meta.push(item.kind);
   meta.push(item.week ? dateLabel(item.week).slice(5) + " 주" : "주차 미배정");
   const due = isTask && !["완료", "취소"].includes(item.status) && item.due ? projectUI.dueBadge(item.due, item.status) : "";

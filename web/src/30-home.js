@@ -145,9 +145,10 @@ function stalledDays(item) {
 function requestsForMe() {
   const me = state.data.viewer.id;
   const records = [...state.project?.records || [], ...state.project?.tasks || []];
-  const collab = records.filter((item) => !item.deletedAt && (item.collabPeople || []).includes(me) && unclosed(item) && !assigned(item, me));
-  // Managers also see decisions waiting for confirmation.
-  const decisions = isManager() ? records.filter((item) => !item.deletedAt && item.kind === "주요 결정" && item.status === "미확정") : [];
+  // Collaboration asks, and records I am DRI of (PRD-v3 F5) that someone else carries.
+  const collab = records.filter((item) => !item.deletedAt && unclosed(item) && !assigned(item, me) && ((item.collabPeople || []).includes(me) || item.dri === me));
+  // Decisions waiting for confirmation: managers see all, part leads their parts.
+  const decisions = records.filter((item) => !item.deletedAt && item.kind === "주요 결정" && item.status === "미확정" && (isManager() || leadsPart(item.part)));
   return [...collab, ...decisions.filter((item) => !collab.includes(item))];
 }
 function checkinState() {
@@ -235,8 +236,9 @@ function inboxItems() {
     else if (mine && item.updatedBy !== me && item.updatedAt >= since && item.updatedAt !== item.createdAt) out.push({ item, at: item.updatedAt, why: `${nameOf(item.updatedBy)}님이 수정했어요` });
     if ((item.collabPeople || []).includes(me) && unclosed(item) && item.updatedAt >= since && item.updatedBy !== me) out.push({ item, at: item.updatedAt, why: `${nameOf(item.createdBy)}님이 확인을 요청했어요` });
   }
-  if (isManager()) {
-    for (const item of records) if (item.kind === "주요 결정" && item.status === "미확정" && item.createdBy !== me) out.push({ item, at: item.createdAt, why: "확정을 기다리는 결정이에요" });
+  for (const item of records) {
+    if (item.kind === "주요 결정" && item.status === "미확정" && item.createdBy !== me && (isManager() || leadsPart(item.part))) out.push({ item, at: item.createdAt, why: isManager() ? "확정을 기다리는 결정이에요" : "내가 리드인 파트의 결정이 확정을 기다려요" });
+    if (item.dri === me && !assigned(item, me) && item.createdBy !== me && item.createdAt >= since) out.push({ item, at: item.createdAt, why: `${nameOf(item.createdBy)}님이 나를 최종 책임자(DRI)로 정했어요` });
   }
   const seen = new Set();
   return out.filter((entry) => !seen.has(entry.item.id + entry.why) && seen.add(entry.item.id + entry.why)).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 40);
@@ -263,7 +265,7 @@ function meView() {
   const viewer = state.data.viewer;
   const person = find(state.data.people, viewer.id) || {};
   const links = teamScreens.map(([id, title]) => `<li><a href="#${id}" data-go="${id}"><span aria-hidden="true">${icon(id)}</span>${esc(title)}</a></li>`).join("");
-  return `<section class="home-hero me-hero"><span class="me-mark" aria-hidden="true">${esc(monogram(viewer.name))}</span><div><h1>${esc(viewer.name)}</h1><p class="meta">${esc([person.position, roleName[viewer.role], person.email].filter(Boolean).join(" · "))}</p></div></section>
+  return `<section class="home-hero me-hero"><span class="me-mark" aria-hidden="true">${esc(monogram(viewer.name))}</span><div><h1>${esc(viewer.name)}</h1><p class="meta">${esc([person.position, roleLabel(viewer), person.email].filter(Boolean).join(" · "))}</p></div></section>
     ${isManager() ? `<section class="home-card"><header><h2>화면 모드</h2></header><p class="meta">관리자 모드에서는 전체 운영 메뉴를, 내 업무 모드에서는 내 일만 간단히 봐요.</p>${shellSwitch()}</section>` : ""}
     ${mutedSection()}
     <section class="home-card"><header><h2>팀 화면</h2></header><ul class="me-links">${links}</ul></section>

@@ -3,7 +3,7 @@
 // Files in web/src share one scope (joined in name order by scripts/build-web.mjs).
 
 var suggestionKinds = {
-  stalled: { label: "정체 감지", desc: "진행 중인데 하루 넘게 변화가 없는 내 업무" },
+  stalled: { label: "정체 감지", desc: "진행 중인데 하루 넘게 변화가 없는 내 업무 (리드: 사흘 넘은 파트 업무)" },
   meeting_followup: { label: "회의 후속 업무", desc: "회의록에서 AI가 찾은 할 일" },
   checkin_carry: { label: "체크인 정리", desc: "오후 체크인의 미완료 목표를 다음 날로" }
 };
@@ -15,7 +15,9 @@ function suggestionCard(s) {
   const act = (label, action, style = "small ghost") => button(label, `data-sugg="${esc(s.id)}" data-sugg-act="${action}"`, style);
   let body = "", actions = [];
   if (s.kind === "stalled") {
-    body = `<p><strong>${esc(p.title)}</strong>이(가) ${esc(String(p.days || 1))}일째 그대로예요. 막혔다면 이렇게 해 볼까요?</p>`;
+    body = p.escalated
+      ? `<p>${esc(groupName(state.data.people, p.assignee, "담당자"))}님의 <strong>${esc(p.title)}</strong>이(가) ${esc(String(p.days || 1))}일째 그대로예요. 리드로서 도와줄까요?</p>`
+      : `<p><strong>${esc(p.title)}</strong>이(가) ${esc(String(p.days || 1))}일째 그대로예요. 막혔다면 이렇게 해 볼까요?</p>`;
     actions = [act("이슈로 올리기", "issue", "small primary"), act("마감 조정", "due"), act("도움 요청", "help")];
   } else if (s.kind === "meeting_followup") {
     const meta = [p.person ? groupName(state.data.people, p.person, "") : "", p.due ? `마감 ${dateLabel(p.due)}` : ""].filter(Boolean).join(" · ");

@@ -121,8 +121,14 @@ var typeOf = taskType;
 var lookupRecord = (id) => find(state.data.items, id) || find(state.project?.tasks || [], id) || find(state.project?.records || [], id);
 var unclosed = (item) => !["확정", "완료", "취소"].includes(item.status);
 var assigned = (item, id) => item.person === id || item.coowners?.includes(id);
-var canEdit = (item) => isManager() || item.createdBy === state.data.viewer.id || item.kind === task && assigned(item, state.data.viewer.id);
+// Mirrors the server (src/rpc/records.js canEdit): + DRI and the lead of the record's part (PRD-v3 F5).
+var leadsPart = (part) => Boolean(part) && (state.data?.viewer?.lead_parts || []).includes(part);
+var isLead = () => (state.data?.viewer?.lead_parts || []).length > 0;
+var canEdit = (item) => isManager() || item.createdBy === state.data.viewer.id || item.kind === task && assigned(item, state.data.viewer.id) || Boolean(item.dri) && item.dri === state.data.viewer.id || leadsPart(item.part);
+var driKinds = ["태스크", "주요 결정"];
 var roleName = { owner: "소유자", admin: "공동 관리자", member: "팀원" };
+// "팀원 · 개발 리드" — a lead is a member (or admin) with lead parts.
+var roleLabel = (entry) => [roleName[entry?.access_role || entry?.role], (entry?.lead_parts || []).length ? entry.lead_parts.map((id) => groupName(state.data.parts, id, "")).filter(Boolean).join("·") + " 리드" : ""].filter(Boolean).join(" · ");
 var scrum = {
   "오전 스크럼": { goal: "금일 작업 목표", planned: "예정 업무", schedule: "예상 일정", coordination: "협업 및 확인 필요 사항" },
   "저녁 스크럼": { done: "금일 완료 업무", ongoing: "진행 중인 업무", delayReason: "미완료 및 지연 사유", incidents: "발생한 이슈", nextPlan: "다음 작업 계획" }
@@ -434,7 +440,7 @@ function compare(current, previous) {
 function directory() {
   const manage = (kind, title, label) => panel(title, state.data[kind].map((entry) => {
     const team = kind === "people";
-    const detail = team ? [entry.position, entry.operations?.length ? "운영 \xB7 " + entry.operations.join(", ") : "", entry.development?.length ? "개발 \xB7 " + entry.development.join(", ") : "", entry.email || (isManager() ? "이메일 미등록" : ""), roleName[entry.access_role], entry.active ? "활성" : "미활성"].filter(Boolean).join(" / ") : "";
+    const detail = team ? [entry.position, entry.operations?.length ? "운영 \xB7 " + entry.operations.join(", ") : "", entry.development?.length ? "개발 \xB7 " + entry.development.join(", ") : "", entry.email || (isManager() ? "이메일 미등록" : ""), roleLabel(entry), entry.active ? "활성" : "미활성"].filter(Boolean).join(" / ") : "";
     const allowed = isManager() && (!team || state.data.viewer.role === "owner" || entry.access_role === "member");
     return `<div class="item row"><strong>${esc(entry.name)}</strong><span class="meta">${esc(detail)}</span><span class="flex"></span>${allowed ? button("수정", `data-directory="${kind}" data-id="${esc(entry.id)}" aria-label="${esc(entry.name)} 수정"`, "small ghost") : ""}</div>`;
   }).join("") || empty("등록된 항목이 없어요."), isManager() ? button(`\uFF0B ${label} 추가`, `data-directory="${kind}"`) : "");
@@ -524,7 +530,7 @@ function render() {
     daily: () => scrumUI.view(() => legacyScrum(current)),
     sources: () => meetingUI.view(current)
   };
-  $("viewer").textContent = state.data.viewer.name + " \xB7 " + roleName[state.data.viewer.role];
+  $("viewer").textContent = state.data.viewer.name + " \xB7 " + roleLabel(state.data.viewer);
   const scroll = window.scrollY;
   $("view").innerHTML = views[state.screen]?.() ?? kindsView(current, state.screen);
   if (state.screen === "daily") window.scrollTo(0, scroll);
@@ -552,7 +558,7 @@ function modal(title, fields, action, submitLabel = "저장") {
 var check = (key, active, disabled = false) => `<input type="checkbox" name="${key}" ${active ? "checked" : ""} ${disabled ? "disabled" : ""}>`;
 var multiple = (key, entries, values = []) => `<select name="${key}" multiple>${entries.map((x2) => `<option value="${esc(x2.id)}" ${values.includes(x2.id) ? "selected" : ""}>${esc(x2.name)}</option>`).join("")}</select>`;
 var area = (key, value, max = 2e3) => `<textarea name="${key}" maxlength="${max}">${esc(value)}</textarea>`;
-var multiKeys = ["coowners", "collabPeople", "collabParts", "relatedTasks"];
+var multiKeys = ["coowners", "collabPeople", "collabParts", "relatedTasks", "lead_parts"];
 var listNames = (value) => (value || "").split(/[,\n]/).map((x2) => x2.trim()).filter(Boolean);
 function edit(item = {}, mode = "new", origin) {
   const boardPart = state.screen === "parts" ? state.filters.group : state.screen === "people" ? state.filters.cross : "";
@@ -600,7 +606,7 @@ function edit(item = {}, mode = "new", origin) {
   const canArchive = mode === "edit" && (isManager() || x2.createdBy === state.data.viewer.id);
   modal(
     origin ? "주간 요약에서 태스크 만들기" : mode === "edit" ? "기록 수정" : mode === "carry" ? "이번 주에 이어오기" : mode === "duplicate" ? "태스크 복제" : kind + " 추가",
-    (mode === "carry" ? '<p class="meta wide">지난주 기록과 연결됩니다. 이번 주의 상태와 근거를 입력해 주세요.</p>' : "") + (origin ? `<p class="meta wide">원본 요약 \xB7 ${esc(origin.title)}<br>제목, 내용, 담당자와 일정을 가져왔어요. 저장하면 원본에 태스크가 연결됩니다.</p>` : "") + field("제목 *", input("title", x2.title, 'required maxlength="160"'), true) + field("기록 유형", select("kind", kindOptions, x2.kind).replace("<select ", lockedKind ? "<select disabled " : "<select ")) + field("기준 주 (월요일)", input("week", x2.week, `type="date" ${origin || mode === "carry" ? "readonly" : ""}`)) + `<div class="wide"><p class="meta" id="recordKindHint"></p></div>` + field("상태", select("status", taskStatuses, x2.status)) + field("담당 팀원 \xB7 선택", select("person", state.data.people, x2.person, "미지정")) + field("목표 완료일 \xB7 선택", input("due", x2.due, 'type="date"')) + '<p class="meta wide evidence-hint" id="evidenceHint" hidden></p><div class="wide" id="scrumFields"></div>' + field("내용 및 다음 조치 \xB7 선택", area("note", x2.note, 12e3), true) + `<details class="wide record-options"><summary>상세 설정 \xB7 파트, 마일스톤, 우선순위, 협업 및 근거</summary><div class="record-options-grid">
+    (mode === "carry" ? '<p class="meta wide">지난주 기록과 연결됩니다. 이번 주의 상태와 근거를 입력해 주세요.</p>' : "") + (origin ? `<p class="meta wide">원본 요약 \xB7 ${esc(origin.title)}<br>제목, 내용, 담당자와 일정을 가져왔어요. 저장하면 원본에 태스크가 연결됩니다.</p>` : "") + field("제목 *", input("title", x2.title, 'required maxlength="160"'), true) + field("기록 유형", select("kind", kindOptions, x2.kind).replace("<select ", lockedKind ? "<select disabled " : "<select ")) + field("기준 주 (월요일)", input("week", x2.week, `type="date" ${origin || mode === "carry" ? "readonly" : ""}`)) + `<div class="wide"><p class="meta" id="recordKindHint"></p></div>` + field("상태", select("status", taskStatuses, x2.status)) + field("담당 팀원 \xB7 선택", select("person", state.data.people, x2.person, "미지정")) + `<div id="driField">${field("최종 책임자(DRI) \xB7 선택", select("dri", state.data.people.filter((p) => p.active || p.id === x2.dri), x2.dri, "담당 팀원과 같음"))}</div>` + field("목표 완료일 \xB7 선택", input("due", x2.due, 'type="date"')) + '<p class="meta wide evidence-hint" id="evidenceHint" hidden></p><div class="wide" id="scrumFields"></div>' + field("내용 및 다음 조치 \xB7 선택", area("note", x2.note, 12e3), true) + `<details class="wide record-options"><summary>상세 설정 \xB7 파트, 마일스톤, 우선순위, 협업 및 근거</summary><div class="record-options-grid">
       <div id="taskMilestoneField">${state.project ? field("목표 마일스톤", select("milestoneId", projectUI.milestoneOptions(), x2.milestoneId, "미지정")) : ""}</div>
       ${field("담당 파트", select("part", state.data.parts, x2.part, "미지정"))}
       ${field("업무 유형", select("workType", ["개발", "운영"], x2.workType))}
@@ -644,6 +650,7 @@ function edit(item = {}, mode = "new", origin) {
     const isTask = kindInput.value === task;
     weekInput.required = !isTask || Boolean(origin) || mode === "carry";
     milestoneField.hidden = !isTask || !state.project;
+    $("driField").hidden = !driKinds.includes(kindInput.value);
     const milestoneInput = milestoneField.querySelector("select");
     if (milestoneInput) milestoneInput.disabled = !isTask;
     const cancelStatus = Array.from(statusInput.options).find((option) => option.value === "취소");
@@ -712,7 +719,7 @@ function editDirectory(kind, id) {
   const accessEditable = state.data.viewer.role === "owner" && !owner;
   modal(
     (person ? "팀원" : "파트") + (entry ? " 수정" : " 추가"),
-    field("이름 또는 활동명", input("name", entry?.name, 'required maxlength="80"'), true) + (person ? field("계정 이메일", input("email", entry?.email, `type="email" maxlength="254" ${owner ? "readonly" : ""}`), true) + field("팀 내 직책", input("position", entry?.position, 'maxlength="100"')) + field("계정 활성화", check("active", entry?.active, owner)) + field("팀 운영 역할", area("operations", entry?.operations?.join(", ")), true) + field("개발 담당 파트", area("development", entry?.development?.join(", ")), true) + (accessEditable ? field("사이트 권한", select("access_role", [{ id: "member", name: "일반 팀원" }, { id: "admin", name: "공동 관리자" }], entry?.access_role || "member")) : "") + '<p class="meta wide">역할을 여러 개 지정하려면 쉼표나 줄바꿈으로 구분해 주세요. 이메일은 팀원이 인증한 주소와 일치해야 해요.</p>' : ""),
+    field("이름 또는 활동명", input("name", entry?.name, 'required maxlength="80"'), true) + (person ? field("계정 이메일", input("email", entry?.email, `type="email" maxlength="254" ${owner ? "readonly" : ""}`), true) + field("팀 내 직책", input("position", entry?.position, 'maxlength="100"')) + field("계정 활성화", check("active", entry?.active, owner)) + field("팀 운영 역할", area("operations", entry?.operations?.join(", ")), true) + field("개발 담당 파트", area("development", entry?.development?.join(", ")), true) + field("리드로 맡은 파트", multiple("lead_parts", state.data.parts, entry?.lead_parts || []), true) + '<p class="meta wide">리드는 맡은 파트의 주요 결정을 확정하고 그 파트 기록을 수정할 수 있어요. 마일스톤·예산·팀 설정은 관리자만 바꿔요.</p>' + (accessEditable ? field("사이트 권한", select("access_role", [{ id: "member", name: "일반 팀원" }, { id: "admin", name: "공동 관리자" }], entry?.access_role || "member")) : "") + '<p class="meta wide">역할을 여러 개 지정하려면 쉼표나 줄바꿈으로 구분해 주세요. 이메일은 팀원이 인증한 주소와 일치해야 해요.</p>' : ""),
     (values) => api("/api/directory", {
       ...values,
       kind,

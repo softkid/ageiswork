@@ -1,6 +1,6 @@
 // Workspace snapshot, directory (members / parts), settings, milestones, sign-up approval, export.
 import {
-  all, first, stmt, parse, nowIso, uuid, text, optDate, oneOf, int, bool, isDate, monday, seoulDate,
+  all, first, stmt, parse, ids, nowIso, uuid, text, optDate, oneOf, int, bool, isDate, monday, seoulDate,
   fail, denied, conflict, notFound, guard, guardNew, commit
 } from '../lib.js';
 import { memberJson, requireManager } from '../context.js';
@@ -22,7 +22,7 @@ export async function workspaceHeader(ctx) {
     all(ctx.db, 'SELECT * FROM parts WHERE active = 1 ORDER BY sort_order, name')
   ]);
   return {
-    viewer: { id: ctx.me, name: ctx.member.name, role: ctx.role, manager: ctx.manager, ai_muted: parse(ctx.member.ai_muted, []) },
+    viewer: { id: ctx.me, name: ctx.member.name, role: ctx.role, manager: ctx.manager, lead_parts: ctx.leadParts || [], ai_muted: parse(ctx.member.ai_muted, []) },
     settings: {
       title: ws.title, brand: ws.brand, members_confirm_decisions: Boolean(ws.members_confirm_decisions),
       evidence_policy: ws.evidence_policy || 'strict', setup_done: Boolean(ws.setup_at), ai_enabled: aiEnabled(ctx.env, ws.ai_provider),
@@ -150,17 +150,21 @@ export async function gs_save_directory(ctx, { input = {} }) {
     email: email || null,
     position: text(input.position, 100, { label: '직책' }),
     operations: list(input.operations),
-    development: list(input.development)
+    development: list(input.development),
+    // F5: parts this person leads (kept as they are when not sent).
+    lead_parts: Array.isArray(input.lead_parts)
+      ? JSON.stringify(ids(input.lead_parts, new Set((await all(ctx.db, 'SELECT id FROM parts WHERE active = 1')).map((p) => p.id))))
+      : prior?.lead_parts || '[]'
   };
   if (prior) {
     await commit(ctx.db, [guard(ctx.db, 'members', prior.id, prior.version),
-      stmt(ctx.db, `UPDATE members SET name=?, email=?, position=?, operations=?, development=?, access_role=?, active=?, version = version + 1, updated_at=? WHERE id=?`,
-        row.name, row.email, row.position, row.operations, row.development, access_role, active, now, prior.id)]);
+      stmt(ctx.db, `UPDATE members SET name=?, email=?, position=?, operations=?, development=?, lead_parts=?, access_role=?, active=?, version = version + 1, updated_at=? WHERE id=?`,
+        row.name, row.email, row.position, row.operations, row.development, row.lead_parts, access_role, active, now, prior.id)]);
     return { id: prior.id };
   }
   const id = uuid();
-  await commit(ctx.db, [stmt(ctx.db, `INSERT INTO members (id, email, name, position, operations, development, access_role, active, created_at, updated_at)
-    VALUES (?,?,?,?,?,?,?,?,?,?)`, id, row.email, row.name, row.position, row.operations, row.development, access_role, active, now, now)]);
+  await commit(ctx.db, [stmt(ctx.db, `INSERT INTO members (id, email, name, position, operations, development, lead_parts, access_role, active, created_at, updated_at)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?)`, id, row.email, row.name, row.position, row.operations, row.development, row.lead_parts, access_role, active, now, now)]);
   return { id };
 }
 

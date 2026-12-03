@@ -301,6 +301,45 @@ if (process.env.STALL_E2E === '1') {
   step('V3 AI 제안함: check-in carry, switches, audit via (stalled: set STALL_E2E=1 with STALL_HOURS=0)');
 }
 
+// V3 · 리드와 DRI (PRD-v3 F5): leads confirm / edit in their parts; DRI can edit; settings stay manager-only
+const [leadPart, otherPart] = snap.parts.map((p) => p.id);
+let bobRow = (await rpc(owner, 'gs_home')).people.find((p) => p.id === slot.id);
+await rpc(owner, 'gs_save_directory', { input: { kind: 'people', id: slot.id, version: bobRow.version, name: bobRow.name, email: bobRow.email, position: bobRow.position, active: true, operations: [], development: bobRow.development, lead_parts: [leadPart, 'nope'] } });
+bobRow = (await rpc(owner, 'gs_home')).people.find((p) => p.id === slot.id);
+assert.deepEqual(bobRow.lead_parts, [leadPart]);
+await rpc(owner, 'gs_save_directory', { input: { kind: 'people', id: slot.id, version: bobRow.version, name: bobRow.name, email: bobRow.email, position: '리드', active: true, operations: [], development: bobRow.development } });
+const bobAsLead = await rpc(bob, 'gs_home');
+assert.deepEqual([bobAsLead.viewer.lead_parts, bobAsLead.people.find((p) => p.id === slot.id).lead_parts], [[leadPart], [leadPart]], 'lead parts kept when not sent');
+const decIn = await rec({ kind: '주요 결정', title: `리드 파트 결정 ${tag}`, part: leadPart });
+const decOut = await rec({ kind: '주요 결정', title: `다른 파트 결정 ${tag}`, part: otherPart });
+const bobHomeLead = await rpc(bob, 'gs_home');
+assert.ok(idSet(bobHomeLead.home.records).has(decIn.id), 'lead sees decisions of their part waiting');
+assert.ok(!idSet(bobHomeLead.home.records).has(decOut.id), 'not other parts');
+const confirmed = await rpc(bob, 'gs_save_record', { input: { ...decIn, status: '확정', evidence: '리드 확인' } });
+assert.equal(confirmed.status, '확정');
+await rejects(rpc(bob, 'gs_save_record', { input: { ...decOut, status: '확정', evidence: 'x' } }), '42501');
+const ownersTask = await rec({ kind: '태스크', title: `리드 파트 태스크 ${tag}`, part: leadPart, person: ownerHome.viewer.id, status: '진행 중' });
+const leadEdit = await rpc(bob, 'gs_save_record', { input: { ...ownersTask, priority: '높음' } });
+assert.equal(leadEdit.priority, '높음');
+await rejects(rpc(bob, 'gs_milestone_save', { input: { round_no: 98, title: 'x', due_on: week, version: 0 } }), '42501');
+await rejects(rpc(bob, 'gs_save_settings', { input: { title: 'x', brand: 'y' } }), '42501');
+// DRI: set on tasks / decisions only; the DRI can edit and gets the record in 나에게 온 요청
+const driDecision = await rec({ kind: '주요 결정', title: `DRI 결정 ${tag}`, part: otherPart, dri: slot.id });
+const driIssue = await rec({ kind: '미해결 이슈', title: `DRI 없는 이슈 ${tag}`, dri: slot.id });
+assert.deepEqual([driDecision.dri, driIssue.dri], [slot.id, '']);
+assert.ok(idSet((await rpc(bob, 'gs_home')).home.records).has(driDecision.id));
+const driEdit = await rpc(bob, 'gs_save_record', { input: { ...driDecision, note: 'DRI 메모' } });
+assert.equal(driEdit.note, 'DRI 메모');
+await rejects(rpc(bob, 'gs_save_record', { input: { ...driEdit, status: '확정', evidence: 'x' } }), '42501');
+if (process.env.STALL_E2E === '1') {
+  const escalated = (await rpc(bob, 'gs_home')).home.suggestions.find((x) => x.kind === 'stalled' && x.target_id === ownersTask.id);
+  assert.ok(escalated && escalated.payload.escalated && escalated.payload.assignee === ownerHome.viewer.id, 'stalled task escalates to the part lead');
+  const due = await rpc(bob, 'gs_suggestions', { input: { action: 'apply', id: escalated.id, choice: 'due', due: today } });
+  assert.equal(due.status, 'applied');
+}
+await rpc(owner, 'gs_save_directory', { input: { kind: 'people', id: slot.id, version: (await rpc(owner, 'gs_home')).people.find((p) => p.id === slot.id).version, name: bobRow.name, email: bobRow.email, position: bobRow.position, active: true, operations: [], development: bobRow.development, lead_parts: [] } });
+step('V3 leads & DRI: part-lead confirm/edit, DRI edit + requests, manager-only settings' + (process.env.STALL_E2E === '1' ? ', stalled escalation' : ''));
+
 // finance
 let fin = await rpc(owner, 'gs_finance_snapshot');
 assert.equal(fin.manager, true);
