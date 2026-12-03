@@ -8,9 +8,11 @@ import * as workspace from './rpc/workspace.js';
 import * as scrum from './rpc/scrum.js';
 import * as finance from './rpc/finance.js';
 import * as ai from './rpc/ai.js';
+import * as home from './rpc/home.js';
 
 const RPC = {
   gs_snapshot: workspace.gs_snapshot,
+  gs_home: home.gs_home,
   gs_project_snapshot: workspace.gs_project_snapshot,
   gs_save_directory: workspace.gs_save_directory,
   gs_save_settings: workspace.gs_save_settings,

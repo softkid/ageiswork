@@ -205,6 +205,37 @@ const sh = await rpc(owner, 'gs_scrum_history', { record_topic: 'daily', record_
 assert.equal(sh.length, 1);
 step('daily scrum, shared items, settings, history');
 
+// V3 · member home in one RPC (PRD-v3 F1, §7)
+const rec = (input) => rpc(owner, 'gs_save_record', { input: { week, status: '미확정', priority: '미지정', category: '개발', workType: '개발', version: 0, coowners: [], collabPeople: [], collabParts: [], relatedTasks: [], ...input } });
+const homeTodo = await rec({ kind: '태스크', title: `홈 할 일 ${tag}`, person: slot.id });
+const homeDone = await rec({ kind: '태스크', title: `홈 완료 ${tag}`, person: slot.id, status: '완료', evidence: 'ok' });
+const homeArchived = await rec({ kind: '태스크', title: `홈 보관 ${tag}`, person: slot.id });
+await rpc(owner, 'gs_archive_record', { record_id: homeArchived.id, expected: homeArchived.version, restore: false });
+const homeAsk = await rec({ kind: '협업 확인', title: `홈 협업 요청 ${tag}`, collabPeople: [slot.id] });
+const homeOtherDone = await rec({ kind: '태스크', title: `남의 완료 ${tag}`, status: '완료', evidence: 'ok' });
+const homeOther = await rec({ kind: '미해결 이슈', title: `남의 이슈 ${tag}` });
+const homeDecision = await rec({ kind: '주요 결정', title: `홈 결정 ${tag}` });
+const bobHome = await rpc(bob, 'gs_home');
+const idSet = (list) => new Set(list.map((x) => x.id));
+assert.equal(bobHome.viewer.id, slot.id);
+assert.equal(bobHome.home.today, today);
+assert.ok(idSet(bobHome.home.tasks).has(homeTodo.id), 'open task assigned to me');
+assert.equal(bobHome.home.tasks.find((x) => x.id === homeDone.id)?.status, '완료', 'recently changed done task stays for 알림');
+assert.ok(!idSet(bobHome.home.tasks).has(homeArchived.id) && !idSet(bobHome.home.records).has(homeArchived.id), 'archived records are left out');
+assert.ok(idSet(bobHome.home.records).has(homeAsk.id), 'collaboration request to me');
+assert.ok(!idSet(bobHome.home.records).has(homeOther.id), 'unrelated records are left out');
+assert.ok(!idSet(bobHome.home.records).has(homeDecision.id), 'members do not get the decision queue');
+assert.deepEqual(bobHome.home.checkin.records.map((x) => x.phase).sort(), ['evening', 'morning']);
+assert.equal(bobHome.home.checkin.settings.morning_start.slice(0, 5), '09:00');
+assert.ok(bobHome.taskRefs.some((x) => x.id === homeTodo.id) && bobHome.refs.some((x) => x.id === meeting.id));
+assert.ok(bobHome.people.every((p) => p.id === slot.id || p.email === ''), 'members do not see other e-mails');
+assert.ok(Array.isArray(bobHome.home.milestones) && bobHome.home.milestones.length > 0);
+const ownerHome = await rpc(owner, 'gs_home');
+assert.ok(idSet(ownerHome.home.records).has(homeDecision.id), 'managers get decisions waiting');
+assert.ok(idSet(ownerHome.home.tasks).has(homeTodo.id), 'open team tasks (duplicate check on quick add)');
+assert.ok(!idSet(ownerHome.home.tasks).has(homeOtherDone.id), 'done tasks not mine are left out');
+step('V3 gs_home: my open tasks, requests, decisions (managers), check-ins, pickers');
+
 // finance
 let fin = await rpc(owner, 'gs_finance_snapshot');
 assert.equal(fin.manager, true);

@@ -5,7 +5,7 @@ Supabase 백엔드를 **Cloudflare Workers + D1 + R2**로 옮겼고, V2에서 �
 
 | 구성 | 역할 |
 |---|---|
-| **Workers** (`src/`) | 인증(GoTrue 호환), RPC 32종(PostgREST 호환), 영수증 업로드/다운로드, 정적 UI 서빙 |
+| **Workers** (`src/`) | 인증(GoTrue 호환), RPC 36종(PostgREST 호환), 영수증 업로드/다운로드, 정적 UI 서빙 |
 | **D1** (`migrations/`) | 계정·팀원·파트·업무 기록·마일스톤·스크럼·회계 데이터 |
 | **R2** (`RECEIPTS`) | 구매 증빙 파일(PNG/JPG/PDF, 파일당 10 MiB, 비공개) |
 | **Static Assets** (`public/`) | UI (index.html / style.css / app.js) |
@@ -127,6 +127,7 @@ src/
   rpc/workspace.js  스냅샷, 팀원/파트, 설정, 마일스톤, 가입 승인, 전체 백업
   rpc/scrum.js      데일리 스크럼, 안건/이슈, 운영 설정, 이력
   rpc/finance.js    예산·지급 회차·구매 신청/승인/정산·증빙·구독·회계 권한
+  rpc/home.js       팀원 홈 한 번에 (gs_home: 내 열린 업무·요청·알림·오늘 체크인)
   rpc/ai.js         AI 보조 (KRAFTON Raon → Workers AI 대비: 회의 후속 업무 제안, 주간 요약 초안)
 migrations/0001_init.sql, 0002_v2_setup.sql (설정·근거 정책), 0003_google_login.sql (Google 계정 연결)
 web/src/            UI 소스 (빌드: npm run build)

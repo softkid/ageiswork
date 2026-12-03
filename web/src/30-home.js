@@ -54,6 +54,20 @@ function renderTabbar(member) {
     <span aria-hidden="true">${icon(id)}</span><span>${esc(title)}</span>${id === "inbox" && unread ? `<b class="tab-badge" aria-label="새 알림 ${unread}건">${unread > 9 ? "9+" : unread}</b>` : ""}</a>`).join("");
 }
 
+// ── gs_home ──
+// The member tabs load from one RPC with only my work; any other screen needs the full snapshots.
+var homeScreen = (screen = state.screen) => memberScreenIds.includes(screen);
+var needsFullData = (screen = state.screen) => Boolean(state.data?.partial) && !homeScreen(screen);
+// Map gs_home onto the shapes the shared views read (state.data / state.project / state.scrumData).
+function applyHome(data) {
+  const { home, ...header } = data;
+  state.data = { ...header, items: [], archived: [], partial: true };
+  state.project = { milestones: home.milestones, tasks: home.tasks, records: home.records, archived: [], milestoneHistory: [], partial: true };
+  state.projectError = "";
+  state.scrumData = { records: home.checkin.records, shared: [], archived: [], settings: home.checkin.settings, partial: true };
+  state.scrumError = "";
+}
+
 // ── Data helpers ──
 var stalledHours = 24;
 function myOpenTasks() {

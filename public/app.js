@@ -23604,7 +23604,7 @@ function updateMenu() {
   $("new").disabled = !state.data || state.loading;
   $("new").textContent = ["summary", "mine"].includes(state.screen) ? "＋ 태스크 추가" : state.screen === "sources" ? "＋ 회의록 추가" : "＋ 기록 추가";
 }
-var usesScrum = () => ["home", "summary", "daily", "sources", "archive"].includes(state.screen);
+var usesScrum = () => ["summary", "daily", "sources", "archive"].includes(state.screen);
 async function refresh(showLoading = false, forceRender = false) {
   const request = ++state.request;
   if (showLoading) {
@@ -23614,29 +23614,46 @@ async function refresh(showLoading = false, forceRender = false) {
     updateMenu();
   }
   try {
-    const [data, portfolio, scrumSnapshot] = await Promise.all([
-      api(`/api/workspace?week=${state.week}`),
-      rpc("gs_project_snapshot").then((data2) => ({ data: data2 })).catch((error) => ({ error })),
-      usesScrum() ? rpc("gs_scrum_snapshot").then((data2) => ({ data: data2 })).catch((error) => ({ error })) : null
-    ]);
-    if (request !== state.request) return;
-    const workspaceChanged = JSON.stringify(data) !== JSON.stringify(state.data);
-    const projectError = portfolio.error ? portfolio.error.code === "PGRST202" ? "마이그레이션 008 적용 후 프로젝트 전체 기록을 조회할 수 있어요." : portfolio.error.message : "";
-    const projectChanged = !portfolio.error && JSON.stringify(portfolio.data) !== JSON.stringify(state.project) || projectError !== state.projectError;
-    if (portfolio.data) state.project = portfolio.data;
-    state.projectError = projectError;
-    let scrumChanged = false;
-    if (scrumSnapshot) {
-      const error = scrumSnapshot.error?.code === "PGRST202" ? "마이그레이션 009 적용 후 데일리 스크럼을 사용할 수 있어요." : scrumSnapshot.error?.message || "";
-      scrumChanged = error !== state.scrumError || scrumSnapshot.data && JSON.stringify(scrumSnapshot.data) !== JSON.stringify(state.scrumData);
-      if (scrumSnapshot.data) state.scrumData = scrumSnapshot.data;
-      state.scrumError = error;
+    let changed;
+    if (homeScreen()) {
+      const data = await rpc("gs_home");
+      if (request !== state.request) return;
+      const raw = JSON.stringify(data);
+      changed = raw !== state.homeRaw || !state.data?.partial;
+      state.homeRaw = raw;
+      applyHome(data);
+    } else {
+      const [data, portfolio, scrumSnapshot] = await Promise.all([
+        api(`/api/workspace?week=${state.week}`),
+        rpc("gs_project_snapshot").then((data2) => ({ data: data2 })).catch((error) => ({ error })),
+        usesScrum() ? rpc("gs_scrum_snapshot").then((data2) => ({ data: data2 })).catch((error) => ({ error })) : null
+      ]);
+      if (request !== state.request) return;
+      const wasPartial = Boolean(state.data?.partial);
+      const workspaceChanged = JSON.stringify(data) !== JSON.stringify(state.data);
+      const projectError = portfolio.error ? portfolio.error.code === "PGRST202" ? "마이그레이션 008 적용 후 프로젝트 전체 기록을 조회할 수 있어요." : portfolio.error.message : "";
+      const projectChanged = !portfolio.error && JSON.stringify(portfolio.data) !== JSON.stringify(state.project) || projectError !== state.projectError;
+      if (portfolio.data) state.project = portfolio.data;
+      else if (state.project?.partial) state.project = null;
+      state.projectError = projectError;
+      let scrumChanged = false;
+      if (scrumSnapshot) {
+        const error = scrumSnapshot.error?.code === "PGRST202" ? "마이그레이션 009 적용 후 데일리 스크럼을 사용할 수 있어요." : scrumSnapshot.error?.message || "";
+        scrumChanged = error !== state.scrumError || scrumSnapshot.data && JSON.stringify(scrumSnapshot.data) !== JSON.stringify(state.scrumData);
+        if (scrumSnapshot.data) state.scrumData = scrumSnapshot.data;
+        else if (state.scrumData?.partial) state.scrumData = null;
+        state.scrumError = error;
+      } else if (state.scrumData?.partial) {
+        state.scrumData = null;
+      }
+      state.data = data;
+      state.homeRaw = "";
+      changed = wasPartial || workspaceChanged || projectChanged || scrumChanged;
     }
-    state.data = data;
     state.loading = false;
     loadChangelog();
     const drafting = $("editor").open || document.activeElement?.closest("#view input,#view textarea,#view select");
-    state.needsRender ||= workspaceChanged || projectChanged || scrumChanged || state.renderedDate !== today();
+    state.needsRender ||= changed || state.renderedDate !== today();
     if (showLoading || forceRender || state.needsRender && !drafting) render();
     $("boot").hidden = true;
     $("authView").hidden = true;
@@ -24164,8 +24181,12 @@ function go(screen, filters = {}) {
   state.screen = screen;
   state.filters = filters;
   if (location.hash !== `#${screen}`) history.pushState(null, "", `#${screen}`);
-  render();
-  loadCurrentExtras();
+  if (needsFullData(screen)) {
+    refresh(true);
+  } else {
+    render();
+    loadCurrentExtras();
+  }
   document.querySelector("[aria-current=page]")?.scrollIntoView({ block: "nearest", inline: "nearest" });
   window.scrollTo(0, 0);
 }
@@ -24178,6 +24199,7 @@ function loadCurrentExtras() {
 window.addEventListener("popstate", () => {
   state.screen = readHash();
   state.filters = {};
+  if (needsFullData()) return refresh(true);
   render();
   loadCurrentExtras();
 });
@@ -24959,6 +24981,16 @@ function renderTabbar(member) {
   const unread = inboxItems().filter((item) => item.at > getPref("inboxSeen", "")).length;
   bar.innerHTML = memberTabs.map(([id, title]) => `<a href="#${id}" data-go="${id}" class="tab" ${state.screen === id ? 'aria-current="page"' : ""}>
     <span aria-hidden="true">${icon(id)}</span><span>${esc(title)}</span>${id === "inbox" && unread ? `<b class="tab-badge" aria-label="새 알림 ${unread}건">${unread > 9 ? "9+" : unread}</b>` : ""}</a>`).join("");
+}
+var homeScreen = (screen = state.screen) => memberScreenIds.includes(screen);
+var needsFullData = (screen = state.screen) => Boolean(state.data?.partial) && !homeScreen(screen);
+function applyHome(data) {
+  const { home, ...header } = data;
+  state.data = { ...header, items: [], archived: [], partial: true };
+  state.project = { milestones: home.milestones, tasks: home.tasks, records: home.records, archived: [], milestoneHistory: [], partial: true };
+  state.projectError = "";
+  state.scrumData = { records: home.checkin.records, shared: [], archived: [], settings: home.checkin.settings, partial: true };
+  state.scrumError = "";
 }
 var stalledHours = 24;
 function myOpenTasks() {

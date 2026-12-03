@@ -13,18 +13,13 @@ async function settingsRow(db) {
 
 const partJson = (p) => ({ id: p.id, name: p.name, version: p.version });
 
-export async function gs_snapshot(ctx, { week_start }) {
-  const week = isDate(week_start) ? monday(week_start) : monday(seoulDate());
-  const prev = new Date(Date.parse(week + 'T12:00:00Z') - 7 * 864e5).toISOString().slice(0, 10);
-  const [ws, people, parts, records] = await Promise.all([
+// viewer · settings · people · parts — shared by gs_snapshot and gs_home.
+export async function workspaceHeader(ctx) {
+  const [ws, people, parts] = await Promise.all([
     settingsRow(ctx.db),
     all(ctx.db, 'SELECT * FROM members ORDER BY active DESC, created_at'),
-    all(ctx.db, 'SELECT * FROM parts WHERE active = 1 ORDER BY sort_order, name'),
-    loadRecords(ctx.db)
+    all(ctx.db, 'SELECT * FROM parts WHERE active = 1 ORDER BY sort_order, name')
   ]);
-  const byId = new Map(records.map((r) => [r.id, r]));
-  const live = records.filter((r) => !r.deletedAt);
-  const items = decorate(live.filter((r) => r.week === week || r.week === prev), byId);
   return {
     viewer: { id: ctx.me, name: ctx.member.name, role: ctx.role, manager: ctx.manager },
     settings: {
@@ -36,7 +31,19 @@ export async function gs_snapshot(ctx, { week_start }) {
       if (!ctx.manager && p.id !== ctx.me) j.email = '';
       return j;
     }),
-    parts: parts.map(partJson),
+    parts: parts.map(partJson)
+  };
+}
+
+export async function gs_snapshot(ctx, { week_start }) {
+  const week = isDate(week_start) ? monday(week_start) : monday(seoulDate());
+  const prev = new Date(Date.parse(week + 'T12:00:00Z') - 7 * 864e5).toISOString().slice(0, 10);
+  const [header, records] = await Promise.all([workspaceHeader(ctx), loadRecords(ctx.db)]);
+  const byId = new Map(records.map((r) => [r.id, r]));
+  const live = records.filter((r) => !r.deletedAt);
+  const items = decorate(live.filter((r) => r.week === week || r.week === prev), byId);
+  return {
+    ...header,
     items,
     refs: live.filter((r) => SOURCE_KINDS.includes(r.kind)).map((r) => ({ id: r.id, week: r.week, kind: r.kind, title: r.title })),
     taskRefs: live.filter((r) => r.kind === TASK).map((r) => ({ id: r.id, week: r.week, title: r.title })),
@@ -61,7 +68,7 @@ export async function gs_project_snapshot(ctx) {
   };
 }
 
-const milestoneJson = (m) => ({
+export const milestoneJson = (m) => ({
   id: m.id, round_no: m.round_no, title: m.title, due_on: m.due_on, completed_on: m.completed_on,
   outcome: m.outcome, goal: m.goal, version: m.version
 });
