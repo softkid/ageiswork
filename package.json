@@ -21,7 +21,8 @@
     "test:myrecord": "node tests/myrecord.mjs",
     "test:capture": "node tests/capture.mjs",
     "test:cards": "node tests/cards.mjs",
-    "test:digest": "node tests/digest.mjs"
+    "test:digest": "node tests/digest.mjs",
+    "test:search": "node tests/search.mjs"
   },
   "license": "UNLICENSED",
   "devDependencies": {
