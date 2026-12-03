@@ -202,6 +202,9 @@
  "[Sysnal Pulse] 비밀번호 재설정": [
   "src/auth.js"
  ],
+ "[Sysnal Pulse] 오늘 확인할 것 {0}건": [
+  "src/rpc/push.js"
+ ],
  "[반려 · {0} · {1}] {2}": [
   "web/src/32-admin.js"
  ],
@@ -297,6 +300,9 @@
  ],
  "{0} 기준": [
   "web/src/35-runway.js"
+ ],
+ "{0} 님, 오늘 확인할 것을 모았어요.": [
+  "src/rpc/push.js"
  ],
  "{0} 님이 {1}에 확인했어요": [
   "src/rpc/myrecord.js"
@@ -1282,6 +1288,9 @@
  ],
  "SELECT id FROM records WHERE kind = '태스크' AND deleted_at IS NULL": [
   "src/rpc/suggestions.js"
+ ],
+ "SELECT id, kind, data, created_by FROM records WHERE deleted_at IS NULL AND kind IN ('태스크', '주요 결정', '미해결 이슈', '협업 확인')": [
+  "src/rpc/push.js"
  ],
  "SELECT id, kind, data, deleted_at FROM records WHERE deleted_at IS NULL AND kind = '태스크' AND data LIKE ?": [
   "src/push.js"
@@ -2547,6 +2556,9 @@
   "web/src/30-home.js",
   "web/src/51-myrecord.js"
  ],
+ "나를 언급한 댓글": [
+  "src/rpc/push.js"
+ ],
  "나만 볼 수 있는 회고예요. 내 기록으로 초안을 채우고, 내보내기에 함께 넣을 수 있어요. AI 초안도 내 기록만 쓰고 근거 번호(PR-…)를 달아요.": [
   "web/src/51-myrecord.js"
  ],
@@ -2558,6 +2570,9 @@
  ],
  "나에게 온 제안만 처리할 수 있어요.": [
   "src/rpc/suggestions.js"
+ ],
+ "나에게 온 확인 요청": [
+  "src/rpc/push.js"
  ],
  "나에게 온 확인 요청이 없어요.": [
   "web/src/54-inbox.js"
@@ -2645,6 +2660,9 @@
  ],
  "내 정보": [
   "web/src/24-shell.js"
+ ],
+ "내 정보에 이메일이 없어요.": [
+  "src/rpc/push.js"
  ],
  "내 직책": [
   "src/rpc/workspace.js"
@@ -2747,11 +2765,17 @@
  "내일": [
   "web/src/45-easy.js"
  ],
+ "내일 마감": [
+  "src/rpc/push.js"
+ ],
  "내일 마감 {0}건": [
   "src/rpc/push.js"
  ],
  "내일 목표 가져오기": [
   "web/src/12-scrum.js"
+ ],
+ "내일 아침부터 메일로 보내 드릴게요.": [
+  "web/src/42-push.js"
  ],
  "내일의 목표": [
   "web/src/12-scrum.js"
@@ -3450,6 +3474,7 @@
   "web/src/39-rewards.js"
  ],
  "마감 지남": [
+  "src/rpc/push.js",
   "web/src/52-today.js"
  ],
  "마감을 바꿨어요.": [
@@ -3662,6 +3687,9 @@
  ],
  "맡은 일이 없어요. 위에 적으면 바로 할 일이 돼요.": [
   "web/src/52-today.js"
+ ],
+ "매일 아침 8시 40분쯤, 마감 임박 · 확인 요청 · 확정 대기 · 나를 언급한 댓글을 한 통으로 보내요. 보낼 것이 없으면 보내지 않아요.": [
+  "web/src/42-push.js"
  ],
  "매일의 목표와 진행 상황을 기록합니다.": [
   "web/src/12-scrum.js"
@@ -4097,6 +4125,7 @@
   "src/rpc/capture.js",
   "src/rpc/comments.js",
   "src/rpc/import.js",
+  "src/rpc/push.js",
   "src/rpc/records.js",
   "src/rpc/suggestions.js",
   "web/src/01-shared.js",
@@ -5562,6 +5591,15 @@
  "아직 혜택이 없어요. 기본 혜택으로 시작하고 고쳐 써도 돼요.": [
   "web/src/41-incentives.js"
  ],
+ "아침 메일": [
+  "web/src/42-push.js"
+ ],
+ "아침 메일로 받기": [
+  "web/src/42-push.js"
+ ],
+ "아침 메일을 껐어요.": [
+  "web/src/42-push.js"
+ ],
  "아트": [
   "web/src/01-shared.js",
   "web/src/21-v2.js",
@@ -5580,7 +5618,8 @@
  ],
  "알림": [
   "web/src/24-shell.js",
-  "web/src/30-home.js"
+  "web/src/30-home.js",
+  "web/src/42-push.js"
  ],
  "알림 {0}건을 보냈고 {1}건은 실패했어요.": [
   "web/src/42-push.js"
@@ -5619,6 +5658,9 @@
  ],
  "앱": [
   "web/src/30-home.js"
+ ],
+ "앱에서 열기": [
+  "src/rpc/push.js"
  ],
  "앱으로": [
   "web/src/43-platform.js"
@@ -6070,6 +6112,7 @@
   "web/src/12-scrum.js"
  ],
  "오늘 마감": [
+  "src/rpc/push.js",
   "web/src/48-opportunity.js"
  ],
  "오늘 마감 {0}건": [
@@ -6227,6 +6270,7 @@
   "src/rpc/launch.js",
   "src/rpc/myrecord.js",
   "src/rpc/present.js",
+  "src/rpc/push.js",
   "src/rpc/records.js",
   "src/rpc/reflection.js",
   "src/rpc/rewards.js",
@@ -6643,6 +6687,9 @@
  "이 마일스톤의 사례가 이미 있어요. 그 사례를 고쳐 주세요.": [
   "src/rpc/reflection.js"
  ],
+ "이 메일은 내 정보 › 알림에서 끌 수 있어요.": [
+  "src/rpc/push.js"
+ ],
  "이 발표 자료를 보관할까요?": [
   "web/src/47-present.js"
  ],
@@ -6653,6 +6700,9 @@
  "이 배포에는 AI(KRAFTON Raon 또는 Workers AI)가 연결되어 있지 않아요.": [
   "src/rpc/ai.js",
   "src/rpc/suggestions.js"
+ ],
+ "이 배포에는 메일 발송이 설정되어 있지 않아요.": [
+  "src/rpc/push.js"
  ],
  "이 분기에는 칭찬과 배지가 없어요.": [
   "web/src/41-incentives.js"
@@ -7729,6 +7779,7 @@
   "src/rpc/launch.js",
   "src/rpc/myrecord.js",
   "src/rpc/present.js",
+  "src/rpc/push.js",
   "src/rpc/records.js",
   "src/rpc/rewards.js",
   "web/src/01-shared.js",
@@ -8504,6 +8555,7 @@
   "src/rpc/import.js",
   "src/rpc/launch.js",
   "src/rpc/present.js",
+  "src/rpc/push.js",
   "src/rpc/records.js",
   "src/rpc/suggestions.js",
   "web/src/13-project-model.js",
@@ -8624,6 +8676,7 @@
   "src/push.js",
   "src/rpc/ai.js",
   "src/rpc/comments.js",
+  "src/rpc/push.js",
   "src/rpc/records.js",
   "web/src/01-shared.js",
   "web/src/13-project-model.js",
@@ -9653,6 +9706,7 @@
   "src/push.js",
   "src/rpc/ai.js",
   "src/rpc/launch.js",
+  "src/rpc/push.js",
   "src/rpc/records.js",
   "src/rpc/rewards.js",
   "web/src/01-shared.js",
@@ -9685,7 +9739,8 @@
   "web/src/53-work.js"
  ],
  "확정을 기다리는 결정": [
-  "src/push.js"
+  "src/push.js",
+  "src/rpc/push.js"
  ],
  "확정을 기다리는 결정에만 요청할 수 있어요.": [
   "src/rpc/comments.js"
@@ -9948,8 +10003,5 @@
  ],
  "후속 태스크": [
   "web/src/20-app.js"
- ],
- "휴대폰 알림": [
-  "web/src/42-push.js"
  ]
 }

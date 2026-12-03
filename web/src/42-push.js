@@ -57,7 +57,9 @@ function pushSection() {
   else if (!p.endpoint) body = `<p class="meta">업무 배정, 협업 요청, 승인 요청, 마감 임박을 휴대폰 알림으로 받아요.</p><div class="row">${button("이 기기에서 알림 켜기", 'data-push="on"', "small primary")}</div>`;
   else body = `<p class="meta">이 기기에서 알림을 받고 있어요.${p.devices.length > 1 ? ` 알림을 켠 기기 ${p.devices.length}대.` : ""}</p><div class="row">${button("테스트 알림", 'data-push="test"', "small")}${button("이 기기 알림 끄기", 'data-push="off"', "small ghost")}</div>`;
   const kinds = p.configured && p.devices.length ? `<fieldset class="push-kinds"><legend>받을 알림 · 모든 기기에 적용</legend>${Object.entries(pushKinds).map(([id, [label, desc]]) => `<label class="inline-check"><input type="checkbox" data-push-kind="${id}" ${p.prefs[id] !== false ? "checked" : ""}> <span><strong>${esc(label)}</strong> <span class="meta">${esc(desc)}</span></span></label>`).join("")}</fieldset>` : "";
-  return `<section class="home-card"><header><h2>휴대폰 알림</h2></header>${body}${kinds}</section>`;
+  // V4.5: one morning e-mail with what needs me today (only when this deployment can send mail).
+  const mail = p.mail ? `<fieldset class="push-kinds"><legend>아침 메일</legend><label class="inline-check"><input type="checkbox" data-digest-mail ${p.digest_email ? "checked" : ""}> <span><strong>아침 메일로 받기</strong> <span class="meta">매일 아침 8시 40분쯤, 마감 임박 · 확인 요청 · 확정 대기 · 나를 언급한 댓글을 한 통으로 보내요. 보낼 것이 없으면 보내지 않아요.</span></span></label></fieldset>` : "";
+  return `<section class="home-card"><header><h2>알림</h2></header>${body}${kinds}${mail}</section>`;
 }
 async function pushAction(act) {
   if (saving) return;
@@ -94,6 +96,17 @@ document.addEventListener("click", (event) => {
   if (act) pushAction(act);
 });
 document.addEventListener("change", async (event) => {
+  const box = event.target.closest?.("[data-digest-mail]");
+  if (box && pushState) {
+    try {
+      pushState.digest_email = (await rpc("gs_push", { input: { action: "digest", on: box.checked } })).digest_email;
+      flash(box.checked ? "내일 아침부터 메일로 보내 드릴게요." : "아침 메일을 껐어요.");
+    } catch (error) {
+      box.checked = !box.checked;
+      flash(error.message);
+    }
+    return;
+  }
   const kind = event.target.closest?.("[data-push-kind]");
   if (!kind || !pushState) return;
   const prefs = { ...pushState.prefs, [kind.dataset.pushKind]: kind.checked };

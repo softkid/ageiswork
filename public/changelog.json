@@ -2,17 +2,6 @@
  "roadmap": {
   "building": [
    {
-    "title": "알림 메일 다이제스트",
-    "when": "V4.5",
-    "desc": "마감 임박 업무와 나에게 온 협업 요청을 아침 메일 한 통으로 모아 받아요.",
-    "en": {
-     "title": "Email notification digest",
-     "desc": "Get tasks nearing their due date and collaboration requests sent to you bundled into one morning email."
-    }
-   }
-  ],
-  "planned": [
-   {
     "title": "기록 통합 검색",
     "when": "V4.5",
     "desc": "태스크·회의록·스크럼·결정·회고를 한 번에 검색해요.",
@@ -22,7 +11,17 @@
     }
    }
   ],
+  "planned": [],
   "done": [
+   {
+    "title": "알림 메일 다이제스트",
+    "when": "V4.5",
+    "desc": "마감 임박 업무와 나에게 온 협업 요청을 아침 메일 한 통으로 모아 받아요.",
+    "en": {
+     "title": "Email notification digest",
+     "desc": "Get tasks nearing their due date and collaboration requests sent to you bundled into one morning email."
+    }
+   },
    {
     "title": "태스크 의존성",
     "when": "V4.4",
@@ -350,6 +349,24 @@
   ]
  },
  "releases": [
+  {
+   "version": "4.5.0",
+   "date": "2026-12-04",
+   "title": "아침 메일 다이제스트",
+   "notes": [
+    "내 정보 › 알림에서 \"아침 메일로 받기\"를 켜면 매일 아침 8시 40분쯤 메일 한 통이 와요.",
+    "마감이 지났거나 오늘·내일 마감인 내 업무, 나에게 온 확인 요청, 내가 확정할 결정, 나를 언급한 댓글을 모아 보여 줘요. 보낼 것이 없는 날은 보내지 않아요.",
+    "메일은 켠 사람이 쓰는 앱 언어(한국어·영어)로 가요."
+   ],
+   "en": {
+    "title": "Morning email digest",
+    "notes": [
+     "Turn on \"Get a morning email\" in Me › Notifications and get one email every morning around 8:40 (KST).",
+     "It lists your overdue tasks and those due today or tomorrow, requests to check, decisions waiting for you and comments that mention you. No email on days with nothing.",
+     "The email follows the app language you use (Korean or English)."
+    ]
+   }
+  },
   {
    "version": "4.4.0",
    "date": "2026-12-04",
