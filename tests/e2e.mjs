@@ -365,6 +365,17 @@ let fin = await rpc(owner, 'gs_finance_snapshot');
 assert.equal(fin.manager, true);
 await rpc(owner, 'gs_finance_save_allocations', { input: { version: fin.settings.version, total: 10000000, policy: '정산 기준', reminder_days: 14, allocations: { game_assets: 4000000, production_tools: 3000000, learning: 1000000, testing_operations: 1000000, reserve: 1000000 } } });
 await rpc(owner, 'gs_finance_save_round', { input: { id: crypto.randomUUID(), version: 0, round_no: 1, amount: 5000000, scheduled_on: week, status: 'paid', received_on: week } });
+// V3.1 runway inputs (F7): finance managers only, company cash hidden from members.
+fin = await rpc(owner, 'gs_finance_snapshot');
+assert.deepEqual(fin.runway, { cash_on_hand: null, cash_as_of: null, monthly_fixed_cost: 0 });
+assert.equal((await rpc(bob, 'gs_finance_snapshot')).runway, undefined);
+await rejects(rpc(bob, 'gs_finance_runway', { input: { version: fin.settings.version, cash_on_hand: 1, monthly_fixed_cost: 1 } }), '42501');
+await rejects(rpc(owner, 'gs_finance_runway', { input: { version: fin.settings.version, cash_on_hand: 1, cash_as_of: '2999-01-01' } }), '22007');
+await rejects(rpc(owner, 'gs_finance_runway', { input: { version: fin.settings.version - 1, cash_on_hand: 1 } }), '40001');
+await rpc(owner, 'gs_finance_runway', { input: { version: fin.settings.version, cash_on_hand: 3000000000, cash_as_of: week, monthly_fixed_cost: 120000000 } });
+fin = await rpc(owner, 'gs_finance_snapshot');
+assert.deepEqual(fin.runway, { cash_on_hand: 3000000000, cash_as_of: week, monthly_fixed_cost: 120000000 });
+step('V3.1 runway inputs (manager only, hidden from members, version guard)');
 const pid = crypto.randomUUID();
 let p = await rpc(bob, 'gs_finance_create', { input: { id: pid, title: '에셋 팩', part_id: part, category: 'asset', estimate: 50000, url: 'https://example.com', purpose: '배경', notes: '' } });
 assert.equal(p.status, 'pending');

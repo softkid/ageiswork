@@ -863,3 +863,12 @@ td:first-child { min-width: 98px; }
 .setup-sub { margin: 14px 0 2px; font-size: .95rem; }
 .setup-milestone { grid-template-columns: 1.6fr 1fr; }
 @media (max-width: 720px) { .setup-milestone { grid-template-columns: 1fr 1fr; } }
+
+/* V3.1 · runway (docs/PRD-v3.md F7) */
+.runway-main { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; margin: 4px 0 10px; }
+.runway-main strong { font-size: 1.9rem; line-height: 1.1; }
+.runway.warn { border-color: #C0525C; }
+.runway.warn .runway-main strong { color: #F0A0A6; }
+.runway-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px 16px; margin: 0 0 8px; }
+.runway-grid dt { color: var(--muted); font-size: .8rem; }
+.runway-grid dd { margin: 0; font-weight: 650; }

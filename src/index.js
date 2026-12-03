@@ -55,6 +55,7 @@ const RPC = {
   gs_finance_save_allocations: finance.gs_finance_save_allocations,
   gs_finance_save_round: finance.gs_finance_save_round,
   gs_finance_classify_purchase: finance.gs_finance_classify_purchase,
+  gs_finance_runway: finance.gs_finance_runway,
   gs_finance_config: finance.gs_finance_config,
   gs_finance_history: finance.gs_finance_history,
   gs_finance_purge_log: finance.gs_finance_purge_log

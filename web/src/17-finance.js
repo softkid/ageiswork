@@ -320,7 +320,7 @@ function initFinance(ui) {
     if (!data) return panel2("예산\xB7회계 관리", empty2(error || "회계 기록을 불러오는 중이에요."), error ? financeButton("다시 시도", "refresh") : "");
     const views = { overview, requests, receipts, assets, subscriptions, settlement, retired };
     return `<section class="hero"><div class="section-code">FINANCE / BUDGET CONTROL</div><h1>예산\xB7회계 관리</h1><p>${teamFund} \xB7 구매 신청부터 증빙 제출과 정산까지 관리합니다.</p></section>
-      ${stats()}<p class="meta finance-balance-note">현재 가용 예산은 누적 지급액에서, 전체 프로젝트 잔여 예산은 총 지원 예정액에서 실제 지출과 미집행 승인액을 뺀 금액입니다. 승인 대기 신청액에는 보류 건이 포함됩니다.</p><nav class="finance-tabs" aria-label="회계 메뉴">${Object.entries(data.manager && data.retired ? { ...tabs, retired: "삭제\xB7보관" } : tabs).map(([id, label]) => button2(label, `data-finance="tab" data-fid="${id}" aria-pressed="${id === activeTab}"`)).join("")}</nav>${views[activeTab]()}`;
+      ${hasModule("runway") ? runwayCard(data) : ""}${stats()}<p class="meta finance-balance-note">현재 가용 예산은 누적 지급액에서, 전체 프로젝트 잔여 예산은 총 지원 예정액에서 실제 지출과 미집행 승인액을 뺀 금액입니다. 승인 대기 신청액에는 보류 건이 포함됩니다.</p><nav class="finance-tabs" aria-label="회계 메뉴">${Object.entries(data.manager && data.retired ? { ...tabs, retired: "삭제\xB7보관" } : tabs).map(([id, label]) => button2(label, `data-finance="tab" data-fid="${id}" aria-pressed="${id === activeTab}"`)).join("")}</nav>${views[activeTab]()}`;
   }
   async function load(force = false) {
     const id = ++request;
@@ -916,5 +916,5 @@ function initFinance(ui) {
   // 승인함 (PRD-v3 F4): requests waiting for a finance manager's decision.
   const canApprove = () => Boolean(data?.manager);
   const pendingApprovals = () => canApprove() ? data.purchases.filter((p) => !p.retired_kind && reviewable.has(p.status)) : [];
-  return { view, load, reset, act, backup, applyFilters, canApprove, pendingApprovals, ready: () => Boolean(data), toolbar: () => financeButton("\uFF0B 지출 사전 신청", "new", "", "primary") };
+  return { view, load, reset, act, backup, applyFilters, canApprove, pendingApprovals, ready: () => Boolean(data), snapshot: () => data, toolbar: () => financeButton("\uFF0B 지출 사전 신청", "new", "", "primary") };
 }

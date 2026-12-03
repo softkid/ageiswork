@@ -22535,7 +22535,7 @@ function initFinance(ui) {
     if (!data) return panel2("예산·회계 관리", empty2(error || "회계 기록을 불러오는 중이에요."), error ? financeButton("다시 시도", "refresh") : "");
     const views = { overview, requests, receipts, assets, subscriptions, settlement, retired };
     return `<section class="hero"><div class="section-code">FINANCE / BUDGET CONTROL</div><h1>예산·회계 관리</h1><p>${teamFund} · 구매 신청부터 증빙 제출과 정산까지 관리합니다.</p></section>
-      ${stats()}<p class="meta finance-balance-note">현재 가용 예산은 누적 지급액에서, 전체 프로젝트 잔여 예산은 총 지원 예정액에서 실제 지출과 미집행 승인액을 뺀 금액입니다. 승인 대기 신청액에는 보류 건이 포함됩니다.</p><nav class="finance-tabs" aria-label="회계 메뉴">${Object.entries(data.manager && data.retired ? { ...tabs, retired: "삭제·보관" } : tabs).map(([id, label]) => button2(label, `data-finance="tab" data-fid="${id}" aria-pressed="${id === activeTab}"`)).join("")}</nav>${views[activeTab]()}`;
+      ${hasModule("runway") ? runwayCard(data) : ""}${stats()}<p class="meta finance-balance-note">현재 가용 예산은 누적 지급액에서, 전체 프로젝트 잔여 예산은 총 지원 예정액에서 실제 지출과 미집행 승인액을 뺀 금액입니다. 승인 대기 신청액에는 보류 건이 포함됩니다.</p><nav class="finance-tabs" aria-label="회계 메뉴">${Object.entries(data.manager && data.retired ? { ...tabs, retired: "삭제·보관" } : tabs).map(([id, label]) => button2(label, `data-finance="tab" data-fid="${id}" aria-pressed="${id === activeTab}"`)).join("")}</nav>${views[activeTab]()}`;
   }
   async function load(force = false) {
     const id = ++request;
@@ -23130,7 +23130,7 @@ function initFinance(ui) {
   }
   const canApprove = () => Boolean(data?.manager);
   const pendingApprovals = () => canApprove() ? data.purchases.filter((p) => !p.retired_kind && reviewable.has(p.status)) : [];
-  return { view, load, reset, act, backup, applyFilters, canApprove, pendingApprovals, ready: () => Boolean(data), toolbar: () => financeButton("＋ 지출 사전 신청", "new", "", "primary") };
+  return { view, load, reset, act, backup, applyFilters, canApprove, pendingApprovals, ready: () => Boolean(data), snapshot: () => data, toolbar: () => financeButton("＋ 지출 사전 신청", "new", "", "primary") };
 }
 var outcomes2 = { pending: "진행 중", met: "목표 달성", not_met: "목표 미달성" };
 var outcomeTones = { pending: "active", met: "good", not_met: "late" };
@@ -25442,7 +25442,7 @@ function pulseView() {
   const loads = loadByPerson(tasks, now);
   const max = Math.max(1, ...loads.map((l) => l.open));
   const loadRows = loads.map((l) => `<tr><th scope="row">${esc(l.person.name)}</th><td><span class="load-bar" style="--w:${Math.round(100 * l.open / max)}%"><b>${l.open}</b></span></td><td>${l.progress}</td><td class="${l.overdue ? "late-text" : ""}">${l.overdue}</td><td class="${l.stalled ? "late-text" : ""}">${l.stalled}</td></tr>`).join("");
-  return hero("펄스", "팀 전체 진행률, 이번 주 핵심 변화, 병목과 사람별 부하를 한 화면에서 봐요.", false, "오늘 " + dateLabel(now)) + stats + pulseChangesCard(changeList) + (waiting.length ? `<section class="home-card"><header><h2>확정 대기 결정</h2><span class="meta">${waiting.length}건</span></header>${workList(waiting.slice(0, 3), "", { quick: false })}${button("승인함 열기", 'data-go="approvals"', "small primary")}</section>` : "") + `<div class="pulse-grid">${block("24시간 정체", stalled, "진행 중으로 바꾼 뒤 하루 넘게 변화가 없어요.", (t) => `${stalledDays(t)}일째`)}${block("기한 지남", overdue, "마감일이 지났는데 끝나지 않았어요.", (t) => `마감 ${dateLabel(t.due).slice(5)}`)}${block("지연·보류", blocked, "담당자가 지연 또는 보류로 표시했어요.", (t) => t.status)}</div><section class="home-card"><header><h2>사람별 부하</h2><span class="meta">열린 태스크 기준</span></header><div class="table-wrap"><table class="load-table"><thead><tr><th>팀원</th><th>열린 업무</th><th>진행 중</th><th>기한 지남</th><th>정체</th></tr></thead><tbody>${loadRows}</tbody></table></div></section>`;
+  return hero("펄스", "팀 전체 진행률, 이번 주 핵심 변화, 병목과 사람별 부하를 한 화면에서 봐요.", false, "오늘 " + dateLabel(now)) + (hasModule("runway") && finance.ready() ? runwayCard(finance.snapshot()) : "") + stats + pulseChangesCard(changeList) + (waiting.length ? `<section class="home-card"><header><h2>확정 대기 결정</h2><span class="meta">${waiting.length}건</span></header>${workList(waiting.slice(0, 3), "", { quick: false })}${button("승인함 열기", 'data-go="approvals"', "small primary")}</section>` : "") + `<div class="pulse-grid">${block("24시간 정체", stalled, "진행 중으로 바꾼 뒤 하루 넘게 변화가 없어요.", (t) => `${stalledDays(t)}일째`)}${block("기한 지남", overdue, "마감일이 지났는데 끝나지 않았어요.", (t) => `마감 ${dateLabel(t.due).slice(5)}`)}${block("지연·보류", blocked, "담당자가 지연 또는 보류로 표시했어요.", (t) => t.status)}</div><section class="home-card"><header><h2>사람별 부하</h2><span class="meta">열린 태스크 기준</span></header><div class="table-wrap"><table class="load-table"><thead><tr><th>팀원</th><th>열린 업무</th><th>진행 중</th><th>기한 지남</th><th>정체</th></tr></thead><tbody>${loadRows}</tbody></table></div></section>`;
 }
 function pulseChangesCard(ruleList) {
   const ai = state.pulseAi?.day === today() ? state.pulseAi : null;
@@ -25659,6 +25659,7 @@ var presets = {
   }
 };
 var currentPreset = () => presets[state.data?.settings?.preset] ? state.data.settings.preset : "game";
+var hasModule = (name) => Boolean(presets[currentPreset()].modules[name]);
 var partWord = () => presets[currentPreset()].part;
 var monthsFromToday = (months) => {
   const d = /* @__PURE__ */ new Date(`${today()}T12:00:00Z`);
@@ -25709,6 +25710,56 @@ function choosePreset(id) {
 document.addEventListener("change", (event) => {
   const id = event.target.dataset?.setupPreset;
   if (id) choosePreset(id);
+});
+var RUNWAY_WARN_MONTHS = 6;
+var DAYS_PER_MONTH = 30.44;
+var daysBetween = (from, to) => Math.max(0, (Date.parse(`${to}T12:00:00Z`) - Date.parse(`${from}T12:00:00Z`)) / 864e5);
+function runwayModel(fin, now = today()) {
+  const r = fin?.runway;
+  if (!r || r.cash_on_hand == null) return null;
+  const asOf = r.cash_as_of || now;
+  const purchases = (fin.purchases || []).filter((p) => p.purchased_on);
+  const spentSince = purchases.filter((p) => p.purchased_on > asOf).reduce((sum, p) => sum + purchaseAmounts(p).spent, 0);
+  const fundedSince = (fin.pool?.rounds || []).filter((x2) => x2.status === "paid" && x2.received_on > asOf).reduce((sum, x2) => sum + x2.amount, 0);
+  const fixed = r.monthly_fixed_cost || 0;
+  const fixedSince = Math.round(fixed * daysBetween(asOf, now) / DAYS_PER_MONTH);
+  const cash = r.cash_on_hand - spentSince - fixedSince + fundedSince;
+  const window2 = shift(now, -90);
+  const variable = Math.round(purchases.filter((p) => p.purchased_on > window2 && p.purchased_on <= now).reduce((sum, p) => sum + purchaseAmounts(p).spent, 0) / 3);
+  const burn = fixed + variable;
+  const months = burn > 0 ? Math.max(0, cash) / burn : null;
+  return { asOf, cash, fixed, variable, burn, months, spentSince, fixedSince, fundedSince, warn: months !== null && months < RUNWAY_WARN_MONTHS };
+}
+var runwayMonths = (m) => m.months === null ? "지출 없음" : m.months >= 120 ? "10년 이상" : `${m.months.toFixed(1)}개월`;
+var runwayEnd = (m) => m.months === null || m.months >= 120 ? "" : monthsFromToday(Math.floor(m.months)).slice(0, 7).replace("-", ".");
+function runwayCard(fin) {
+  if (!fin?.runway) return "";
+  const edit2 = button(fin.runway.cash_on_hand == null ? "현금·고정비 입력" : "수정", 'data-runway-edit="1"', "small ghost");
+  const m = runwayModel(fin);
+  if (!m) return `<section class="home-card runway"><header><h2>런웨이</h2>${edit2}</header><p class="meta">현재 현금과 월 고정비(인건비·임대료 등)를 입력하면 지출 기록과 함께 남은 개월 수를 계산해요.</p></section>`;
+  const row = (label, value, note = "") => `<div><dt>${esc(label)}</dt><dd>${esc(value)}${note ? `<span class="meta"> ${esc(note)}</span>` : ""}</dd></div>`;
+  return `<section class="home-card runway ${m.warn ? "warn" : ""}"><header><h2>런웨이</h2>${edit2}</header>
+    <p class="runway-main"><strong>${esc(runwayMonths(m))}</strong>${runwayEnd(m) ? `<span class="meta">${esc(runwayEnd(m))}까지</span>` : ""}${m.warn ? badge(`${RUNWAY_WARN_MONTHS}개월 미만`, "late") : ""}</p>
+    <dl class="runway-grid">${row("현재 현금(추정)", money(m.cash), `${dateLabel(m.asOf)} 기준`)}${row("월 번레이트", money(m.burn))}${row("고정비", money(m.fixed), "/월")}${row("변동 지출", money(m.variable), "최근 90일 월평균")}</dl>
+    <p class="meta">입력한 현금에서 기준일 뒤 지출 ${esc(money(m.spentSince))}과 고정비 ${esc(money(m.fixedSince))}을 빼고, 지급받은 지원금 ${esc(money(m.fundedSince))}을 더했어요.</p></section>`;
+}
+function editRunway() {
+  const fin = finance.snapshot();
+  if (!fin?.runway) return;
+  const r = fin.runway;
+  modal(
+    "런웨이 입력",
+    field("현재 현금 (원)", input("cash_on_hand", r.cash_on_hand ?? "", 'type="number" min="0" step="1" required'), true) + field("현금 기준일", input("cash_as_of", r.cash_as_of || today(), `type="date" max="${today()}" required`)) + field("월 고정비 (원)", input("monthly_fixed_cost", r.monthly_fixed_cost || "", 'type="number" min="0" step="1" placeholder="인건비·임대료·구독 등"')) + `<p class="meta wide">기준일 뒤의 지출 기록과 지원금 지급은 자동으로 반영돼요. 통장 잔액이 바뀌면 기준일과 함께 다시 입력해 주세요.</p>`,
+    async (values) => {
+      await rpc("gs_finance_runway", { input: { version: fin.settings.version, cash_on_hand: values.cash_on_hand, cash_as_of: values.cash_as_of, monthly_fixed_cost: values.monthly_fixed_cost || 0 } });
+      await finance.load(true);
+      return {};
+    },
+    "저장"
+  );
+}
+document.addEventListener("click", (event) => {
+  if (event.target.closest("[data-runway-edit]")) editRunway();
 });
 function resetProjectSession() {
   state.project = null;
