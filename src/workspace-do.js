@@ -7,6 +7,7 @@ import { SqliteD1 } from './sqlite-d1.js';
 import { json, nowIso, uuid, all, first } from './lib.js';
 import { handleRpc, handleStorage, rpcError } from './api.js';
 import * as share from './rpc/share.js';
+import * as launch from './rpc/launch.js';
 import * as push from './rpc/push.js';
 import m0001 from '../migrations/0001_init.sql';
 import m0002 from '../migrations/0002_v2_setup.sql';
@@ -26,6 +27,7 @@ import m0017 from '../migrations/0017_products.sql';
 import m0018 from '../migrations/0018_presentations.sql';
 import m0020 from '../migrations/0020_opportunity_tracks.sql';
 import m0021 from '../migrations/0021_imports.sql';
+import m0022 from '../migrations/0022_launch.sql';
 
 // Workspace schema = the single-team migrations 0001–0014 (0015+ are platform-only, D1).
 // Add new workspace migrations here as well as in migrations/ (they run in D1 for 'main').
@@ -47,7 +49,8 @@ export const WORKSPACE_MIGRATIONS = [
   ['0017_products.sql', m0017],
   ['0018_presentations.sql', m0018],
   ['0020_opportunity_tracks.sql', m0020],
-  ['0021_imports.sql', m0021]
+  ['0021_imports.sql', m0021],
+  ['0022_launch.sql', m0022]
 ];
 
 // Durable Object SQLite runs foreign keys on and rejects PRAGMA / explicit transactions.
@@ -78,7 +81,7 @@ export class WorkspaceDO extends DurableObject {
   }
 
   envFor(id) {
-    return { ...this.env, DB: this.db, PLATFORM_DB: this.env.DB, WORKSPACE_ID: id, SHARE_PREFIX: `/share/w/${id}/` };
+    return { ...this.env, DB: this.db, PLATFORM_DB: this.env.DB, WORKSPACE_ID: id, SHARE_PREFIX: `/share/w/${id}/`, OPTOUT_PREFIX: `/optout/w/${id}/` };
   }
 
   // Internal requests only (the Worker is the sole caller): x-pulse-workspace = workspace id,
@@ -93,6 +96,7 @@ export class WorkspaceDO extends DurableObject {
     if (path.startsWith('/rest/v1/rpc/')) return handleRpc(request, env, path.slice('/rest/v1/rpc/'.length), executionCtx, user);
     if (path.startsWith('/storage/v1/')) return handleStorage(request, env, path.slice('/storage/v1/'.length), user);
     if (path.startsWith('/share/w/')) return share.handleShare(request, env, path.split('/').pop());
+    if (path.startsWith('/optout/w/')) return launch.handleOptout(request, env, path.split('/').pop());
     if (path === '/_init') return this.init(await request.json(), env);
     if (path === '/_stats') return json(await this.stats());
     if (path === '/_digest') {

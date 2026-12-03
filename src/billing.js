@@ -73,7 +73,7 @@ export function entitlement(row, now = Date.now()) {
 function featureOf(kind, name, args = {}) {
   if (kind === 'storage') return 'finance';
   if (name === 'gs_product') return (args?.input?.action ?? args?.action) === 'feedback' ? 'ai' : null;
-  if (name === 'gs_presentation' || name === 'gs_opportunity' || name === 'gs_import') return args?.input?.ai ? 'ai' : null;
+  if (name === 'gs_presentation' || name === 'gs_opportunity' || name === 'gs_import' || name === 'gs_launch') return args?.input?.ai ? 'ai' : null;
   if (name.startsWith('gs_finance_')) return 'finance';
   return { gs_share_links: 'investor', gs_ai_assist: 'ai', gs_rewards: 'rewards', gs_perks: 'perks' }[name] || null;
 }
@@ -85,7 +85,7 @@ function isRead(kind, name, args, method) {
   if (kind === 'storage') return method === 'GET' || method === 'HEAD';
   if (READ_RPC.has(name)) return true;
   const action = args?.input?.action ?? args?.action;
-  return ['gs_goals', 'gs_share_links', 'gs_recognition', 'gs_rewards', 'gs_perks', 'gs_push', 'gs_suggestions', 'gs_import'].includes(name) && READ_ACTIONS.has(action);
+  return ['gs_goals', 'gs_share_links', 'gs_recognition', 'gs_rewards', 'gs_perks', 'gs_push', 'gs_suggestions', 'gs_import', 'gs_launch'].includes(name) && READ_ACTIONS.has(action);
 }
 
 // Throws when the workspace's plan does not allow this call.

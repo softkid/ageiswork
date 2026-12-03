@@ -4,6 +4,7 @@ import { json } from './lib.js';
 import { handleAuth, currentUser, cleanupAuth } from './auth.js';
 import { CORS, handleRpc, handleStorage } from './api.js';
 import * as share from './rpc/share.js';
+import * as launch from './rpc/launch.js';
 import * as push from './rpc/push.js';
 import { gs_platform, resolveWorkspace, afterCall, callWorkspace, platformError } from './platform.js';
 import { syncOpportunities } from './opportunities.js';
@@ -82,6 +83,19 @@ export default {
       } catch (error) {
         console.error(error);
         return new Response('일시적인 오류예요. 잠시 후 다시 열어 주세요.', { status: 500, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+      }
+    }
+
+    // Launch kit opt-out (PRD-v4 F8b): public, GET shows a button, POST (or one-click) opts out.
+    if (path.startsWith('/optout/')) {
+      try {
+        const method = request.method === 'POST' ? 'POST' : request.method === 'HEAD' ? 'HEAD' : 'GET';
+        const m = /^\/optout\/w\/([0-9a-f-]{36})\/([A-Za-z0-9_-]{20,64})$/.exec(path);
+        if (m) return await callWorkspace(env, m[1], path, { method });
+        return await launch.handleOptout(new Request(request.url, { method }), env, path.slice('/optout/'.length));
+      } catch (error) {
+        console.error(error);
+        return new Response('Temporary error. Please try again.', { status: 500, headers: { 'content-type': 'text/plain; charset=utf-8' } });
       }
     }
 

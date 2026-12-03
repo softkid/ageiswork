@@ -15,7 +15,7 @@ Three goals from the PM's request:
 | F4–F6 | Product stages, AI market feedback, closed topics, team sharing | Done (v3.10.0) |
 | F7 | Presentation day: progress report + slide deck, shared and editable | Done (v3.11.0) |
 | F8a | Global hackathons (live Devpost feed), program catalog, applications with EN/KO drafts | Done (v3.12.0) |
-| F8b | Launch kit: investor e-mail, business plan, IR material; investor mailing | Next |
+| F8b | Launch kit: investor e-mail, business plan, IR material; investor mailing | Done (v3.15.0) |
 | F9 | Import from other tools (files and read-only connectors), mapping review, undo | Done (v3.14.0) |
 
 ## Where writing costs too much today (and what changes)
@@ -117,12 +117,33 @@ Global first. Screen **글로벌 해커톤·기회** (`/app/#opportunities`), `g
   The Devpost feed is an unofficial public endpoint; if its shape changes the sync reports an
   error and the catalog keeps working.
 
-## F8b — Launch kit (next)
+## F8b — Launch kit
 
-At the final deadline (last milestone) Pulse drafts the investor e-mail, a business plan and IR
-material from the same records and product feedback (English first). Investors the team adds
-receive individual e-mails through the workspace's mail sender (Resend) with an opt-out line; no
-bulk lists, no scraping.
+Screen **런치 키트** (`/app/#launch`, admins), `gs_launch`, `0022_launch.sql` (workspace schema:
+`launch_docs`, `investors`, `investor_sends`).
+
+- **Final deadline**: the last milestone is the launch date; the screen shows its D-day.
+- **Drafts from the records** (English by default, Korean optional), one of each per workspace:
+  investor e-mail (subject + body with `{{name}}` / `{{firm}}`), business plan (executive summary,
+  problem, solution, customers and market, traction, roadmap, team, risks, funding ask) and a
+  9-slide IR deck (presenter mode and PDF reuse the presentation deck). Facts: product (stage,
+  summary, target, market notes, direction), latest AI feedback (market, strengths, risks, next
+  stage), milestones, squad-goal metrics, task counts, confirmed decision titles, team size,
+  positions and parts. Gaps are written as "(to fill in: …)". Like the investor update, **task
+  titles and member names (other than the sender) are never included**.
+- **AI polish** (plan feature `ai`): rewrites one document from the facts draft, told not to invent
+  numbers, users, customers or team members and to keep the placeholders.
+- **Edit** in place (optimistic versions); rebuilding over a manual edit asks first.
+- **Investors**: added one at a time by the team (name, e-mail, firm, note, stage: not contacted →
+  contacted → meeting → passed / invested), up to 300. No CSV upload of lists, no scraping.
+- **Sending** through the workspace mail sender (Resend, `RESEND_API_KEY` + `MAIL_FROM`): one
+  e-mail per investor (never a shared To/CC), up to 25 per send, nobody again within 3 days, never
+  after opting out. From "Sender · Team <MAIL_FROM address>", reply-to the sender's own address,
+  an opt-out line and `List-Unsubscribe` + one-click headers. Without mail configured, each
+  investor row has **Mail app** (a `mailto:` with the personalized text).
+- **Opt-out** at `/optout/<token>` (`/optout/w/<workspace>/<token>` for workspace Durable
+  Objects): GET shows a button (mail scanners only GET), POST records it. Removing and re-adding
+  the same address keeps the opt-out.
 
 ## F9 — Import from other tools
 

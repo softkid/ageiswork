@@ -20,7 +20,7 @@
     "directory": "./public",
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/auth/*", "/rest/*", "/storage/*", "/healthz", "/share/*", "/billing/*"]
+    "run_worker_first": ["/auth/*", "/rest/*", "/storage/*", "/healthz", "/share/*", "/optout/*", "/billing/*"]
   },
 
   // D1 (`npx wrangler d1 create ageiswork`)

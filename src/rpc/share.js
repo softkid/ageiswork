@@ -63,7 +63,7 @@ export function renderBody(body) {
   return out.join('\n');
 }
 
-const PAGE_HEADERS = {
+export const PAGE_HEADERS = {
   'content-type': 'text/html; charset=utf-8',
   'cache-control': 'no-store',
   'x-robots-tag': 'noindex, nofollow',
@@ -72,7 +72,7 @@ const PAGE_HEADERS = {
   'x-frame-options': 'DENY',
   'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 };
-const STYLE = `body{margin:0;background:#191719;color:#EAE5DF;font:16px/1.65 "Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+export const STYLE = `body{margin:0;background:#191719;color:#EAE5DF;font:16px/1.65 "Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
 main{max-width:720px;margin:0 auto;padding:40px 20px 64px}.kicker{color:#B4A8AD;font-size:.85rem;margin:0}
 h1{font-size:1.7rem;line-height:1.3;margin:6px 0 24px}h2{font-size:1.05rem;margin:28px 0 8px;color:#C58A91}
 ul{padding-left:20px;margin:0 0 12px}li{margin:4px 0}p{margin:0 0 12px}footer{margin-top:40px;color:#B4A8AD;font-size:.8rem;border-top:1px solid #3D363C;padding-top:12px}

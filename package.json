@@ -1,6 +1,6 @@
 {
   "name": "ageiswork",
-  "version": "3.14.0",
+  "version": "3.15.0",
   "description": "Gentle Six 협업 워크스페이스 — Cloudflare Workers + D1 + R2",
   "scripts": {
     "dev": "wrangler dev",
@@ -12,6 +12,7 @@
     "test:billing": "node tests/billing.mjs",
     "test:product": "node tests/product.mjs",
     "test:import": "node tests/import.mjs",
+    "test:launch": "node tests/launch.mjs",
     "check:release": "node tests/release-check.mjs",
     "build": "node scripts/build-web.mjs",
     "check:build": "node scripts/build-web.mjs --check",
