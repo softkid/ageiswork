@@ -334,14 +334,14 @@ export async function gs_export(ctx) {
   const db = ctx.db;
   const q = (sql) => all(db, sql);
   const [workspace, members, parts, records, history, milestones, milestoneHistory, scrumEntries, scrumShared, scrumSettings, scrumHistory,
-    finSettings, finRoles, rounds, purchases, subscriptions, receipts, events, purge, goalRows] = await Promise.all([
+    finSettings, finRoles, rounds, purchases, subscriptions, receipts, events, purge, goalRows, kudosRows, awardRows] = await Promise.all([
     q('SELECT * FROM workspace'), q('SELECT * FROM members'), q('SELECT * FROM parts'), loadRecords(db),
     q('SELECT * FROM record_history ORDER BY id'), q('SELECT * FROM milestones'), q('SELECT * FROM milestone_history ORDER BY id'),
     q('SELECT * FROM scrum_entries'), q('SELECT * FROM scrum_shared'), q('SELECT * FROM scrum_settings'), q('SELECT * FROM scrum_history ORDER BY id'),
     q('SELECT * FROM finance_settings'), q('SELECT * FROM finance_roles'), q('SELECT * FROM finance_rounds'),
     q('SELECT * FROM finance_purchases'), q('SELECT * FROM finance_subscriptions'),
     q('SELECT * FROM finance_receipts WHERE committed_at IS NOT NULL'), q('SELECT * FROM finance_events ORDER BY id'), q('SELECT * FROM finance_purge_log ORDER BY id'),
-    q('SELECT * FROM goals')
+    q('SELECT * FROM goals'), q('SELECT * FROM kudos'), q('SELECT * FROM badge_awards')
   ]);
   const unpack = (rows, key) => rows.map((r) => ({ ...r, [key]: parse(r[key]) }));
   return {
@@ -354,6 +354,7 @@ export async function gs_export(ctx) {
     record_history: unpack(history, 'before_payload'),
     milestones,
     goals: unpack(goalRows, 'metrics'),
+    recognition: { kudos: kudosRows, badge_awards: unpack(awardRows, 'evidence') },
     milestone_history: milestoneHistory.map((h) => ({ ...h, before: parse(h.before), after: parse(h.after) })),
     scrum: {
       entries: scrumEntries.map((e) => ({ ...e, content: parse(e.content), profile: parse(e.profile) })),

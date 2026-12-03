@@ -50,6 +50,8 @@ auth.onAuthStateChange((event, session) => {
       resetProjectSession();
       finance.reset();
       workspaceTools.reset();
+      state.recognition = null;
+      state.badges = [];
       if ($("editor").open) $("editor").close();
       showAuth();
       return;
@@ -60,6 +62,8 @@ auth.onAuthStateChange((event, session) => {
       resetProjectSession();
       finance.reset();
       workspaceTools.reset();
+      state.recognition = null;
+      state.badges = [];
       refresh(true);
     }
   }, 0);

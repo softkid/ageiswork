@@ -398,6 +398,28 @@ assert.ok(!(await pageRes.text()).includes(`업데이트 ${tag}`));
 if (process.env.AI_E2E !== '1') await rejects(rpc(owner, 'gs_ai_assist', { input: { action: 'investor_update', facts: '이번 주 3건 완료' } }), '0A000');
 await rejects(rpc(bob, 'gs_ai_assist', { input: { action: 'investor_update', facts: 'x' } }), '42501');
 step('V3.1 investor update links: manager only, escaped public page, views, revoke');
+
+// V3.2 recognition: thank-you cards (validation, 3/day, delete rights) and rule badges
+await rejects(rpc(bob, 'gs_recognition', { input: { action: 'kudos', to: slot.id, sticker: 'thanks', message: '나에게 칭찬' } }), '22023');
+await rejects(rpc(bob, 'gs_recognition', { input: { action: 'kudos', to: ownerHome.viewer.id, sticker: 'nope', message: '고마워요 정말' } }), '22023');
+await rejects(rpc(bob, 'gs_recognition', { input: { action: 'kudos', to: ownerHome.viewer.id, sticker: 'thanks', message: '고마' } }), '22023');
+const kudosIds = [];
+for (let i = 0; i < 3; i++) kudosIds.push((await rpc(bob, 'gs_recognition', { input: { action: 'kudos', to: ownerHome.viewer.id, sticker: 'helper', message: `리뷰 도와줘서 고마워요 ${i}`, record_id: goalTask.id } })).id);
+await rejects(rpc(bob, 'gs_recognition', { input: { action: 'kudos', to: ownerHome.viewer.id, sticker: 'thanks', message: '네 번째 칭찬' } }), '53400');
+const board = await rpc(owner, 'gs_recognition', { input: { action: 'board' } });
+assert.ok(kudosIds.every((id) => board.kudos.some((k) => k.id === id && k.from === slot.id && k.record_id === goalTask.id)));
+assert.equal((await rpc(bob, 'gs_recognition', { input: { action: 'board' } })).kudos_left_today, 0);
+await rpc(owner, 'gs_recognition', { input: { action: 'kudos_delete', id: kudosIds[0] } });
+const ownerKudos = await rpc(owner, 'gs_recognition', { input: { action: 'kudos', to: slot.id, sticker: 'quality', message: '꼼꼼한 마무리 고마워요' } });
+await rejects(rpc(bob, 'gs_recognition', { input: { action: 'kudos_delete', id: ownerKudos.id } }), '42501');
+// Badges: three tasks finished within their due date → 약속 지킴이 + 빠른 마무리 (+ 첫 완료)
+const todaySeoul = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date());
+for (let i = 0; i < 3; i++) await rec({ kind: '태스크', title: `배지 태스크 ${i} ${tag}`, person: slot.id, due: todaySeoul, status: '완료', evidence: '검수 완료' });
+const bobBadges = (await rpc(bob, 'gs_home')).home.badges.filter((a) => a.member_id === slot.id).map((a) => a.badge);
+for (const b of ['first_done', 'on_time', 'fast_finisher']) assert.ok(bobBadges.includes(b), `badge ${b}`);
+const again = (await rpc(bob, 'gs_home')).home.badges.filter((a) => a.member_id === slot.id && a.badge === 'on_time');
+assert.equal(again.length, 1, 'a badge is awarded once per period');
+step('V3.2 recognition: thank-you cards (rules, daily limit, delete rights), badges once per period');
 if (process.env.STALL_E2E === '1') {
   const escalated = (await rpc(bob, 'gs_home')).home.suggestions.find((x) => x.kind === 'stalled' && x.target_id === ownersTask.id);
   assert.ok(escalated && escalated.payload.escalated && escalated.payload.assignee === ownerHome.viewer.id, 'stalled task escalates to the part lead');

@@ -5,6 +5,7 @@ import { all, first, parse, seoulDate, monday } from '../lib.js';
 import { rowToItem, decorate, TASK, SOURCE_KINDS } from './records.js';
 import { workspaceHeader, milestoneJson } from './workspace.js';
 import { syncMine } from './suggestions.js';
+import { syncBadges, recentAwards } from './recognition.js';
 
 export const INBOX_DAYS = 14;
 
@@ -46,6 +47,14 @@ export async function gs_home(ctx) {
   const decorated = decorate(items, byId);
   // AI 제안함 (F3): stalled-task suggestions are created / expired here for the viewer.
   const suggestions = await syncMine(ctx, decorated.filter((item) => item.kind === TASK && !['완료', '취소'].includes(item.status)));
+  // Badges (V3.2 recognition): award what this week's records earn; never block the home on it.
+  let badges = [];
+  try {
+    await syncBadges(ctx);
+    badges = await recentAwards(ctx);
+  } catch (error) {
+    console.error('badges', String(error?.message || error));
+  }
 
   return {
     ...header,
@@ -58,6 +67,7 @@ export async function gs_home(ctx) {
       records: decorated.filter((item) => item.kind !== TASK),
       milestones: milestones.map(milestoneJson),
       suggestions,
+      badges,
       checkin: {
         records: entries.map((e) => ({
           id: e.id, day: e.day, member_id: e.member_id, phase: e.phase, status: e.status,

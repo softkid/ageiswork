@@ -23461,6 +23461,7 @@ var screens = [
   ["goals", "마일스톤", "목표"],
   ["priorities", priorityKind],
   ["investor", "투자자 업데이트"],
+  ["kudos", "칭찬·배지"],
   ["sources", "회의록", "기록"],
   ["daily", "데일리 스크럼"],
   ["archive", "보관함"],
@@ -23607,10 +23608,10 @@ function updateMenu() {
   updateToday();
   const financeScreen = state.screen === "finance";
   const personal = memberScreenIds.includes(state.screen);
-  $("new").hidden = financeScreen || personal || ["daily", "news", "pulse", "approvals", "goals", "investor"].includes(state.screen);
+  $("new").hidden = financeScreen || personal || ["daily", "news", "pulse", "approvals", "goals", "investor", "kudos"].includes(state.screen);
   $("financeAction").hidden = !financeScreen || !finance.ready() || state.loading;
   $("financeAction").innerHTML = $("financeAction").hidden ? "" : finance.toolbar();
-  $("weekPicker").hidden = financeScreen || personal || ["pulse", "approvals", "goals", "investor"].includes(state.screen);
+  $("weekPicker").hidden = financeScreen || personal || ["pulse", "approvals", "goals", "investor", "kudos"].includes(state.screen);
   document.querySelector('[data-roadmap="open"]').hidden = member;
   $("new").disabled = !state.data || state.loading;
   $("new").textContent = ["summary", "mine"].includes(state.screen) ? "＋ 태스크 추가" : state.screen === "sources" ? "＋ 회의록 추가" : "＋ 기록 추가";
@@ -23967,6 +23968,7 @@ function render() {
     approvals: approvalsView,
     goals: goalsView,
     investor: investorView,
+    kudos: kudosView,
     parts: () => boards(current, true),
     people: () => boards(current, false),
     compare: () => compare(current, old),
@@ -24239,6 +24241,7 @@ function loadCurrentExtras() {
   if (usesScrum() && !state.scrumData && !state.scrumError) refresh();
   if (homeScreen() && !state.data.partial && !state.loading) refresh();
   if (state.screen === "settings" && isManager()) workspaceTools.loadQueue();
+  if (state.screen === "kudos") loadRecognition(true);
   if (["approvals", "pulse", "investor"].includes(state.screen) && isManager()) finance.load();
   if (state.screen === "approvals" && isManager()) {
     workspaceTools.loadQueue();
@@ -24991,6 +24994,7 @@ var teamScreens = [
   ["summary", "주간 현황"],
   ["parts", "파트별 보드"],
   ["people", "팀원별 업무"],
+  ["kudos", "칭찬·배지"],
   ["daily", "데일리 스크럼"],
   ["sources", "회의록"],
   ["finance", "지출 요청·회계"],
@@ -25038,6 +25042,7 @@ function applyHome(data) {
   state.scrumData = { records: home.checkin.records, shared: [], archived: [], settings: home.checkin.settings, partial: true };
   state.scrumError = "";
   state.suggestions = home.suggestions || [];
+  state.badges = home.badges || [];
 }
 var homeCachePrefix = "aw.home.";
 function saveHome(data) {
@@ -25156,6 +25161,7 @@ function homeView() {
   const checkinBody = checkins ? `<ul class="checkin-list">${checkins.map((slot) => `<li><div><strong>${slot.label}</strong><span class="meta">${esc(slot.hint)}${slot.window ? " · " + slot.window : ""}</span></div>${slot.row?.status === "submitted" ? badge("작성 완료", "good") : button(slot.row ? "이어 쓰기" : "쓰기", 'data-go="daily" data-scrum-today="1"', "small")}</li>`).join("")}</ul>` : state.scrumError ? empty(state.scrumError) : '<p class="meta">체크인 정보를 불러오는 중이에요.</p>';
   return offlineBanner() + `<section class="home-hero"><p class="kicker">${esc(dateLabel(now))} · ${esc(state.data.viewer.name)}</p><h1>오늘의 업무</h1>${summaryLine}
     <div class="advice" role="note"><span class="advice-mark" aria-hidden="true">✦</span><p>${esc(advice.text)}</p>${advice.action}</div></section>
+    ${badgeCelebration()}
     ${section("지금 할 일", todoList, `<span class="meta">${todo.length}건<span class="swipe-help"> · 밀어서 → 시작·완료, ← 보류</span></span>`)}
     ${requests.length ? section("나에게 온 요청", workList(requests.slice(0, 5), "", { quick: false }), `<span class="meta">${requests.length}건</span>`) : ""}
     ${suggestionSection()}
@@ -25216,6 +25222,7 @@ function meView() {
   const links = teamScreenList().map(([id, title]) => `<li><a href="#${id}" data-go="${id}"><span aria-hidden="true">${icon(id)}</span>${esc(title)}</a></li>`).join("");
   return `<section class="home-hero me-hero"><span class="me-mark" aria-hidden="true">${esc(monogram(viewer.name))}</span><div><h1>${esc(viewer.name)}</h1><p class="meta">${esc([person.position, roleLabel(viewer), person.email].filter(Boolean).join(" · "))}</p></div></section>
     ${isManager() ? `<section class="home-card"><header><h2>화면 모드</h2></header><p class="meta">관리자 모드에서는 전체 운영 메뉴를, 내 업무 모드에서는 내 일만 간단히 봐요.</p>${shellSwitch()}</section>` : ""}
+    ${myRecognitionSection()}
     ${mutedSection()}
     <section class="home-card"><header><h2>팀 화면</h2></header><ul class="me-links">${links}</ul></section>
     <section class="home-card"><header><h2>앱</h2></header><p class="meta">버전 v${esc(APP_VERSION)} · 휴대폰에서는 브라우저 메뉴의 "홈 화면에 추가"로 앱처럼 쓸 수 있어요.</p>
@@ -25383,7 +25390,8 @@ Object.assign(iconPaths, {
   pulse: "M2 10h4l2-5 4 10 2-5h4",
   approvals: "M4 4h12v12H4z M7 10l2 2 4-4",
   goals: "M10 17a7 7 0 1 0 0-14 7 7 0 0 0 0 14Z M10 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z",
-  investor: "M4 16V4h9l3 3v9z M7 9h6M7 12h6 M13 4v3h3"
+  investor: "M4 16V4h9l3 3v9z M7 9h6M7 12h6 M13 4v3h3",
+  kudos: "M10 2.5l2.2 4.6 5 .7-3.6 3.5.9 5L10 14l-4.5 2.3.9-5L2.8 7.8l5-.7z"
 });
 var openTask = (item) => validTask(item) && item.status !== "완료";
 var overdueTask = (item, now = today()) => openTask(item) && item.due && item.due < now;
@@ -25449,7 +25457,7 @@ function pulseView() {
   const loads = loadByPerson(tasks, now);
   const max = Math.max(1, ...loads.map((l) => l.open));
   const loadRows = loads.map((l) => `<tr><th scope="row">${esc(l.person.name)}</th><td><span class="load-bar" style="--w:${Math.round(100 * l.open / max)}%"><b>${l.open}</b></span></td><td>${l.progress}</td><td class="${l.overdue ? "late-text" : ""}">${l.overdue}</td><td class="${l.stalled ? "late-text" : ""}">${l.stalled}</td></tr>`).join("");
-  return hero("펄스", "팀 전체 진행률, 이번 주 핵심 변화, 병목과 사람별 부하를 한 화면에서 봐요.", false, "오늘 " + dateLabel(now)) + (hasModule("runway") && finance.ready() ? runwayCard(finance.snapshot()) : "") + stats + pulseChangesCard(changeList) + (waiting.length ? `<section class="home-card"><header><h2>확정 대기 결정</h2><span class="meta">${waiting.length}건</span></header>${workList(waiting.slice(0, 3), "", { quick: false })}${button("승인함 열기", 'data-go="approvals"', "small primary")}</section>` : "") + `<div class="pulse-grid">${block("24시간 정체", stalled, "진행 중으로 바꾼 뒤 하루 넘게 변화가 없어요.", (t) => `${stalledDays(t)}일째`)}${block("기한 지남", overdue, "마감일이 지났는데 끝나지 않았어요.", (t) => `마감 ${dateLabel(t.due).slice(5)}`)}${block("지연·보류", blocked, "담당자가 지연 또는 보류로 표시했어요.", (t) => t.status)}</div><section class="home-card"><header><h2>사람별 부하</h2><span class="meta">열린 태스크 기준</span></header><div class="table-wrap"><table class="load-table"><thead><tr><th>팀원</th><th>열린 업무</th><th>진행 중</th><th>기한 지남</th><th>정체</th></tr></thead><tbody>${loadRows}</tbody></table></div></section>`;
+  return hero("펄스", "팀 전체 진행률, 이번 주 핵심 변화, 병목과 사람별 부하를 한 화면에서 봐요.", false, "오늘 " + dateLabel(now)) + (hasModule("runway") && finance.ready() ? runwayCard(finance.snapshot()) : "") + stats + pulseChangesCard(changeList) + recognitionPulse() + (waiting.length ? `<section class="home-card"><header><h2>확정 대기 결정</h2><span class="meta">${waiting.length}건</span></header>${workList(waiting.slice(0, 3), "", { quick: false })}${button("승인함 열기", 'data-go="approvals"', "small primary")}</section>` : "") + `<div class="pulse-grid">${block("24시간 정체", stalled, "진행 중으로 바꾼 뒤 하루 넘게 변화가 없어요.", (t) => `${stalledDays(t)}일째`)}${block("기한 지남", overdue, "마감일이 지났는데 끝나지 않았어요.", (t) => `마감 ${dateLabel(t.due).slice(5)}`)}${block("지연·보류", blocked, "담당자가 지연 또는 보류로 표시했어요.", (t) => t.status)}</div><section class="home-card"><header><h2>사람별 부하</h2><span class="meta">열린 태스크 기준</span></header><div class="table-wrap"><table class="load-table"><thead><tr><th>팀원</th><th>열린 업무</th><th>진행 중</th><th>기한 지남</th><th>정체</th></tr></thead><tbody>${loadRows}</tbody></table></div></section>`;
 }
 function pulseChangesCard(ruleList) {
   const ai = state.pulseAi?.day === today() ? state.pulseAi : null;
@@ -25987,6 +25995,177 @@ document.addEventListener("input", (event) => {
   const form = event.target.closest?.("#investorForm");
   if (form && investorDraft && ["title", "body", "days"].includes(event.target.name)) investorDraft[event.target.name] = event.target.value;
 });
+var stickers = {
+  thanks: ["💐", "고마워요"],
+  helper: ["🤝", "든든한 도움"],
+  collab: ["🧩", "협업 최고"],
+  fast: ["⚡", "빠른 실행"],
+  quality: ["🔍", "꼼꼼한 마무리"],
+  idea: ["💡", "좋은 아이디어"],
+  owner: ["🏁", "끝까지 책임"]
+};
+var badgeInfo = {
+  first_done: ["🌱", "첫 완료", "처음으로 태스크를 완료했어요."],
+  checkin_streak: ["📅", "체크인 꾸준왕", "한 주에 체크인을 8번 이상 제출했어요."],
+  on_time: ["⏰", "약속 지킴이", "한 주에 마감이 있는 태스크 3건 이상을 마감 안에 끝냈어요."],
+  fast_finisher: ["🚀", "빠른 마무리", "한 주에 등록 후 3일 안에(마감이 있으면 마감 안에) 끝낸 태스크가 3건 이상이에요."],
+  collaborator: ["🧩", "협업 파트너", "한 주에 나에게 온 협업 요청 3건 이상을 마무리했어요."],
+  unblocker: ["🔓", "막힘 해결사", "한 주에 맡은 미해결 이슈를 해결했어요."],
+  decision_owner: ["🧭", "결정 책임자", "최종 책임자로서 주요 결정을 확정까지 이끌었어요."],
+  kudos_star: ["🌟", "칭찬 스타", "한 달에 동료 칭찬 카드를 3장 이상 받았어요."],
+  milestone_hero: ["🏆", "마일스톤 공헌", "달성한 마일스톤의 태스크를 완료했어요."],
+  team_checkin: ["🙌", "다 함께 체크인", "한 주 동안 팀원 모두가 체크인을 4번 이상 했어요."],
+  team_milestone: ["🎉", "마일스톤 달성", "팀이 마일스톤을 달성했어요."]
+};
+var TEAM_ID = "team";
+var badgeChip = (id, count = 0, title = "") => {
+  const [emoji, name, how] = badgeInfo[id] || ["🏅", id, ""];
+  return `<span class="badge-chip" title="${esc(title || how)}"><span aria-hidden="true">${emoji}</span>${esc(name)}${count > 1 ? `<b>×${count}</b>` : ""}</span>`;
+};
+var periodLabel = (award) => /^\d{4}-\d{2}-\d{2}$/.test(award.period) ? `${dateLabel(award.period)} 주` : /^\d{4}-\d{2}$/.test(award.period) ? `${award.period.replace("-", ".")}월` : award.evidence?.title || "";
+var recognitionLoading = false;
+async function loadRecognition(force = false) {
+  if (recognitionLoading || state.recognition && !force) return;
+  recognitionLoading = true;
+  try {
+    state.recognition = await rpc("gs_recognition", { input: { action: "board" } });
+  } catch (error) {
+    state.recognition = { kudos: [], awards: [], kudos_left_today: 0, error: error.message };
+  } finally {
+    recognitionLoading = false;
+  }
+  if (["kudos", "me", "pulse"].includes(state.screen)) render();
+}
+var awardsOf = (memberId) => (state.recognition?.awards || []).filter((a) => a.member_id === memberId);
+function badgeShelf(awards) {
+  const counts = /* @__PURE__ */ new Map();
+  for (const a of awards) counts.set(a.badge, (counts.get(a.badge) || 0) + 1);
+  return [...counts.entries()].sort((a, b) => Object.keys(badgeInfo).indexOf(a[0]) - Object.keys(badgeInfo).indexOf(b[0])).map(([id, n]) => badgeChip(id, n)).join("");
+}
+function kudosItem(k) {
+  const [emoji, label] = stickers[k.sticker] || ["💐", "칭찬"];
+  const record = k.record_id ? lookupRecord(k.record_id) || find(state.data.taskRefs || [], k.record_id) || find(state.data.refs || [], k.record_id) : null;
+  const canDelete = k.from === state.data.viewer.id || isManager();
+  return `<li class="kudos-item"><span class="kudos-sticker" aria-hidden="true">${emoji}</span><div><p><strong>${esc(nameOf(k.from))}</strong> → <strong>${esc(nameOf(k.to))}</strong> · ${esc(label)}</p>
+    <p class="kudos-message" data-raw>${esc(k.message)}</p><span class="meta">${esc(relativeTime(k.created_at))}${record ? " · " : ""}</span>${record ? button(record.title, `data-view-source="${esc(k.record_id)}"`, "small ghost sugg-evidence") : ""}
+    ${canDelete ? `<button type="button" class="link-button" data-kudos-delete="${esc(k.id)}">지우기</button>` : ""}</div></li>`;
+}
+function kudosView() {
+  if (!state.recognition) {
+    loadRecognition();
+    return hero("칭찬·배지", "동료에게 고마움을 전하고, 함께 만든 성과를 기념해요.") + empty("불러오는 중이에요.");
+  }
+  const r = state.recognition;
+  const team = awardsOf(TEAM_ID);
+  const people = state.data.people.filter((p) => p.active).sort((a, b) => a.name.localeCompare(b.name, "ko"));
+  const shelves = people.map((p) => {
+    const shelf = badgeShelf(awardsOf(p.id));
+    const received = r.kudos.filter((k) => k.to === p.id).length;
+    return `<li class="shelf-row"><div><strong>${esc(p.name)}</strong><span class="meta">받은 칭찬 ${received}장</span></div><div class="badge-shelf">${shelf || '<span class="meta">아직 배지가 없어요</span>'}</div></li>`;
+  }).join("");
+  const guide = Object.entries(badgeInfo).map(([id, [, , how]]) => `<li>${badgeChip(id)}<span class="meta">${esc(how)}</span></li>`).join("");
+  return hero("칭찬·배지", "동료에게 고마움을 전하고, 함께 만든 성과를 기념해요. 순위는 매기지 않아요.", false, "오늘 " + dateLabel(today())) + `<section class="home-card"><header><h2>칭찬 카드</h2>${button("칭찬 보내기", 'data-kudos-new="1"', "small primary")}</header>
+      <p class="meta">무엇이 고마웠는지 구체적으로 적을수록 힘이 돼요. 하루 3장까지 보낼 수 있고, 오늘 ${r.kudos_left_today}장 남았어요.</p>
+      ${r.kudos.length ? `<ul class="kudos-list">${r.kudos.slice(0, 20).map(kudosItem).join("")}</ul>` : '<p class="meta">첫 칭찬 카드를 보내 보세요.</p>'}</section><section class="home-card"><header><h2>팀 배지</h2></header>${team.length ? `<div class="badge-shelf">${team.map((a) => badgeChip(a.badge, 0, periodLabel(a))).join("")}</div>` : '<p class="meta">팀 모두가 한 주 동안 체크인하거나 마일스톤을 달성하면 팀 배지가 생겨요.</p>'}</section><section class="home-card"><header><h2>팀원 배지</h2><span class="meta">이름순</span></header><ul class="shelf-list">${shelves}</ul></section><details class="home-card badge-guide"><summary>배지는 어떻게 받나요?</summary><p class="meta">로그인 횟수나 기록 개수가 아니라, 약속을 지키고 함께 일한 결과로 받아요.</p><ul>${guide}</ul></details>`;
+}
+function myRecognitionSection() {
+  if (!state.recognition) {
+    loadRecognition();
+    return `<section class="home-card"><header><h2>내 배지</h2></header><p class="meta">불러오는 중이에요.</p></section>`;
+  }
+  const me = state.data.viewer.id;
+  const shelf = badgeShelf(awardsOf(me));
+  const received = state.recognition.kudos.filter((k) => k.to === me);
+  return `<section class="home-card"><header><h2>내 배지</h2>${button("칭찬·배지 보기", 'data-go="kudos"', "small ghost")}</header>
+    <div class="badge-shelf">${shelf || '<span class="meta">태스크를 마감 안에 끝내거나 협업 요청을 마무리하면 배지가 생겨요.</span>'}</div>
+    ${received.length ? `<h3 class="setup-sub">받은 칭찬 ${received.length}장</h3><ul class="kudos-list">${received.slice(0, 3).map(kudosItem).join("")}</ul>` : ""}
+    <div class="row">${button("동료 칭찬하기", 'data-kudos-new="1"', "small")}</div></section>`;
+}
+var badgeSeenKey = () => `aw.badgeSeen.${state.data?.viewer?.id || ""}`;
+function readSeen() {
+  try {
+    return localStorage.getItem(badgeSeenKey()) || "";
+  } catch {
+    return "";
+  }
+}
+function badgeCelebration() {
+  const awards = (state.badges || []).filter((a) => a.awarded_at > readSeen());
+  if (!awards.length) return "";
+  const mine = awards.filter((a) => a.member_id !== TEAM_ID);
+  const team = awards.filter((a) => a.member_id === TEAM_ID);
+  const line = (a) => `<li>${badgeChip(a.badge)}<span class="meta">${esc(badgeInfo[a.badge]?.[2] || "")} ${esc(periodLabel(a))}</span></li>`;
+  return `<section class="home-card badge-new" role="status"><header><h2>${mine.length ? "새 배지를 받았어요" : "팀 배지가 생겼어요"}</h2></header><ul class="badge-new-list">${[...mine, ...team].slice(0, 4).map(line).join("")}</ul>
+    <div class="row">${button("확인", `data-badge-seen="${esc(awards[0].awarded_at)}"`, "small primary")}${button("칭찬·배지 보기", 'data-go="kudos"', "small ghost")}</div></section>`;
+}
+function recognitionPulse() {
+  if (!state.recognition) {
+    loadRecognition();
+    return "";
+  }
+  const since = monday(today());
+  const week = state.recognition.kudos.filter((k) => seoulDate(k.created_at) >= since);
+  const badges = state.recognition.awards.filter((a) => a.member_id !== TEAM_ID && seoulDate(a.awarded_at) >= since);
+  if (!week.length && !badges.length) return "";
+  return `<section class="home-card"><header><h2>이번 주 칭찬</h2><span class="meta">칭찬 ${week.length}장 · 배지 ${badges.length}개</span></header>
+    <p class="meta">주간 회의에서 소리 내어 짚어 주면 효과가 커요.</p>${week.length ? `<ul class="kudos-list">${week.slice(0, 3).map(kudosItem).join("")}</ul>` : ""}
+    ${badges.length ? `<div class="badge-shelf">${badges.slice(0, 8).map((a) => `<span class="meta">${esc(nameOf(a.member_id))}</span>${badgeChip(a.badge)}`).join("")}</div>` : ""}
+    <div class="row">${button("칭찬·배지 보기", 'data-go="kudos"', "small ghost")}</div></section>`;
+}
+function kudosCandidates(personId) {
+  const pool = [...state.project?.tasks || [], ...state.project?.records || [], ...state.data.items || []];
+  const seen = /* @__PURE__ */ new Set();
+  return pool.filter((item) => !item.deletedAt && !seen.has(item.id) && seen.add(item.id) && (assigned(item, personId) || item.dri === personId)).sort((a, b) => (b.updatedAt || "").localeCompare(a.updatedAt || "")).slice(0, 30).map((item) => ({ id: item.id, name: `${item.kind === task ? "" : item.kind + " · "}${item.title}` }));
+}
+function openKudos(toId = "") {
+  const people = state.data.people.filter((p) => p.active && p.id !== state.data.viewer.id);
+  const stickerChoice = Object.entries(stickers).map(([id, [emoji, label]], i2) => `<label class="sticker-option"><input type="radio" name="sticker" value="${id}" ${i2 === 0 ? "checked" : ""}><span aria-hidden="true">${emoji}</span>${esc(label)}</label>`).join("");
+  const recordField = (person) => {
+    const list = person ? kudosCandidates(person) : [];
+    return field("관련 기록 · 선택", select("record_id", list, "", list.length ? "선택 안 함" : "선택할 기록이 없어요"), true);
+  };
+  modal(
+    "칭찬 보내기",
+    field("누구에게", select("to", people, toId, "팀원 선택"), true) + `<fieldset class="wide sticker-set"><legend>칭찬 스티커</legend>${stickerChoice}</fieldset>` + field("무엇이 고마웠나요?", area("message", "", 200), true) + `<div class="wide" id="kudosRecord">${recordField(toId)}</div><p class="meta wide">받는 사람과 팀 모두에게 보여요.</p>`,
+    async (values) => {
+      if (!values.to) throw Error("칭찬할 팀원을 골라 주세요.");
+      const card = await rpc("gs_recognition", { input: { action: "kudos", to: values.to, sticker: values.sticker, message: values.message, record_id: values.record_id || null } });
+      if (state.recognition) {
+        state.recognition.kudos = [card, ...state.recognition.kudos];
+        state.recognition.kudos_left_today = Math.max(0, state.recognition.kudos_left_today - 1);
+      }
+      flash(`${nameOf(values.to)}님에게 칭찬 카드를 보냈어요.`);
+      return {};
+    },
+    "보내기"
+  );
+  $("fields").querySelector("[name=to]").addEventListener("change", (event) => {
+    $("kudosRecord").innerHTML = recordField(event.target.value);
+  });
+}
+document.addEventListener("click", async (event) => {
+  const control = event.target.closest("[data-kudos-new],[data-kudos-delete],[data-badge-seen]");
+  if (!control) return;
+  const d = control.dataset;
+  if (d.kudosNew) return openKudos(d.kudosTo || "");
+  if (d.badgeSeen) {
+    try {
+      localStorage.setItem(badgeSeenKey(), d.badgeSeen);
+    } catch {
+    }
+    return render();
+  }
+  if (d.kudosDelete) {
+    if (!confirm("이 칭찬 카드를 지울까요?")) return;
+    try {
+      await rpc("gs_recognition", { input: { action: "kudos_delete", id: d.kudosDelete } });
+      state.recognition.kudos = state.recognition.kudos.filter((k) => k.id !== d.kudosDelete);
+      render();
+    } catch (error) {
+      flash(error.message);
+    }
+  }
+});
 function resetProjectSession() {
   state.project = null;
   state.projectError = "";
@@ -26036,6 +26215,8 @@ auth.onAuthStateChange((event, session) => {
       resetProjectSession();
       finance.reset();
       workspaceTools.reset();
+      state.recognition = null;
+      state.badges = [];
       if ($("editor").open) $("editor").close();
       showAuth();
       return;
@@ -26046,6 +26227,8 @@ auth.onAuthStateChange((event, session) => {
       resetProjectSession();
       finance.reset();
       workspaceTools.reset();
+      state.recognition = null;
+      state.badges = [];
       refresh(true);
     }
   }, 0);

@@ -22,6 +22,7 @@ var screens = [
   ["goals", "마일스톤", "목표"],
   ["priorities", priorityKind],
   ["investor", "투자자 업데이트"],
+  ["kudos", "칭찬·배지"],
   ["sources", "회의록", "기록"],
   ["daily", "데일리 스크럼"],
   ["archive", "보관함"],
@@ -170,10 +171,10 @@ function updateMenu() {
   updateToday();
   const financeScreen = state.screen === "finance";
   const personal = memberScreenIds.includes(state.screen);
-  $("new").hidden = financeScreen || personal || ["daily", "news", "pulse", "approvals", "goals", "investor"].includes(state.screen);
+  $("new").hidden = financeScreen || personal || ["daily", "news", "pulse", "approvals", "goals", "investor", "kudos"].includes(state.screen);
   $("financeAction").hidden = !financeScreen || !finance.ready() || state.loading;
   $("financeAction").innerHTML = $("financeAction").hidden ? "" : finance.toolbar();
-  $("weekPicker").hidden = financeScreen || personal || ["pulse", "approvals", "goals", "investor"].includes(state.screen);
+  $("weekPicker").hidden = financeScreen || personal || ["pulse", "approvals", "goals", "investor", "kudos"].includes(state.screen);
   document.querySelector('[data-roadmap="open"]').hidden = member;
   $("new").disabled = !state.data || state.loading;
   $("new").textContent = ["summary", "mine"].includes(state.screen) ? "\uFF0B 태스크 추가" : state.screen === "sources" ? "\uFF0B 회의록 추가" : "\uFF0B 기록 추가";
@@ -532,6 +533,7 @@ function render() {
     approvals: approvalsView,
     goals: goalsView,
     investor: investorView,
+    kudos: kudosView,
     parts: () => boards(current, true),
     people: () => boards(current, false),
     compare: () => compare(current, old),
@@ -803,6 +805,7 @@ function loadCurrentExtras() {
   // Back on a member tab with full data: reload through gs_home (suggestions, fresh counts).
   if (homeScreen() && !state.data.partial && !state.loading) refresh();
   if (state.screen === "settings" && isManager()) workspaceTools.loadQueue();
+  if (state.screen === "kudos") loadRecognition(true);
   if (["approvals", "pulse", "investor"].includes(state.screen) && isManager()) finance.load();
   if (state.screen === "approvals" && isManager()) {
     workspaceTools.loadQueue();
