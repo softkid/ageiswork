@@ -155,8 +155,16 @@ if (process.env.AI_E2E === '1') {
   const brief = await rpc(owner, 'gs_ai_assist', { input: { action: 'weekly_brief', week } });
   assert.ok(brief.note.length > 0);
   assert.match(sug.model, /^(KRAFTON Raon|Workers AI) · /);
-  step(`V2 AI assist via ${sug.model} (${sug.suggestions.length} suggestions, brief ${brief.note.length} chars)`);
+  // 펄스 핵심 변화 (PRD-v3 F4): every change cites at least one real record.
+  const pulse = await rpc(owner, 'gs_ai_assist', { input: { action: 'pulse_changes' } });
+  assert.ok(pulse.changes.length >= 1 && pulse.changes.length <= 3);
+  assert.ok(pulse.changes.every((c) => c.text && c.ids.length && ['good', 'late', 'active'].includes(c.tone)));
+  console.log('   AI pulse:', pulse.changes.map((c) => c.text).join(' | '));
+  step(`V2 AI assist via ${sug.model} (${sug.suggestions.length} suggestions, brief ${brief.note.length} chars, pulse ${pulse.changes.length})`);
+} else {
+  await rejects(rpc(owner, 'gs_ai_assist', { input: { action: 'pulse_changes' } }), '0A000');
 }
+await rejects(rpc(bob, 'gs_ai_assist', { input: { action: 'pulse_changes' } }), '42501');
 await rejects(rpc(owner, 'gs_ai_assist', { input: { action: 'nope' } }), '22023');
 
 const batchId = crypto.randomUUID();

@@ -9,7 +9,7 @@ Supabase 백엔드를 **Cloudflare Workers + D1 + R2**로 옮겼고, V2에서 �
 | **D1** (`migrations/`) | 계정·팀원·파트·업무 기록·마일스톤·스크럼·회계 데이터 |
 | **R2** (`RECEIPTS`) | 구매 증빙 파일(PNG/JPG/PDF, 파일당 10 MiB, 비공개) |
 | **Static Assets** (`public/`) | UI (index.html / style.css / app.js) |
-| **Workers AI** (`AI`) | 회의록 → 후속 업무 제안, 주간 요약 초안 (선택) |
+| **Workers AI** (`AI`) | 회의록 → 후속 업무 제안, 주간 요약 초안, 펄스 핵심 변화 요약 (선택) |
 
 프런트엔드의 supabase-js 클라이언트가 같은 오리진의 `/auth/v1/*`, `/rest/v1/rpc/*`, `/storage/v1/*`를 호출하고, Worker가 이를 D1/R2로 처리합니다.
 그래서 UI 번들은 접속 주소 설정 외에는 거의 수정하지 않았습니다(아래 "프런트엔드 변경 사항" 참고).
@@ -141,7 +141,7 @@ src/
   rpc/finance.js    예산·지급 회차·구매 신청/승인/정산·증빙·구독·회계 권한
   rpc/home.js       팀원 홈 한 번에 (gs_home: 내 열린 업무·요청·알림·오늘 체크인·AI 제안)
   rpc/suggestions.js AI 제안함 (정체 감지·회의 후속 업무·체크인 정리, 적용·넘기기·그만 보기)
-  rpc/ai.js         AI 보조 (KRAFTON Raon → Workers AI 대비: 회의 후속 업무 제안, 주간 요약 초안)
+  rpc/ai.js         AI 보조 (KRAFTON Raon → Workers AI 대비: 회의 후속 업무 제안, 주간 요약 초안, 펄스 핵심 변화)
 migrations/0001_init.sql, 0002_v2_setup.sql (설정·근거 정책), 0003_google_login.sql (Google 계정 연결), 0004_ai_suggestions.sql (AI 제안함), 0005_leads_dri.sql (파트 리드)
 web/src/            UI 소스 (빌드: npm run build)
 scripts/build-web.mjs  web/src → public/app.js 빌드·검사

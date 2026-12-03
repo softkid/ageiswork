@@ -82,10 +82,42 @@ function pulseView() {
   const max = Math.max(1, ...loads.map((l) => l.open));
   const loadRows = loads.map((l) => `<tr><th scope="row">${esc(l.person.name)}</th><td><span class="load-bar" style="--w:${Math.round(100 * l.open / max)}%"><b>${l.open}</b></span></td><td>${l.progress}</td><td class="${l.overdue ? "late-text" : ""}">${l.overdue}</td><td class="${l.stalled ? "late-text" : ""}">${l.stalled}</td></tr>`).join("");
   return hero("펄스", "팀 전체 진행률, 이번 주 핵심 변화, 병목과 사람별 부하를 한 화면에서 봐요.", false, "오늘 " + dateLabel(now)) + stats +
-    `<section class="home-card"><header><h2>이번 주 핵심 변화</h2><span class="meta">규칙 기반</span></header>${changeList}</section>` +
+    pulseChangesCard(changeList) +
     (waiting.length ? `<section class="home-card"><header><h2>확정 대기 결정</h2><span class="meta">${waiting.length}건</span></header>${workList(waiting.slice(0, 3), "", { quick: false })}${button("승인함 열기", 'data-go="approvals"', "small primary")}</section>` : "") +
     `<div class="pulse-grid">${block("24시간 정체", stalled, "진행 중으로 바꾼 뒤 하루 넘게 변화가 없어요.", (t) => `${stalledDays(t)}일째`)}${block("기한 지남", overdue, "마감일이 지났는데 끝나지 않았어요.", (t) => `마감 ${dateLabel(t.due).slice(5)}`)}${block("지연·보류", blocked, "담당자가 지연 또는 보류로 표시했어요.", (t) => t.status)}</div>` +
     `<section class="home-card"><header><h2>사람별 부하</h2><span class="meta">열린 태스크 기준</span></header><div class="table-wrap"><table class="load-table"><thead><tr><th>팀원</th><th>열린 업무</th><th>진행 중</th><th>기한 지남</th><th>정체</th></tr></thead><tbody>${loadRows}</tbody></table></div></section>`;
+}
+
+// 이번 주 핵심 변화: rule-based by default; a manager can ask AI for a summary that cites records
+// (gs_ai_assist pulse_changes). The AI result is kept for today in memory only.
+function pulseChangesCard(ruleList) {
+  const ai = state.pulseAi?.day === today() ? state.pulseAi : null;
+  const showAi = ai && !state.pulseRules;
+  const askButton = aiOn() && isManager() ? button(ai ? "다시 요약" : "AI로 요약", 'data-pulse-ai="1"', "small ghost") : "";
+  const toggle = ai ? button(showAi ? "규칙 기반 보기" : "AI 요약 보기", 'data-pulse-toggle="1"', "small ghost") : "";
+  const cite = (id) => {
+    const item = lookupRecord(id);
+    return item ? button(item.title, `data-view-source="${esc(id)}"`, "small ghost sugg-evidence") : "";
+  };
+  const aiList = showAi ? `<ol class="pulse-changes">${ai.changes.map((c) => `<li class="${esc(c.tone)}">${esc(c.text)}<div class="sugg-foot"><span class="meta">근거</span>${c.ids.map(cite).join("")}</div></li>`).join("")}</ol>
+    <p class="meta">기록만 근거로 만든 요약이에요. 저장되지 않아요.</p>` : "";
+  return `<section class="home-card"><header><h2>이번 주 핵심 변화</h2><span class="meta">${showAi ? esc(modelName(ai.model)) : "규칙 기반"}</span></header>${showAi ? aiList : ruleList}
+    ${askButton || toggle ? `<div class="sugg-actions">${askButton}${toggle}</div>` : ""}</section>`;
+}
+async function askPulseAi(control) {
+  if (saving) return;
+  saving = control.disabled = true;
+  control.textContent = "요약하는 중…";
+  try {
+    const result = await rpc("gs_ai_assist", { input: { action: "pulse_changes" } });
+    state.pulseAi = { day: today(), ...result };
+    state.pulseRules = false;
+  } catch (error) {
+    flash(error.message);
+  } finally {
+    saving = false;
+    render();
+  }
 }
 
 // ── 승인함 ──
@@ -149,6 +181,12 @@ function goalsView() {
 }
 
 document.addEventListener("click", (event) => {
+  const ask = event.target.closest("[data-pulse-ai]");
+  if (ask) return askPulseAi(ask);
+  if (event.target.closest("[data-pulse-toggle]")) {
+    state.pulseRules = !state.pulseRules;
+    return render();
+  }
   const control = event.target.closest("[data-decide]");
   if (!control) return;
   decide(control.dataset.decide, control.dataset.to);

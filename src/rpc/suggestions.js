@@ -19,7 +19,7 @@ export const SUGGESTION_KINDS = ['stalled', 'meeting_followup', 'checkin_carry']
 export const STALL_HOURS = 24;
 export const ESCALATE_FACTOR = 3;
 // vars.STALL_HOURS tunes the rule (tests use 0); defaults to 24.
-const stallHours = (env) => {
+export const stallHours = (env) => {
   const n = Number(env.STALL_HOURS);
   return env.STALL_HOURS != null && env.STALL_HOURS !== '' && Number.isFinite(n) && n >= 0 ? n : STALL_HOURS;
 };
