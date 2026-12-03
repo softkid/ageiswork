@@ -181,7 +181,7 @@ function updateMenu() {
   updateToday();
   const financeScreen = state.screen === "finance";
   const personal = memberScreenIds.includes(state.screen);
-  $("new").hidden = financeScreen || personal || ["daily", "news", "pulse", "approvals", "goals", "investor", "kudos", "rewards", "design", "perks", "billing", "product", "present", "opportunities", "import", "launch", "myrecord"].includes(state.screen) || currentWorkspaceInfo()?.access === "read_only";
+  $("new").hidden = financeScreen || personal || ["work", "daily", "news", "pulse", "approvals", "goals", "investor", "kudos", "rewards", "design", "perks", "billing", "product", "present", "opportunities", "import", "launch", "myrecord"].includes(state.screen) || currentWorkspaceInfo()?.access === "read_only";
   $("financeAction").hidden = !financeScreen || !finance.ready() || state.loading;
   $("financeAction").innerHTML = $("financeAction").hidden ? "" : finance.toolbar();
   $("weekPicker").hidden = financeScreen || personal || ["pulse", "approvals", "goals", "investor", "kudos", "rewards", "design", "perks", "billing", "product", "present", "opportunities", "import", "launch", "myrecord"].includes(state.screen);
@@ -539,6 +539,7 @@ function render() {
     inbox: inboxView,
     me: meView,
     mine: myWork,
+    work: workScreen,
     news: newsView,
     summary: () => summary(current, old),
     pulse: pulseView,
@@ -574,6 +575,7 @@ function render() {
   state.renderedDate = today();
   state.needsRender = false;
   projectUI.renderDrawer();
+  renderSidePanel();
 }
 var field = (title, control, wide = false) => `<label class="${wide ? "wide" : ""}">${esc(title)}${control}</label>`;
 var input = (key, value, attrs = "") => `<input name="${esc(key)}" value="${esc(value)}" ${attrs}>`;
@@ -806,10 +808,19 @@ async function exportBackup() {
 }
 function readHash() {
   const id = location.hash.slice(1);
-  if (screens.some(([screen]) => screen === id) || memberScreenIds.includes(id) || ["mine", "me"].includes(id)) return id;
+  if (workRoutes[id]) {
+    state.filters = { ...workRoutes[id] };
+    history.replaceState(null, "", "#work");
+    return "work";
+  }
+  if (screens.some(([screen]) => screen === id) || memberScreenIds.includes(id) || ["work", "me"].includes(id)) return id;
   return "home";
 }
 function go(screen, filters = {}) {
+  if (workRoutes[screen]) {
+    filters = { ...workRoutes[screen], ...filters };
+    screen = "work";
+  }
   state.screen = screen;
   state.filters = filters;
   if (location.hash !== `#${screen}`) history.pushState(null, "", `#${screen}`);
@@ -847,8 +858,8 @@ function loadCurrentExtras() {
   }
 }
 window.addEventListener("popstate", () => {
-  state.screen = readHash();
   state.filters = {};
+  state.screen = readHash();
   if (needsFullData()) return refresh(true);
   render();
   loadCurrentExtras();
@@ -859,7 +870,7 @@ document.addEventListener("click", async (event) => {
   const d = button2.dataset;
   if (d.go) {
     event.preventDefault();
-    go(d.go);
+    go(d.go, d.workView ? { view: d.workView } : {});
     if (d.scrumToday) scrumUI.act("day", today());
     return;
   }

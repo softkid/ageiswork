@@ -58,4 +58,15 @@ step('apply: one commit for the update and the new task, check-in saved');
 await assert.rejects(rpc(owner, 'gs_capture', { input: { action: 'apply', ops: [update], text } }));
 step('stale update refused');
 
+// Side panel: text scoped to one record becomes one update (no new tasks, no check-in).
+snap = await rpc(owner, 'gs_snapshot', { week_start: week });
+const target = snap.items.find((t) => t.title === create.title);
+const scoped = await rpc(owner, 'gs_capture', { input: { action: 'parse', text: '디자인팀 답 기다리는 중. 문서 https://example.com/doc', record_id: target.id, checkin: false } });
+assert.equal(scoped.ops.length, 1);
+assert.deepEqual([scoped.ops[0].op, scoped.ops[0].id, scoped.ops[0].changes.status, scoped.ops[0].changes.link], ['update', target.id, '보류', 'https://example.com/doc']);
+await rpc(owner, 'gs_capture', { input: { action: 'apply', ops: scoped.ops, text: 'x' } });
+snap = await rpc(owner, 'gs_snapshot', { week_start: week });
+assert.equal(snap.items.find((t) => t.id === target.id).status, '보류');
+step('scoped to one record: one update with status, evidence and link');
+
 console.log('\nCapture tests passed.');

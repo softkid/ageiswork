@@ -120,6 +120,20 @@ export const phaseOf = (hour) => (hour >= 5 && hour < 13 ? 'morning' : 'evening'
 export function ruleParse(input, { candidates = [], people = [], parts = [], today, me, hour = 9, scoped = null, checkin = true }) {
   const ops = [];
   const used = new Set();
+  // One record (side panel): the whole text is one update — status from any clause, the text as the note.
+  if (scoped) {
+    const text = String(input).trim();
+    const future = FUTURE.test(text);
+    const status = DONE.test(text) && !future ? '완료' : HOLD.test(text) ? '보류' : START.test(text) && !future ? '진행 중' : '';
+    const changes = {};
+    if (status && status !== scoped.status && scoped.kind === TASK) changes.status = status;
+    if (text) changes.evidence = text.slice(0, 500);
+    const link = (text.match(URL) || [])[0];
+    if (link) changes.link = link;
+    const due = future ? dueFrom(text, today) : '';
+    if (due && due !== scoped.due) changes.due = due;
+    return Object.keys(changes).length ? [{ op: 'update', id: scoped.id, version: scoped.version, title: scoped.title, from: scoped.status, changes }] : [];
+  }
   for (const raw of clauses(input)) {
     const { title: bare, person, part } = mentions(raw, people, parts);
     const done = DONE.test(bare);

@@ -18,7 +18,7 @@ Object.assign(iconPaths, {
 var spaces = [
   { id: "today", title: "오늘", screens: ["home"] },
   { id: "inbox", title: "받은함", screens: ["inbox", "approvals"] },
-  { id: "work", title: "작업", screens: ["mine", "pulse", "summary", "parts", "people", "issues", "collab", "compare", "priorities"] },
+  { id: "work", title: "작업", screens: ["work", "pulse", "summary"] },
   { id: "records", title: "기록", screens: ["daily", "sources", "myrecord", "archive"] },
   { id: "goals", title: "목표·출시", group: "프로젝트", screens: ["goals", "product", "present", "launch", "investor", "opportunities"] },
   { id: "team", title: "팀", group: "프로젝트", screens: ["settings", "kudos", "rewards", "perks", "finance"] },
@@ -26,7 +26,7 @@ var spaces = [
 ];
 // Short names inside a place (the old menu names were written for one long list).
 var screenNames = {
-  home: "오늘", add: "등록", inbox: "알림", approvals: "승인", mine: "내 작업", pulse: "팀 현황", summary: "주간 현황",
+  home: "오늘", add: "등록", inbox: "알림", approvals: "승인", work: "작업 목록", mine: "내 작업", pulse: "팀 현황", summary: "주간 현황",
   parts: "파트별", people: "팀원별", issues: "이슈", collab: "협업 확인", compare: "지난주 비교", priorities: "다음 주 우선순위",
   daily: "체크인", sources: "회의록", myrecord: "내 기록", archive: "보관함",
   goals: "마일스톤", product: "제품 피드백", present: "발표 자료", launch: "런치 키트", investor: "투자자 업데이트", opportunities: "해커톤·기회",
@@ -34,7 +34,7 @@ var screenNames = {
   me: "내 정보", design: "화면", billing: "요금제·결제", import: "가져오기", news: "업데이트 소식"
 };
 // Screens a member (not a manager) can open. Managers can open every screen the plan allows.
-var memberAllowed = new Set(["home", "add", "inbox", "me", "mine", "summary", "parts", "people", "issues", "collab", "daily", "sources", "myrecord",
+var memberAllowed = new Set(["home", "add", "inbox", "me", "work", "mine", "summary", "parts", "people", "issues", "collab", "daily", "sources", "myrecord",
   "product", "present", "opportunities", "kudos", "perks", "finance", "news", "design"]);
 function screenAllowed(id) {
   if (!state.data?.viewer) return memberAllowed.has(id);
@@ -63,7 +63,10 @@ function renderNav() {
     if (!list.length) return "";
     const on = space === current;
     const count = space.id === "inbox" ? inboxCount() : 0;
-    const subs = on && list.length > 1 ? `<div class="nav-subs">${list.map((id) => `<a class="nav-sub" data-go="${id}" href="#${id}" ${state.screen === id ? 'aria-current="page"' : ""}>${esc(screenTitle(id))}</a>`).join("")}</div>` : "";
+    // 작업 lists its saved views first, then the other screens of the place.
+    const entries = space.id === "work" ? [...workViews.map((v) => ({ go: "work", view: v.id, title: v.name, on: state.screen === "work" && workView().id === v.id })), ...list.filter((id) => id !== "work").map((id) => ({ go: id, title: screenTitle(id), on: state.screen === id }))]
+      : list.map((id) => ({ go: id, title: screenTitle(id), on: state.screen === id }));
+    const subs = on && entries.length > 1 ? `<div class="nav-subs">${entries.map((e) => `<a class="nav-sub" data-go="${e.go}" ${e.view ? `data-work-view="${e.view}"` : ""} href="#${e.go}" ${e.on ? 'aria-current="page"' : ""}>${esc(e.title)}</a>`).join("")}</div>` : "";
     return `<a class="nav-link" data-go="${list[0]}" href="#${list[0]}" ${on ? 'aria-current="true"' : ""}><span class="nav-icon" aria-hidden="true">${icon(space.id)}</span>${esc(space.title)}${count ? `<b class="nav-badge" aria-label="새 항목 ${count}건">${count > 99 ? "99+" : count}</b>` : ""}</a>${subs}`;
   };
   let group = "";
@@ -93,7 +96,7 @@ function renderTabbar() {
   const count = inboxCount();
   const tab = (id, title, go, on) => `<a href="#${go}" data-go="${go}" class="tab" ${on ? 'aria-current="page"' : ""}><span aria-hidden="true">${icon(id)}</span><span>${esc(title)}</span>${id === "inbox" && count ? `<b class="tab-badge" aria-label="새 항목 ${count}건">${count > 9 ? "9+" : count}</b>` : ""}</a>`;
   bar.innerHTML = tab("today", "오늘", "home", place === "today")
-    + tab("work", "작업", spaceScreens(spaces[2])[0] || "mine", place === "work")
+    + tab("work", "작업", "work", place === "work")
     + `<button type="button" class="tab tab-add" data-compose="1" aria-label="기록하기"><span aria-hidden="true">${icon("plus")}</span></button>`
     + tab("inbox", "받은함", "inbox", place === "inbox")
     + tab("me", "나", "me", ["prefs", "records", "goals", "team"].includes(place));
@@ -112,13 +115,14 @@ function paletteEntries(query) {
   const out = [];
   const actions = [
     { label: "기록하기", hint: "오늘", run: compose },
-    { label: "새 작업", hint: "작업", run: () => { if (!state.data.partial) return edit({ kind: task }); go("mine"); setTimeout(() => state.data && !state.data.partial && edit({ kind: task }), 1200); }, when: () => !state.offline },
+    { label: "새 작업", hint: "작업", run: () => { if (!state.data.partial) return edit({ kind: task }); go("work"); setTimeout(() => state.data && !state.data.partial && edit({ kind: task }), 1200); }, when: () => !state.offline },
     { label: "프로젝트 로드맵", hint: "보기", run: () => document.querySelector('[data-roadmap="open"]')?.click() },
     { label: "밝은 화면", hint: "화면", run: () => setAppearance("light") },
     { label: "어두운 화면", hint: "화면", run: () => setAppearance("dark") },
     { label: "로그아웃", hint: "계정", run: () => auth.signOut({ scope: "local" }) }
   ].filter((a) => !a.when || a.when());
-  for (const space of spaces) for (const id of spaceScreens(space)) out.push({ label: screenTitle(id), hint: space.title, run: () => go(id) });
+  for (const space of spaces) for (const id of spaceScreens(space)) if (id !== "work") out.push({ label: screenTitle(id), hint: space.title, run: () => go(id) });
+  for (const v of workViews) out.push({ label: v.name, hint: "작업", run: () => go("work", { view: v.id }) });
   out.push(...actions);
   const words = (e) => `${t(e.label)} ${e.label} ${t(e.hint)} ${e.hint}`.toLocaleLowerCase();
   let list = q ? out.filter((e) => words(e).includes(q)) : out.slice(0, 14);
