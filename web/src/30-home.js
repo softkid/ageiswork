@@ -198,11 +198,11 @@ function homeView() {
   const count = (n, label, tone) => `<span class="pulse-chip ${tone}"><b>${n}</b> ${label}</span>`;
   const blocked = open.filter((item) => ["지연", "보류"].includes(item.status) || stalledDays(item)).length;
   const summaryLine = `<div class="home-pulse">${count(todo.length, "할 일", "active")}${count(blocked, "막힘", blocked ? "late" : "")}${count(requests.length, "요청", requests.length ? "wait" : "")}</div>`;
-  const todoList = todo.length ? workList(expanded ? todo : todo.slice(0, 5)) + (todo.length > 5 ? button(expanded ? "접기" : `${todo.length - 5}건 더 보기`, `data-home-more="${expanded ? "" : "todo"}"`, "small ghost home-more") : "") : `<p class="empty">맡은 업무가 없어요. 아래 빠른 등록으로 시작해 보세요.</p>`;
+  const todoList = todo.length ? workList(expanded ? todo : todo.slice(0, 5), "", { swipe: true }) + (todo.length > 5 ? button(expanded ? "접기" : `${todo.length - 5}건 더 보기`, `data-home-more="${expanded ? "" : "todo"}"`, "small ghost home-more") : "") : `<p class="empty">맡은 업무가 없어요. 아래 빠른 등록으로 시작해 보세요.</p>`;
   const checkinBody = checkins ? `<ul class="checkin-list">${checkins.map((slot) => `<li><div><strong>${slot.label}</strong><span class="meta">${esc(slot.hint)}${slot.window ? " · " + slot.window : ""}</span></div>${slot.row?.status === "submitted" ? badge("작성 완료", "good") : button(slot.row ? "이어 쓰기" : "쓰기", 'data-go="daily" data-scrum-today="1"', "small")}</li>`).join("")}</ul>` : state.scrumError ? empty(state.scrumError) : '<p class="meta">체크인 정보를 불러오는 중이에요.</p>';
   return offlineBanner() + `<section class="home-hero"><p class="kicker">${esc(dateLabel(now))} · ${esc(state.data.viewer.name)}</p><h1>오늘의 업무</h1>${summaryLine}
     <div class="advice" role="note"><span class="advice-mark" aria-hidden="true">✦</span><p>${esc(advice.text)}</p>${advice.action}</div></section>
-    ${section("지금 할 일", todoList, `<span class="meta">${todo.length}건</span>`)}
+    ${section("지금 할 일", todoList, `<span class="meta">${todo.length}건<span class="swipe-help"> · 밀어서 → 시작·완료, ← 보류</span></span>`)}
     ${requests.length ? section("나에게 온 요청", workList(requests.slice(0, 5), "", { quick: false }), `<span class="meta">${requests.length}건</span>`) : ""}
     ${suggestionSection()}
     ${section("오늘의 체크인", checkinBody)}

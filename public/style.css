@@ -723,7 +723,7 @@ td:first-child { min-width: 98px; }
 .advice { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 11px 13px; background: linear-gradient(100deg, #2A2530, #252228); border: 1px solid #4A3F55; border-radius: var(--radius); }
 .advice p { flex: 1 1 220px; margin: 0; color: var(--text); font-size: .92rem; }
 .advice-mark { color: #C9B3F0; }
-.home-card { margin: 0 0 12px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--muted-line); border-radius: var(--radius); }
+.home-card { overflow: hidden; margin: 0 0 12px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--muted-line); border-radius: var(--radius); }
 .home-card > header { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
 .home-card h2 { margin: 0; font-size: 1rem; }
 .home-card .quick-add { margin-top: 6px; }
@@ -835,3 +835,20 @@ td:first-child { min-width: 98px; }
 .compact-list li { display: grid; gap: 2px; padding: 8px 0; border-top: 1px solid var(--muted-line); }
 .compact-list li:first-child { border-top: 0; }
 .compact-list .work-title { text-align: left; }
+
+/* V3 · swipe on home cards (docs/PRD-v3.md F1). The hint sits behind the row being dragged. */
+.swipe { touch-action: pan-y; }
+.swipe.swiping { position: relative; z-index: 1; background: var(--surface); transition: none; user-select: none; -webkit-user-select: none; }
+.swipe:not(.swiping) { transition: transform .18s ease-out; }
+.swipe-hint {
+  position: absolute; z-index: 0; display: flex; align-items: center; padding: 0 16px; border-radius: 10px;
+  color: var(--text); background: #2A2228; font-weight: 650; font-size: .9rem; pointer-events: none;
+}
+.swipe-hint[data-dir="right"] { justify-content: flex-start; }
+.swipe-hint[data-dir="left"] { justify-content: flex-end; }
+.swipe-hint.armed[data-dir="right"] { color: #fff; background: #2F6B57; }
+.swipe-hint.armed[data-dir="left"] { color: #fff; background: #8A4A2F; }
+.swipe-hint.armed::before { content: "✓ "; white-space: pre; }
+.swipe-help { display: none; }
+@media (pointer: coarse) { .swipe-help { display: inline; } }
+.offline-mode .swipe { touch-action: auto; }

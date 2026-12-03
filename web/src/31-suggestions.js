@@ -12,28 +12,28 @@ var modelName = (model) => model === "rule" ? "규칙 기반" : `AI · ${model}`
 
 function suggestionCard(s) {
   const p = s.payload || {};
-  const act = (label, action, style = "small ghost") => button(label, `data-sugg="${esc(s.id)}" data-sugg-act="${action}"`, style);
+  const act = (label, action, style = "small ghost", swipe = "") => button(label, `data-sugg="${esc(s.id)}" data-sugg-act="${action}"${swipe ? ` data-swipe="${swipe}"` : ""}`, style);
   let body = "", actions = [];
   if (s.kind === "stalled") {
     body = p.escalated
       ? `<p>${esc(groupName(state.data.people, p.assignee, "담당자"))}님의 <strong>${esc(p.title)}</strong>이(가) ${esc(String(p.days || 1))}일째 그대로예요. 리드로서 도와줄까요?</p>`
       : `<p><strong>${esc(p.title)}</strong>이(가) ${esc(String(p.days || 1))}일째 그대로예요. 막혔다면 이렇게 해 볼까요?</p>`;
-    actions = [act("이슈로 올리기", "issue", "small primary"), act("마감 조정", "due"), act("도움 요청", "help")];
+    actions = [act("이슈로 올리기", "issue", "small primary", "right"), act("마감 조정", "due"), act("도움 요청", "help")];
   } else if (s.kind === "meeting_followup") {
     const meta = [p.person ? groupName(state.data.people, p.person, "") : "", p.due ? `마감 ${dateLabel(p.due)}` : ""].filter(Boolean).join(" · ");
     body = p.existing_task_id
       ? `<p>회의록의 할 일 <strong>${esc(p.title)}</strong>은(는) 이미 있는 태스크 '${esc(p.existing_title || p.title)}'와 같아요. 회의록에 연결할까요?</p>`
       : `<p><strong>${esc(p.title)}</strong>${meta ? ` <span class="meta">${esc(meta)}</span>` : ""}</p>${p.note ? `<p class="meta">${esc(p.note)}</p>` : ""}`;
-    actions = p.existing_task_id ? [act("연결", "apply", "small primary")] : [act("태스크로 만들기", "apply", "small primary"), act("고쳐서 만들기", "edit")];
+    actions = p.existing_task_id ? [act("연결", "apply", "small primary", "right")] : [act("태스크로 만들기", "apply", "small primary", "right"), act("고쳐서 만들기", "edit")];
   } else if (s.kind === "checkin_carry") {
     body = `<p>${esc(dateLabel(p.from_day))} 오후 체크인에서 끝내지 못한 목표 ${(p.goals || []).length}개를 ${esc(dateLabel(p.to_day))} 오전 체크인으로 넘길까요?</p><ul class="sugg-goals">${(p.goals || []).map((g) => `<li>${esc(g.text)} <span class="meta">${g.outcome === "partial" ? "부분 달성" : "미달성"}</span></li>`).join("")}</ul>`;
-    actions = [act("모두 넘기기", "apply", "small primary"), ...(p.goals || []).length > 1 ? [act("골라서 넘기기", "edit")] : []];
+    actions = [act("모두 넘기기", "apply", "small primary", "right"), ...(p.goals || []).length > 1 ? [act("골라서 넘기기", "edit")] : []];
   }
   const evidence = (s.evidence || []).map((e) => e.type === "record"
     ? button(e.title || "근거 기록", `data-view-source="${esc(e.id)}" title="${esc(e.why || "")}"`, "small ghost sugg-evidence")
     : button(e.title || "근거", `data-go="daily" title="${esc(e.why || "")}"`, "small ghost sugg-evidence")).join("");
-  return `<li class="sugg-card"><div class="sugg-head">${badge(suggestionKinds[s.kind]?.label || s.kind, "active")}<span class="meta">${esc(modelName(s.model))}</span></div>${body}
-    <div class="sugg-actions">${actions.join("")}${act("넘기기", "dismiss")}</div>
+  return `<li class="sugg-card swipe"><div class="sugg-head">${badge(suggestionKinds[s.kind]?.label || s.kind, "active")}<span class="meta">${esc(modelName(s.model))}</span></div>${body}
+    <div class="sugg-actions">${actions.join("")}${act("넘기기", "dismiss", "small ghost", "left")}</div>
     <div class="sugg-foot"><span class="meta">근거</span>${evidence}<button type="button" class="link-button" data-sugg="${esc(s.id)}" data-sugg-act="mute">이런 제안은 그만 보기</button></div></li>`;
 }
 function suggestionSection() {

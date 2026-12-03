@@ -61,7 +61,7 @@ function sortItems(items, sort = "priority") {
   const key = sorters[sort] || sorters.priority;
   return [...items].sort((a, b) => key(a, b) || a.title.localeCompare(b.title, "ko"));
 }
-function workRow(item, { quick = true } = {}) {
+function workRow(item, { quick = true, swipe = false } = {}) {
   const isTask = item.kind === task;
   const meta = [groupName(state.data.people, item.person, "담당 미지정")];
   if (item.part) meta.push(groupName(state.data.parts, item.part, "파트 미지정"));
@@ -71,12 +71,19 @@ function workRow(item, { quick = true } = {}) {
   const due = isTask && !["완료", "취소"].includes(item.status) && item.due ? projectUI.dueBadge(item.due, item.status) : "";
   const editable = canEdit(item);
   const actions = [];
+  // swipe (V3 홈): → runs the next step (시작, or 완료 once started), ← puts the task on 보류.
+  // Each swipe only clicks a button that is also on the row (docs/PRD-v3.md §7 접근성).
+  let swipeable = false;
   if (quick && isTask && editable) {
-    if (!["진행 중", "완료", "취소"].includes(item.status)) actions.push(button("시작", `data-quick-status="${esc(item.id)}" data-to="진행 중" aria-label="${esc(item.title)} 진행 중으로 변경"`, "small ghost", "progress"));
-    if (!["완료", "취소"].includes(item.status)) actions.push(button("완료", `data-quick-status="${esc(item.id)}" data-to="완료" aria-label="${esc(item.title)} 완료로 변경"`, "small ghost", "done"));
+    const start = !["진행 중", "완료", "취소"].includes(item.status);
+    const right = (to) => swipe && (to === "진행 중" ? start : !start) ? ' data-swipe="right"' : "";
+    if (start) actions.push(button("시작", `data-quick-status="${esc(item.id)}" data-to="진행 중" aria-label="${esc(item.title)} 진행 중으로 변경"${right("진행 중")}`, "small ghost", "progress"));
+    if (!["완료", "취소"].includes(item.status)) actions.push(button("완료", `data-quick-status="${esc(item.id)}" data-to="완료" aria-label="${esc(item.title)} 완료로 변경"${right("완료")}`, "small ghost", "done"));
+    if (swipe && !["보류", "완료", "취소"].includes(item.status)) actions.push(button("보류", `data-quick-status="${esc(item.id)}" data-to="보류" aria-label="${esc(item.title)} 보류로 변경" data-swipe="left"`, "small ghost"));
+    swipeable = swipe && !["완료", "취소"].includes(item.status);
   }
   if (editable) actions.push(button("수정", `data-edit="${esc(item.id)}" aria-label="${esc(item.title)} 수정"`, "small ghost", "edit"));
-  return `<li class="work-row">${badge(item.status, badgeStyles[item.status])}<div class="work-main"><button type="button" class="work-title" data-view-source="${esc(item.id)}">${esc(item.title)}</button><span class="meta">${esc(meta.join(" · "))}</span></div>${due}<div class="work-actions">${actions.join("")}</div></li>`;
+  return `<li class="work-row${swipeable ? " swipe" : ""}">${badge(item.status, badgeStyles[item.status])}<div class="work-main"><button type="button" class="work-title" data-view-source="${esc(item.id)}">${esc(item.title)}</button><span class="meta">${esc(meta.join(" · "))}</span></div>${due}<div class="work-actions">${actions.join("")}</div></li>`;
 }
 var workList = (items, message = "등록된 업무가 없어요.", opts) => items.length ? `<ul class="work-list">${items.map((item) => workRow(item, opts)).join("")}</ul>` : empty(message);
 var kanbanColumns = ["미확정", "확정", "진행 중", "지연", "보류", "완료"];

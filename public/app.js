@@ -24607,7 +24607,7 @@ function sortItems(items, sort = "priority") {
   const key = sorters[sort] || sorters.priority;
   return [...items].sort((a, b) => key(a, b) || a.title.localeCompare(b.title, "ko"));
 }
-function workRow(item, { quick = true } = {}) {
+function workRow(item, { quick = true, swipe = false } = {}) {
   const isTask = item.kind === task;
   const meta = [groupName(state.data.people, item.person, "담당 미지정")];
   if (item.part) meta.push(groupName(state.data.parts, item.part, "파트 미지정"));
@@ -24617,12 +24617,17 @@ function workRow(item, { quick = true } = {}) {
   const due = isTask && !["완료", "취소"].includes(item.status) && item.due ? projectUI.dueBadge(item.due, item.status) : "";
   const editable = canEdit(item);
   const actions = [];
+  let swipeable = false;
   if (quick && isTask && editable) {
-    if (!["진행 중", "완료", "취소"].includes(item.status)) actions.push(button("시작", `data-quick-status="${esc(item.id)}" data-to="진행 중" aria-label="${esc(item.title)} 진행 중으로 변경"`, "small ghost", "progress"));
-    if (!["완료", "취소"].includes(item.status)) actions.push(button("완료", `data-quick-status="${esc(item.id)}" data-to="완료" aria-label="${esc(item.title)} 완료로 변경"`, "small ghost", "done"));
+    const start = !["진행 중", "완료", "취소"].includes(item.status);
+    const right = (to) => swipe && (to === "진행 중" ? start : !start) ? ' data-swipe="right"' : "";
+    if (start) actions.push(button("시작", `data-quick-status="${esc(item.id)}" data-to="진행 중" aria-label="${esc(item.title)} 진행 중으로 변경"${right("진행 중")}`, "small ghost", "progress"));
+    if (!["완료", "취소"].includes(item.status)) actions.push(button("완료", `data-quick-status="${esc(item.id)}" data-to="완료" aria-label="${esc(item.title)} 완료로 변경"${right("완료")}`, "small ghost", "done"));
+    if (swipe && !["보류", "완료", "취소"].includes(item.status)) actions.push(button("보류", `data-quick-status="${esc(item.id)}" data-to="보류" aria-label="${esc(item.title)} 보류로 변경" data-swipe="left"`, "small ghost"));
+    swipeable = swipe && !["완료", "취소"].includes(item.status);
   }
   if (editable) actions.push(button("수정", `data-edit="${esc(item.id)}" aria-label="${esc(item.title)} 수정"`, "small ghost", "edit"));
-  return `<li class="work-row">${badge(item.status, badgeStyles[item.status])}<div class="work-main"><button type="button" class="work-title" data-view-source="${esc(item.id)}">${esc(item.title)}</button><span class="meta">${esc(meta.join(" · "))}</span></div>${due}<div class="work-actions">${actions.join("")}</div></li>`;
+  return `<li class="work-row${swipeable ? " swipe" : ""}">${badge(item.status, badgeStyles[item.status])}<div class="work-main"><button type="button" class="work-title" data-view-source="${esc(item.id)}">${esc(item.title)}</button><span class="meta">${esc(meta.join(" · "))}</span></div>${due}<div class="work-actions">${actions.join("")}</div></li>`;
 }
 var workList = (items, message = "등록된 업무가 없어요.", opts) => items.length ? `<ul class="work-list">${items.map((item) => workRow(item, opts)).join("")}</ul>` : empty(message);
 var kanbanColumns = ["미확정", "확정", "진행 중", "지연", "보류", "완료"];
@@ -25133,11 +25138,11 @@ function homeView() {
   const count = (n, label, tone) => `<span class="pulse-chip ${tone}"><b>${n}</b> ${label}</span>`;
   const blocked = open2.filter((item) => ["지연", "보류"].includes(item.status) || stalledDays(item)).length;
   const summaryLine = `<div class="home-pulse">${count(todo.length, "할 일", "active")}${count(blocked, "막힘", blocked ? "late" : "")}${count(requests.length, "요청", requests.length ? "wait" : "")}</div>`;
-  const todoList = todo.length ? workList(expanded ? todo : todo.slice(0, 5)) + (todo.length > 5 ? button(expanded ? "접기" : `${todo.length - 5}건 더 보기`, `data-home-more="${expanded ? "" : "todo"}"`, "small ghost home-more") : "") : `<p class="empty">맡은 업무가 없어요. 아래 빠른 등록으로 시작해 보세요.</p>`;
+  const todoList = todo.length ? workList(expanded ? todo : todo.slice(0, 5), "", { swipe: true }) + (todo.length > 5 ? button(expanded ? "접기" : `${todo.length - 5}건 더 보기`, `data-home-more="${expanded ? "" : "todo"}"`, "small ghost home-more") : "") : `<p class="empty">맡은 업무가 없어요. 아래 빠른 등록으로 시작해 보세요.</p>`;
   const checkinBody = checkins ? `<ul class="checkin-list">${checkins.map((slot) => `<li><div><strong>${slot.label}</strong><span class="meta">${esc(slot.hint)}${slot.window ? " · " + slot.window : ""}</span></div>${slot.row?.status === "submitted" ? badge("작성 완료", "good") : button(slot.row ? "이어 쓰기" : "쓰기", 'data-go="daily" data-scrum-today="1"', "small")}</li>`).join("")}</ul>` : state.scrumError ? empty(state.scrumError) : '<p class="meta">체크인 정보를 불러오는 중이에요.</p>';
   return offlineBanner() + `<section class="home-hero"><p class="kicker">${esc(dateLabel(now))} · ${esc(state.data.viewer.name)}</p><h1>오늘의 업무</h1>${summaryLine}
     <div class="advice" role="note"><span class="advice-mark" aria-hidden="true">✦</span><p>${esc(advice.text)}</p>${advice.action}</div></section>
-    ${section("지금 할 일", todoList, `<span class="meta">${todo.length}건</span>`)}
+    ${section("지금 할 일", todoList, `<span class="meta">${todo.length}건<span class="swipe-help"> · 밀어서 → 시작·완료, ← 보류</span></span>`)}
     ${requests.length ? section("나에게 온 요청", workList(requests.slice(0, 5), "", { quick: false }), `<span class="meta">${requests.length}건</span>`) : ""}
     ${suggestionSection()}
     ${section("오늘의 체크인", checkinBody)}
@@ -25221,22 +25226,22 @@ var mySuggestions = () => (state.suggestions || []).filter((s) => !(state.data?.
 var modelName = (model) => model === "rule" ? "규칙 기반" : `AI · ${model}`;
 function suggestionCard(s) {
   const p = s.payload || {};
-  const act = (label, action, style = "small ghost") => button(label, `data-sugg="${esc(s.id)}" data-sugg-act="${action}"`, style);
+  const act = (label, action, style = "small ghost", swipe = "") => button(label, `data-sugg="${esc(s.id)}" data-sugg-act="${action}"${swipe ? ` data-swipe="${swipe}"` : ""}`, style);
   let body = "", actions = [];
   if (s.kind === "stalled") {
     body = p.escalated ? `<p>${esc(groupName(state.data.people, p.assignee, "담당자"))}님의 <strong>${esc(p.title)}</strong>이(가) ${esc(String(p.days || 1))}일째 그대로예요. 리드로서 도와줄까요?</p>` : `<p><strong>${esc(p.title)}</strong>이(가) ${esc(String(p.days || 1))}일째 그대로예요. 막혔다면 이렇게 해 볼까요?</p>`;
-    actions = [act("이슈로 올리기", "issue", "small primary"), act("마감 조정", "due"), act("도움 요청", "help")];
+    actions = [act("이슈로 올리기", "issue", "small primary", "right"), act("마감 조정", "due"), act("도움 요청", "help")];
   } else if (s.kind === "meeting_followup") {
     const meta = [p.person ? groupName(state.data.people, p.person, "") : "", p.due ? `마감 ${dateLabel(p.due)}` : ""].filter(Boolean).join(" · ");
     body = p.existing_task_id ? `<p>회의록의 할 일 <strong>${esc(p.title)}</strong>은(는) 이미 있는 태스크 '${esc(p.existing_title || p.title)}'와 같아요. 회의록에 연결할까요?</p>` : `<p><strong>${esc(p.title)}</strong>${meta ? ` <span class="meta">${esc(meta)}</span>` : ""}</p>${p.note ? `<p class="meta">${esc(p.note)}</p>` : ""}`;
-    actions = p.existing_task_id ? [act("연결", "apply", "small primary")] : [act("태스크로 만들기", "apply", "small primary"), act("고쳐서 만들기", "edit")];
+    actions = p.existing_task_id ? [act("연결", "apply", "small primary", "right")] : [act("태스크로 만들기", "apply", "small primary", "right"), act("고쳐서 만들기", "edit")];
   } else if (s.kind === "checkin_carry") {
     body = `<p>${esc(dateLabel(p.from_day))} 오후 체크인에서 끝내지 못한 목표 ${(p.goals || []).length}개를 ${esc(dateLabel(p.to_day))} 오전 체크인으로 넘길까요?</p><ul class="sugg-goals">${(p.goals || []).map((g) => `<li>${esc(g.text)} <span class="meta">${g.outcome === "partial" ? "부분 달성" : "미달성"}</span></li>`).join("")}</ul>`;
-    actions = [act("모두 넘기기", "apply", "small primary"), ...(p.goals || []).length > 1 ? [act("골라서 넘기기", "edit")] : []];
+    actions = [act("모두 넘기기", "apply", "small primary", "right"), ...(p.goals || []).length > 1 ? [act("골라서 넘기기", "edit")] : []];
   }
   const evidence = (s.evidence || []).map((e) => e.type === "record" ? button(e.title || "근거 기록", `data-view-source="${esc(e.id)}" title="${esc(e.why || "")}"`, "small ghost sugg-evidence") : button(e.title || "근거", `data-go="daily" title="${esc(e.why || "")}"`, "small ghost sugg-evidence")).join("");
-  return `<li class="sugg-card"><div class="sugg-head">${badge(suggestionKinds[s.kind]?.label || s.kind, "active")}<span class="meta">${esc(modelName(s.model))}</span></div>${body}
-    <div class="sugg-actions">${actions.join("")}${act("넘기기", "dismiss")}</div>
+  return `<li class="sugg-card swipe"><div class="sugg-head">${badge(suggestionKinds[s.kind]?.label || s.kind, "active")}<span class="meta">${esc(modelName(s.model))}</span></div>${body}
+    <div class="sugg-actions">${actions.join("")}${act("넘기기", "dismiss", "small ghost", "left")}</div>
     <div class="sugg-foot"><span class="meta">근거</span>${evidence}<button type="button" class="link-button" data-sugg="${esc(s.id)}" data-sugg-act="mute">이런 제안은 그만 보기</button></div></li>`;
 }
 function suggestionSection() {
@@ -25497,6 +25502,92 @@ document.addEventListener("click", (event) => {
   if (!control) return;
   decide(control.dataset.decide, control.dataset.to);
 });
+var swipeState = null;
+var swipeSuppressUntil = 0;
+var swipeTarget = (row, dir) => row.querySelector(`[data-swipe="${dir}"]:not([disabled])`);
+function swipeHint(row) {
+  let hint = $("swipeHint");
+  if (!hint) {
+    hint = document.createElement("div");
+    hint.id = "swipeHint";
+    hint.className = "swipe-hint";
+    hint.setAttribute("aria-hidden", "true");
+    document.body.append(hint);
+  }
+  const box = row.getBoundingClientRect();
+  Object.assign(hint.style, { left: `${box.left + scrollX}px`, top: `${box.top + scrollY}px`, width: `${box.width}px`, height: `${box.height}px` });
+  hint.hidden = false;
+  return hint;
+}
+function swipeEnd(commit) {
+  const s = swipeState;
+  swipeState = null;
+  if (!s) return;
+  const hint = $("swipeHint");
+  if (hint) hint.hidden = true;
+  s.row.classList.remove("swiping");
+  s.row.style.transform = "";
+  if (!s.moving) return;
+  swipeSuppressUntil = Date.now() + 400;
+  const dir = s.dx > 0 ? "right" : "left";
+  const target = commit ? swipeTarget(s.row, dir) : null;
+  if (target) {
+    try {
+      navigator.vibrate?.(10);
+    } catch {
+    }
+    setTimeout(() => target.click(), 0);
+  }
+}
+document.addEventListener("pointerdown", (event) => {
+  if (event.pointerType === "mouse" || !event.isPrimary || state.offline || saving) return;
+  const row = event.target.closest(".swipe");
+  if (!row || event.target.closest("input, select, textarea, a")) return;
+  swipeState = { row, id: event.pointerId, x: event.clientX, y: event.clientY, dx: 0, moving: false, armed: false };
+}, { passive: true });
+document.addEventListener("pointermove", (event) => {
+  const s = swipeState;
+  if (!s || event.pointerId !== s.id) return;
+  const dx = event.clientX - s.x;
+  const dy = event.clientY - s.y;
+  if (!s.moving) {
+    if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) return swipeEnd(false);
+    if (Math.abs(dx) < 12) return;
+    s.moving = true;
+    s.row.classList.add("swiping");
+    s.hint = swipeHint(s.row);
+  }
+  const dir = dx > 0 ? "right" : "left";
+  const target = swipeTarget(s.row, dir);
+  const width = s.row.offsetWidth;
+  s.dx = target ? Math.max(-width * 0.6, Math.min(width * 0.6, dx)) : Math.sign(dx) * Math.min(Math.abs(dx), 24);
+  s.threshold = Math.min(110, width * 0.32);
+  const armed = Boolean(target) && Math.abs(s.dx) >= s.threshold;
+  if (armed && !s.armed) {
+    try {
+      navigator.vibrate?.(5);
+    } catch {
+    }
+  }
+  s.armed = armed;
+  s.row.style.transform = `translateX(${s.dx}px)`;
+  s.hint.dataset.dir = dir;
+  s.hint.classList.toggle("armed", armed);
+  s.hint.textContent = target ? target.textContent.trim() : "";
+}, { passive: true });
+document.addEventListener("pointerup", (event) => {
+  if (swipeState && event.pointerId === swipeState.id) swipeEnd(swipeState.armed);
+});
+document.addEventListener("pointercancel", (event) => {
+  if (swipeState && event.pointerId === swipeState.id) swipeEnd(false);
+});
+document.addEventListener("click", (event) => {
+  if (Date.now() < swipeSuppressUntil && event.isTrusted) {
+    swipeSuppressUntil = 0;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }
+}, true);
 function resetProjectSession() {
   state.project = null;
   state.projectError = "";
