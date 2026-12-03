@@ -1272,3 +1272,22 @@ td:first-child { min-width: 98px; }
   #deckPrint .deck-print-report pre { white-space: pre-wrap; font: inherit; }
   @page { size: A4 landscape; margin: 12mm; }
 }
+
+/* Global opportunity board (PRD-v4 F8) */
+.opp-filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 14px; margin: 10px 0 14px; }
+.opp-filters .platform-search { flex: 1 1 240px; margin: 0; }
+.opp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+.opp-card { display: grid; grid-template-columns: 52px 1fr; gap: 12px; padding: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.opp-thumb { width: 52px; height: 52px; display: grid; place-items: center; border-radius: 10px; background: var(--active-bg, var(--surface)); color: var(--accent); font: 700 1.3rem/1 var(--serif); border: 1px solid var(--line); }
+.opp-body { display: grid; gap: 6px; min-width: 0; }
+.opp-body h3 { margin: 0; font-size: 1rem; line-height: 1.35; }
+.opp-body h3 a { color: var(--text); text-decoration: none; }
+.opp-body h3 a:hover { color: var(--accent); }
+.opp-body p { margin: 0; }
+.opp-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.opp-tracks, .opp-programs { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.opp-track { padding: 12px; border: 1px solid var(--line); border-radius: var(--radius); display: grid; gap: 8px; }
+.opp-track-head { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.opp-program { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+.opp-program p { margin: 2px 0 0; }
+.opp-program .chip { margin-left: 6px; }

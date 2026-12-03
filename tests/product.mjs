@@ -1,6 +1,6 @@
 // v4 smoke test (docs/PRD-v4.md F1, F4–F6) against a running Worker and a local mock AI
 // (OpenAI-compatible, used through the Raon provider). The Worker needs in .dev.vars:
-//   RAON_API_KEY=test  RAON_BASE_URL=http://127.0.0.1:8798/v1
+//   RAON_API_KEY=test  RAON_BASE_URL=http://127.0.0.1:8798/v1  DEVPOST_API_URL=http://127.0.0.1:8797/api/hackathons
 import { createClient } from '@supabase/supabase-js';
 import assert from 'node:assert/strict';
 import http from 'node:http';
@@ -23,12 +23,33 @@ const mock = http.createServer((req, res) => {
     if (system.includes('프로젝트 코치')) content = JSON.stringify({ preset: 'startup', preset_reason: '앱 서비스', titles: ['북스왑', '북스왑', '캠퍼스 북스'], team_names: ['북스왑 팀'],
       parts: ['기획', '개발', '그로스'], milestones: [{ title: '베타', weeks: 10 }, { title: 'MVP', weeks: 3 }], first_tasks: [{ title: '학생 5명 인터뷰', part: '기획' }, { title: '랜딩 페이지', part: '없는 파트' }], tips: ['한 학교부터'] });
     if (system.includes('사업 전략 자문가')) content = JSON.stringify(feedbackAnswer);
+    if (system.includes('help a startup team apply')) content = 'Tagline: Trusted textbook swaps on campus.\nProblem: Students overpay for textbooks.\nSolution: BookSwap verifies students by school e-mail.\nWhy this program: focus on education.';
     if (system.includes('진행 상황을 발표')) content = JSON.stringify({ report: '이번 기간 성과\n- 인터뷰 완료\n리스크\n- 학기 초 수요 집중, 방학 이벤트로 대응합니다.', slides: [{ title: '표지', bullets: ['북스왑'] }, { title: '결론', bullets: ['MVP 검증 중'], notes: '결론부터 말합니다.' }, { title: '요청 사항', bullets: ['예산 승인'] }] });
     res.setHeader('content-type', 'application/json');
     res.end(JSON.stringify({ choices: [{ finish_reason: 'stop', message: { content } }] }));
   });
 });
 await new Promise((r) => mock.listen(8798, '127.0.0.1', r));
+
+// ── Mock Devpost listing ──
+const iso = (days) => new Date(Date.now() + days * 864e5);
+const fmt = (d) => d.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric', timeZone: 'UTC' });
+let devpostCalls = 0;
+let devpostDown = false;
+const devpost = http.createServer((req, res) => {
+  devpostCalls++;
+  if (devpostDown) { res.statusCode = 503; return res.end('{}'); }
+  const page = Number(new URL(req.url, 'http://x').searchParams.get('page'));
+  const items = page === 1 ? [
+    { id: 101, title: 'Global AI Hack', url: 'https://global-ai-hack.devpost.com/', displayed_location: { location: 'Online' }, submission_period_dates: `${fmt(iso(-5))} - ${fmt(iso(20))}`, themes: [{ id: 1, name: 'Machine Learning/AI' }, { id: 2, name: 'Education' }], prize_amount: '$<span data-currency-value>25,000</span>', registrations_count: 2100, organization_name: 'Acme', open_state: 'open' },
+    { id: 102, title: 'Berlin Climate Jam', url: 'https://climate-jam.devpost.com/', displayed_location: { location: 'Berlin, Germany' }, submission_period_dates: `${fmt(iso(3))} - ${fmt(iso(40))}`, themes: [{ id: 3, name: 'Social Good' }], prize_amount: '$5,000', registrations_count: 300, organization_name: 'GreenCo', open_state: 'upcoming' },
+    { id: 103, title: 'Ended Hack', url: 'https://ended.devpost.com/', displayed_location: { location: 'Online' }, submission_period_dates: `${fmt(iso(-40))} - ${fmt(iso(-2))}`, themes: [], open_state: 'open' },
+    { id: 104, title: 'bad url', url: 'javascript:alert(1)' }
+  ] : [];
+  res.setHeader('content-type', 'application/json');
+  res.end(JSON.stringify({ hackathons: items, meta: { total_count: 4, per_page: 9 } }));
+});
+await new Promise((r) => devpost.listen(8797, '127.0.0.1', r));
 
 const client = () => createClient(BASE, 'ageiswork-public', { auth: { persistSession: false, autoRefreshToken: false } });
 const rpc = async (c, name, args = {}) => {
@@ -142,7 +163,57 @@ try {
   assert.equal(next.period_from, after);
   step('presentation: facts draft, AI polish, edit, share; members read');
 
+  // F8 global opportunity board
+  let ob = await rpc(owner, 'gs_opportunity', { input: { action: 'board' } });
+  assert.ok(ob.catalog.length >= 20);
+  assert.equal(ob.catalog[0].region, 'global');
+  ob = await rpc(owner, 'gs_opportunity', { input: { action: 'refresh' } });
+  assert.equal(ob.sync.devpost.ok, true);
+  assert.equal(ob.sync.devpost.count, 3);
+  assert.deepEqual(ob.live.map((o) => o.title).sort(), ['Berlin Climate Jam', 'Global AI Hack']);   // ended one hidden
+  const ai = ob.live.find((o) => o.title === 'Global AI Hack');
+  assert.deepEqual([ai.online, ai.prize, ai.registrations, ai.themes[0]], [true, '$25,000', 2100, 'Machine Learning/AI']);
+  const calls = devpostCalls;
+  await rpc(owner, 'gs_opportunity', { input: { action: 'refresh' } });
+  assert.equal(devpostCalls, calls, 'refresh within an hour reuses the cache');
+  await rpc(member, 'gs_opportunity', { input: { action: 'board' } });
+  await rejects(rpc(member, 'gs_opportunity', { input: { action: 'track', ref: ai.id } }), '42501');
+  const prefs = await rpc(owner, 'gs_opportunity', { input: { action: 'prefs', themes: ['Education'], online_only: true } });
+  assert.deepEqual(prefs, { themes: ['Education'], online_only: true });
+  let tr = await rpc(owner, 'gs_opportunity', { input: { action: 'track', ref: ai.id } });
+  assert.deepEqual([tr.title, tr.deadline, tr.status, tr.lang], ['Global AI Hack', ai.ends_on, 'interested', 'en']);
+  assert.equal((await rpc(owner, 'gs_opportunity', { input: { action: 'track', ref: ai.id } })).id, tr.id, 'tracking twice is idempotent');
+  const yc = await rpc(owner, 'gs_opportunity', { input: { action: 'track', ref: 'catalog:yc' } });
+  assert.equal(yc.url, 'https://www.ycombinator.com/apply');
+  tr = await rpc(owner, 'gs_opportunity', { input: { action: 'draft', id: tr.id, version: tr.version } });
+  assert.equal(tr.status, 'preparing');
+  assert.ok(tr.application.startsWith('Project: BookSwap'));
+  assert.ok(tr.application.includes('Why Global AI Hack'));
+  const ko = await rpc(owner, 'gs_opportunity', { input: { action: 'draft', id: yc.id, version: yc.version, lang: 'ko' } });
+  assert.ok(ko.application.includes('Y Combinator에 지원하는 이유'));
+  tr = await rpc(owner, 'gs_opportunity', { input: { action: 'draft', id: tr.id, version: tr.version, ai: true } });
+  assert.ok(tr.application.startsWith('Tagline'));
+  assert.ok(prompts.at(-1).user.includes('themes: Machine Learning/AI, Education'));
+  assert.ok(prompts.at(-1).system.includes('English'));
+  tr = await rpc(owner, 'gs_opportunity', { input: { action: 'update', id: tr.id, version: tr.version, status: 'submitted', notes: 'Team of 3' } });
+  assert.equal(tr.status, 'submitted');
+  await rejects(rpc(owner, 'gs_opportunity', { input: { action: 'update', id: tr.id, version: 1, status: 'won' } }), '40001');
+  const custom = await rpc(owner, 'gs_opportunity', { input: { action: 'track', title: 'Seoul AI Hackathon', url: 'https://example.com/hack', kind: 'hackathon', deadline: '2027-03-01' } });
+  assert.ok(custom.ref.startsWith('custom:'));
+  await rpc(owner, 'gs_opportunity', { input: { action: 'remove', id: custom.id } });
+  ob = await rpc(member, 'gs_opportunity', { input: { action: 'board' } });
+  assert.equal(ob.tracks.length, 2);
+  // Daily cron keeps the feed fresh; a failing source keeps the last list and records the error
+  devpostDown = true;
+  const cron = await fetch(`${BASE}/cdn-cgi/handler/scheduled?cron=17+18+*+*+*`);
+  assert.ok(cron.ok);
+  ob = await rpc(owner, 'gs_opportunity', { input: { action: 'board' } });
+  assert.equal(ob.sync.devpost.ok, false);
+  assert.equal(ob.live.length, 2);
+  step('global hackathons: Devpost sync, catalog, tracking, EN/KO application drafts, cron');
+
   console.log('\nAll product checks passed.');
 } finally {
   mock.close();
+  devpost.close();
 }

@@ -118,6 +118,16 @@
   },
   "releases": [
     {
+      "version": "3.12.0",
+      "date": "2026-12-03",
+      "title": "글로벌 해커톤·기회",
+      "notes": [
+        "지금 열린 전 세계 해커톤을 Devpost에서 매일 받아 와요. 분야·온라인 여부로 찾고, 관심 분야와 맞는 해커톤이 먼저 보여요.",
+        "MLH, ETHGlobal, Y Combinator, Techstars, Kickstarter, TechCrunch Startup Battlefield 등 글로벌 프로그램을 한곳에 모았어요.",
+        "지원 준비를 누르면 팀 기록으로 영어(또는 한국어) 지원서 초안을 만들고, 제출부터 결과까지 마감과 상태를 관리해요."
+      ]
+    },
+    {
       "version": "3.11.0",
       "date": "2026-12-03",
       "title": "발표 자료 자동 생성",

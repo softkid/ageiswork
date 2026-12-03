@@ -6,6 +6,7 @@ import { CORS, handleRpc, handleStorage } from './api.js';
 import * as share from './rpc/share.js';
 import * as push from './rpc/push.js';
 import { gs_platform, resolveWorkspace, afterCall, callWorkspace, platformError } from './platform.js';
+import { syncOpportunities } from './opportunities.js';
 import { checkAccess, handlePolarWebhook } from './billing.js';
 export { WorkspaceDO } from './workspace-do.js';
 
@@ -105,5 +106,7 @@ export default {
       return;
     }
     await cleanupAuth(env);
+    // Daily: refresh the global hackathon feed (docs/PRD-v4.md F8).
+    await syncOpportunities(env).catch((error) => console.error('opportunity-sync', error));
   }
 };

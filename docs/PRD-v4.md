@@ -14,7 +14,8 @@ Three goals from the PM's request:
 | F1–F3 | AI setup coach, smart quick add, voice input | Done (v3.9.0) |
 | F4–F6 | Product stages, AI market feedback, closed topics, team sharing | Done (v3.10.0) |
 | F7 | Presentation day: progress report + slide deck, shared and editable | Done (v3.11.0) |
-| F8 | Launch kit: investor e-mail, business plan, IR material; investor mailing; opportunity board | Next |
+| F8a | Global hackathons (live Devpost feed), program catalog, applications with EN/KO drafts | Done (v3.12.0) |
+| F8b | Launch kit: investor e-mail, business plan, IR material; investor mailing | Next |
 
 ## Where writing costs too much today (and what changes)
 
@@ -87,16 +88,37 @@ Screen **발표 자료** (`/app/#present`). `gs_presentation` (`0018_presentatio
   **팀에 최종 공유** (push to everyone). Members read and present; managers edit.
 - A task counts as late only once its due date has passed (not merely before the presentation date).
 
-## F8 — Launch kit (next)
+## F8a — Global hackathons and opportunity board
+
+Global first. Screen **글로벌 해커톤·기회** (`/app/#opportunities`), `gs_opportunity`.
+
+- **Live global hackathons**: Devpost's public hackathon listing (the JSON its own hackathons page
+  loads: `devpost.com/api/hackathons?status[]=upcoming&status[]=open`), up to 5 pages, synced by
+  the daily cron (`17 18 * * *`) and on demand (at most hourly). Cached in the platform D1
+  (`0019_opportunities.sql`, shared by all workspaces); ended listings are hidden, listings that
+  leave the feed are removed, a failed sync keeps the last list and shows the error. URLs must be
+  https; HTML in fields is stripped; no external images (CSP stays `img-src 'self'`).
+- **Catalog**: global hackathon hubs (Devpost, MLH, ETHGlobal, Devfolio, lablab.ai, Kaggle,
+  TAIKAI, HackerEarth), accelerators / early investors (YC, Techstars, 500 Global, Antler, EF,
+  Plug and Play, Alchemist), crowdfunding / launch (Kickstarter, Indiegogo, Wefunder, Republic,
+  Product Hunt) and competitions (TechCrunch Startup Battlefield, Slush 100, Web Summit PITCH,
+  Hult Prize, MIT Solve, Startup World Cup); Korean ones (K-Startup, Wadiz, Tumblbug) after them.
+- **Matching**: the team saves interest themes (Devpost themes) and "online only"; matching
+  hackathons sort first, then by deadline. Search and theme filter.
+- **Applications** (`0020_opportunity_tracks.sql`, workspace schema): track a hackathon or program
+  (interested → preparing → submitted → won / not selected / dropped), deadline, notes. The
+  application draft is built from the records (product, stage, milestones, finished work, team) in
+  **English by default** (Korean optional); **AI로 지원서 쓰기** (plan feature `ai`) writes
+  Tagline / Problem / Solution / Built / Users / Team / Why this program / Next steps from the same
+  facts, tailored to the target's themes. Copy → submit on the official page.
+- **Limits**: none of these platforms offers a public submission API, so Pulse never submits on
+  the team's behalf. MLH and ETHGlobal have no public listing feed, so they are catalog links.
+  The Devpost feed is an unofficial public endpoint; if its shape changes the sync reports an
+  error and the catalog keeps working.
+
+## F8b — Launch kit (next)
 
 At the final deadline (last milestone) Pulse drafts the investor e-mail, a business plan and IR
-material from the same records and product feedback. Planned scope and limits:
-
-- **Investor mailing**: investors the team adds (name, e-mail, firm) receive individual e-mails
-  through the workspace's mail sender (Resend), with an opt-out line; no bulk lists, no scraping.
-- **Opportunity board**: crowdfunding (Wadiz, Tumblbug, Kickstarter, Indiegogo), startup
-  competitions (K-Startup and field-specific ones), global hackathons, early-stage investors and
-  accelerators. These platforms do not offer public submission APIs, so Pulse matches programs to
-  the project, prepares the application text from the records, links to the official page, and
-  tracks status (interested → preparing → submitted → result). Where an official open API exists
-  (e.g. K-Startup announcements on data.go.kr, with a service key) the board can sync open calls.
+material from the same records and product feedback (English first). Investors the team adds
+receive individual e-mails through the workspace's mail sender (Resend) with an opt-out line; no
+bulk lists, no scraping.
