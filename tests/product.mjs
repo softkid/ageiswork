@@ -23,6 +23,7 @@ const mock = http.createServer((req, res) => {
     if (system.includes('프로젝트 코치')) content = JSON.stringify({ preset: 'startup', preset_reason: '앱 서비스', titles: ['북스왑', '북스왑', '캠퍼스 북스'], team_names: ['북스왑 팀'],
       parts: ['기획', '개발', '그로스'], milestones: [{ title: '베타', weeks: 10 }, { title: 'MVP', weeks: 3 }], first_tasks: [{ title: '학생 5명 인터뷰', part: '기획' }, { title: '랜딩 페이지', part: '없는 파트' }], tips: ['한 학교부터'] });
     if (system.includes('사업 전략 자문가')) content = JSON.stringify(feedbackAnswer);
+    if (system.includes('진행 상황을 발표')) content = JSON.stringify({ report: '이번 기간 성과\n- 인터뷰 완료\n리스크\n- 학기 초 수요 집중, 방학 이벤트로 대응합니다.', slides: [{ title: '표지', bullets: ['북스왑'] }, { title: '결론', bullets: ['MVP 검증 중'], notes: '결론부터 말합니다.' }, { title: '요청 사항', bullets: ['예산 승인'] }] });
     res.setHeader('content-type', 'application/json');
     res.end(JSON.stringify({ choices: [{ finish_reason: 'stop', message: { content } }] }));
   });
@@ -107,6 +108,40 @@ try {
   board = await rpc(owner, 'gs_product', { input: { action: 'board' } });
   assert.equal(board.closed.length, 0);
   step('a closed topic can be reopened');
+  // F7 presentation day
+  const week = (() => { const d = new Date(); const day = (d.getUTCDay() + 6) % 7; d.setUTCDate(d.getUTCDate() - day); return d.toISOString().slice(0, 10); })();
+  const base = { kind: '태스크', week, status: '완료', priority: '보통', category: '개발', workType: '개발', version: 0, coowners: [], collabPeople: [], collabParts: [], relatedTasks: [] };
+  await rpc(owner, 'gs_save_record', { input: { ...base, title: '학생 인터뷰 5명 완료' } });
+  await rpc(owner, 'gs_save_record', { input: { ...base, title: '결제 연동', status: '진행 중', priority: '높음' } });
+  const on = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10);
+  let deck = await rpc(owner, 'gs_presentation', { input: { action: 'create', title: '12월 경영진 보고', audience: '경영진', present_on: on } });
+  assert.equal(deck.source, 'facts');
+  const titles = deck.slides.map((x) => x.title);
+  assert.deepEqual([titles[0], titles[1], titles.at(-1)], ['12월 경영진 보고', '한눈에 보기', '요청 사항']);
+  assert.ok(deck.slides.find((x) => x.title === '이번 기간 성과').bullets.some((b) => b.includes('학생 인터뷰 5명 완료')));
+  assert.ok(deck.slides.find((x) => x.title === '다음 계획').bullets.includes('결제 연동'));
+  assert.ok(deck.slides.find((x) => x.title === '제품·시장').bullets[0].startsWith('BookSwap · MVP'));
+  assert.ok(deck.report.includes('■ 이번 기간 성과'));
+  await rejects(rpc(member, 'gs_presentation', { input: { action: 'create', title: 'x', present_on: on } }), '42501');
+  const seen = await rpc(member, 'gs_presentation', { input: { action: 'list' } });
+  assert.equal(seen.presentations.length, 1);
+  assert.equal(seen.can_manage, false);
+  deck = await rpc(owner, 'gs_presentation', { input: { action: 'regenerate', id: deck.id, version: deck.version, ai: true } });
+  assert.equal(deck.source, 'ai');
+  assert.deepEqual(deck.slides.map((x) => x.title), ['표지', '결론', '요청 사항']);
+  assert.ok(prompts.at(-1).user.includes('학생 인터뷰 5명 완료'));
+  deck = await rpc(owner, 'gs_presentation', { input: { action: 'save', id: deck.id, version: deck.version, slides: [...deck.slides, { title: '부록', bullets: '지표 A\n지표 B' }], report: '수정한 보고서' } });
+  assert.equal(deck.source, 'edited');
+  assert.deepEqual(deck.slides.at(-1).bullets, ['지표 A', '지표 B']);
+  await rejects(rpc(owner, 'gs_presentation', { input: { action: 'save', id: deck.id, version: 1, report: 'x' } }), '40001');
+  deck = await rpc(owner, 'gs_presentation', { input: { action: 'share', id: deck.id } });
+  assert.ok(deck.shared_at);
+  // A second presentation counts from the day after the first one
+  const next = await rpc(owner, 'gs_presentation', { input: { action: 'create', title: '1월 보고', present_on: new Date(Date.now() + 37 * 864e5).toISOString().slice(0, 10) } });
+  const after = new Date(Date.parse(on) + 864e5).toISOString().slice(0, 10);
+  assert.equal(next.period_from, after);
+  step('presentation: facts draft, AI polish, edit, share; members read');
+
   console.log('\nAll product checks passed.');
 } finally {
   mock.close();

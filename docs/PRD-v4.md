@@ -13,8 +13,8 @@ Three goals from the PM's request:
 | --- | --- | --- |
 | F1–F3 | AI setup coach, smart quick add, voice input | Done (v3.9.0) |
 | F4–F6 | Product stages, AI market feedback, closed topics, team sharing | Done (v3.10.0) |
-| F7 | Presentation day: progress report + slide deck, shared and editable | Planned |
-| F8 | Launch kit: investor e-mail, business plan, IR one-pager; investor mailing; opportunity board | Planned |
+| F7 | Presentation day: progress report + slide deck, shared and editable | Done (v3.11.0) |
+| F8 | Launch kit: investor e-mail, business plan, IR material; investor mailing; opportunity board | Next |
 
 ## Where writing costs too much today (and what changes)
 
@@ -70,3 +70,33 @@ Screen **제품·시장 피드백** (`/app/#product`, admin rail and the members
 
 Tables (workspace schema, `0017_products.sql`): `products`, `product_feedback` (JSON data +
 decisions), `product_closed_topics`.
+
+## F7 — Presentation day
+
+Screen **발표 자료** (`/app/#present`). `gs_presentation` (`0018_presentations.sql`).
+
+- The PM sets a title, audience and date → Pulse immediately drafts a **slide deck** (cover,
+  한눈에 보기, 마일스톤, 이번 기간 성과, 주요 결정, 제품·시장, 리스크·이슈, 다음 계획, 요청 사항) and a
+  **progress report** from the records of the period (day after the previous presentation, or
+  4 weeks, up to the date). Every line comes from a record; nothing is invented. The team gets a push.
+- **AI로 다듬기** (plan feature `ai`): the model rewrites the facts draft into 8–11 executive slides
+  with speaker notes and a report — facts only.
+- **Edit**: one text box per deck (`# 제목`, `- 항목`, `> 발표자 메모`) plus the report. Rebuilding
+  from facts / AI after a manual edit asks first. Optimistic versioning like other records.
+- **Present** (full screen, ←/→, Esc), **PDF로 저장·인쇄** (one slide per landscape page + report),
+  **팀에 최종 공유** (push to everyone). Members read and present; managers edit.
+- A task counts as late only once its due date has passed (not merely before the presentation date).
+
+## F8 — Launch kit (next)
+
+At the final deadline (last milestone) Pulse drafts the investor e-mail, a business plan and IR
+material from the same records and product feedback. Planned scope and limits:
+
+- **Investor mailing**: investors the team adds (name, e-mail, firm) receive individual e-mails
+  through the workspace's mail sender (Resend), with an opt-out line; no bulk lists, no scraping.
+- **Opportunity board**: crowdfunding (Wadiz, Tumblbug, Kickstarter, Indiegogo), startup
+  competitions (K-Startup and field-specific ones), global hackathons, early-stage investors and
+  accelerators. These platforms do not offer public submission APIs, so Pulse matches programs to
+  the project, prepares the application text from the records, links to the official page, and
+  tracks status (interested → preparing → submitted → result). Where an official open API exists
+  (e.g. K-Startup announcements on data.go.kr, with a service key) the board can sync open calls.

@@ -16,12 +16,14 @@ import * as rewards from './rpc/rewards.js';
 import * as perks from './rpc/perks.js';
 import * as push from './rpc/push.js';
 import * as product from './rpc/product.js';
+import * as present from './rpc/present.js';
 
 export const RPC = {
   gs_snapshot: workspace.gs_snapshot,
   gs_home: home.gs_home,
   gs_goals: goals.gs_goals,
   gs_product: product.gs_product,
+  gs_presentation: present.gs_presentation,
   gs_share_links: share.gs_share_links,
   gs_recognition: recognition.gs_recognition,
   gs_rewards: rewards.gs_rewards,
