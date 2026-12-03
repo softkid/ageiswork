@@ -42,7 +42,7 @@ export async function gs_push(ctx, { input = {} }) {
     return { prefs };
   }
   if (input.action === 'test') {
-    const result = await notify(env, db, { to: [ctx.me], kind: 'test', force: true, message: { title: '알림이 잘 와요', body: '이 기기로 업무 알림을 받을 수 있어요.', url: '/#home', tag: 'test' } });
+    const result = await notify(env, db, { to: [ctx.me], kind: 'test', force: true, message: { title: '알림이 잘 와요', body: '이 기기로 업무 알림을 받을 수 있어요.', url: '/app/#home', tag: 'test' } });
     if (!result.sent && !result.failed) fail('이 계정에 알림을 켠 기기가 없어요.', '55000');
     return result;
   }
@@ -72,7 +72,7 @@ export async function sendDueDigest(env, day, tomorrow) {
     const next = tasks.filter((t) => t.due !== day);
     const counts = [today.length && `오늘 마감 ${today.length}건`, next.length && `내일 마감 ${next.length}건`].filter(Boolean).join(', ');
     const lead = (today[0] || next[0]).title;
-    const result = await notify(env, db, { to: [member], kind: 'due', message: { title: counts, body: tasks.length > 1 ? `${lead} 외 ${tasks.length - 1}건` : lead, url: '/#home', tag: `due-${day}` } });
+    const result = await notify(env, db, { to: [member], kind: 'due', message: { title: counts, body: tasks.length > 1 ? `${lead} 외 ${tasks.length - 1}건` : lead, url: '/app/#home', tag: `due-${day}` } });
     sent += result.sent;
   }
   await db.prepare("DELETE FROM push_sent WHERE sent_at < datetime('now', '-30 days')").run();

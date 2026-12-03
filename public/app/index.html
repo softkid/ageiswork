@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#FFFFFF">
+  <meta name="description" content="Sysnal Pulse — weekly operations, team tasks, meetings and rewards in one workspace.">
+  <title>Sysnal Pulse</title>
+  <script src="/theme-boot.js"></script>
+  <link href="/style.css" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Pulse">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">본문으로 이동</a>
+  <div class="boot" id="boot" role="status"><span class="logo-mark" aria-hidden="true"></span><span class="meta">워크스페이스를 불러오는 중이에요.</span></div>
+  <section id="authView" hidden></section>
+  <div class="layout" id="workspace" hidden>
+    <aside class="rail" aria-label="사이트 메뉴">
+      <a class="brand" href="#mine" aria-label="내 업무로 이동">
+        <span class="emblem" id="brandMark" aria-hidden="true">W</span>
+        <span><strong id="projectTitle">워크스페이스</strong><small id="projectBrand"></small></span>
+      </a>
+      <nav id="nav"></nav>
+      <div class="privacy"><span></span> 비공개 워크스페이스 <a id="appVersion" class="app-version" href="#news" data-go="news" title="업데이트 소식"></a></div><div id="viewer" class="viewer"></div><button id="signOut" class="small ghost" type="button">로그아웃</button>
+    </aside>
+    <main id="main">
+      <header class="top">
+        <div class="crumb">프로젝트 운영 <span aria-hidden="true">/</span> <strong id="crumb">주간 현황</strong></div>
+        <div class="actions">
+          <div class="header-dates">
+            <div class="weekpicker" id="weekPicker" role="group" aria-labelledby="weekLabel">
+              <button type="button" id="prevWeek" aria-label="이전 주">‹</button>
+              <div class="week-selection">
+                <span id="weekLabel" class="header-date-label">조회 기준 주간</span>
+                <strong id="weekRange" aria-live="polite"></strong>
+              </div>
+              <div class="week-calendar">
+                <button type="button" id="pickWeek" aria-label="달력에서 날짜 선택">
+                  <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="14" height="13" rx="2"/><path d="M3 8h14M7 3v3m6-3v3m-6 5h.01m3 0h.01m3 0h.01"/></svg>
+                </button>
+                <input type="date" id="week" aria-label="조회 기준 날짜" tabindex="-1">
+              </div>
+              <button type="button" id="nextWeek" aria-label="다음 주">›</button>
+            </div>
+            <div class="header-today">
+              <span class="header-date-label">오늘 (KST)</span>
+              <time id="todayDate"></time>
+            </div>
+          </div>
+          <button type="button" class="small" data-roadmap="open" aria-haspopup="dialog">프로젝트 로드맵</button>
+          <button type="button" id="sync" class="small ghost">새로고침</button>
+          <span id="financeAction" hidden></span>
+          <button type="button" id="new" class="primary" disabled><span aria-hidden="true">＋</span> 기록 추가</button>
+        </div>
+      </header>
+      <div id="releaseBar" class="release-bar" role="status" hidden></div>
+      <div id="view" aria-busy="true"><div class="loading">공유 기록을 불러오는 중이에요.</div></div>
+      <div id="notice" class="sr-only" role="status"></div>
+      <div id="toast" class="toast" aria-hidden="true" hidden></div>
+    </main>
+    <nav id="tabbar" class="tabbar" aria-label="하단 메뉴" hidden></nav>
+  </div>
+  <dialog id="roadmap" aria-labelledby="roadmapTitle">
+    <header class="dialog-heading">
+      <div><span class="section-code">PROJECT &amp; MILESTONES</span><h2 id="roadmapTitle">프로젝트 로드맵</h2></div>
+      <button id="closeRoadmap" type="button" class="small ghost" autofocus>로드맵 닫기</button>
+    </header>
+    <div id="roadmapBody"></div>
+  </dialog>
+  <dialog id="editor" aria-labelledby="modalTitle">
+    <form id="editorForm">
+      <header class="dialog-heading"><h2 id="modalTitle"></h2><button id="closeEditor" class="ghost" type="button" aria-label="닫기">×</button></header>
+      <div class="fields" id="fields"></div>
+      <p class="error" id="editorError" role="alert" hidden></p>
+      <footer class="dialog-actions"><button type="button" id="cancel">취소</button><button class="primary" id="save">저장</button></footer>
+    </form>
+  </dialog>
+</body>
+</html>

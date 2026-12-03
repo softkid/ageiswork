@@ -1,8 +1,11 @@
 // Service worker: installable app + offline fallback for the app shell (docs/PRD-v3.md F2).
 // Network-first for everything it handles, so a new deploy is never served stale;
 // the cache is only used when the network is unavailable. API traffic and public share pages (/share/…) are never cached.
-const CACHE = 'aw-shell-v2';
-const SHELL = ['/', '/style.css', '/theme-boot.js', '/app.js', '/favicon.svg', '/manifest.webmanifest', '/icons/icon-192.png'];
+// The app lives under /app/; the marketing site (/) is never intercepted. The worker stays at /sw.js (scope /)
+// so push subscriptions made before the move keep working.
+const CACHE = 'aw-shell-v3';
+const APP = '/app/';
+const SHELL = [APP, '/style.css', '/theme-boot.js', '/app.js', '/favicon.svg', '/manifest.webmanifest', '/icons/icon-192.png'];
 const BYPASS = /^\/(auth|rest|storage|share)\/|^\/healthz$|^\/changelog\.json$|^\/sw\.js$/;
 
 self.addEventListener('install', (event) => {
@@ -23,16 +26,17 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin || BYPASS.test(url.pathname)) return;
   const isPage = request.mode === 'navigate';
+  if (isPage ? !url.pathname.startsWith(APP) : !SHELL.includes(url.pathname)) return;
   event.respondWith((async () => {
     try {
       const response = await fetch(request);
       if (response.ok && (isPage || SHELL.includes(url.pathname))) {
         const copy = response.clone();
-        caches.open(CACHE).then((cache) => cache.put(isPage ? '/' : request, copy));
+        caches.open(CACHE).then((cache) => cache.put(isPage ? APP : request, copy));
       }
       return response;
     } catch (error) {
-      const cached = await caches.match(isPage ? '/' : request);
+      const cached = await caches.match(isPage ? APP : request);
       if (cached) return cached;
       throw error;
     }
@@ -51,7 +55,7 @@ self.addEventListener('push', (event) => {
   event.waitUntil(self.registration.showNotification(data.title || '새 알림', {
     body: data.body || '',
     tag: data.tag || undefined,
-    data: { url: data.url || '/' },
+    data: { url: data.url || APP },
     icon: '/icons/icon-192.png',
     badge: '/icons/icon-192.png'
   }));
@@ -60,11 +64,11 @@ self.addEventListener('push', (event) => {
 // Tapping a notification focuses an open app window (and moves it to the screen) or opens one.
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const target = new URL(event.notification.data?.url || '/', self.location.origin);
+  const target = new URL(event.notification.data?.url || APP, self.location.origin);
   if (target.origin !== self.location.origin) return;
   event.waitUntil((async () => {
     const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    const open = windows.find((w) => new URL(w.url).origin === self.location.origin);
+    const open = windows.find((w) => { const u = new URL(w.url); return u.origin === self.location.origin && u.pathname.startsWith(APP); });
     if (open) {
       open.postMessage({ type: 'navigate', hash: target.hash });
       return open.focus();

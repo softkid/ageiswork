@@ -1,86 +1,319 @@
 <!doctype html>
-<html lang="ko">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#FFFFFF">
-  <meta name="description" content="프로젝트의 주간 운영, 팀 업무와 회의 기록을 한곳에서 관리하는 팀 워크스페이스입니다.">
-  <title>팀 워크스페이스</title>
-  <script src="./theme-boot.js"></script>
-  <link href="./style.css" rel="stylesheet">
+  <title>Sysnal Pulse — The operating system for small teams</title>
+  <meta name="description" content="Sysnal Pulse brings weekly status, tasks, meetings, approvals and contribution-based rewards into one workspace — so PMs see the whole project and every member sees their part.">
+  <meta name="theme-color" content="#0D1117">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Sysnal Pulse">
+  <meta property="og:title" content="Sysnal Pulse — The operating system for small teams">
+  <meta property="og:description" content="Weekly status, tasks, meetings, approvals and fair rewards in one workspace.">
+  <meta property="og:url" content="https://pulse.sysnal.com/">
+  <link rel="canonical" href="https://pulse.sysnal.com/">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="/icons/icon-192.png">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="워크스페이스">
-  <script type="module" src="./app.js"></script>
+  <link rel="stylesheet" href="/landing.css">
+  <script src="/landing.js"></script>
 </head>
 <body>
-  <a class="skip" href="#main">본문으로 이동</a>
-  <div class="boot" id="boot" role="status"><span class="logo-mark" aria-hidden="true"></span><span class="meta">워크스페이스를 불러오는 중이에요.</span></div>
-  <section id="authView" hidden></section>
-  <div class="layout" id="workspace" hidden>
-    <aside class="rail" aria-label="사이트 메뉴">
-      <a class="brand" href="#mine" aria-label="내 업무로 이동">
-        <span class="emblem" id="brandMark" aria-hidden="true">W</span>
-        <span><strong id="projectTitle">워크스페이스</strong><small id="projectBrand"></small></span>
+  <a class="skip" href="#top" data-i18n="skip">Skip to content</a>
+
+  <header class="nav" id="nav">
+    <div class="wrap nav-row">
+      <a class="logo" href="/" aria-label="Sysnal Pulse home">
+        <img src="/mark.svg" width="28" height="28" alt="">
+        <span><b>Sysnal</b> Pulse</span>
       </a>
-      <nav id="nav"></nav>
-      <div class="privacy"><span></span> 비공개 워크스페이스 <a id="appVersion" class="app-version" href="#news" data-go="news" title="업데이트 소식"></a></div><div id="viewer" class="viewer"></div><button id="signOut" class="small ghost" type="button">로그아웃</button>
-    </aside>
-    <main id="main">
-      <header class="top">
-        <div class="crumb">프로젝트 운영 <span aria-hidden="true">/</span> <strong id="crumb">주간 현황</strong></div>
-        <div class="actions">
-          <div class="header-dates">
-            <div class="weekpicker" id="weekPicker" role="group" aria-labelledby="weekLabel">
-              <button type="button" id="prevWeek" aria-label="이전 주">‹</button>
-              <div class="week-selection">
-                <span id="weekLabel" class="header-date-label">조회 기준 주간</span>
-                <strong id="weekRange" aria-live="polite"></strong>
+      <nav class="nav-links" aria-label="Main">
+        <a href="#features" data-i18n="nav.features">Features</a>
+        <a href="#how" data-i18n="nav.how">How it works</a>
+        <a href="#rewards" data-i18n="nav.rewards">Rewards</a>
+        <a href="#pricing" data-i18n="nav.pricing">Pricing</a>
+        <a href="#faq" data-i18n="nav.faq">FAQ</a>
+      </nav>
+      <div class="nav-actions">
+        <button type="button" class="lang" id="langToggle" aria-label="한국어로 보기">한국어</button>
+        <a class="link-btn" href="/app/" data-i18n="nav.signin">Sign in</a>
+        <a class="btn btn-primary btn-sm" href="/app/#signup" data-i18n="cta.trial">Start free trial</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="dot" aria-hidden="true"></span><span data-i18n="hero.eyebrow">Project operations for teams of 3 to 50</span></p>
+          <h1 data-i18n-html="hero.title">Every project's pulse,<br><em>in one place.</em></h1>
+          <p class="lead" data-i18n="hero.lead">Sysnal Pulse brings weekly status, tasks, meetings, approvals and contribution-based rewards into one workspace — so PMs see the whole project and every member knows exactly what's theirs today.</p>
+          <div class="hero-cta">
+            <a class="btn btn-primary" href="/app/#signup" data-i18n="cta.trial14">Start your 14-day free trial</a>
+            <a class="btn btn-ghost" href="#how" data-i18n="cta.how">See how it works</a>
+          </div>
+          <p class="fine" data-i18n="hero.fine">No credit card required · Works on desktop and mobile</p>
+        </div>
+
+        <div class="hero-visual" aria-hidden="true">
+          <div class="mock-browser">
+            <div class="mock-bar"><i></i><i></i><i></i><span>pulse.sysnal.com/app</span></div>
+            <div class="mock-app">
+              <aside class="mock-rail">
+                <div class="mock-brand"><img src="/mark.svg" alt="" width="18" height="18"><b>Atlas Launch</b></div>
+                <span class="on" data-i18n="mock.nav1">My work</span>
+                <span data-i18n="mock.nav2">Weekly status</span>
+                <span data-i18n="mock.nav3">Roadmap</span>
+                <span data-i18n="mock.nav4">Approvals</span>
+                <span data-i18n="mock.nav5">Rewards</span>
+              </aside>
+              <div class="mock-main">
+                <div class="mock-head">
+                  <div><small data-i18n="mock.week">This week</small><b data-i18n="mock.title">Atlas launch · Sprint 6</b></div>
+                  <span class="chip good" data-i18n="mock.ontrack">On track</span>
+                </div>
+                <div class="mock-stats">
+                  <div><small data-i18n="mock.s1">Done</small><b>18</b></div>
+                  <div><small data-i18n="mock.s2">In progress</small><b>7</b></div>
+                  <div><small data-i18n="mock.s3">Overdue</small><b class="late">2</b></div>
+                </div>
+                <div class="mock-progress"><span style="width:72%"></span></div>
+                <ul class="mock-tasks">
+                  <li><i class="ck done"></i><span data-i18n="mock.t1">Pricing page copy review</span><em class="chip good" data-i18n="mock.done">Done</em></li>
+                  <li><i class="ck"></i><span data-i18n="mock.t2">Payment webhook QA</span><em class="chip active" data-i18n="mock.today">Today</em></li>
+                  <li><i class="ck"></i><span data-i18n="mock.t3">Investor update — November</span><em class="chip wait" data-i18n="mock.review">In review</em></li>
+                </ul>
               </div>
-              <div class="week-calendar">
-                <button type="button" id="pickWeek" aria-label="달력에서 날짜 선택">
-                  <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="14" height="13" rx="2"/><path d="M3 8h14M7 3v3m6-3v3m-6 5h.01m3 0h.01m3 0h.01"/></svg>
-                </button>
-                <input type="date" id="week" aria-label="조회 기준 날짜" tabindex="-1">
-              </div>
-              <button type="button" id="nextWeek" aria-label="다음 주">›</button>
-            </div>
-            <div class="header-today">
-              <span class="header-date-label">오늘 (KST)</span>
-              <time id="todayDate"></time>
             </div>
           </div>
-          <button type="button" class="small" data-roadmap="open" aria-haspopup="dialog">프로젝트 로드맵</button>
-          <button type="button" id="sync" class="small ghost">새로고침</button>
-          <span id="financeAction" hidden></span>
-          <button type="button" id="new" class="primary" disabled><span aria-hidden="true">＋</span> 기록 추가</button>
+          <div class="mock-phone">
+            <div class="mock-notch"></div>
+            <div class="mock-push">
+              <img src="/mark.svg" alt="" width="20" height="20">
+              <div><b data-i18n="mock.pushTitle">Expense approval needed</b><small data-i18n="mock.pushBody">Design license · $240</small></div>
+            </div>
+            <div class="mock-push">
+              <img src="/mark.svg" alt="" width="20" height="20">
+              <div><b data-i18n="mock.push2Title">Mina sent you kudos</b><small data-i18n="mock.push2Body">“Saved the launch demo!”</small></div>
+            </div>
+            <div class="mock-share">
+              <small data-i18n="mock.share">Your contribution share</small>
+              <b>23.5%</b>
+              <div class="mock-bars"><span style="height:40%"></span><span style="height:62%"></span><span style="height:55%"></span><span style="height:80%"></span><span class="hi" style="height:92%"></span></div>
+            </div>
+          </div>
         </div>
-      </header>
-      <div id="releaseBar" class="release-bar" role="status" hidden></div>
-      <div id="view" aria-busy="true"><div class="loading">공유 기록을 불러오는 중이에요.</div></div>
-      <div id="notice" class="sr-only" role="status"></div>
-      <div id="toast" class="toast" aria-hidden="true" hidden></div>
-    </main>
-    <nav id="tabbar" class="tabbar" aria-label="하단 메뉴" hidden></nav>
-  </div>
-  <dialog id="roadmap" aria-labelledby="roadmapTitle">
-    <header class="dialog-heading">
-      <div><span class="section-code">PROJECT &amp; MILESTONES</span><h2 id="roadmapTitle">프로젝트 로드맵</h2></div>
-      <button id="closeRoadmap" type="button" class="small ghost" autofocus>로드맵 닫기</button>
-    </header>
-    <div id="roadmapBody"></div>
-  </dialog>
-  <dialog id="editor" aria-labelledby="modalTitle">
-    <form id="editorForm">
-      <header class="dialog-heading"><h2 id="modalTitle"></h2><button id="closeEditor" class="ghost" type="button" aria-label="닫기">×</button></header>
-      <div class="fields" id="fields"></div>
-      <p class="error" id="editorError" role="alert" hidden></p>
-      <footer class="dialog-actions"><button type="button" id="cancel">취소</button><button class="primary" id="save">저장</button></footer>
-    </form>
-  </dialog>
+      </div>
+    </section>
+
+    <!-- Pillars -->
+    <section class="section pillars" aria-labelledby="pillarsTitle">
+      <div class="wrap">
+        <p class="kicker" data-i18n="pillars.kicker">One workspace, three points of view</p>
+        <h2 id="pillarsTitle" data-i18n="pillars.title">Built for the PM, the team, and the culture between them.</h2>
+        <div class="grid-3">
+          <article class="card pillar">
+            <span class="pill-icon blue" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V9m6 10V5m6 14v-7m4 7H2"/></svg></span>
+            <h3 data-i18n="p1.title">For PMs</h3>
+            <p data-i18n="p1.body">See every workstream, milestone and decision at a glance. Weekly status writes itself from what your team already logs.</p>
+            <ul class="ticks">
+              <li data-i18n="p1.l1">Roadmap with milestone change history</li>
+              <li data-i18n="p1.l2">Approvals for decisions and spending</li>
+              <li data-i18n="p1.l3">Runway, goals and investor updates</li>
+            </ul>
+          </article>
+          <article class="card pillar">
+            <span class="pill-icon green" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg></span>
+            <h3 data-i18n="p2.title">For team members</h3>
+            <p data-i18n="p2.body">Open the app and see only what matters to you today — your tasks, requests waiting on you, and what's due tomorrow.</p>
+            <ul class="ticks">
+              <li data-i18n="p2.l1">“My work” home, built for one-handed use</li>
+              <li data-i18n="p2.l2">Push notifications for assignments and approvals</li>
+              <li data-i18n="p2.l3">Installable app that works offline</li>
+            </ul>
+          </article>
+          <article class="card pillar">
+            <span class="pill-icon amber" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg></span>
+            <h3 data-i18n="p3.title">For your culture</h3>
+            <p data-i18n="p3.body">Recognize great work as it happens and share rewards fairly, based on real contribution — not on who speaks loudest.</p>
+            <ul class="ticks">
+              <li data-i18n="p3.l1">Kudos cards and automatic badges</li>
+              <li data-i18n="p3.l2">Contribution shares and payout estimates</li>
+              <li data-i18n="p3.l3">Perks, bonus tiers and vesting</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section class="section alt" id="features" aria-labelledby="featuresTitle">
+      <div class="wrap">
+        <p class="kicker" data-i18n="features.kicker">Features</p>
+        <h2 id="featuresTitle" data-i18n="features.title">Everything a small team runs on — without stitching five tools together.</h2>
+        <div class="grid-feat">
+          <div class="feat"><h3 data-i18n="f1.t">Weekly status</h3><p data-i18n="f1.b">A live week view of done, in-progress and overdue work, with one-click weekly reports.</p></div>
+          <div class="feat"><h3 data-i18n="f2.t">Tasks &amp; daily stand-ups</h3><p data-i18n="f2.b">Assign work, ask teammates for help, and keep stand-ups short and written.</p></div>
+          <div class="feat"><h3 data-i18n="f3.t">Roadmap &amp; milestones</h3><p data-i18n="f3.b">Plan the project end to end. Every date change is recorded with who and why.</p></div>
+          <div class="feat"><h3 data-i18n="f4.t">Meetings &amp; decisions</h3><p data-i18n="f4.b">Meeting notes turn into action items and decisions that wait for the right approver.</p></div>
+          <div class="feat"><h3 data-i18n="f5.t">Spending &amp; receipts</h3><p data-i18n="f5.b">Purchase requests, approvals and receipt checks in one flow — ready for your accountant.</p></div>
+          <div class="feat"><h3 data-i18n="f6.t">Runway &amp; goals</h3><p data-i18n="f6.b">Track cash runway and team goals next to the work that moves them.</p></div>
+          <div class="feat"><h3 data-i18n="f7.t">Investor updates</h3><p data-i18n="f7.b">Publish a read-only update page with an expiring link — no deck rebuilding.</p></div>
+          <div class="feat"><h3 data-i18n="f8.t">AI assist</h3><p data-i18n="f8.b">Draft summaries and weekly notes from your team's records in seconds.</p></div>
+          <div class="feat"><h3 data-i18n="f9.t">Your look, your rules</h3><p data-i18n="f9.b">Choose a design template for the admin console and member pages — or let members pick their own.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section class="section" id="how" aria-labelledby="howTitle">
+      <div class="wrap">
+        <p class="kicker" data-i18n="how.kicker">How it works</p>
+        <h2 id="howTitle" data-i18n="how.title">Up and running before your next stand-up.</h2>
+        <ol class="steps">
+          <li><span class="num">1</span><h3 data-i18n="s1.t">Create your workspace</h3><p data-i18n="s1.b">Sign up, name your project, and pick a starter preset for your kind of team.</p></li>
+          <li><span class="num">2</span><h3 data-i18n="s2.t">Invite your team</h3><p data-i18n="s2.b">Members join with email or Google. You approve who gets in and what they can see.</p></li>
+          <li><span class="num">3</span><h3 data-i18n="s3.t">Run the week</h3><p data-i18n="s3.b">Log work, approve requests and watch the weekly status update itself.</p></li>
+          <li><span class="num">4</span><h3 data-i18n="s4.t">Reward the results</h3><p data-i18n="s4.b">Close a round, confirm contribution shares and celebrate the people behind them.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Rewards highlight -->
+    <section class="section dark" id="rewards" aria-labelledby="rewardsTitle">
+      <div class="wrap split">
+        <div>
+          <p class="kicker" data-i18n="rw.kicker">Fair rewards, built in</p>
+          <h2 id="rewardsTitle" data-i18n="rw.title">Turn contribution into a number everyone can trust.</h2>
+          <p class="lead" data-i18n="rw.lead">Pulse scores contribution from the work your team actually records. Managers can adjust any share — with a written reason — and confirmed rounds are frozen for the record.</p>
+          <ul class="ticks light">
+            <li data-i18n="rw.l1">Revenue-linked bonus pool with 80 / 100 / 120% tiers</li>
+            <li data-i18n="rw.l2">Equity vesting tied to confirmed rounds</li>
+            <li data-i18n="rw.l3">Perk points from kudos and badges</li>
+            <li data-i18n="rw.l4">Members see team totals; individual amounts stay with managers</li>
+          </ul>
+        </div>
+        <div class="reward-card" aria-hidden="true">
+          <div class="rc-head"><b data-i18n="rc.title">Q4 contribution round</b><span class="chip good" data-i18n="rc.status">Confirmed</span></div>
+          <div class="rc-row"><span>Mina</span><div class="rc-bar"><i style="width:31%"></i></div><b>31%</b></div>
+          <div class="rc-row"><span>Joon</span><div class="rc-bar"><i style="width:26%"></i></div><b>26%</b></div>
+          <div class="rc-row"><span>Sara</span><div class="rc-bar"><i style="width:23.5%"></i></div><b>23.5%</b></div>
+          <div class="rc-row"><span>Leo</span><div class="rc-bar"><i style="width:19.5%"></i></div><b>19.5%</b></div>
+          <div class="rc-tiers">
+            <span><small data-i18n="rc.t1">80% of target</small><b>5%</b></span>
+            <span class="on"><small data-i18n="rc.t2">100% of target</small><b>8%</b></span>
+            <span><small data-i18n="rc.t3">120% of target</small><b>12%</b></span>
+          </div>
+          <p class="rc-foot" data-i18n="rc.foot">Bonus pool share by achievement</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Trust -->
+    <section class="section" aria-labelledby="trustTitle">
+      <div class="wrap">
+        <p class="kicker" data-i18n="trust.kicker">Security &amp; trust</p>
+        <h2 id="trustTitle" data-i18n="trust.title">Your team's data, handled with care.</h2>
+        <div class="grid-4">
+          <div class="trust"><h3 data-i18n="tr1.t">Global edge network</h3><p data-i18n="tr1.b">Runs on Cloudflare's network, fast wherever your team works. HTTPS everywhere.</p></div>
+          <div class="trust"><h3 data-i18n="tr2.t">Role-based access</h3><p data-i18n="tr2.b">Managers and members see different things. Sensitive pay data never reaches member screens.</p></div>
+          <div class="trust"><h3 data-i18n="tr3.t">Full change history</h3><p data-i18n="tr3.b">Records keep who created and changed them, and milestone dates keep their history.</p></div>
+          <div class="trust"><h3 data-i18n="tr4.t">Your data, portable</h3><p data-i18n="tr4.b">Export your whole workspace at any time. Passwords are salted and hashed, never stored.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pricing -->
+    <section class="section alt" id="pricing" aria-labelledby="pricingTitle">
+      <div class="wrap">
+        <p class="kicker" data-i18n="pr.kicker">Pricing</p>
+        <h2 id="pricingTitle" data-i18n="pr.title">Simple per-member pricing. Start free for 14 days.</h2>
+        <p class="sub" data-i18n="pr.sub">Every trial includes every feature. Pick a plan when you're ready — prices in USD, billed annually or monthly.</p>
+        <div class="grid-3 plans">
+          <article class="card plan">
+            <h3>Team</h3>
+            <p class="plan-for" data-i18n="pl1.for">For small teams getting organized</p>
+            <p class="price"><b>$6</b><span data-i18n="pl.unit">/ member / month</span></p>
+            <p class="bill" data-i18n="pl1.bill">billed annually · $8 month-to-month</p>
+            <a class="btn btn-ghost-dark" href="/app/#signup" data-i18n="cta.trial">Start free trial</a>
+            <ul class="ticks">
+              <li data-i18n="pl1.l1">Tasks, stand-ups and weekly status</li>
+              <li data-i18n="pl1.l2">Roadmap, meetings and decisions</li>
+              <li data-i18n="pl1.l3">Mobile app and push notifications</li>
+              <li data-i18n="pl1.l4">Kudos cards and badges</li>
+            </ul>
+          </article>
+          <article class="card plan featured">
+            <span class="ribbon" data-i18n="pl2.badge">Most popular</span>
+            <h3>Growth</h3>
+            <p class="plan-for" data-i18n="pl2.for">For startups running on a budget</p>
+            <p class="price"><b>$12</b><span data-i18n="pl.unit">/ member / month</span></p>
+            <p class="bill" data-i18n="pl2.bill">billed annually · $15 month-to-month</p>
+            <a class="btn btn-primary" href="/app/#signup" data-i18n="cta.trial">Start free trial</a>
+            <ul class="ticks">
+              <li data-i18n="pl2.l1">Everything in Team</li>
+              <li data-i18n="pl2.l2">Spending approvals and receipts</li>
+              <li data-i18n="pl2.l3">Runway, goals and investor updates</li>
+              <li data-i18n="pl2.l4">AI assist</li>
+            </ul>
+          </article>
+          <article class="card plan">
+            <h3>Scale</h3>
+            <p class="plan-for" data-i18n="pl3.for">For teams that share the upside</p>
+            <p class="price"><b>$18</b><span data-i18n="pl.unit">/ member / month</span></p>
+            <p class="bill" data-i18n="pl3.bill">billed annually · $22 month-to-month</p>
+            <a class="btn btn-ghost-dark" href="/app/#signup" data-i18n="cta.trial">Start free trial</a>
+            <ul class="ticks">
+              <li data-i18n="pl3.l1">Everything in Growth</li>
+              <li data-i18n="pl3.l2">Contribution rewards and payouts</li>
+              <li data-i18n="pl3.l3">Perks, bonus tiers and vesting</li>
+              <li data-i18n="pl3.l4">Custom templates and priority support</li>
+            </ul>
+          </article>
+        </div>
+        <p class="fine center" data-i18n="pr.fine">Payments are processed securely by Polar, our merchant of record, which handles sales tax and VAT worldwide.</p>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section" id="faq" aria-labelledby="faqTitle">
+      <div class="wrap narrow">
+        <p class="kicker" data-i18n="faq.kicker">FAQ</p>
+        <h2 id="faqTitle" data-i18n="faq.title">Questions, answered.</h2>
+        <details><summary data-i18n="q1.q">What happens when my trial ends?</summary><p data-i18n="q1.a">Nothing is deleted. Your workspace becomes read-only until you choose a plan, and you can export everything at any time.</p></details>
+        <details><summary data-i18n="q2.q">Who counts as a member?</summary><p data-i18n="q2.a">Anyone you approve into the workspace. Pending sign-ups and people viewing an investor update link are free.</p></details>
+        <details><summary data-i18n="q3.q">Can members see each other's rewards?</summary><p data-i18n="q3.a">No. Members see team totals and their own information. Individual shares and payouts are visible to managers only.</p></details>
+        <details><summary data-i18n="q4.q">Does it work on phones?</summary><p data-i18n="q4.a">Yes. Pulse is an installable web app for iOS, Android and desktop, with push notifications and an offline fallback.</p></details>
+        <details><summary data-i18n="q5.q">Which languages are supported?</summary><p data-i18n="q5.a">This site is available in English and Korean. The app is currently in Korean, with English coming soon.</p></details>
+        <details><summary data-i18n="q6.q">Can I change plans or cancel?</summary><p data-i18n="q6.a">Yes, at any time from your workspace settings. Changes are prorated automatically.</p></details>
+      </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section class="section cta-band">
+      <div class="wrap center">
+        <h2 data-i18n="end.title">Give your team a pulse.</h2>
+        <p class="lead" data-i18n="end.lead">Set up your workspace in minutes. Free for 14 days, no credit card.</p>
+        <div class="hero-cta center">
+          <a class="btn btn-primary" href="/app/#signup" data-i18n="cta.trial14">Start your 14-day free trial</a>
+          <a class="btn btn-ghost" href="/app/" data-i18n="nav.signin">Sign in</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap foot-row">
+      <a class="logo" href="/"><img src="/mark.svg" width="22" height="22" alt=""><span><b>Sysnal</b> Pulse</span></a>
+      <nav aria-label="Footer">
+        <a href="#features" data-i18n="nav.features">Features</a>
+        <a href="#pricing" data-i18n="nav.pricing">Pricing</a>
+        <a href="#faq" data-i18n="nav.faq">FAQ</a>
+        <a href="/app/" data-i18n="nav.signin">Sign in</a>
+      </nav>
+      <p class="fine">© <span id="year">2026</span> Sysnal. <span data-i18n="foot.made">Made for teams that ship.</span></p>
+    </div>
+  </footer>
 </body>
 </html>

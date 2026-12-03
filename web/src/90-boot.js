@@ -55,7 +55,8 @@ auth.onAuthStateChange((event, session) => {
       rewardsData = rewardsDraft = teamReward = perksData = retroData = pushState = null;
       pushSynced = false;
       if ($("editor").open) $("editor").close();
-      showAuth();
+      // Landing page CTAs link to /app/#signup (Start free trial).
+      showAuth(location.hash === "#signup" && event !== "SIGNED_OUT" ? "signup" : "login");
       return;
     }
     if (!recovering() && signedIn !== session.user.id) {

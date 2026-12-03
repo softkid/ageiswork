@@ -8,8 +8,10 @@
   // Keep variables set in the dashboard (e.g. OWNER_EMAIL) when deploying from this config.
   "keep_vars": true,
 
-  // Production hostname (Cloudflare custom domain; the zone must be on this account)
+  // Production hostnames (Cloudflare custom domains; each zone must be on this account).
+  // pulse.sysnal.com = Sysnal Pulse (landing at /, app at /app/); the old hostname keeps working.
   "routes": [
+    { "pattern": "pulse.sysnal.com", "custom_domain": true },
     { "pattern": "ageiswork.hahaogames.com", "custom_domain": true }
   ],
 
@@ -55,7 +57,7 @@
     // Web push (docs/PRD-v3.md F21). Public key only — the private key is the VAPID_PRIVATE_KEY secret.
     "VAPID_PUBLIC_KEY": "BLl7ZoTKtXDhecK_GAxY82ElxKOLDBPSuBZdYJl5aI7_bAD3WatCZBKl30zhx88Bz2CqtXtuJ1MRfumdIaHBCFc",
     // Contact for push services (mailto: or https: URL)
-    "VAPID_SUBJECT": "https://ageiswork.hahaogames.com"
+    "VAPID_SUBJECT": "https://pulse.sysnal.com"
   }
   // Secrets (wrangler secret put …): JWT_SECRET (required, 32+ chars), RESEND_API_KEY (optional),
   // GOOGLE_CLIENT_ID + GOOGLE_CLIENT_SECRET (Google sign-in), RAON_API_KEY (KRAFTON Raon AI),

@@ -132,7 +132,7 @@ export async function approverIds(db, { part = null, finance = false } = {}) {
 export async function recordPushes(ctx, prior, item) {
   if (!pushConfigured(ctx.env) || !item || item.deletedAt) return;
   const actor = ctx.member.name;
-  const url = '/#home';
+  const url = '/app/#home';
   const title = item.title || '';
   const before = (key) => new Set(prior ? [].concat(prior[key] || []) : []);
   if (item.kind === '태스크') {
@@ -140,9 +140,9 @@ export async function recordPushes(ctx, prior, item) {
     if (assigned.length) notifyLater(ctx, { to: assigned, kind: 'assign', message: { title: `${actor}님이 업무를 맡겼어요`, body: title, url, tag: `assign-${item.id}` } });
   }
   const asked = (item.collabPeople || []).filter((id) => !before('collabPeople').has(id));
-  if (asked.length && !['확정', '완료', '취소'].includes(item.status)) notifyLater(ctx, { to: asked, kind: 'collab', message: { title: `${actor}님의 협업 요청`, body: title, url: '/#inbox', tag: `collab-${item.id}` } });
+  if (asked.length && !['확정', '완료', '취소'].includes(item.status)) notifyLater(ctx, { to: asked, kind: 'collab', message: { title: `${actor}님의 협업 요청`, body: title, url: '/app/#inbox', tag: `collab-${item.id}` } });
   if (item.kind === '주요 결정' && item.status === '미확정' && (!prior || prior.status !== '미확정')) {
     const to = await approverIds(ctx.db, { part: item.part });
-    notifyLater(ctx, { to, kind: 'approval', message: { title: '확정을 기다리는 결정', body: title, url: '/#approvals', tag: `decision-${item.id}` } });
+    notifyLater(ctx, { to, kind: 'approval', message: { title: '확정을 기다리는 결정', body: title, url: '/app/#approvals', tag: `decision-${item.id}` } });
   }
 }

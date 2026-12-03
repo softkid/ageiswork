@@ -101,10 +101,10 @@ const mailEnabled = (env) => Boolean(env.RESEND_API_KEY && env.MAIL_FROM);
 function safeRedirect(request, target) {
   const origin = new URL(request.url).origin;
   try {
-    const u = new URL(target || '/', origin);
-    return u.origin === origin ? u.href.split('#')[0] : origin + '/';
+    const u = new URL(target || '/app/', origin);
+    return u.origin === origin ? u.href.split('#')[0] : origin + '/app/';
   } catch {
-    return origin + '/';
+    return origin + '/app/';
   }
 }
 

@@ -1,6 +1,6 @@
 {
   "name": "ageiswork",
-  "version": "3.5.0",
+  "version": "3.6.0",
   "description": "Gentle Six 협업 워크스페이스 — Cloudflare Workers + D1 + R2",
   "scripts": {
     "dev": "wrangler dev",

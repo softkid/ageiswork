@@ -8,7 +8,7 @@ Supabase 백엔드를 **Cloudflare Workers + D1 + R2**로 옮겼고, V2에서 �
 | **Workers** (`src/`) | 인증(GoTrue 호환), RPC 45종(PostgREST 호환), 영수증 업로드/다운로드, 정적 UI 서빙 |
 | **D1** (`migrations/`) | 계정·팀원·파트·업무 기록·마일스톤·스크럼·회계 데이터 |
 | **R2** (`RECEIPTS`) | 구매 증빙 파일(PNG/JPG/PDF, 파일당 10 MiB, 비공개) |
-| **Static Assets** (`public/`) | UI (index.html / style.css / app.js) |
+| **Static Assets** (`public/`) | 소개 페이지 `/` (index.html / landing.css / landing.js), 앱 `/app/` (app/index.html / style.css / app.js) |
 | **Workers AI** (`AI`) | 회의록 → 후속 업무 제안, 주간 요약 초안, 펄스 핵심 변화 요약 (선택) |
 
 프런트엔드의 supabase-js 클라이언트가 같은 오리진의 `/auth/v1/*`, `/rest/v1/rpc/*`, `/storage/v1/*`를 호출하고, Worker가 이를 D1/R2로 처리합니다.
@@ -43,7 +43,7 @@ npm run db:migrate:remote
 npm run deploy
 ```
 
-현재 설정: 사용자 도메인 `ageiswork.hahaogames.com` (`routes`), D1 `ageiswork`, R2 `ageiswork`, Workers AI 바인딩 `AI`.
+현재 설정: 사용자 도메인 `pulse.sysnal.com`(Sysnal Pulse)과 기존 `ageiswork.hahaogames.com` (`routes`, 두 zone 모두 같은 Cloudflare 계정에 있어야 함), D1 `ageiswork`, R2 `ageiswork`, Workers AI 바인딩 `AI`.
 
 웹 푸시: 공개키는 `wrangler.jsonc`의 `VAPID_PUBLIC_KEY`에 있고, 짝이 되는 개인키를 `VAPID_PRIVATE_KEY` 시크릿으로 넣어야 켜집니다. 한 번 정한 키 쌍은 바꾸지 마세요(바꾸면 모든 구독이 무효가 됩니다). 아침 마감 알림은 cron `41 23 * * *`(08:41 KST)로 보냅니다.
 
@@ -57,7 +57,8 @@ GitHub Actions로 배포하려면 저장소 Secrets에 `CLOUDFLARE_API_TOKEN`, `
 
 1. [Google Cloud Console](https://console.cloud.google.com/apis/credentials)에서 **OAuth 클라이언트 ID**(웹 애플리케이션)를 만듭니다.
 2. **승인된 리디렉션 URI**를 추가합니다.
-   - `https://ageiswork.hahaogames.com/auth/v1/callback`
+   - `https://pulse.sysnal.com/auth/v1/callback`
+   - `https://ageiswork.hahaogames.com/auth/v1/callback` (기존 주소를 계속 쓸 때)
    - (로컬) `http://127.0.0.1:8787/auth/v1/callback` — 로컬에서는 `.dev.vars`에 `PUBLIC_URL=http://127.0.0.1:8787`도 넣어 주세요(`wrangler dev`가 요청 호스트를 운영 도메인으로 바꾸기 때문).
 3. Worker에 `GOOGLE_CLIENT_ID`와 `GOOGLE_CLIENT_SECRET`을 등록합니다. 시크릿 등록 또는 대시보드 → 변수에서 **암호화** 유형을 쓰세요.
 
@@ -160,6 +161,8 @@ tests/e2e.mjs       supabase-js로 전체 흐름 검증
 tests/release-check.mjs  버전·변경 이력·APP_VERSION 일치 검사
 public/changelog.json    변경 이력과 로드맵 (업데이트 알림 데이터)
 public/theme-boot.js     첫 화면 전에 마지막 디자인 템플릿 적용 (깜빡임 방지)
+public/index.html, landing.css, landing.js  Sysnal Pulse 소개 페이지 (영어 기본, 한국어 전환; 예전 앱 링크 /#… → /app/#… 자동 이동)
+public/app/index.html    앱 셸 (/app/). 서비스 워커는 푸시 구독 유지를 위해 /sw.js(scope /)에 두고 /app/ 요청만 처리
 docs/PRD-v2.md      V2 요구사항
 docs/legacy/        원본 Supabase 스키마 초안과 DB 설계 문서 (참고용)
 ```
