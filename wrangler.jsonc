@@ -57,7 +57,7 @@
 
   "vars": {
     // Optional: sender for confirmation / reset mail (requires RESEND_API_KEY secret)
-    "MAIL_FROM": "",
+    "MAIL_FROM": "Sysnal Pulse <ceo@sysnal.com>",
     // AI assist provider: "auto" (KRAFTON Raon when RAON_API_KEY is set, Workers AI fallback) | "raon" | "workers"
     "AI_PROVIDER": "auto",
     // KRAFTON Raon hosted model (https://raon.krafton.ai/en/docs/models)
