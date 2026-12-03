@@ -68,7 +68,7 @@ var icon = (name) => `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor"
 var screenKinds = { summary: "주간 요약", issues: "미해결 이슈", collab: "협업 확인", priorities: priorityKind, sources: "회의록" };
 var state = {
   week: monday(today()),
-  screen: "pulse",
+  screen: "home",
   data: null,
   project: null,
   projectError: "",
@@ -164,17 +164,15 @@ function updateToday() {
 }
 function updateMenu() {
   applyTheme();
-  const member = shellMode() === "member";
-  $("nav").innerHTML = (member ? memberNav() : screens.filter(([id]) => (id !== "investor" || hasModule("investor")) && screenOn(id))).map(([id, title, group]) => {
-    const heading = group ? `<div class="nav-title" aria-label="${group}">${navGroups[group] || group}</div>` : "";
-    return heading + `<a class="nav-link" data-go="${id}" href="#${id}" ${state.screen === id ? 'aria-current="page"' : ""}>
-      <span class="nav-icon" aria-hidden="true">${icon(id)}</span>${title}${id === "approvals" && state.data?.viewer && approvalsCount() ? `<b class="nav-badge" aria-label="대기 ${approvalsCount()}건">${approvalsCount()}</b>` : ""}</a>`;
-  }).join("") + shellSwitch();
-  renderTabbar(member);
+  renderNav();
+  renderTabbar();
   renderPlanBar();
-  $("workspace").classList.toggle("member-shell", member);
+  $("workspace").classList.add("member-shell");
   $("workspace").classList.toggle("offline-mode", Boolean(state.offline));
-  $("crumb").textContent = screenTitle(state.screen);
+  const place = spaceOf(state.screen);
+  $("crumbSpace").textContent = place.title;
+  $("crumbSpace").hidden = place.screens.length < 2 || place.id === "today";
+  $("crumb").textContent = place.id === "today" ? place.title : screenTitle(state.screen);
   if ($("week").value !== state.week) $("week").value = state.week;
   const end = shift(state.week, 6);
   const offset = state.week.slice(0, 4) === end.slice(0, 4) ? 5 : 0;
@@ -183,11 +181,11 @@ function updateMenu() {
   updateToday();
   const financeScreen = state.screen === "finance";
   const personal = memberScreenIds.includes(state.screen);
-  $("new").hidden = financeScreen || personal || ["daily", "news", "pulse", "approvals", "goals", "investor", "kudos", "rewards", "design", "perks", "billing", "product", "present", "opportunities", "import", "launch", "myrecord"].includes(state.screen) || currentWorkspaceInfo()?.access === "read_only";
+  $("new").hidden = financeScreen || personal || ["work", "timeline", "daily", "news", "pulse", "approvals", "goals", "investor", "kudos", "rewards", "design", "perks", "billing", "product", "present", "opportunities", "import", "launch", "myrecord"].includes(state.screen) || currentWorkspaceInfo()?.access === "read_only";
   $("financeAction").hidden = !financeScreen || !finance.ready() || state.loading;
   $("financeAction").innerHTML = $("financeAction").hidden ? "" : finance.toolbar();
   $("weekPicker").hidden = financeScreen || personal || ["pulse", "approvals", "goals", "investor", "kudos", "rewards", "design", "perks", "billing", "product", "present", "opportunities", "import", "launch", "myrecord"].includes(state.screen);
-  document.querySelector('[data-roadmap="open"]').hidden = member;
+  document.querySelector('[data-roadmap="open"]').hidden = true;
   $("new").disabled = !state.data || state.loading;
   $("new").textContent = ["summary", "mine"].includes(state.screen) ? "\uFF0B 태스크 추가" : state.screen === "sources" ? "\uFF0B 회의록 추가" : "\uFF0B 기록 추가";
 }
@@ -197,7 +195,7 @@ async function refresh(showLoading = false, forceRender = false) {
   if (showLoading) {
     state.loading = true;
     $("view").setAttribute("aria-busy", "true");
-    $("view").innerHTML = '<div class="loading">공유 기록을 불러오는 중이에요.</div>';
+    $("view").innerHTML = loader("공유 기록을 불러오는 중이에요.");
     updateMenu();
   }
   try {
@@ -384,81 +382,6 @@ var filter = (key, label, items, defaultValue) => `<select aria-label="${label}"
 )}</select>`;
 var textFilter = (key, label) => `<label>${label}<input type="date" data-filter="${key}" value="${esc(state.filters[key])}"></label>`;
 var searchControls = (placeholder) => `<input type="search" id="search" aria-label="${placeholder}" placeholder="${placeholder}" value="${esc(state.filters.q)}"><button class="small">검색</button>${button("초기화", 'id="resetFilters"', "small ghost")}`;
-var taskBoardScope = () => state.filters.scope || "project";
-function boards(items, isPart) {
-  const key = isPart ? "part" : "person";
-  const groups = isPart ? state.data.parts : state.data.people;
-  const f = state.filters;
-  const query = (f.q || "").toLocaleLowerCase();
-  const scope = taskBoardScope();
-  const sort = f.sort || "due";
-  const todayDate = today();
-  const filtered = scopedTasks(scope, state.project?.tasks || [], workInWeek(items, state.week)).filter((item) => (!f.group || (isPart ? (item.part || "-") === f.group : f.group === "-" ? !item.person && !item.coowners?.length : assigned(item, f.group))) && (!f.cross || (isPart ? f.cross === "-" ? !item.person && !item.coowners?.length : assigned(item, f.cross) : (item.part || "-") === f.cross)) && (!f.workType || typeOf(item) === f.workType) && (!f.status || item.status === f.status) && (!f.priority || item.priority === f.priority) && (!f.category || item.category === f.category) && (!f.milestone || (item.milestoneId || "unassigned") === f.milestone) && (!f.deadline || matchesDeadline(item, f.deadline, todayDate)) && (!query || [item.title, item.note, item.evidence].filter(Boolean).join(" ").toLocaleLowerCase().includes(query)));
-  const unassigned = { id: "-", name: isPart ? "파트 미지정" : "담당 미지정" };
-  const visible = [...groups, unassigned].filter((group) => !f.group || f.group === group.id);
-  const toolbar = `<form id="filterForm" class="toolbar board-filters">
-    ${filter("scope", "업무 조회 범위", taskScopes, scope)}
-    ${filter("group", isPart ? "전체 파트" : "전체 팀원", [...groups, unassigned])}
-    ${filter("cross", isPart ? "전체 담당자" : "전체 파트", [...isPart ? state.data.people : state.data.parts, { id: "-", name: "미지정" }])}
-    ${filter("workType", "개발\xB7운영 전체", ["개발", "운영"])}${filter("status", "전체 상태", taskStatuses)}
-    ${filter("priority", "전체 우선순위", priorities)}${filter("category", "전체 업무 유형", categories)}
-    ${filter("milestone", "전체 마일스톤", [{ id: "unassigned", name: "마일스톤 미지정" }, ...projectUI.milestoneOptions()])}
-    ${filter("deadline", "전체 마감", [{ id: "soon", name: "마감 임박" }, { id: "overdue", name: "기한 초과" }, { id: "unset", name: "마감일 미정" }])}
-    ${filter("sort", "정렬", taskSorts, sort)}${searchControls("태스크 검색")}
-  </form>`;
-  const view = boardView();
-  const hideEmpty = getPref("hideEmpty", "1") === "1" && !f.group;
-  const panels = view === "kanban" ? [] : visible.map(({ id, name, position: role }) => {
-    const inGroup = (item) => isPart ? (item.part || "-") === id : id === "-" ? !item.person && !item.coowners?.length : assigned(item, id);
-    const records = filtered.filter(inGroup);
-    if (hideEmpty && !records.length) return "";
-    const counts = ["완료", "진행 중", "지연"].map((value) => badge(`${value} ${taskCount(records, value)}`, badgeStyles[value])).join("");
-    const completion = progress((state.project?.tasks || []).filter(inGroup));
-    const percent = completion.total ? `프로젝트 업무 완료율 ${completion.percent}% \xB7 ${completion.done}/${completion.total}건` : "프로젝트 업무 미등록";
-    const controls = (!isPart && id !== "-" ? button("스크럼", `data-person-scrum="${esc(id)}"`, "small ghost", "sources") : "") + add(task, `data-${key}="${id === "-" ? "" : esc(id)}"`, "태스크 추가");
-    const list = view === "compact" ? workList(sortItems(records, sort), "조건에 맞는 태스크가 없어요.") : isPart ? itemList(records, "조건에 맞는 태스크가 없어요.", sort) : ["개발", "운영"].filter((type) => !f.workType || type === f.workType).map((type) => `<section class="board-group"><h3>${type} 업무</h3>${itemList(records.filter((item) => typeOf(item) === type), "조건에 맞는 태스크가 없어요.", sort)}</section>`).join("");
-    return `<section class="panel board-card"><header class="board-heading">
-      <div class="section-title"><div class="board-identity"><span class="board-icon">${icon(isPart ? "parts" : "people")}</span>
-        <div><h2>${esc(name)}</h2>${role ? `<p class="meta board-role">${esc(role)}</p>` : ""}</div></div>${panelActions(controls)}</div>
-      <div class="counts">${counts}${badge(percent)}</div></header><div class="board-list">${list}</div></section>`;
-  });
-  if (!isPart && !groups.length) panels.unshift(panel("팀원 등록", empty("팀원을 추가하면 담당 업무를 사람별로 모아 볼 수 있어요."), open("settings", "팀원 설정")));
-  const shownPanels = panels.filter(Boolean);
-  const hiddenCount = visible.length - shownPanels.length;
-  const caption = scope === "week" ? range(state.week) : taskScopes.find((entry) => entry.id === scope).name;
-  const quickDefaults = isPart ? { part: f.group && f.group !== "-" ? f.group : "", person: f.cross && f.cross !== "-" ? f.cross : "" } : { person: f.group && f.group !== "-" ? f.group : "", part: f.cross && f.cross !== "-" ? f.cross : "" };
-  const body = view === "kanban" ? kanban(filtered, sort) : grid(...shownPanels) + (view !== "kanban" && hideEmpty && hiddenCount > 0 ? `<p class="meta board-hidden-note">조건에 맞는 태스크가 없는 ${isPart ? "파트" : "팀원"} ${hiddenCount}곳을 숨겼어요.</p>` : "");
-  return hero(isPart ? "파트별 보드" : "팀원별 담당 업무", "조회 범위와 마일스톤을 선택해 개발\xB7운영 태스크를 확인합니다.", false, caption) + quickAddForm(quickDefaults) + toolbar + (scope !== "week" && !state.project ? empty(state.projectError || "프로젝트 업무를 불러오는 중이에요.") : "") + `<div class="row task-batch-actions">${viewSwitch(view)}
-      <label class="inline-check"><input type="checkbox" data-board-hide ${getPref("hideEmpty", "1") === "1" ? "checked" : ""}> 빈 그룹 숨기기</label>
-      <span class="flex"></span>${workspaceTools.addBatchButton()}
-      ${view === "cards" ? button("상세 모두 펼치기", 'data-expand-tasks="open"', "small ghost") + button("상세 모두 접기", 'data-expand-tasks="close"', "small ghost") : ""}</div>` + `<p class="meta board-count" role="status">조건에 맞는 태스크 ${filtered.length}건</p>` + body;
-}
-function compare(current, previous) {
-  const oldBySeries = new Map(previous.map((item) => [item.series, item]));
-  const newBySeries = new Map(current.map((item) => [item.series, item]));
-  const fields = ["title", "kind", "status", "priority", "part", "person", "category", "workType", "start", "due", "note", "evidence", "link", "source", "coowners", "collabPeople", "collabParts", "relatedTasks", "milestoneId", "goalId"];
-  const comparisonLabels = { ...labels, workType: "개발\xB7운영 유형", start: "시작일", coowners: "공동 담당", collabPeople: "협업 팀원", collabParts: "협업 파트", relatedTasks: "연결 태스크", milestoneId: "목표 마일스톤", goalId: "파트 목표" };
-  const value = (key, val) => Array.isArray(val) ? val.map((id) => key === "collabParts" ? groupName(state.data.parts, id) : key === "relatedTasks" ? find(state.data.taskRefs, id)?.title || "연결 태스크" : nameOf(id)).join(", ") || "없음" : key === "milestoneId" ? projectUI.taskName(val) || "미지정" : key === "goalId" ? (state.data.goals || []).find((g) => g.id === val)?.title || (val ? "보관된 목표" : "미지정") : key === "part" ? groupName(state.data.parts, val) : key === "person" ? groupName(state.data.people, val) : key === "source" ? find(state.data.refs, val)?.title || "없음" : val || "없음";
-  const changed = current.flatMap((item) => {
-    const old = oldBySeries.get(item.series);
-    if (!old) return [];
-    const keys = fields.filter((key) => JSON.stringify(old[key] || "") !== JSON.stringify(item[key] || ""));
-    if (!keys.length) return [];
-    return [`<article class="item"><div class="row"><strong>${esc(item.title)}</strong><span class="flex"></span>${canEdit(item) ? button("수정", `data-edit="${esc(item.id)}"`, "small ghost") : ""}</div>${keys.map((key) => `<p><span class="meta">${comparisonLabels[key]}</span> ${esc(value(key, old[key]))} \u2192 ${esc(value(key, item[key]))}</p>`).join("")}</article>`];
-  });
-  const priorOnly = previous.filter((item) => !newBySeries.has(item.series));
-  const deltas = state.data.parts.map((part) => {
-    const counts = (list) => byKind(list, task).filter((x2) => x2.part === part.id);
-    const format = (status) => `${taskCount(counts(previous), status)} \u2192 ${taskCount(counts(current), status)}`;
-    return `<tr><th scope="row">${esc(part.name)}</th>${["완료", "진행 중", "지연"].map((status) => `<td>${format(status)}</td>`).join("")}</tr>`;
-  }).join("");
-  return hero("지난주 비교", `${range(previousWeek())}와 비교합니다. 이어온 기록의 상태와 우선순위 변경을 확인할 수 있어요.`) + panel("파트별 작업 건수", `<div class="table-wrap"><table><thead><tr><th scope="col">파트</th><th scope="col">완료</th><th scope="col">진행 중</th><th scope="col">지연</th></tr></thead><tbody>${deltas}</tbody></table></div>`) + `<div class="compare-grid">${grid(
-    panel("이어온 기록의 변경", changed.join("") || empty("이어온 기록에서 변경된 항목이 없어요.")),
-    panel("이번 주 신규 기록", itemList(current.filter((item) => !oldBySeries.has(item.series)))),
-    panel("이번 주로 이어오지 않은 기록", priorOnly.length ? priorOnly.map((item) => `<div class="item row"><strong>${esc(item.title)}</strong>${badge(item.status, badgeStyles[item.status])}<span class="flex"></span>${canEdit(item) ? button("이번 주에 이어오기", `data-carry="${esc(item.id)}"`) : ""}</div>`).join("") : empty("이어올 지난주 기록이 없어요.")),
-    panel("지난주 기록", itemList(previous), button("지난주 열기", `data-week="${previousWeek()}"`))
-  )}</div>`;
-}
 function directory() {
   const manage = (kind, title, label) => panel(title, state.data[kind].map((entry) => {
     const team = kind === "people";
@@ -500,26 +423,6 @@ function legacyScrum(current) {
     itemList(byKind(shown, kind), "조회 조건에 맞는 기록이 없어요.", sort)
   ))));
 }
-function kindsView(current, screen) {
-  const kind = screenKinds[screen];
-  const cumulative = ["issues", "collab"].includes(screen);
-  const scope = cumulative ? state.filters.scope || "all" : "week";
-  const all = byKind(scope === "all" ? state.project?.records || [] : current, kind);
-  const views = {
-    issues: ["미해결 이슈", "지연 원인과 다음 조치, 담당 팀원을 정리합니다.", all.filter((x2) => !["완료", "취소"].includes(x2.status)), "해결된 이슈"],
-    collab: ["협업 확인 필요", "다른 파트의 확인이 필요한 항목과 합의된 내용을 기록합니다.", all.filter(unclosed), "확인된 항목"],
-    priorities: [priorityKind, `대상 주간 ${range(shift(state.week, 7))}`, all, ""]
-  };
-  const [title, desc, pending, closedTitle] = views[screen];
-  const closed = all.filter((x2) => !pending.includes(x2));
-  const selector = cumulative ? `<form class="toolbar">${filter(
-    "scope",
-    "기록 조회 범위",
-    [{ id: "all", name: screen === "issues" ? "전체 미해결" : "전체 기간" }, { id: "week", name: "선택 주간" }],
-    scope
-  )}</form>` : "";
-  return hero(title, desc, false, scope === "all" ? "프로젝트 전체" : range(state.week)) + selector + (scope === "all" && state.projectError ? empty(state.projectError) : "") + panel(title, itemList(pending), add(kind)) + (closedTitle && closed.length && (screen !== "issues" || scope === "week") ? panel(closedTitle, itemList(closed)) : "");
-}
 function render() {
   updateMenu();
   if (!state.data || state.loading) return;
@@ -540,7 +443,8 @@ function render() {
     add: addView,
     inbox: inboxView,
     me: meView,
-    mine: myWork,
+    work: workScreen,
+    timeline: timelineView,
     news: newsView,
     summary: () => summary(current, old),
     pulse: pulseView,
@@ -558,9 +462,6 @@ function render() {
     import: importView,
     launch: launchView,
     myrecord: myRecordView,
-    parts: () => boards(current, true),
-    people: () => boards(current, false),
-    compare: () => compare(current, old),
     settings: directory,
     archive,
     finance: finance.view,
@@ -569,12 +470,14 @@ function render() {
   };
   $("viewer").textContent = state.data.viewer.name + " \xB7 " + roleLabel(state.data.viewer);
   const scroll = window.scrollY;
-  $("view").innerHTML = !screenOn(state.screen) ? state.screen === "billing" ? panel("요금제·결제", empty("워크스페이스 소유자만 요금제를 바꿀 수 있어요.")) : planLockedView(state.screen)
-    : views[state.screen]?.() ?? kindsView(current, state.screen);
+  if (!screenAllowed(state.screen) && screenOn(state.screen) && state.screen !== "billing") state.screen = "home";
+  $("view").innerHTML = spaceTabs() + (!screenOn(state.screen) ? state.screen === "billing" ? panel("요금제·결제", empty("워크스페이스 소유자만 요금제를 바꿀 수 있어요.")) : planLockedView(state.screen)
+    : (views[state.screen] || homeView)());
   if (state.screen === "daily") window.scrollTo(0, scroll);
   state.renderedDate = today();
   state.needsRender = false;
   projectUI.renderDrawer();
+  renderSidePanel();
 }
 var field = (title, control, wide = false) => `<label class="${wide ? "wide" : ""}">${esc(title)}${control}</label>`;
 var input = (key, value, attrs = "") => `<input name="${esc(key)}" value="${esc(value)}" ${attrs}>`;
@@ -807,11 +710,19 @@ async function exportBackup() {
 }
 function readHash() {
   const id = location.hash.slice(1);
-  if (id === "mine") return "home";
-  if (screens.some(([screen]) => screen === id) || memberScreenIds.includes(id)) return id;
+  if (workRoutes[id]) {
+    state.filters = { ...workRoutes[id] };
+    history.replaceState(null, "", "#work");
+    return "work";
+  }
+  if (screens.some(([screen]) => screen === id) || memberScreenIds.includes(id) || ["work", "timeline", "me"].includes(id)) return id;
   return "home";
 }
 function go(screen, filters = {}) {
+  if (workRoutes[screen]) {
+    filters = { ...workRoutes[screen], ...filters };
+    screen = "work";
+  }
   state.screen = screen;
   state.filters = filters;
   if (location.hash !== `#${screen}`) history.pushState(null, "", `#${screen}`);
@@ -849,8 +760,8 @@ function loadCurrentExtras() {
   }
 }
 window.addEventListener("popstate", () => {
-  state.screen = readHash();
   state.filters = {};
+  state.screen = readHash();
   if (needsFullData()) return refresh(true);
   render();
   loadCurrentExtras();
@@ -861,7 +772,7 @@ document.addEventListener("click", async (event) => {
   const d = button2.dataset;
   if (d.go) {
     event.preventDefault();
-    go(d.go);
+    go(d.go, d.workView ? { view: d.workView } : {});
     if (d.scrumToday) scrumUI.act("day", today());
     return;
   }
@@ -987,11 +898,7 @@ document.addEventListener("click", async (event) => {
   if (d.linkExisting) return linkExistingTask(d.linkExisting);
   if (d.aiMeeting) return aiMeetingTasks(d.aiMeeting);
   if (d.aiBrief) return aiWeeklyBrief(button2);
-  if (d.boardView) {
-    setPref("boardView", d.boardView);
-    render();
-    return;
-  }
+
   if (d.evidenceChip) {
     const field2 = $("fields").querySelector("[name=evidence]");
     if (field2) {

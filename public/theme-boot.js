@@ -1,6 +1,9 @@
-// Apply the last used UI template before first paint (avoids a flash of the default template).
-// The app re-applies the team's template once it loads (web/src/40-themes.js).
+// Apply the person's appearance (light / dark / device) and accent before first paint, so the page
+// does not flash in the wrong colours. The app keeps them in sync afterwards (web/src/40-themes.js).
 try {
-  var t = localStorage.getItem("aw.themeApplied");
-  if (t && /^[a-z]+$/.test(t)) document.documentElement.dataset.theme = t;
+  var mode = localStorage.getItem("aw.appearance") || "system";
+  if (mode === "system") mode = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  if (mode === "light" || mode === "dark") document.documentElement.dataset.theme = mode;
+  var accent = localStorage.getItem("aw.accent");
+  if (accent && /^[a-z]+$/.test(accent)) document.documentElement.dataset.accent = accent;
 } catch (e) {}

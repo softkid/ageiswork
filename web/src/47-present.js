@@ -46,7 +46,7 @@ function textToDeck(text) {
 function presentView() {
   if (!presentData) {
     loadPresentations();
-    return `<div class="loading">발표 자료를 불러오는 중이에요.</div>`;
+    return loader("발표 자료를 불러오는 중이에요.");
   }
   if (presentData.error) return panel("발표 자료를 불러오지 못했어요", empty(presentData.error));
   const manage = presentData.can_manage;

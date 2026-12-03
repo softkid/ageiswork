@@ -125,7 +125,7 @@ function initScrum(ui) {
         ${action("캘린더\xB7기록 검색", "tab", "records", page === "records" ? "small primary" : "small")}
         ${action("기존 스크럼", "tab", "legacy", page === "legacy" ? "small primary" : "small")}</div></section>`;
     if (page === "legacy") return header + legacy();
-    if (!data()) return header + empty2(state2().scrumError || "데일리 스크럼을 불러오는 중이에요.");
+    if (!data()) return header + (state2().scrumError ? empty2(state2().scrumError) : loader("데일리 스크럼을 불러오는 중이에요."));
     if (page === "records") return header + recordsPage();
     const rows = dayRows();
     const roster = rosterFor(teams(), rows);

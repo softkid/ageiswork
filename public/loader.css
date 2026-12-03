@@ -1,0 +1,39 @@
+/* Sysnal loading mark — used by the app boot screen, in-app loading states and the landing splash.
+   The logo is split into three ribbon layers (public/brand/mark-*.webp) plus the wordmark, so each
+   ribbon can sweep in on its own and then keep a gentle wave while loading. */
+.sx-loader { display: grid; justify-items: center; align-content: center; gap: 14px; color: inherit; }
+.sx-mark { position: relative; width: 96px; aspect-ratio: 192 / 152; }
+.sx-mark img { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; }
+.sx-word { width: 132px; height: auto; opacity: 0; animation: sx-word .6s .55s ease-out forwards; }
+.sx-text { color: var(--muted, #8A8A85); font-size: .88rem; opacity: 0; animation: sx-word .5s .8s ease-out forwards; }
+
+/* sweep in left → right, one ribbon after another, then a slow wave that never stops */
+.sx-mark img { clip-path: inset(0 100% 0 0); animation: sx-sweep .7s cubic-bezier(.2, .7, .2, 1) forwards, sx-wave 2.4s 1s ease-in-out infinite; }
+.sx-mark .sx-o { animation-delay: 0s, 1s; }
+.sx-mark .sx-b { animation-delay: .14s, 1.2s; }
+.sx-mark .sx-g { animation-delay: .28s, 1.4s; }
+@keyframes sx-sweep { to { clip-path: inset(0 0 0 0); } }
+@keyframes sx-wave { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(2px, -3px); } }
+@keyframes sx-word { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+/* compact version for loading states inside a page */
+.sx-loader.sx-small { gap: 10px; padding: 48px 16px; }
+.sx-small .sx-mark { width: 52px; }
+.sx-small .sx-word { display: none; }
+.sx-small .sx-text { animation-delay: .4s; }
+
+/* dark templates: the navy wordmark turns light */
+[data-theme="dark"] .sx-word { filter: brightness(0) invert(.9); }
+.sx-on-dark .sx-word { filter: brightness(0) invert(.9); }
+@media (prefers-color-scheme: dark) { .sx-dark-auto .sx-word { filter: brightness(0) invert(.9); } }
+
+/* full-page splash on the landing page: shown briefly, then fades out */
+.sx-splash { display: none; }
+.sx-show .sx-splash { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; background: var(--ink, var(--bg, #fff)); animation: sx-out .45s 1.5s ease forwards; }
+.sx-show .sx-splash.sx-done { animation: sx-out .35s ease forwards; }
+@keyframes sx-out { to { opacity: 0; visibility: hidden; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .sx-mark img, .sx-word, .sx-text { animation: none; clip-path: none; opacity: 1; }
+  .sx-show .sx-splash { animation-duration: .01s; animation-delay: .3s; }
+}

@@ -47,7 +47,7 @@ var investorTitle = () => `${state.data.settings.brand} 주간 업데이트 · $
 
 function investorView() {
   if (!isManager()) return hero("투자자 업데이트", "관리자만 쓸 수 있어요.") + empty("관리자에게 요청해 주세요.");
-  if (!state.project) return hero("투자자 업데이트", "주간 업데이트 초안을 만들고 공유해요.") + empty(state.projectError || "기록을 불러오는 중이에요.");
+  if (!state.project) return hero("투자자 업데이트", "주간 업데이트 초안을 만들고 공유해요.") + (state.projectError ? empty(state.projectError) : loader("기록을 불러오는 중이에요."));
   if (!investorLinks) loadInvestorLinks();
   const d = investorDraft;
   const runwayChoice = hasModule("runway") && finance.ready() && finance.snapshot()?.runway?.cash_on_hand != null

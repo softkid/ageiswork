@@ -179,7 +179,7 @@ async function showPlatformConsole() {
   $("workspace").hidden = true;
   v.hidden = false;
   v.setAttribute("aria-busy", "true");
-  v.innerHTML = `<div class="platform-shell"><p class="meta">불러오는 중이에요.</p></div>`;
+  v.innerHTML = `<div class="platform-shell">${loader("불러오는 중이에요.")}</div>`;
   try {
     const data = await rpc("gs_platform", { action: "admin_list" });
     const t = data.totals;

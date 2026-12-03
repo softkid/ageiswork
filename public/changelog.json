@@ -1,19 +1,20 @@
 {
  "roadmap": {
-  "building": [],
-  "planned": [
+  "building": [
    {
     "title": "태스크 의존성",
-    "when": "V3.21",
+    "when": "V4.4",
     "desc": "먼저 끝나야 하는 일을 연결하고, 풀리면 \"시작할 수 있어요\" 카드를 띄워요.",
     "en": {
      "title": "Task dependencies",
      "desc": "Link work that has to finish first, and get a \"Ready to start\" card once it's unblocked."
     }
-   },
+   }
+  ],
+  "planned": [
    {
     "title": "카드 안 대화",
-    "when": "V3.21",
+    "when": "V4.4",
     "desc": "태스크·결정 안에서 짧은 댓글과 @멘션, 결정에는 확정 요청까지.",
     "en": {
      "title": "Conversations in cards",
@@ -22,7 +23,7 @@
    },
    {
     "title": "알림 메일 다이제스트",
-    "when": "V3.22",
+    "when": "V4.5",
     "desc": "마감 임박 업무와 나에게 온 협업 요청을 아침 메일 한 통으로 모아 받아요.",
     "en": {
      "title": "Email notification digest",
@@ -31,7 +32,7 @@
    },
    {
     "title": "기록 통합 검색",
-    "when": "V3.22",
+    "when": "V4.5",
     "desc": "태스크·회의록·스크럼·결정·회고를 한 번에 검색해요.",
     "en": {
      "title": "Unified search across records",
@@ -40,6 +41,42 @@
    }
   ],
   "done": [
+   {
+    "title": "옛 디자인 정리",
+    "when": "V4.3",
+    "desc": "예전 템플릿과 쓰지 않는 화면 코드를 지워 앱을 더 가볍게 만들어요.",
+    "en": {
+     "title": "Legacy design cleanup",
+     "desc": "Remove the old templates and unused screen code to make the app lighter."
+    }
+   },
+   {
+    "title": "받은함 · 나머지 화면 새 디자인",
+    "when": "V4.2",
+    "desc": "알림·승인·협업 요청·멘션을 받은함 한곳에서 처리하고, 기록·목표·팀 화면도 새 디자인으로 옮겨요.",
+    "en": {
+     "title": "Inbox · the rest in the new design",
+     "desc": "Handle notifications, approvals, collaboration requests and mentions in one Inbox, and move Records, Goals and Team to the new design."
+    }
+   },
+   {
+    "title": "작업 화면 통합 · 오른쪽 패널",
+    "when": "V4.1",
+    "desc": "내 작업·팀 현황·이슈·협업을 한 작업 화면의 보기로 합치고, 목록과 보드를 오가며, 업무를 누르면 오른쪽 패널에서 한 줄로 업데이트해요.",
+    "en": {
+     "title": "One Work view · side panel",
+     "desc": "My work, team status, issues and collaboration become views of one Work screen with list and board layouts. Click a task to update it in one line from a side panel."
+    }
+   },
+   {
+    "title": "새 디자인 · 한 문장 기록",
+    "when": "V4.0",
+    "desc": "메뉴를 오늘·받은함·작업·기록으로 줄이고, 말하듯 한 문장 적으면 AI가 업무·체크인·근거로 나눠 기록해요.",
+    "en": {
+     "title": "New design · one-sentence records",
+     "desc": "A simpler app with four places — Today, Inbox, Work, Records — and one box: write a sentence and AI files it as tasks, check-ins and evidence."
+    }
+   },
    {
     "title": "프로젝트 끝내기 · 보관 모드",
     "when": "V3.20",
@@ -313,6 +350,96 @@
   ]
  },
  "releases": [
+  {
+   "version": "4.3.0",
+   "date": "2026-12-04",
+   "title": "옛 디자인 정리",
+   "notes": [
+    "팀 화면 템플릿(비즈니스·슬레이트·프레시·페이퍼·로즈·고대비)을 없앴어요. 밝기와 강조 색은 사람마다 설정 › 화면에서 골라요.",
+    "예전 내 업무·파트별·팀원별·지난주 비교 화면 코드를 지웠어요. 같은 주소는 계속 작업 화면의 보기로 열려요. 앱이 조금 더 가벼워졌어요."
+   ],
+   "en": {
+    "title": "Legacy design cleanup",
+    "notes": [
+     "Team screen templates (Business, Slate, Fresh, Paper, Rose, High contrast) are gone. Everyone picks brightness and accent color in Settings › Appearance.",
+     "The old My work, By part, By person and Compare-with-last-week screens were removed; their links still open the matching Work view. The app is a little lighter."
+    ]
+   }
+  },
+  {
+   "version": "4.2.0",
+   "date": "2026-12-04",
+   "title": "받은함 · 기록 타임라인",
+   "notes": [
+    "받은함을 전체·승인·요청·멘션·업데이트 탭으로 나눴어요. 결정은 목록에서 바로 확정하거나 반려하고, 업무를 누르면 오른쪽 패널에서 이어서 처리해요. 기록에 @내 이름이 적히면 멘션으로 모여요.",
+    "기록에 타임라인을 더했어요. 회의록·결정·주간 요약·이슈·협업 확인을 날짜순으로 보고, 검색과 종류 칩으로 좁혀요.",
+    "기록·목표·팀·설정 화면도 새 디자인으로 옮겼고, 내 정보에서 관리자 모드 전환을 없앴어요. 이제 모두 같은 화면을 써요."
+   ],
+   "en": {
+    "title": "Inbox · records timeline",
+    "notes": [
+     "Inbox now has All, Approvals, Requests, Mentions and Updates tabs. Confirm or reject decisions right from the list, and click any item to continue in the side panel. Records that @mention you are collected under Mentions.",
+     "Records has a new Timeline: meeting notes, decisions, weekly summaries, issues and collaboration checks in date order, with search and kind chips.",
+     "Records, Goals, Team and Settings moved to the new design, and the admin-mode switch on Me is gone — everyone uses the same screens."
+    ]
+   }
+  },
+  {
+   "version": "4.1.0",
+   "date": "2026-12-04",
+   "title": "작업 화면 하나 · 오른쪽 패널",
+   "notes": [
+    "내 작업·이슈·협업 확인·결정·다음 주 우선순위·파트별·팀원별 화면을 작업 화면 하나로 합쳤어요. 위 탭에서 보기를 고르고, 목록과 보드를 오가며, 상태·파트·담당·주차로 묶어 봐요.",
+    "업무를 누르면 오른쪽 패널이 열려요(휴대폰은 아래에서 올라와요). 제목·상태·담당·파트·마감을 바로 고치고, \"무슨 일이 있었나요?\"에 한 줄 적으면 상태와 근거로 정리돼요. 활동 기록도 함께 보여요.",
+    "'지난주와 비교'를 켜면 최근 7일 동안 새로 생기거나 바뀐 기록에 표시돼요. j/k로 이동하고 x로 완료, c로 새로 만들어요.",
+    "예전 주소(#mine, #issues, #parts 등)는 맞는 보기로 열려요."
+   ],
+   "en": {
+    "title": "One Work screen · side panel",
+    "notes": [
+     "My work, issues, collaboration, decisions, next week's priorities, by part and by person are now one Work screen. Pick a view from the tabs, switch between list and board, and group by status, part, assignee or week.",
+     "Click a task to open the side panel (a bottom sheet on phones). Edit the title, status, assignee, part and due date in place, or write one line in \"What happened?\" and it becomes a status and evidence. Activity is shown below.",
+     "Turn on \"Compare with last week\" to mark records created or changed in the last 7 days. Use j/k to move, x to complete and c to create.",
+     "Old links (#mine, #issues, #parts and so on) open the matching view."
+    ]
+   }
+  },
+  {
+   "version": "4.0.0",
+   "date": "2026-12-04",
+   "title": "새 디자인 · 한 문장으로 기록",
+   "notes": [
+    "화면을 처음부터 다시 만들었어요. 밝은 화면과 어두운 화면 중 고르거나 기기 설정을 따를 수 있고, 강조 색도 여섯 가지 중에서 골라요. 설정 › 화면에서 바꿔요.",
+    "메뉴를 오늘·받은함·작업·기록·목표·출시·팀으로 줄였어요. ⌘K(Windows는 Ctrl+K)로 화면과 기록을 바로 찾아 이동해요.",
+    "오늘 화면에 입력창 하나만 두었어요. \"결제 오류 고쳤고 PR 214 머지했어\"처럼 말하듯 적으면 AI가 업무 완료·새 할 일·근거·체크인으로 나눠 보여 주고, 고른 것만 한 번에 저장해요. AI를 쓰지 않는 팀은 규칙으로 정리해요.",
+    "업무 앞 동그라미를 누르면 바로 완료돼요. 관리자는 오늘 화면에서 열린 업무·마감 지남·멈춤·확정 대기를 숫자로 봐요."
+   ],
+   "en": {
+    "title": "New design · log work in one sentence",
+    "notes": [
+     "The app is redesigned from scratch. Choose light, dark or match your device, plus one of six accent colors, in Settings › Appearance.",
+     "The menu is down to Today, Inbox, Work, Records, Goals & launch and Team. Press ⌘K (Ctrl+K on Windows) to jump to any screen or record.",
+     "Today has a single box. Write it the way you'd say it — \"fixed the payment bug and merged PR 214\" — and AI shows the completed tasks, new tasks, evidence and check-in it found. Save the ones you keep in one go. Teams without AI get the same flow sorted by rules.",
+     "Click the circle in front of a task to complete it. Managers see open, overdue, stalled and awaiting-confirmation counts on Today."
+    ]
+   }
+  },
+  {
+   "version": "3.21.0",
+   "date": "2026-12-04",
+   "title": "Sysnal 로고 로딩 화면",
+   "notes": [
+    "앱을 열 때와 화면을 불러오는 동안 Sysnal 로고가 움직이며 나타나요. 세 개의 리본이 차례로 그려지고, 불러오는 동안 천천히 물결쳐요.",
+    "pulse.sysnal.com 첫 방문 때도 로고가 잠깐 나타났다가 사라져요. 움직임 줄이기 설정을 켠 기기에서는 애니메이션 없이 보여요."
+   ],
+   "en": {
+    "title": "Sysnal logo loading screen",
+    "notes": [
+     "The Sysnal logo now animates while the app opens and while a screen loads: the three ribbons draw in one after another, then wave gently until the page is ready.",
+     "pulse.sysnal.com shows the logo briefly on your first visit. Devices with reduced motion turned on see it without animation."
+    ]
+   }
+  },
   {
    "version": "3.20.0",
    "date": "2026-12-03",

@@ -35,7 +35,7 @@ function initProject(ui) {
   function summary2() {
     const project = data();
     if (!project) return `<section class="panel project-progress"><h2>프로젝트 진행도</h2>
-      ${empty2(getState().projectError || "프로젝트 현황을 불러오는 중이에요.")}</section>`;
+      ${(getState().projectError ? empty2(getState().projectError) : loader("프로젝트 현황을 불러오는 중이에요."))}</section>`;
     const { milestones, tasks } = project;
     const total = progress(tasks);
     const unassigned = tasks.filter((item) => validTask(item) && !item.milestoneId).length;
@@ -64,7 +64,7 @@ function initProject(ui) {
     if (signature === lastView) return;
     lastView = signature;
     if (!project) {
-      drawerBody.innerHTML = empty2(state2.projectError || "로드맵을 불러오는 중이에요.");
+      drawerBody.innerHTML = (state2.projectError ? empty2(state2.projectError) : loader("로드맵을 불러오는 중이에요."));
       return;
     }
     const { milestones, tasks, milestoneHistory } = project;

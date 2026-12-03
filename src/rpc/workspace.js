@@ -205,20 +205,8 @@ export async function gs_save_settings(ctx, { input = {} }) {
   return {};
 }
 
-// UI templates: admin console, member pages ('' = same as the console), members' own choice.
-export async function gs_save_theme(ctx, { input = {} }) {
-  requireManager(ctx);
-  const ws = await settingsRow(ctx.db);
-  if (input.version != null && Number(input.version) !== ws.version) conflict();
-  const theme = oneOf(input.theme, THEMES, '관리자 화면 템플릿');
-  const member = input.member_theme == null || input.member_theme === '' ? '' : oneOf(input.member_theme, THEMES, '팀원 화면 템플릿');
-  await commit(ctx.db, [
-    guard(ctx.db, 'workspace', 'main', ws.version),
-    stmt(ctx.db, 'UPDATE workspace SET theme = ?, member_theme = ?, theme_personal = ?, version = version + 1, updated_at = ? WHERE id = ?',
-      theme, member, input.personal === false ? 0 : 1, nowIso(), 'main')
-  ]);
-  return { theme, member_theme: member, theme_personal: input.personal !== false, version: ws.version + 1 };
-}
+// V4.3: team UI templates are gone (appearance is per person, web/src/40-themes.js). The workspace.theme
+// columns stay so older clients keep reading a value.
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
