@@ -39,8 +39,9 @@
   // Workers AI — AI assist features (docs/PRD-v2.md F9)
   "ai": { "binding": "AI" },
 
-  // Daily cleanup of expired tokens / login throttling rows (UTC)
-  "triggers": { "crons": ["17 18 * * *"] },
+  // UTC. 18:17 = daily cleanup of expired tokens / login throttling rows;
+  // 23:41 = 08:41 KST morning due-date push digest (src/index.js DUE_DIGEST_CRON).
+  "triggers": { "crons": ["17 18 * * *", "41 23 * * *"] },
 
   "vars": {
     // Optional: sender for confirmation / reset mail (requires RESEND_API_KEY secret)
@@ -50,10 +51,15 @@
     // KRAFTON Raon hosted model (https://raon.krafton.ai/en/docs/models)
     "RAON_MODEL": "raon-1-mini",
     // Workers AI text model (fallback)
-    "AI_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+    "AI_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+    // Web push (docs/PRD-v3.md F21). Public key only — the private key is the VAPID_PRIVATE_KEY secret.
+    "VAPID_PUBLIC_KEY": "BLl7ZoTKtXDhecK_GAxY82ElxKOLDBPSuBZdYJl5aI7_bAD3WatCZBKl30zhx88Bz2CqtXtuJ1MRfumdIaHBCFc",
+    // Contact for push services (mailto: or https: URL)
+    "VAPID_SUBJECT": "https://ageiswork.hahaogames.com"
   }
   // Secrets (wrangler secret put …): JWT_SECRET (required, 32+ chars), RESEND_API_KEY (optional),
   // GOOGLE_CLIENT_ID + GOOGLE_CLIENT_SECRET (Google sign-in), RAON_API_KEY (KRAFTON Raon AI),
+  // VAPID_PRIVATE_KEY (web push; pairs with VAPID_PUBLIC_KEY above),
   // OWNER_EMAIL (recommended: only this e-mail may claim the owner seat on first sign-up).
   // Set it as a secret or a dashboard variable (kept by keep_vars) so the address is not committed.
 }

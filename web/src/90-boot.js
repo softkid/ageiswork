@@ -52,7 +52,8 @@ auth.onAuthStateChange((event, session) => {
       workspaceTools.reset();
       state.recognition = null;
       state.badges = [];
-      rewardsData = rewardsDraft = teamReward = perksData = retroData = null;
+      rewardsData = rewardsDraft = teamReward = perksData = retroData = pushState = null;
+      pushSynced = false;
       if ($("editor").open) $("editor").close();
       showAuth();
       return;
@@ -65,7 +66,8 @@ auth.onAuthStateChange((event, session) => {
       workspaceTools.reset();
       state.recognition = null;
       state.badges = [];
-      rewardsData = rewardsDraft = teamReward = perksData = retroData = null;
+      rewardsData = rewardsDraft = teamReward = perksData = retroData = pushState = null;
+      pushSynced = false;
       refresh(true);
     }
   }, 0);

@@ -1,7 +1,7 @@
 // Service worker: installable app + offline fallback for the app shell (docs/PRD-v3.md F2).
 // Network-first for everything it handles, so a new deploy is never served stale;
 // the cache is only used when the network is unavailable. API traffic and public share pages (/share/…) are never cached.
-const CACHE = 'aw-shell-v1';
+const CACHE = 'aw-shell-v2';
 const SHELL = ['/', '/style.css', '/theme-boot.js', '/app.js', '/favicon.svg', '/manifest.webmanifest', '/icons/icon-192.png'];
 const BYPASS = /^\/(auth|rest|storage|share)\/|^\/healthz$|^\/changelog\.json$|^\/sw\.js$/;
 
@@ -36,5 +36,39 @@ self.addEventListener('fetch', (event) => {
       if (cached) return cached;
       throw error;
     }
+  })());
+});
+
+// ── Web push (docs/PRD-v3.md F21) ──
+// Payload: { title, body, url, tag, kind } (encrypted by the Worker, decrypted by the browser).
+self.addEventListener('push', (event) => {
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch {
+    data = { title: '새 알림', body: event.data ? event.data.text() : '' };
+  }
+  event.waitUntil(self.registration.showNotification(data.title || '새 알림', {
+    body: data.body || '',
+    tag: data.tag || undefined,
+    data: { url: data.url || '/' },
+    icon: '/icons/icon-192.png',
+    badge: '/icons/icon-192.png'
+  }));
+});
+
+// Tapping a notification focuses an open app window (and moves it to the screen) or opens one.
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const target = new URL(event.notification.data?.url || '/', self.location.origin);
+  if (target.origin !== self.location.origin) return;
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const open = windows.find((w) => new URL(w.url).origin === self.location.origin);
+    if (open) {
+      open.postMessage({ type: 'navigate', hash: target.hash });
+      return open.focus();
+    }
+    return self.clients.openWindow(target.href);
   })());
 });

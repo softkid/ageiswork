@@ -5,6 +5,7 @@
 // in name order, and team badges celebrate shared results.
 import { all, first, run, stmt, nowIso, uuid, text, seoulDate, monday, isDate, fail, denied, notFound, commit } from '../lib.js';
 import { TASK } from './records.js';
+import { notifyLater } from '../push.js';
 
 export const STICKERS = ['thanks', 'helper', 'collab', 'fast', 'quality', 'idea', 'owner'];
 export const BADGES = ['first_done', 'checkin_streak', 'on_time', 'fast_finisher', 'collaborator', 'unblocker', 'decision_owner', 'kudos_star', 'milestone_hero', 'team_checkin', 'team_milestone'];
@@ -122,6 +123,7 @@ export async function gs_recognition(ctx, { input = {} }) {
     const row = { id: uuid(), from_member: ctx.me, to_member: to.id, sticker: input.sticker, message, record_id: record?.id || null, created_at: nowIso() };
     await commit(db, [stmt(db, 'INSERT INTO kudos (id, from_member, to_member, sticker, message, record_id, created_at) VALUES (?,?,?,?,?,?,?)',
       row.id, row.from_member, row.to_member, row.sticker, row.message, row.record_id, row.created_at)]);
+    notifyLater(ctx, { to: [row.to_member], kind: 'kudos', message: { title: `${ctx.member.name}님이 칭찬 카드를 보냈어요`, body: message, url: '/#kudos', tag: `kudos-${row.id}` } });
     return kudosJson(row);
   }
   if (input.action === 'kudos_delete') {

@@ -1,4 +1,5 @@
 // Weekly operations records: tasks, decisions, issues, meetings, summaries …
+import { recordPushes } from '../push.js';
 import { leadsPart } from '../context.js';
 import {
   all, first, stmt, parse, nowIso, uuid, text, optDate, url, oneOf, ids, monday, isDate,
@@ -240,8 +241,10 @@ const commit = (ctx, statements) => commitBatch(ctx.db, statements);
 // ── RPCs ──
 export async function gs_save_record(ctx, { input = {} }) {
   const refs = await refsFor(ctx);
+  const prior = input.id ? refs.records.find((r) => r.id === input.id) || null : null;
   const { item, statements } = await prepareSave(ctx, input, refs);
   await commit(ctx, statements);
+  await recordPushes(ctx, prior, item).catch((e) => console.error('push', e));
   return item;
 }
 

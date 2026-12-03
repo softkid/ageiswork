@@ -1138,3 +1138,8 @@ td:first-child { min-width: 98px; }
 .tier-next strong { color: var(--text); }
 .tier-row { grid-template-columns: 1fr 1fr; }
 .retro-list .kudos-message { margin: 4px 0 0; }
+
+/* V3.5 · 휴대폰 알림 */
+.push-kinds { display: grid; gap: 8px; margin: 10px 0 0; padding: 10px 12px; border: 1px solid var(--muted-line); border-radius: var(--control-radius); }
+.push-kinds legend { padding: 0 4px; color: var(--muted); font-size: .85rem; }
+.push-kinds .inline-check { align-items: flex-start; }

@@ -528,6 +528,111 @@ const retro = await rpc(bob, 'gs_recognition', { input: { action: 'retro', from:
 assert.ok(retro.kudos.length >= 2 && retro.awards.some((a) => a.member_id === slot.id));
 await rejects(rpc(bob, 'gs_recognition', { input: { action: 'retro', from: todaySeoul, to: shift(todaySeoul, -1) } }), '22007');
 step('V3.4 quarterly retro: cards and badges of a period');
+// V3.5 web push (F21): a local mock push service receives, we decrypt (RFC 8291) and verify VAPID (RFC 8292).
+const pushStatus = await rpc(bob, 'gs_push', { input: { action: 'status' } });
+if (!pushStatus.configured) {
+  await rejects(rpc(bob, 'gs_push', { input: { action: 'test' } }), '0A000');
+  step('V3.5 web push: off without VAPID keys');
+} else {
+  const http = await import('node:http');
+  const received = [];
+  const server = http.createServer((req, res) => {
+    const chunks = [];
+    req.on('data', (c) => chunks.push(c));
+    req.on('end', () => {
+      received.push({ path: req.url, headers: req.headers, body: new Uint8Array(Buffer.concat(chunks)) });
+      res.writeHead(req.url.startsWith('/gone') ? 410 : 201).end();
+    });
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const port = server.address().port;
+  const subtle = globalThis.crypto.subtle;
+  const b64u = (b) => Buffer.from(b).toString('base64url');
+  async function device(path) {
+    const keys = await subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
+    const pub = new Uint8Array(await subtle.exportKey('raw', keys.publicKey));
+    const auth = globalThis.crypto.getRandomValues(new Uint8Array(16));
+    return { keys, pub, auth, endpoint: `http://127.0.0.1:${port}${path}`, sub: { endpoint: `http://127.0.0.1:${port}${path}`, keys: { p256dh: b64u(pub), auth: b64u(auth) } } };
+  }
+  const hm = async (k, d) => new Uint8Array(await subtle.sign('HMAC', await subtle.importKey('raw', k, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']), d));
+  const cat = (...p) => Uint8Array.from(p.flatMap((x) => [...x]));
+  const te = new TextEncoder();
+  async function open(dev, body) {
+    const salt = body.slice(0, 16);
+    const asPub = body.slice(21, 21 + body[20]);
+    const ct = body.slice(21 + body[20]);
+    const asKey = await subtle.importKey('raw', asPub, { name: 'ECDH', namedCurve: 'P-256' }, false, []);
+    const ecdh = new Uint8Array(await subtle.deriveBits({ name: 'ECDH', public: asKey }, dev.keys.privateKey, 256));
+    const ikm = await hm(await hm(dev.auth, ecdh), cat(te.encode('WebPush: info\0'), dev.pub, asPub, [1]));
+    const prk = await hm(salt, ikm);
+    const cek = (await hm(prk, cat(te.encode('Content-Encoding: aes128gcm\0'), [1]))).slice(0, 16);
+    const nonce = (await hm(prk, cat(te.encode('Content-Encoding: nonce\0'), [1]))).slice(0, 12);
+    const plain = new Uint8Array(await subtle.decrypt({ name: 'AES-GCM', iv: nonce }, await subtle.importKey('raw', cek, 'AES-GCM', false, ['decrypt']), ct));
+    assert.equal(plain[plain.length - 1], 2, 'last-record padding delimiter');
+    return JSON.parse(new TextDecoder().decode(plain.slice(0, -1)));
+  }
+  async function verifyVapid(headers) {
+    const m = /^vapid t=([^,]+), k=(.+)$/.exec(headers.authorization || '');
+    assert.ok(m, 'vapid authorization header');
+    const [h, c, sig] = m[1].split('.');
+    const claims = JSON.parse(Buffer.from(c, 'base64url').toString());
+    assert.equal(claims.aud, `http://127.0.0.1:${port}`);
+    assert.ok(claims.exp > Date.now() / 1000 && claims.sub);
+    const key = await subtle.importKey('raw', Buffer.from(m[2], 'base64url'), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
+    assert.ok(await subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, Buffer.from(sig, 'base64url'), te.encode(`${h}.${c}`)), 'VAPID signature verifies with the public key');
+    assert.equal(headers['content-encoding'], 'aes128gcm');
+  }
+  const waitFor = async (pred, ms = 5000) => { const end = Date.now() + ms; while (Date.now() < end) { const hit = received.find(pred); if (hit) return hit; await new Promise((r) => setTimeout(r, 100)); } return null; };
+  const bobDev = await device('/bob');
+  await rejects(rpc(bob, 'gs_push', { input: { action: 'subscribe', endpoint: 'https://evil.example.com/x', keys: bobDev.sub.keys } }), '22023');
+  await rejects(rpc(bob, 'gs_push', { input: { action: 'subscribe', endpoint: bobDev.endpoint, keys: { p256dh: 'abc', auth: 'def' } } }), '22023');
+  await rejects(rpc(bob, 'gs_push', { input: { action: 'test' } }), '55000'); // no device yet
+  await rpc(bob, 'gs_push', { input: { action: 'subscribe', ...bobDev.sub, user_agent: 'e2e' } });
+  assert.equal((await rpc(bob, 'gs_push', { input: { action: 'status' } })).devices.length, 1);
+  assert.deepEqual(await rpc(bob, 'gs_push', { input: { action: 'test' } }), { sent: 1, failed: 0 });
+  const testPush = await waitFor((r) => r.path === '/bob');
+  await verifyVapid(testPush.headers);
+  assert.equal((await open(bobDev, testPush.body)).kind, 'test');
+  // assignment → push to the assignee (not to the actor)
+  received.length = 0;
+  const assigned = await rec({ kind: '태스크', title: `푸시 배정 ${tag}`, person: slot.id, due: shift(todaySeoul, 1), status: '미확정' });
+  const assignPush = await waitFor((r) => r.path === '/bob');
+  assert.ok(assignPush, 'assignment push arrives');
+  const assignMsg = await open(bobDev, assignPush.body);
+  assert.equal(assignMsg.kind, 'assign');
+  assert.equal(assignMsg.body, assigned.title);
+  // preferences: turning a kind off stops it
+  await rpc(bob, 'gs_push', { input: { action: 'prefs', prefs: { assign: false } } });
+  received.length = 0;
+  await rec({ kind: '태스크', title: `푸시 끔 ${tag}`, person: slot.id, status: '미확정' });
+  await new Promise((r) => setTimeout(r, 1200));
+  assert.equal(received.length, 0, 'muted kind is not pushed');
+  await rpc(bob, 'gs_push', { input: { action: 'prefs', prefs: {} } });
+  // morning digest via the cron (wrangler dev --test-scheduled), once per day
+  received.length = 0;
+  const cron = await fetch(`${BASE}/cdn-cgi/handler/scheduled?cron=41+23+*+*+*`).catch(() => null);
+  const digestChecked = Boolean(cron?.ok);
+  if (cron?.ok) {
+    const digest = await waitFor((r) => r.path === '/bob');
+    assert.ok(digest, 'due digest arrives');
+    const dm = await open(bobDev, digest.body);
+    assert.equal(dm.kind, 'due');
+    assert.match(dm.title, /마감/);
+    received.length = 0;
+    await fetch(`${BASE}/cdn-cgi/handler/scheduled?cron=41+23+*+*+*`);
+    await new Promise((r) => setTimeout(r, 1000));
+    assert.equal(received.filter((r) => r.path === '/bob').length, 0, 'digest is sent once a day');
+  }
+  // expired subscription (410) is removed
+  const goneDev = await device('/gone');
+  await rpc(bob, 'gs_push', { input: { action: 'subscribe', ...goneDev.sub } });
+  await rpc(bob, 'gs_push', { input: { action: 'test' } });
+  assert.equal((await rpc(bob, 'gs_push', { input: { action: 'status' } })).devices.length, 1, '410 removes the subscription');
+  await rpc(bob, 'gs_push', { input: { action: 'unsubscribe', endpoint: bobDev.endpoint } });
+  assert.equal((await rpc(bob, 'gs_push', { input: { action: 'status' } })).devices.length, 0);
+  server.close();
+  step(`V3.5 web push: endpoint/key validation, encrypted payload + VAPID verify, assignment push, prefs, ${digestChecked ? 'daily digest once' : 'digest skipped (no test-scheduled)'}, 410 cleanup`);
+}
 if (process.env.STALL_E2E === '1') {
   const escalated = (await rpc(bob, 'gs_home')).home.suggestions.find((x) => x.kind === 'stalled' && x.target_id === ownersTask.id);
   assert.ok(escalated && escalated.payload.escalated && escalated.payload.assignee === ownerHome.viewer.id, 'stalled task escalates to the part lead');

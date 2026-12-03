@@ -275,6 +275,7 @@ function meView() {
     ${isManager() ? `<section class="home-card"><header><h2>화면 모드</h2></header><p class="meta">관리자 모드에서는 전체 운영 메뉴를, 내 업무 모드에서는 내 일만 간단히 봐요.</p>${shellSwitch()}</section>` : ""}
     ${myRecognitionSection()}
     ${teamRewardSection()}
+    ${pushSection()}
     ${myThemeSection()}
     ${mutedSection()}
     <section class="home-card"><header><h2>팀 화면</h2></header><ul class="me-links">${links}</ul></section>

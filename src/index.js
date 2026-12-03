@@ -15,6 +15,7 @@ import * as share from './rpc/share.js';
 import * as recognition from './rpc/recognition.js';
 import * as rewards from './rpc/rewards.js';
 import * as perks from './rpc/perks.js';
+import * as push from './rpc/push.js';
 
 const RPC = {
   gs_snapshot: workspace.gs_snapshot,
@@ -24,6 +25,7 @@ const RPC = {
   gs_recognition: recognition.gs_recognition,
   gs_rewards: rewards.gs_rewards,
   gs_perks: perks.gs_perks,
+  gs_push: push.gs_push,
   gs_suggestions: suggestions.gs_suggestions,
   gs_project_snapshot: workspace.gs_project_snapshot,
   gs_save_directory: workspace.gs_save_directory,
@@ -191,6 +193,8 @@ const SECURITY_HEADERS = {
   'content-security-policy': "default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 };
 
+const DUE_DIGEST_CRON = '41 23 * * *';
+
 export default {
   async fetch(request, env, executionCtx) {
     const url = new URL(request.url);
@@ -226,7 +230,14 @@ export default {
     return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
   },
 
-  async scheduled(_event, env) {
+  async scheduled(event, env) {
+    // 23:41 UTC = 08:41 KST: morning due-date digest (web push). Other crons: auth cleanup.
+    if (event?.cron === DUE_DIGEST_CRON) {
+      const day = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date());
+      const tomorrow = new Date(Date.parse(`${day}T12:00:00Z`) + 864e5).toISOString().slice(0, 10);
+      await push.sendDueDigest(env, day, tomorrow);
+      return;
+    }
     await cleanupAuth(env);
   }
 };
