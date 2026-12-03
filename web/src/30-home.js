@@ -182,25 +182,7 @@ function addView() {
 
 // ── 알림 ──
 // Activity on my work by others + collaboration requests + decisions waiting (managers).
-function inboxItems() {
-  if (!state.data?.viewer) return [];
-  const me = state.data.viewer.id;
-  const since = new Date(Date.now() - 14 * 864e5).toISOString();
-  const records = [...state.project?.tasks || [], ...state.project?.records || []].filter((item) => !item.deletedAt);
-  const out = [];
-  for (const item of records) {
-    const mine = assigned(item, me);
-    if (mine && item.createdBy !== me && item.createdAt >= since) out.push({ item, at: item.createdAt, why: `${nameOf(item.createdBy)}님이 나에게 배정했어요` });
-    else if (mine && item.updatedBy !== me && item.updatedAt >= since && item.updatedAt !== item.createdAt) out.push({ item, at: item.updatedAt, why: `${nameOf(item.updatedBy)}님이 수정했어요` });
-    if ((item.collabPeople || []).includes(me) && unclosed(item) && item.updatedAt >= since && item.updatedBy !== me) out.push({ item, at: item.updatedAt, why: `${nameOf(item.createdBy)}님이 확인을 요청했어요` });
-  }
-  for (const item of records) {
-    if (item.kind === "주요 결정" && item.status === "미확정" && item.createdBy !== me && (isManager() || leadsPart(item.part))) out.push({ item, at: item.createdAt, why: isManager() ? "확정을 기다리는 결정이에요" : "내가 리드인 파트의 결정이 확정을 기다려요" });
-    if (item.dri === me && !assigned(item, me) && item.createdBy !== me && item.createdAt >= since) out.push({ item, at: item.createdAt, why: `${nameOf(item.createdBy)}님이 나를 최종 책임자(DRI)로 정했어요` });
-  }
-  const seen = new Set();
-  return out.filter((entry) => !seen.has(entry.item.id + entry.why) && seen.add(entry.item.id + entry.why)).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 40);
-}
+// V6 받은함: inboxItems() and inboxView() live in web/src/54-inbox.js.
 function relativeTime(iso) {
   const minutes = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 6e4));
   const days = Math.floor(minutes / 1440);
@@ -210,22 +192,12 @@ function relativeTime(iso) {
   if (minutes < 60 * 24) return `${Math.floor(minutes / 60)}시간 전`;
   return days < 7 ? `${days}일 전` : dateLabel(seoulDate(iso));
 }
-function inboxView() {
-  const items = inboxItems();
-  const lastSeen = getPref("inboxSeen", "");
-  if (items[0]) setPref("inboxSeen", items[0].at);
-  queueMicrotask(() => { renderTabbar(); renderNav(); });
-  const row = (entry) => `<li class="inbox-row ${entry.at > lastSeen ? "unread" : ""}"><div class="inbox-meta"><span>${esc(entry.why)}</span><time datetime="${esc(entry.at)}" title="${esc(timeOf(entry.at))}">${esc(relativeTime(entry.at))}</time></div><ul class="work-list">${workRow(entry.item)}</ul></li>`;
-  return offlineBanner() + `<section class="home-hero"><h1>알림</h1><p class="meta">최근 2주 동안 내 업무에 생긴 변화와 나에게 온 요청이에요.</p></section>` + (items.length ? `<ul class="inbox-list">${items.map(row).join("")}</ul>` : panel("새 알림이 없어요", empty("누군가 나에게 업무를 배정하거나 확인을 요청하면 여기에 모여요.")));
-}
-
 // ── 나 ──
 function meView() {
   const viewer = state.data.viewer;
   const person = find(state.data.people, viewer.id) || {};
-  const links = teamScreenList().map(([id, title]) => `<li><a href="#${id}" data-go="${id}"><span aria-hidden="true">${icon(id)}</span>${esc(title)}</a></li>`).join("");
+  const links = teamScreenList().map(([id, title]) => `<li><a href="#${id}" data-go="${id}"><span aria-hidden="true">${icon(iconPaths[id] ? id : spaceOf(id).id)}</span>${esc(title)}</a></li>`).join("");
   return `<section class="home-hero me-hero"><span class="me-mark" aria-hidden="true">${esc(monogram(viewer.name))}</span><div><h1>${esc(viewer.name)}</h1><p class="meta">${esc([person.position, roleLabel(viewer), person.email].filter(Boolean).join(" · "))}</p></div></section>
-    ${isManager() ? `<section class="home-card"><header><h2>화면 모드</h2></header><p class="meta">관리자 모드에서는 전체 운영 메뉴를, 내 업무 모드에서는 내 일만 간단히 봐요.</p>${shellSwitch()}</section>` : ""}
     ${myRecognitionSection()}
     ${teamRewardSection()}
     ${workspaceSection()}

@@ -125,7 +125,7 @@ async function askPulseAi(control) {
 
 // ── 승인함 ──
 function approvalsView() {
-  if (!state.project) return hero("승인함", "확정을 기다리는 결정과 승인 요청이에요.") + (state.projectError ? empty(state.projectError) : loader("기록을 불러오는 중이에요."));
+  if (!state.project) return `<div class="work inbox">${inboxTabBar("approvals")}${state.projectError ? empty(state.projectError) : loader("기록을 불러오는 중이에요.")}</div>`;
   const waiting = decisionsWaiting();
   const evidenceOf = (item) => [item.evidence, item.link ? "링크 있음" : "", item.source ? "근거 기록: " + (find(state.data.refs, item.source)?.title || "연결됨") : ""].filter(Boolean).join(" · ");
   const decisionRow = (item) => `<li class="approval-row"><div class="approval-main"><button type="button" class="work-title" data-view-source="${esc(item.id)}">${esc(item.title)}</button>
@@ -145,7 +145,7 @@ function approvalsView() {
     money = finance.canApprove() || !ready ? `<section class="home-card"><header><h2>지출 승인 요청</h2><span class="meta">${ready ? pending.length + "건" : ""}</span></header>${!ready ? '<p class="meta">회계 기록을 불러오는 중이에요.</p>' : pending.length ? `<ul class="approval-list">${pending.map(row).join("")}</ul>` : '<p class="meta">승인을 기다리는 지출 신청이 없어요.</p>'}</section>` : "";
   }
   const signups = isManager() ? `<div class="signups">${workspaceTools.signupView()}</div>` : "";
-  return hero("승인함", "확정을 기다리는 결정과 승인 요청을 모았어요. 근거를 보고 바로 확정하거나 반려해요.", false, "오늘 " + dateLabel(today())) + decisions + money + signups;
+  return `<div class="work inbox">${inboxTabBar("approvals")}${decisions}${money}${signups}</div>`;
 }
 // One-click confirm (asks for evidence only when the policy needs it) / reject with a reason.
 function decide(id, to) {

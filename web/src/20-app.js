@@ -181,7 +181,7 @@ function updateMenu() {
   updateToday();
   const financeScreen = state.screen === "finance";
   const personal = memberScreenIds.includes(state.screen);
-  $("new").hidden = financeScreen || personal || ["work", "daily", "news", "pulse", "approvals", "goals", "investor", "kudos", "rewards", "design", "perks", "billing", "product", "present", "opportunities", "import", "launch", "myrecord"].includes(state.screen) || currentWorkspaceInfo()?.access === "read_only";
+  $("new").hidden = financeScreen || personal || ["work", "timeline", "daily", "news", "pulse", "approvals", "goals", "investor", "kudos", "rewards", "design", "perks", "billing", "product", "present", "opportunities", "import", "launch", "myrecord"].includes(state.screen) || currentWorkspaceInfo()?.access === "read_only";
   $("financeAction").hidden = !financeScreen || !finance.ready() || state.loading;
   $("financeAction").innerHTML = $("financeAction").hidden ? "" : finance.toolbar();
   $("weekPicker").hidden = financeScreen || personal || ["pulse", "approvals", "goals", "investor", "kudos", "rewards", "design", "perks", "billing", "product", "present", "opportunities", "import", "launch", "myrecord"].includes(state.screen);
@@ -540,6 +540,7 @@ function render() {
     me: meView,
     mine: myWork,
     work: workScreen,
+    timeline: timelineView,
     news: newsView,
     summary: () => summary(current, old),
     pulse: pulseView,
@@ -813,7 +814,7 @@ function readHash() {
     history.replaceState(null, "", "#work");
     return "work";
   }
-  if (screens.some(([screen]) => screen === id) || memberScreenIds.includes(id) || ["work", "me"].includes(id)) return id;
+  if (screens.some(([screen]) => screen === id) || memberScreenIds.includes(id) || ["work", "timeline", "me"].includes(id)) return id;
   return "home";
 }
 function go(screen, filters = {}) {

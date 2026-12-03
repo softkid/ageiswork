@@ -17,9 +17,9 @@ Object.assign(iconPaths, {
 // Places and the screens each one holds, in order. The first allowed screen opens on click.
 var spaces = [
   { id: "today", title: "오늘", screens: ["home"] },
-  { id: "inbox", title: "받은함", screens: ["inbox", "approvals"] },
+  { id: "inbox", title: "받은함", screens: ["inbox", "approvals"] },   // tabs inside the page (web/src/54-inbox.js)
   { id: "work", title: "작업", screens: ["work", "pulse", "summary"] },
-  { id: "records", title: "기록", screens: ["daily", "sources", "myrecord", "archive"] },
+  { id: "records", title: "기록", screens: ["timeline", "daily", "sources", "myrecord", "archive"] },
   { id: "goals", title: "목표·출시", group: "프로젝트", screens: ["goals", "product", "present", "launch", "investor", "opportunities"] },
   { id: "team", title: "팀", group: "프로젝트", screens: ["settings", "kudos", "rewards", "perks", "finance"] },
   { id: "prefs", title: "설정", bottom: true, screens: ["me", "design", "billing", "import", "news"] }
@@ -28,13 +28,13 @@ var spaces = [
 var screenNames = {
   home: "오늘", add: "등록", inbox: "알림", approvals: "승인", work: "작업 목록", mine: "내 작업", pulse: "팀 현황", summary: "주간 현황",
   parts: "파트별", people: "팀원별", issues: "이슈", collab: "협업 확인", compare: "지난주 비교", priorities: "다음 주 우선순위",
-  daily: "체크인", sources: "회의록", myrecord: "내 기록", archive: "보관함",
+  timeline: "타임라인", daily: "체크인", sources: "회의록", myrecord: "내 기록", archive: "보관함",
   goals: "마일스톤", product: "제품 피드백", present: "발표 자료", launch: "런치 키트", investor: "투자자 업데이트", opportunities: "해커톤·기회",
   settings: "팀·파트", kudos: "칭찬·배지", rewards: "성과 보상", perks: "혜택 포인트", finance: "지출·회계",
   me: "내 정보", design: "화면", billing: "요금제·결제", import: "가져오기", news: "업데이트 소식"
 };
 // Screens a member (not a manager) can open. Managers can open every screen the plan allows.
-var memberAllowed = new Set(["home", "add", "inbox", "me", "work", "mine", "summary", "parts", "people", "issues", "collab", "daily", "sources", "myrecord",
+var memberAllowed = new Set(["home", "add", "inbox", "me", "work", "timeline", "mine", "summary", "parts", "people", "issues", "collab", "daily", "sources", "myrecord",
   "product", "present", "opportunities", "kudos", "perks", "finance", "news", "design"]);
 function screenAllowed(id) {
   if (!state.data?.viewer) return memberAllowed.has(id);
@@ -66,7 +66,7 @@ function renderNav() {
     // 작업 lists its saved views first, then the other screens of the place.
     const entries = space.id === "work" ? [...workViews.map((v) => ({ go: "work", view: v.id, title: v.name, on: state.screen === "work" && workView().id === v.id })), ...list.filter((id) => id !== "work").map((id) => ({ go: id, title: screenTitle(id), on: state.screen === id }))]
       : list.map((id) => ({ go: id, title: screenTitle(id), on: state.screen === id }));
-    const subs = on && entries.length > 1 ? `<div class="nav-subs">${entries.map((e) => `<a class="nav-sub" data-go="${e.go}" ${e.view ? `data-work-view="${e.view}"` : ""} href="#${e.go}" ${e.on ? 'aria-current="page"' : ""}>${esc(e.title)}</a>`).join("")}</div>` : "";
+    const subs = on && entries.length > 1 && space.id !== "inbox" ? `<div class="nav-subs">${entries.map((e) => `<a class="nav-sub" data-go="${e.go}" ${e.view ? `data-work-view="${e.view}"` : ""} href="#${e.go}" ${e.on ? 'aria-current="page"' : ""}>${esc(e.title)}</a>`).join("")}</div>` : "";
     return `<a class="nav-link" data-go="${list[0]}" href="#${list[0]}" ${on ? 'aria-current="true"' : ""}><span class="nav-icon" aria-hidden="true">${icon(space.id)}</span>${esc(space.title)}${count ? `<b class="nav-badge" aria-label="새 항목 ${count}건">${count > 99 ? "99+" : count}</b>` : ""}</a>${subs}`;
   };
   let group = "";
@@ -82,7 +82,7 @@ function renderNav() {
 // Tabs above the page inside a place (phones, where the side menu is hidden).
 function spaceTabs() {
   const list = spaceScreens(spaceOf(state.screen));
-  if (list.length < 2 || !list.includes(state.screen)) return "";
+  if (list.length < 2 || !list.includes(state.screen) || spaceOf(state.screen).id === "inbox") return "";
   return `<nav class="space-tabs" aria-label="${esc(spaceOf(state.screen).title)}">${list.map((id) => `<a href="#${id}" data-go="${id}" ${state.screen === id ? 'aria-current="page"' : ""}>${esc(screenTitle(id))}</a>`).join("")}</nav>`;
 }
 

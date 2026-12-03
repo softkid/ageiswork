@@ -2,12 +2,12 @@
  "roadmap": {
   "building": [
    {
-    "title": "받은함 · 나머지 화면 새 디자인",
-    "when": "V4.2",
-    "desc": "알림·승인·협업 요청·멘션을 받은함 한곳에서 처리하고, 기록·목표·팀 화면도 새 디자인으로 옮겨요.",
+    "title": "옛 디자인 정리",
+    "when": "V4.3",
+    "desc": "예전 템플릿과 쓰지 않는 화면 코드를 지워 앱을 더 가볍게 만들어요.",
     "en": {
-     "title": "Inbox · the rest in the new design",
-     "desc": "Handle notifications, approvals, collaboration requests and mentions in one Inbox, and move Records, Goals and Team to the new design."
+     "title": "Legacy design cleanup",
+     "desc": "Remove the old templates and unused screen code to make the app lighter."
     }
    }
   ],
@@ -50,6 +50,15 @@
    }
   ],
   "done": [
+   {
+    "title": "받은함 · 나머지 화면 새 디자인",
+    "when": "V4.2",
+    "desc": "알림·승인·협업 요청·멘션을 받은함 한곳에서 처리하고, 기록·목표·팀 화면도 새 디자인으로 옮겨요.",
+    "en": {
+     "title": "Inbox · the rest in the new design",
+     "desc": "Handle notifications, approvals, collaboration requests and mentions in one Inbox, and move Records, Goals and Team to the new design."
+    }
+   },
    {
     "title": "작업 화면 통합 · 오른쪽 패널",
     "when": "V4.1",
@@ -341,6 +350,24 @@
   ]
  },
  "releases": [
+  {
+   "version": "4.2.0",
+   "date": "2026-12-04",
+   "title": "받은함 · 기록 타임라인",
+   "notes": [
+    "받은함을 전체·승인·요청·멘션·업데이트 탭으로 나눴어요. 결정은 목록에서 바로 확정하거나 반려하고, 업무를 누르면 오른쪽 패널에서 이어서 처리해요. 기록에 @내 이름이 적히면 멘션으로 모여요.",
+    "기록에 타임라인을 더했어요. 회의록·결정·주간 요약·이슈·협업 확인을 날짜순으로 보고, 검색과 종류 칩으로 좁혀요.",
+    "기록·목표·팀·설정 화면도 새 디자인으로 옮겼고, 내 정보에서 관리자 모드 전환을 없앴어요. 이제 모두 같은 화면을 써요."
+   ],
+   "en": {
+    "title": "Inbox · records timeline",
+    "notes": [
+     "Inbox now has All, Approvals, Requests, Mentions and Updates tabs. Confirm or reject decisions right from the list, and click any item to continue in the side panel. Records that @mention you are collected under Mentions.",
+     "Records has a new Timeline: meeting notes, decisions, weekly summaries, issues and collaboration checks in date order, with search and kind chips.",
+     "Records, Goals, Team and Settings moved to the new design, and the admin-mode switch on Me is gone — everyone uses the same screens."
+    ]
+   }
+  },
   {
    "version": "4.1.0",
    "date": "2026-12-04",
