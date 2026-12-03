@@ -852,3 +852,14 @@ td:first-child { min-width: 98px; }
 .swipe-help { display: none; }
 @media (pointer: coarse) { .swipe-help { display: inline; } }
 .offline-mode .swipe { touch-action: auto; }
+
+/* V3.1 · team-type preset (docs/PRD-v3.md F6) */
+.preset-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+.preset-card { display: grid; gap: 4px; padding: 12px 14px; border: 1px solid var(--muted-line); border-radius: 10px; cursor: pointer; }
+.preset-card input { position: absolute; opacity: 0; pointer-events: none; }
+.preset-card:has(input:checked) { border-color: var(--accent); background: #2A2228; }
+.preset-card:has(input:checked) strong::before { content: "✓ "; color: var(--accent); }
+.preset-card:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.setup-sub { margin: 14px 0 2px; font-size: .95rem; }
+.setup-milestone { grid-template-columns: 1.6fr 1fr; }
+@media (max-width: 720px) { .setup-milestone { grid-template-columns: 1fr 1fr; } }

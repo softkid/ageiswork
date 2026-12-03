@@ -13,6 +13,9 @@ async function settingsRow(db) {
 }
 
 const partJson = (p) => ({ id: p.id, name: p.name, version: p.version });
+// Team-type presets (PRD-v3 F6): startup / game·content / general.
+export const PRESETS = ['startup', 'game', 'general'];
+const presetOf = (ws) => PRESETS.includes(ws?.preset) ? ws.preset : 'game';
 
 // viewer · settings · people · parts — shared by gs_snapshot and gs_home.
 export async function workspaceHeader(ctx) {
@@ -26,7 +29,7 @@ export async function workspaceHeader(ctx) {
     settings: {
       title: ws.title, brand: ws.brand, members_confirm_decisions: Boolean(ws.members_confirm_decisions),
       evidence_policy: ws.evidence_policy || 'strict', setup_done: Boolean(ws.setup_at), ai_enabled: aiEnabled(ctx.env, ws.ai_provider),
-      ai_kinds: { ...defaultKinds(), ...parse(ws.ai_kinds, {}) }, ai_provider: ws.ai_provider || 'auto', version: ws.version
+      ai_kinds: { ...defaultKinds(), ...parse(ws.ai_kinds, {}) }, ai_provider: ws.ai_provider || 'auto', preset: presetOf(ws), version: ws.version
     },
     people: people.map((p) => {
       const j = memberJson(p);
@@ -179,17 +182,18 @@ export async function gs_save_settings(ctx, { input = {} }) {
     ? JSON.stringify(Object.fromEntries(SUGGESTION_KINDS.map((k) => [k, input.ai_kinds[k] !== false])))
     : ws.ai_kinds;
   const provider = input.ai_provider == null || input.ai_provider === '' ? ws.ai_provider : oneOf(input.ai_provider, ['auto', 'workers'], 'AI 사용 범위');
-  await commit(ctx.db, [stmt(ctx.db, 'UPDATE workspace SET title = ?, brand = ?, members_confirm_decisions = ?, evidence_policy = ?, ai_kinds = ?, ai_provider = ?, version = version + 1, updated_at = ? WHERE id = ?',
+  const preset = input.preset == null || input.preset === '' ? presetOf(ws) : oneOf(input.preset, PRESETS, '팀 유형');
+  await commit(ctx.db, [stmt(ctx.db, 'UPDATE workspace SET title = ?, brand = ?, members_confirm_decisions = ?, evidence_policy = ?, ai_kinds = ?, ai_provider = ?, preset = ?, version = version + 1, updated_at = ? WHERE id = ?',
     text(input.title, 80, { required: true, label: '프로젝트 이름' }), text(input.brand, 60, { required: true, label: '팀 이름' }),
-    bool(input.members_confirm_decisions) ? 1 : 0, policy, kinds, provider, nowIso(), 'main')]);
+    bool(input.members_confirm_decisions) ? 1 : 0, policy, kinds, provider, preset, nowIso(), 'main')]);
   return {};
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // First-run setup wizard (PRD F1): owner only, once, before the workspace is used.
-// Applies project / team names, the owner profile, parts, invited member slots, rules and an
-// optional first milestone in one transaction.
+// Applies the team-type preset, project / team names, the owner profile, parts, invited member slots,
+// rules and the milestone template in one transaction.
 export async function gs_workspace_setup(ctx, { input = {} }) {
   if (!ctx.owner) denied('소유자만 워크스페이스를 설정할 수 있어요.');
   const ws = await settingsRow(ctx.db);
@@ -227,14 +231,14 @@ export async function gs_workspace_setup(ctx, { input = {} }) {
     if (dup) fail(`${dup.email} 이메일의 팀원이 이미 있어요.`, '23505');
   }
 
-  let milestone = null;
-  const ms = input.milestone || {};
-  if (ms.title || ms.due_on) {
-    milestone = {
-      title: text(ms.title, 160, { required: true, label: '마일스톤 제목' }),
-      due_on: optDate(ms.due_on, '마일스톤 마감일') || fail('마일스톤 마감일을 입력해 주세요.', '22007')
-    };
-  }
+  const preset = oneOf(input.preset || 'game', PRESETS, '팀 유형');
+  // Milestone template (F6): `milestones` (list) or the V2 single `milestone`; blank rows are skipped.
+  const rawMs = Array.isArray(input.milestones) ? input.milestones : input.milestone ? [input.milestone] : [];
+  if (rawMs.length > 12) fail('마일스톤은 처음에 12개까지 만들 수 있어요.', '22023');
+  const milestones = rawMs.filter((ms) => ms && (String(ms.title || '').trim() || ms.due_on)).map((ms, i) => ({
+    title: text(ms.title, 160, { required: true, label: `${i + 1}번째 마일스톤 제목` }),
+    due_on: optDate(ms.due_on, '마일스톤 마감일') || fail(`'${String(ms.title).trim()}' 마일스톤의 마감일을 입력해 주세요.`, '22007')
+  }));
 
   const now = nowIso();
   const db = ctx.db;
@@ -265,19 +269,21 @@ export async function gs_workspace_setup(ctx, { input = {} }) {
     statements.push(stmt(db, `INSERT INTO members (id, email, name, position, access_role, active, created_at, updated_at)
       VALUES (?,?,?,?, 'member', ?, ?, ?)`, uuid(), m.email, m.name, m.position, m.email ? 1 : 0, now, now));
   }
-  if (milestone) {
-    const id = uuid();
-    const round = await first(db, 'SELECT COALESCE(MAX(round_no), 0) + 1 AS n FROM milestones');
-    const after = { round_no: round.n, title: milestone.title, due_on: milestone.due_on, completed_on: null, outcome: 'pending', goal: '' };
-    statements.push(
-      stmt(db, 'INSERT INTO milestones (id, round_no, title, due_on, goal, created_at, updated_at) VALUES (?,?,?,?,?,?,?)', id, round.n, milestone.title, milestone.due_on, '', now, now),
-      stmt(db, 'INSERT INTO milestone_history (milestone_id, actor, happened_at, before, after) VALUES (?,?,?,?,?)', id, ctx.me, now, null, JSON.stringify(after))
-    );
+  if (milestones.length) {
+    const round = await first(db, 'SELECT COALESCE(MAX(round_no), 0) AS n FROM milestones');
+    milestones.forEach((milestone, i) => {
+      const id = uuid();
+      const after = { round_no: round.n + i + 1, title: milestone.title, due_on: milestone.due_on, completed_on: null, outcome: 'pending', goal: '' };
+      statements.push(
+        stmt(db, 'INSERT INTO milestones (id, round_no, title, due_on, goal, created_at, updated_at) VALUES (?,?,?,?,?,?,?)', id, after.round_no, milestone.title, milestone.due_on, '', now, now),
+        stmt(db, 'INSERT INTO milestone_history (milestone_id, actor, happened_at, before, after) VALUES (?,?,?,?,?)', id, ctx.me, now, null, JSON.stringify(after))
+      );
+    });
   }
-  statements.push(stmt(db, `UPDATE workspace SET title = ?, brand = ?, members_confirm_decisions = ?, evidence_policy = ?, setup_at = ?,
-    version = version + 1, updated_at = ? WHERE id = 'main'`, title, brand, bool(input.members_confirm_decisions) ? 1 : 0, policy, now, now));
+  statements.push(stmt(db, `UPDATE workspace SET title = ?, brand = ?, members_confirm_decisions = ?, evidence_policy = ?, preset = ?, setup_at = ?,
+    version = version + 1, updated_at = ? WHERE id = 'main'`, title, brand, bool(input.members_confirm_decisions) ? 1 : 0, policy, preset, now, now));
   await commit(db, statements);
-  return { title, brand, parts: partNames.length, members: members.length, milestone: Boolean(milestone) };
+  return { title, brand, preset, parts: partNames.length, members: members.length, milestone: milestones.length > 0, milestones: milestones.length };
 }
 
 export async function gs_signup_queue(ctx) {

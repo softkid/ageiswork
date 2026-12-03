@@ -747,11 +747,12 @@ function editSettings() {
   const settings = state.data.settings;
   modal(
     "프로젝트 설정",
-    field("프로젝트 이름", input("title", settings.title, 'required maxlength="80"'), true) + field("팀 이름", input("brand", settings.brand, 'required maxlength="60"'), true) + field("완료·확정 근거 정책", select("evidence_policy", evidencePolicies, settings.evidence_policy || "strict"), true) + field("일반 팀원의 주요 결정 확정 허용", check("members_confirm_decisions", settings.members_confirm_decisions), true) +
+    field("팀 유형", select("preset", Object.entries(presets).map(([id, p]) => ({ id, name: `${p.name} — ${p.desc}` })), currentPreset()), true) +
+      field("프로젝트 이름", input("title", settings.title, 'required maxlength="80"'), true) + field("팀 이름", input("brand", settings.brand, 'required maxlength="60"'), true) + field("완료·확정 근거 정책", select("evidence_policy", evidencePolicies, settings.evidence_policy || "strict"), true) + field("일반 팀원의 주요 결정 확정 허용", check("members_confirm_decisions", settings.members_confirm_decisions), true) +
       `<fieldset class="wide settings-ai"><legend>AI 제안함</legend><p class="meta">제안은 받는 사람이 고르기 전까지 기록을 바꾸지 않아요.</p>${Object.entries(suggestionKinds).map(([kind, info]) => `<label class="settings-ai-row">${check("ai_kind_" + kind, settings.ai_kinds?.[kind] !== false)}<span><strong>${esc(info.label)}</strong><small class="meta">${esc(info.desc)}</small></span></label>`).join("")}</fieldset>` +
       field("AI 사용 범위", select("ai_provider", [{ id: "auto", name: "KRAFTON Raon 우선, 안 되면 Workers AI" }, { id: "workers", name: "Workers AI만 사용 (기록을 KRAFTON API로 보내지 않음)" }], settings.ai_provider || "auto"), true),
     (values) => rpc("gs_save_settings", { input: {
-      title: values.title, brand: values.brand, evidence_policy: values.evidence_policy, members_confirm_decisions: values.members_confirm_decisions === "on",
+      preset: values.preset, title: values.title, brand: values.brand, evidence_policy: values.evidence_policy, members_confirm_decisions: values.members_confirm_decisions === "on",
       ai_kinds: Object.fromEntries(Object.keys(suggestionKinds).map((kind) => [kind, values["ai_kind_" + kind] === "on"])), ai_provider: values.ai_provider
     } })
   );
@@ -957,6 +958,12 @@ document.addEventListener("click", async (event) => {
     const parts = $("setupParts");
     if (parts) parts.value = (partTemplates[d.setupTemplate] || []).join("\n");
     for (const chip of document.querySelectorAll("[data-setup-template]")) chip.setAttribute("aria-pressed", String(chip === button2));
+    return;
+  }
+  if (d.setupAddMilestone) {
+    const rows = $("setupMilestones");
+    if (rows && rows.children.length < 12) rows.insertAdjacentHTML("beforeend", setupMilestoneRow());
+    rows?.lastElementChild?.querySelector("input")?.focus();
     return;
   }
   if (d.setupAddMember) {

@@ -37,6 +37,9 @@ const carolEmail = `carol-${tag}@example.com`;
 if (!snap.settings.setup_done) {
   await rejects(rpc(owner, 'gs_workspace_setup', { input: { title: '', brand: 'x', owner_name: 'o', parts: ['a'] } }), '22023');
   await rejects(rpc(owner, 'gs_workspace_setup', { input: { title: 'P', brand: 'T', owner_name: 'O', parts: ['기획', '기획'] } }), '23505');
+  await rejects(rpc(owner, 'gs_workspace_setup', { input: { title: 'P', brand: 'T', owner_name: 'O', parts: ['a'], preset: 'nope' } }), '22023');
+  await rejects(rpc(owner, 'gs_workspace_setup', { input: { title: 'P', brand: 'T', owner_name: 'O', parts: ['a'], preset: 'startup', milestones: [{ title: 'MVP', due_on: '' }] } }), '22007');
+  // V2 clients send one `milestone` and no preset → 'game' (today's behaviour).
   const setup = await rpc(owner, 'gs_workspace_setup', { input: {
     title: `프로젝트 ${tag}`, brand: `팀 ${tag}`, owner_name: '오너', owner_position: 'PM',
     parts: ['기획', '디자인', '개발', 'QA', '운영'],
@@ -50,6 +53,7 @@ if (!snap.settings.setup_done) {
   assert.equal(snap.settings.setup_done, true);
   assert.equal(snap.settings.title, `프로젝트 ${tag}`);
   assert.equal(snap.settings.evidence_policy, 'important');
+  assert.equal(snap.settings.preset, 'game');
   assert.deepEqual(snap.parts.map((p) => p.name), ['기획', '디자인', '개발', 'QA', '운영']);
   assert.equal(snap.viewer.name, '오너');
   const carolSlot = snap.people.find((p) => p.email === carolEmail);
@@ -112,6 +116,14 @@ await rpc(owner, 'gs_save_record', { input: { ...base, title: '정책 off 검수
 await rpc(owner, 'gs_save_settings', { input: { title: snap.settings.title, brand: snap.settings.brand, members_confirm_decisions: false, evidence_policy: 'strict' } });
 await rejects(rpc(owner, 'gs_save_record', { input: { ...base, title: '근거 없음', category: '개발' } }), '22023');
 await rejects(rpc(owner, 'gs_save_settings', { input: { title: 'a', brand: 'b', evidence_policy: 'nope' } }), '22023');
+// V3.1 preset (F6): saved when sent, kept when not.
+await rejects(rpc(owner, 'gs_save_settings', { input: { title: snap.settings.title, brand: snap.settings.brand, preset: 'nope' } }), '22023');
+await rpc(owner, 'gs_save_settings', { input: { title: snap.settings.title, brand: snap.settings.brand, evidence_policy: 'strict', preset: 'startup' } });
+assert.equal((await rpc(owner, 'gs_home')).settings.preset, 'startup');
+await rpc(owner, 'gs_save_settings', { input: { title: snap.settings.title, brand: snap.settings.brand, evidence_policy: 'strict' } });
+assert.equal((await rpc(owner, 'gs_home')).settings.preset, 'startup');
+await rpc(owner, 'gs_save_settings', { input: { title: snap.settings.title, brand: snap.settings.brand, evidence_policy: 'strict', preset: 'game' } });
+step('V3.1 preset in settings');
 step('V2 evidence policy: important / off / strict');
 
 const summary = await rpc(owner, 'gs_save_record', { input: { kind: '주간 요약', title: '이번 주 목표', week, status: '미확정', version: 0 } });

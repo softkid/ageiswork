@@ -142,7 +142,7 @@ src/
   rpc/home.js       팀원 홈 한 번에 (gs_home: 내 열린 업무·요청·알림·오늘 체크인·AI 제안)
   rpc/suggestions.js AI 제안함 (정체 감지·회의 후속 업무·체크인 정리, 적용·넘기기·그만 보기)
   rpc/ai.js         AI 보조 (KRAFTON Raon → Workers AI 대비: 회의 후속 업무 제안, 주간 요약 초안, 펄스 핵심 변화)
-migrations/0001_init.sql, 0002_v2_setup.sql (설정·근거 정책), 0003_google_login.sql (Google 계정 연결), 0004_ai_suggestions.sql (AI 제안함), 0005_leads_dri.sql (파트 리드)
+migrations/0001_init.sql, 0002_v2_setup.sql (설정·근거 정책), 0003_google_login.sql (Google 계정 연결), 0004_ai_suggestions.sql (AI 제안함), 0005_leads_dri.sql (파트 리드), 0006_preset.sql (팀 유형 프리셋)
 web/src/            UI 소스 (빌드: npm run build)
 scripts/build-web.mjs  web/src → public/app.js 빌드·검사
 public/             정적 자산 (app.js는 빌드 결과물)

@@ -24182,8 +24182,9 @@ function editSettings() {
   const settings = state.data.settings;
   modal(
     "프로젝트 설정",
-    field("프로젝트 이름", input("title", settings.title, 'required maxlength="80"'), true) + field("팀 이름", input("brand", settings.brand, 'required maxlength="60"'), true) + field("완료·확정 근거 정책", select("evidence_policy", evidencePolicies, settings.evidence_policy || "strict"), true) + field("일반 팀원의 주요 결정 확정 허용", check("members_confirm_decisions", settings.members_confirm_decisions), true) + `<fieldset class="wide settings-ai"><legend>AI 제안함</legend><p class="meta">제안은 받는 사람이 고르기 전까지 기록을 바꾸지 않아요.</p>${Object.entries(suggestionKinds).map(([kind, info]) => `<label class="settings-ai-row">${check("ai_kind_" + kind, settings.ai_kinds?.[kind] !== false)}<span><strong>${esc(info.label)}</strong><small class="meta">${esc(info.desc)}</small></span></label>`).join("")}</fieldset>` + field("AI 사용 범위", select("ai_provider", [{ id: "auto", name: "KRAFTON Raon 우선, 안 되면 Workers AI" }, { id: "workers", name: "Workers AI만 사용 (기록을 KRAFTON API로 보내지 않음)" }], settings.ai_provider || "auto"), true),
+    field("팀 유형", select("preset", Object.entries(presets).map(([id, p]) => ({ id, name: `${p.name} — ${p.desc}` })), currentPreset()), true) + field("프로젝트 이름", input("title", settings.title, 'required maxlength="80"'), true) + field("팀 이름", input("brand", settings.brand, 'required maxlength="60"'), true) + field("완료·확정 근거 정책", select("evidence_policy", evidencePolicies, settings.evidence_policy || "strict"), true) + field("일반 팀원의 주요 결정 확정 허용", check("members_confirm_decisions", settings.members_confirm_decisions), true) + `<fieldset class="wide settings-ai"><legend>AI 제안함</legend><p class="meta">제안은 받는 사람이 고르기 전까지 기록을 바꾸지 않아요.</p>${Object.entries(suggestionKinds).map(([kind, info]) => `<label class="settings-ai-row">${check("ai_kind_" + kind, settings.ai_kinds?.[kind] !== false)}<span><strong>${esc(info.label)}</strong><small class="meta">${esc(info.desc)}</small></span></label>`).join("")}</fieldset>` + field("AI 사용 범위", select("ai_provider", [{ id: "auto", name: "KRAFTON Raon 우선, 안 되면 Workers AI" }, { id: "workers", name: "Workers AI만 사용 (기록을 KRAFTON API로 보내지 않음)" }], settings.ai_provider || "auto"), true),
     (values) => rpc("gs_save_settings", { input: {
+      preset: values.preset,
       title: values.title,
       brand: values.brand,
       evidence_policy: values.evidence_policy,
@@ -24393,6 +24394,12 @@ document.addEventListener("click", async (event) => {
     const parts = $("setupParts");
     if (parts) parts.value = (partTemplates[d.setupTemplate] || []).join("\n");
     for (const chip of document.querySelectorAll("[data-setup-template]")) chip.setAttribute("aria-pressed", String(chip === button2));
+    return;
+  }
+  if (d.setupAddMilestone) {
+    const rows = $("setupMilestones");
+    if (rows && rows.children.length < 12) rows.insertAdjacentHTML("beforeend", setupMilestoneRow());
+    rows?.lastElementChild?.querySelector("input")?.focus();
     return;
   }
   if (d.setupAddMember) {
@@ -24800,10 +24807,10 @@ function setupMemberRow() {
 function setupView() {
   const viewer = state.data.viewer;
   if (viewer.role !== "owner") return hero("워크스페이스 준비 중", "소유자가 설정을 마치면 이용할 수 있어요.") + panel("설정 대기", empty("잠시 후 새로고침해 주세요."));
-  const step = (no, title, body) => `<section class="panel setup-step"><div class="section-title"><h2><span class="step-no" aria-hidden="true">${no}</span>${esc(title)}</h2></div>${body}</section>`;
+  const step = (no, title, body) => `<section class="panel setup-step"><div class="section-title"><h2><span class="step-no" aria-hidden="true">${no}</span><span data-part-word="${esc(title)}">${esc(title)}</span></h2></div>${body}</section>`;
   const chips = Object.entries(partTemplateNames).map(([id, name]) => `<button type="button" class="small" data-setup-template="${id}" aria-pressed="${id === "basic"}">${esc(name)}</button>`).join("");
   return `<section class="hero"><div class="section-code">GETTING STARTED</div><h1>워크스페이스 만들기</h1><p>우리 팀의 프로젝트와 팀 정보를 입력하면 바로 시작할 수 있어요. 모든 항목은 나중에 팀·파트 설정에서 바꿀 수 있어요.</p></section>
-  <form id="setupForm" class="setup-form">` + step(1, "프로젝트와 팀", `<div class="fields">${field("프로젝트 이름 *", input("title", "", 'required maxlength="80" placeholder="예: 2027 신규 서비스 런칭"'))}${field("팀 이름 *", input("brand", "", 'required maxlength="60" placeholder="예: 런칭 TF"'))}${field("내 이름 *", input("owner_name", viewer.name, 'required maxlength="80"'))}${field("내 직책 · 선택", input("owner_position", "", 'maxlength="100" placeholder="예: PM"'))}</div>`) + step(2, "업무 파트", `<p class="meta">업무를 나누는 단위예요. 템플릿을 고른 뒤 자유롭게 고칠 수 있어요.</p><div class="row" role="group" aria-label="파트 템플릿">${chips}</div><label class="wide">파트 목록 * · 한 줄에 하나<textarea id="setupParts" name="parts" required rows="6" maxlength="900">${esc(partTemplates.basic.join("\n"))}</textarea></label>`) + step(3, "팀원 초대 · 선택", `<p class="meta">이메일을 적어 두면 그 주소로 가입할 때 승인 없이 바로 연결돼요. 비워 두고 나중에 팀·파트 설정에서 초대해도 돼요.</p><div id="setupMembers" class="setup-members">${setupMemberRow()}${setupMemberRow()}${setupMemberRow()}</div>${button("＋ 팀원 행 추가", 'data-setup-add-member="1"', "small ghost")}`) + step(4, "운영 규칙", `<fieldset class="setup-policy"><legend>완료·확정 근거 정책</legend>${evidencePolicies.map((policy) => `<label class="radio"><input type="radio" name="evidence_policy" value="${policy.id}" ${policy.id === "important" ? "checked" : ""}> ${esc(policy.name)}</label>`).join("")}</fieldset><label class="inline-check"><input type="checkbox" name="members_confirm_decisions"> 일반 팀원도 주요 결정을 확정할 수 있게 하기</label><div class="fields">${field("첫 마일스톤 · 선택", input("ms_title", "", 'maxlength="160" placeholder="예: 알파 빌드"'))}${field("마일스톤 마감일", input("ms_due", "", 'type="date"'))}</div>`) + `<p class="error" id="setupError" role="alert" hidden></p><div class="row setup-submit"><button class="primary">설정 완료하고 시작하기</button></div></form>`;
+  <form id="setupForm" class="setup-form">` + step(1, "어떤 팀인가요?", `<p class="meta">팀 유형에 맞춰 용어, 기본 파트, 마일스톤과 켜지는 화면이 정해져요. 나중에 프로젝트 설정에서 바꿀 수 있어요.</p>${presetChooser("general")}`) + step(2, "프로젝트와 팀", `<div class="fields">${field("프로젝트 이름 *", input("title", "", 'required maxlength="80" placeholder="예: 2027 신규 서비스 런칭"'))}${field("팀 이름 *", input("brand", "", 'required maxlength="60" placeholder="예: 런칭 TF"'))}${field("내 이름 *", input("owner_name", viewer.name, 'required maxlength="80"'))}${field("내 직책 · 선택", input("owner_position", "", 'maxlength="100" placeholder="예: PM"'))}</div>`) + step(3, "업무 파트", `<p class="meta" data-part-word="업무를 나누는 단위예요. 템플릿을 고른 뒤 자유롭게 고칠 수 있어요.">업무를 나누는 단위예요. 템플릿을 고른 뒤 자유롭게 고칠 수 있어요.</p><div class="row" role="group" aria-label="파트 템플릿">${chips}</div><label class="wide"><span data-part-word="파트 목록 * · 한 줄에 하나">파트 목록 * · 한 줄에 하나</span><textarea id="setupParts" name="parts" required rows="6" maxlength="900">${esc(partTemplates.basic.join("\n"))}</textarea></label>`) + step(4, "팀원 초대 · 선택", `<p class="meta">이메일을 적어 두면 그 주소로 가입할 때 승인 없이 바로 연결돼요. 비워 두고 나중에 팀·파트 설정에서 초대해도 돼요.</p><div id="setupMembers" class="setup-members">${setupMemberRow()}${setupMemberRow()}${setupMemberRow()}</div>${button("＋ 팀원 행 추가", 'data-setup-add-member="1"', "small ghost")}`) + step(5, "운영 규칙", `<fieldset class="setup-policy"><legend>완료·확정 근거 정책</legend>${evidencePolicies.map((policy) => `<label class="radio"><input type="radio" name="evidence_policy" value="${policy.id}" ${policy.id === "important" ? "checked" : ""}> ${esc(policy.name)}</label>`).join("")}</fieldset><label class="inline-check"><input type="checkbox" name="members_confirm_decisions"> 일반 팀원도 주요 결정을 확정할 수 있게 하기</label><h3 class="setup-sub">마일스톤 · 선택</h3><p class="meta">팀 유형의 템플릿이에요. 이름이나 날짜를 고치고, 필요 없으면 이름을 지우면 돼요.</p><div id="setupMilestones" class="setup-members">${setupMilestoneRows("general")}</div>${button("＋ 마일스톤 추가", 'data-setup-add-milestone="1"', "small ghost")}`) + `<p class="error" id="setupError" role="alert" hidden></p><div class="row setup-submit"><button class="primary">설정 완료하고 시작하기</button></div></form>`;
 }
 async function submitSetup(form) {
   const data = new FormData(form);
@@ -24820,7 +24827,8 @@ async function submitSetup(form) {
     members: data.getAll("m_name").map((name, i2) => ({ name: String(name).trim(), email: String(emails[i2] || "").trim(), position: String(positions[i2] || "").trim() })).filter((m) => m.name || m.email),
     evidence_policy: text("evidence_policy") || "important",
     members_confirm_decisions: data.get("members_confirm_decisions") === "on",
-    milestone: text("ms_title") || text("ms_due") ? { title: text("ms_title"), due_on: text("ms_due") } : null
+    preset: text("preset") || "general",
+    milestones: data.getAll("ms_title").map((title, i2) => ({ title: String(title).trim(), due_on: String(data.getAll("ms_due")[i2] || "") })).filter((m) => m.title || m.due_on)
   };
   const submit = form.querySelector(".setup-submit button");
   submit.disabled = true;
@@ -25623,6 +25631,85 @@ document.addEventListener("click", (event) => {
     event.stopImmediatePropagation();
   }
 }, true);
+var presets = {
+  startup: {
+    name: "스타트업",
+    desc: "스쿼드별 목표, 런웨이, 투자자 업데이트",
+    part: "스쿼드",
+    parts: ["코어 프로덕트", "결제·온보딩", "그로스", "운영"],
+    // [title, months from today]
+    milestones: [["MVP", 1], ["PMF 검증", 3], ["투자 유치", 6], ["그로스", 9]],
+    modules: { goals: true, runway: true, investor: true }
+  },
+  game: {
+    name: "게임·콘텐츠",
+    desc: "파트별 진행, 알파 → 베타 → 출시, 예산·회계",
+    part: "파트",
+    parts: ["기획", "레벨", "프로그래밍", "사운드", "UI", "애니", "아트", "운영"],
+    milestones: [["알파 빌드", 2], ["베타", 4], ["출시", 6]],
+    modules: {}
+  },
+  general: {
+    name: "일반",
+    desc: "파트와 마일스톤을 직접 정해요",
+    part: "파트",
+    parts: ["기획", "디자인", "개발", "운영"],
+    milestones: [["", 0]],
+    modules: {}
+  }
+};
+var currentPreset = () => presets[state.data?.settings?.preset] ? state.data.settings.preset : "game";
+var partWord = () => presets[currentPreset()].part;
+var monthsFromToday = (months) => {
+  const d = /* @__PURE__ */ new Date(`${today()}T12:00:00Z`);
+  d.setUTCMonth(d.getUTCMonth() + months);
+  return d.toISOString().slice(0, 10);
+};
+var TERM_ATTRS = ["aria-label", "placeholder", "title"];
+function applyTerms(root) {
+  if (partWord() === "파트" || !root) return;
+  if (root.nodeType === 3) return swapText(root);
+  if (root.nodeType !== 1 || skipTerms(root)) return;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) swapText(node);
+  for (const el of [root, ...root.querySelectorAll("[aria-label],[placeholder],[title]")]) {
+    if (skipTerms(el)) continue;
+    for (const attr of TERM_ATTRS) {
+      const value = el.getAttribute?.(attr);
+      if (value?.includes("파트")) el.setAttribute(attr, value.replaceAll("파트", partWord()));
+    }
+  }
+}
+var skipTerms = (el) => Boolean(el.closest?.("textarea, input, select, [contenteditable], [data-raw], .work-title, .approval-note, .record-note"));
+function swapText(node) {
+  if (!node.nodeValue.includes("파트") || skipTerms(node.parentElement)) return;
+  node.nodeValue = node.nodeValue.replaceAll("파트", partWord());
+}
+new MutationObserver((records) => {
+  if (partWord() === "파트") return;
+  for (const record of records) for (const node of record.addedNodes) applyTerms(node);
+}).observe(document.documentElement, { childList: true, subtree: true });
+function presetChooser(selected) {
+  return `<div class="preset-cards" role="radiogroup" aria-label="팀 유형">${Object.entries(presets).map(([id, p]) => `<label class="preset-card"><input type="radio" name="preset" value="${id}" ${id === selected ? "checked" : ""} data-setup-preset="${id}"><strong>${esc(p.name)}</strong><span class="meta">${esc(p.desc)}</span></label>`).join("")}</div>`;
+}
+function setupMilestoneRow(title = "", due = "") {
+  return `<div class="setup-member setup-milestone" role="group" aria-label="마일스톤"><input name="ms_title" maxlength="160" placeholder="마일스톤 이름" aria-label="마일스톤 이름" value="${esc(title)}"><input name="ms_due" type="date" aria-label="마감일" value="${esc(due)}"></div>`;
+}
+var setupMilestoneRows = (id) => presets[id].milestones.map(([title, months]) => setupMilestoneRow(title, title ? monthsFromToday(months) : "")).join("");
+function choosePreset(id) {
+  const p = presets[id];
+  if (!p) return;
+  const parts = $("setupParts");
+  if (parts) parts.value = p.parts.join("\n");
+  const rows = $("setupMilestones");
+  if (rows) rows.innerHTML = setupMilestoneRows(id);
+  for (const el of document.querySelectorAll("[data-part-word]")) el.textContent = el.dataset.partWord.replaceAll("파트", p.part);
+  for (const chip of document.querySelectorAll("[data-setup-template]")) chip.setAttribute("aria-pressed", "false");
+}
+document.addEventListener("change", (event) => {
+  const id = event.target.dataset?.setupPreset;
+  if (id) choosePreset(id);
+});
 function resetProjectSession() {
   state.project = null;
   state.projectError = "";
